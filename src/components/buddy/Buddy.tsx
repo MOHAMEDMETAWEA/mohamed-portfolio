@@ -51,6 +51,20 @@ const CHIPS: { label: string; q: string }[] = [
   { label: "Contact", q: "contact" },
 ];
 
+function verifiedOverride(q: string): string | null {
+  // Answers for projects where the AI worker still repeats old, unverified figures. These match the audited repos.
+  const t = q.toLowerCase();
+  const ar = /[\u0600-\u06FF]/.test(q);
+  const rules: [RegExp, string, string][] = [
+    [/heart|cardio|قلب/, "The Heart Disease project is a student prototype, not a clinical tool. The notebooks use logistic regression and random forest and report about 63% accuracy on a small 43-row test set. It has a simple Streamlit demo.", "مشروع أمراض القلب نموذج تجريبي من مشاريع الدراسة وليس أداة طبية. استخدم الانحدار اللوجستي وRandom Forest وبلغت الدقة حوالي 63% على مجموعة اختبار صغيرة (43 صف). فيه واجهة Streamlit بسيطة للتجربة."],
+    [/\bface|attendance|liveness|spoof|وجه|حضور/, "The face recognition attendance system is a graduation project (grade A) built with OpenCV and CNN/DNN models, a Flask admin dashboard and attendance logs. It includes a liveness check based on open-source Silent-Face-Anti-Spoofing models. It is a prototype and its accuracy has not been independently measured.", "نظام الحضور بالتعرف على الوجه مشروع تخرج (تقدير A) باستخدام OpenCV ونماذج CNN/DNN ولوحة تحكم Flask وسجلات حضور، وفيه فحص حيوية مبني على نماذج Silent-Face-Anti-Spoofing المفتوحة. هو نموذج تجريبي ولم تُقَس دقته بشكل مستقل."],
+    [/toxic|toxicity|سمية/, "The comment toxicity project is a multi-label classifier (TensorFlow/Keras, Jigsaw dataset). In the notebook it reaches a macro AUC of 0.985 and a macro F1 of 0.42. Rare classes such as threat and identity_hate were not learned.", "مشروع كشف سمية التعليقات مصنف متعدد التصنيفات (TensorFlow/Keras وبيانات Jigsaw). في الـnotebook وصل macro AUC إلى 0.985 وmacro F1 إلى 0.42، والفئات النادرة مثل threat وidentity_hate لم يتعلمها النموذج."],
+    [/(assistant|n8n|مساعد).*(cost|saving|save|\$|توفير|تكلفة|دولار)|(cost|saving|save|\$|توفير|تكلفة|دولار).*(assistant|n8n|مساعد)/, "The AI Personal Assistant is an n8n prototype. It moved to free-tier APIs, which removes paid-API costs. The saving is an estimate, not a measured figure.", "المساعد الشخصي نموذج تجريبي على n8n. انتقل لواجهات مجانية فاختفت تكلفة الـAPI المدفوعة، لكن التوفير تقدير وليس رقمًا مقاسًا."],
+  ];
+  for (const [re, en, arText] of rules) if (re.test(t)) return ar ? arText : en;
+  return null;
+}
+
 const DROP = 72;
 const HAMO_API = "https://hamo-api.mohamedmostafametawea.workers.dev";
 
@@ -359,8 +373,10 @@ export function Buddy({ answer }: Props) {
     if (hideTimer.current) clearTimeout(hideTimer.current);
     setThinking(true);
     setTyped("…");
-    let a: string | null = null;
+    const ov = verifiedOverride(q);
+    let a: string | null = ov;
     try {
+      if (ov) throw new Error("local");
       const ctl = new AbortController();
       const to = setTimeout(() => ctl.abort(), 12000);
       const r = await fetch(HAMO_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q }), signal: ctl.signal });

@@ -244,7 +244,6 @@ const projects = [
     github: "https://github.com/MOHAMEDMETAWEA/netauto-lab",
     image: null,
     get video() { return MEDIA["netauto-demo.mp4"] },
-    get gallery() { return [MEDIA["netauto-1.jpg"]] },
     caption: "Topology of the lab (3 FRR routers, OSPF area 0, iBGP AS 65000). The video is a labeled replay of captured output from a real run.",
     caseStudy: {
       problem: "Changing router configs by hand causes drift and mistakes, and it is hard to know whether a change broke the network.",

@@ -29,8 +29,8 @@ const MEDIA: Record<string, string> = {}
 let mediaLoad: Promise<void> | null = null
 function loadMedia(): Promise<void> {
   if (!mediaLoad) {
-    mediaLoad = Promise.all([import("@/lib/mediaA"), import("@/lib/mediaB"), import("@/lib/mediaC"), import("@/lib/mediaD")])
-      .then(([a, b, c, d]) => { Object.assign(MEDIA, a.MEDIAA, b.MEDIAB, c.MEDIAC, d.MEDIAD) })
+    mediaLoad = Promise.all([import("@/lib/mediaA"), import("@/lib/mediaB"), import("@/lib/mediaC"), import("@/lib/mediaD"), import("@/lib/mediaE")])
+      .then(([a, b, c, d, e]) => { Object.assign(MEDIA, a.MEDIAA, b.MEDIAB, c.MEDIAC, d.MEDIAD, e.MEDIAE) })
       .catch(() => { mediaLoad = null })
   }
   return mediaLoad
@@ -211,6 +211,27 @@ const skills = {
 }
 
 const projects = [
+  {
+    id: 19,
+    title: "AI Office — Team of AI Employees with a Live Virtual Office",
+    featured: true,
+    isNew: true,
+    description: "A multi-agent system where you are the CEO and give a goal to an AI General Manager. He plans the tasks, AI employees (researcher, copywriter, reviewer and others) work in parallel with their own job descriptions, skills and tool allow-lists, and he reviews the results and reports back. Everything is shown live in an isometric virtual office with a task board, chat with each employee, multi-agent meetings, an approvals inbox and usage stats. Pure Python standard library on the backend, with a single-page web UI.",
+    tech: ["Python", "Multi-Agent", "LLM Agents", "OpenRouter", "Anthropic API", "SSE", "SQLite", "Tool Use"],
+    category: "Agentic AI",
+    icon: Bot,
+    github: "https://github.com/MOHAMEDMETAWEA/ai-office",
+    image: null,
+    get video() { return MEDIA["ai-office-demo.mp4"] },
+    get gallery() { return [MEDIA["ai-office-1.jpg"], MEDIA["ai-office-2.jpg"], MEDIA["ai-office-3.jpg"]] },
+    caption: "Screenshots from the demo recording: a finished goal with the GM's report, chatting with an employee, and a meeting.",
+    caseStudy: {
+      problem: "One AI chat does not behave like a team. It is hard to give work to several specialists, see who is doing what, and keep a human in control of risky actions.",
+      solution: "The CEO gives a goal. The General Manager splits it into tasks, employees work in waves (research, then making, then review), and each deliverable opens as a formatted document with its quality checks and token use. Hiring, sending email and calendar changes are only requested by agents and happen only when the CEO clicks Approve.",
+      how: "A bounded tool-use loop per run with step and token budgets, an audit log and per-role tool allow-lists. Skills load on demand from SKILL.md files, and untrusted content (emails, web text) is wrapped as data. Live events stream to the UI over SSE. The backend has no third-party runtime dependencies and is covered by automated backend, API and headless-browser UI tests.",
+      status: "Working prototype. The demo video was recorded on real free models through OpenRouter's free tier, which is limited to about 50 requests a day (roughly 3 goals a day), so output quality is that of free models. The project also has an offline mock mode, used only for testing the UI and clearly labelled as scripted output. No live web search in the free-model mode."
+    },
+  },
   {
     id: 18,
     title: "Restaurant n8n AI Agent",

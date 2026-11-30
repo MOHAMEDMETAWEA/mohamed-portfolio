@@ -363,7 +363,7 @@ export function Buddy({ answer }: Props) {
     try {
       const ctl = new AbortController();
       const to = setTimeout(() => ctl.abort(), 12000);
-      const r = await fetch(HAMO_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q }), signal: ctl.signal });
+      const r = await fetch(HAMO_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: /[\u0600-\u06FF]/.test(q) ? q + " (Reply in Arabic, the same language as the question.)" : q }), signal: ctl.signal });
       clearTimeout(to);
       const d = await r.json();
       if (d && typeof d.answer === "string" && d.answer.trim()) a = d.answer.trim();

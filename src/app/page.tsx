@@ -216,11 +216,12 @@ const projects = [
     title: "AI Office — Team of AI Employees with a Live Virtual Office",
     featured: true,
     isNew: true,
-    description: "A multi-agent system where you are the CEO and give a goal to an AI General Manager. He plans the tasks, AI employees (researcher, copywriter, reviewer and others) work in parallel with their own job descriptions, skills and tool allow-lists, and he reviews the results and reports back. Everything is shown live in an isometric virtual office with a task board, chat with each employee, multi-agent meetings, an approvals inbox and usage stats. Pure Python standard library on the backend, with a single-page web UI.",
+    description: "A multi-agent system where you are the CEO and give a goal to an AI General Manager. He plans the tasks, AI employees (researcher, copywriter, reviewer and others) work in parallel with their own job descriptions, skills and tool allow-lists, and he reviews the results and reports back. Everything is shown live in an isometric virtual office with a task board, chat with each employee, multi-agent meetings, an approvals inbox and usage stats. Pure Python standard library on the backend, with a single-page web UI. Version 1.5 has 28 bundled skills, task revision and retry, search and .zip export. Some of its skill playbooks are listed for sale on Agensi (4 live on the creator page, more submitted and pending review).",
     tech: ["Python", "Multi-Agent", "LLM Agents", "OpenRouter", "Anthropic API", "SSE", "SQLite", "Tool Use"],
     category: "Agentic AI",
     icon: Bot,
     github: "https://github.com/MOHAMEDMETAWEA/ai-office",
+    extraLink: { label: "AI Office skills on Agensi", url: "https://agensi.io/creators/mohamed-mostafa-metawea" },
     image: null,
     get video() { return MEDIA["ai-office-demo.mp4"] },
     get gallery() { return [MEDIA["ai-office-1.jpg"], MEDIA["ai-office-2.jpg"], MEDIA["ai-office-3.jpg"]] },
@@ -1735,6 +1736,14 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                   <ExternalLink className="h-3 w-3 ml-2" />
                 </a>
               </Button>
+              {(project as any).extraLink && (
+                <Button asChild variant="outline" className="flex-1">
+                  <a href={(project as any).extraLink.url} target="_blank" rel="noopener noreferrer">
+                    {(project as any).extraLink.label}
+                    <ExternalLink className="h-3 w-3 ml-2" />
+                  </a>
+                </Button>
+              )}
             </div>
           </div>
         </DialogContent>

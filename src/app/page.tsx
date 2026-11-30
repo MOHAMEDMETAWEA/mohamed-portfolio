@@ -233,6 +233,27 @@ const projects = [
     },
   },
   {
+    id: 21,
+    title: "netauto-lab: Network Automation Platform on Real FRR Routers",
+    featured: true,
+    isNew: true,
+    description: "A network automation platform in Python, tested against 3 real FRRouting (FRR 10.4.5) routers running OSPF and iBGP, not mocks. It renders configs from Jinja2 templates, pushes only the difference, detects drift, audits compliance, keeps change history with rollback, and validates OSPF and BGP after each change. Includes a REST API and dashboard (FastAPI), Prometheus metrics and a CI workflow. Automated tests include integration tests against the live routers.",
+    tech: ["Python", "FastAPI", "FRRouting", "OSPF", "BGP", "Jinja2", "SQLite", "Prometheus", "Netmiko", "GitHub Actions"],
+    category: "Network Automation",
+    icon: Server,
+    github: "https://github.com/MOHAMEDMETAWEA/netauto-lab",
+    image: null,
+    get video() { return MEDIA["netauto-demo.mp4"] },
+    get gallery() { return [MEDIA["netauto-1.jpg"]] },
+    caption: "Topology of the lab (3 FRR routers, OSPF area 0, iBGP AS 65000). The video is a labeled replay of captured output from a real run.",
+    caseStudy: {
+      problem: "Changing router configs by hand causes drift and mistakes, and it is hard to know whether a change broke the network.",
+      solution: "Describe the desired state in templates, see the diff first (dry run is the default), push only what differs, validate the network afterwards, and roll back if needed.",
+      how: "Templates and a hierarchical config parser build the diff and the minimal command set. Drivers talk to FRR (vtysh) or to IOS-style devices (Netmiko). History and snapshots live in SQLite. The FastAPI service exposes drift, compliance, push, validate and rollback.",
+      status: "Working prototype. Tested on emulated FRR routers and, read-only, on a public Cisco IOS XE router. Not tested: pushing configuration to a real Cisco device, more than 3 routers, other vendors. Grafana and docker-compose were not run. The demo video is a labeled replay of captured output."
+    },
+  },
+  {
     id: 18,
     title: "Restaurant n8n AI Agent",
     featured: true,
@@ -2552,7 +2573,7 @@ export default function Portfolio() {
               viewport={{ once: true, margin: "-50px" }}
               className="grid md:grid-cols-2 gap-6"
             >
-              {[19, 1, 18, 2, 3].map((id) => projects.find(p => p.id === id)!).map((project) => (
+              {[19, 21, 1, 18, 2, 3].map((id) => projects.find(p => p.id === id)!).map((project) => (
                 <ProjectCard key={project.id} project={project} isFeatured />
               ))}
             </motion.div>

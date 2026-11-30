@@ -268,7 +268,7 @@ const projects = [
     title: "MedAgent — Bilingual Clinical Triage Assistant",
     featured: true,
     isNew: true,
-    description: "DEPI team project I contributed to: a bilingual (Arabic/English) clinical triage assistant. A ReAct agent with 14 clinical tools grounds its answers in a curated knowledge base (RAG), runs red-flag and hallucination safety checks, and can hand a structured summary to a doctor. Stack: FastAPI, Next.js, PostgreSQL with pgvector, Docker, Prometheus and OpenTelemetry. Status per the repo: MVP ready.",
+    description: "DEPI team project I contributed to: a bilingual (Arabic/English) clinical triage assistant. A ReAct agent with 14 clinical tools grounds its answers in a curated knowledge base (RAG), runs red-flag and hallucination safety checks, and can hand a structured summary to a doctor. Stack: FastAPI, Next.js, PostgreSQL with pgvector, Docker, Prometheus and OpenTelemetry. Status per the repo: MVP ready. Clinical reviewer sign-off and a real-clinic pilot are listed as next steps and are not done.",
     tech: ["ReAct Agent", "RAG", "pgvector", "FastAPI", "Next.js", "PostgreSQL", "Docker", "Prometheus", "OpenTelemetry"],
     category: "Agentic AI",
     icon: Bot,
@@ -280,7 +280,7 @@ const projects = [
       solution: "Bilingual (Arabic and English) assistant that gives a severity level (Emergency, Urgent or Routine), the most likely possibilities in hedged language, what to do now and when to escalate, and can hand a structured clinical summary to a doctor.",
       how: "A ReAct agent with 14 clinical tools works in three phases (provisional differential, safety intake, grounded plan). Answers are grounded in a curated knowledge base with RAG, with red-flag and hallucination safety checks.",
       role: "Team lead on this DEPI team project. Built the first demo and explained the project and the experiment to the team, then everyone worked together on the same work.",
-      status: "Status per the repo: MVP ready."
+      status: "MVP (status per the repo). Clinical reviewer sign-off and a real-clinic pilot are not done yet."
     },
   },
   {
@@ -288,7 +288,7 @@ const projects = [
     title: "AI Personal Assistant — Multi-Agent System",
     featured: true,
     isNew: true,
-    description: "Multi-agent AI system built in n8n with central Orchestrator routing tasks across 9 specialized sub-agents (Calendar, Email, Search, Weather, Notes, Reminders, Social Media, Data Analysis, Web Automation). Supports voice (Groq Whisper) and image (Gemini) input through WhatsApp and Telegram. Per his CV, it integrates Google Calendar, Gmail and Sheets via OAuth2, and cost went from about $120 a month to $0 by moving to free-tier APIs.",
+    description: "Multi-agent AI system built in n8n with central Orchestrator routing tasks across 9 specialized sub-agents (Calendar, Email, Search, Weather, Notes, Reminders, Social Media, Data Analysis, Web Automation). Supports voice (Groq Whisper) and image (Gemini) input through WhatsApp and Telegram. Integrates Google Calendar, Gmail and Sheets via OAuth2 and runs on free-tier APIs. Status: working prototype built as a personal project; the repo contains the n8n workflow exports and no usage figures. The monthly saving is an estimate: his CV says about $120 a month and the repo README says about $75 a month, against $0 now.",
     tech: ["n8n", "OpenRouter", "Groq", "Gemini", "Multi-Agent", "OAuth2"],
     category: "Agentic AI",
     icon: Bot,
@@ -305,7 +305,7 @@ const projects = [
     id: 3,
     title: "AI-Based Face Recognition Attendance System",
     featured: true,
-    description: "Graduation project: a real-time face recognition attendance system with a liveness (anti-spoofing) check based on the open-source Silent-Face-Anti-Spoofing models. Flask web dashboard where admins register employees and view date-wise attendance logs, and employees are marked by webcam scan. CNN-based face recognition with 95% accuracy and sub-second inference latency. Per his CV, liveness detection and anti-spoofing blocked 98% of replay attacks and the automated attendance workflow cut manual administrative effort by 80%.",
+    description: "Graduation project: a real-time face recognition attendance system with a liveness (anti-spoofing) check based on the open-source Silent-Face-Anti-Spoofing models. Flask web dashboard where admins register employees and view date-wise attendance logs, and employees are marked by webcam scan. Status: graduation prototype (local Flask app, pickle-file demo database). The figures on his CV (95% recognition accuracy, 98% of replay attacks blocked, 80% less manual effort) are his own reported numbers; the repo does not include an evaluation that reproduces them.",
     tech: ["Python", "OpenCV", "Flask", "CNN", "Liveness Detection"],
     category: "Computer Vision",
     icon: Eye,
@@ -316,14 +316,14 @@ const projects = [
       problem: "Attendance tracking needs to be automatic and hard to fake with a photo or a video.",
       solution: "Employees are marked present by a webcam scan. Admins register employees and view date-wise attendance logs on a web dashboard.",
       how: "Real-time face recognition in Python and OpenCV, with a liveness (anti-spoofing) check based on the open-source Silent-Face-Anti-Spoofing models. Flask serves the dashboard.",
-      status: "Graduation project."
+      status: "Graduation project, working prototype with a pickle-file demo database."
     },
   },
   {
     id: 4,
     title: "Heart Disease Risk Prediction System",
     featured: false,
-    description: "Machine learning web app that estimates coronary artery disease risk from 7 clinical parameters and gives risk scores with recommendations, for healthcare professionals. Personal Streamlit demo using logistic regression and random forest. A related LightGBM/XGBoost heart-disease model was built in the DEPI graduation team project. His CV also lists a LightGBM/XGBoost ensemble with 92% recall and a 0.90 F1-score, with SHAP explainability.",
+    description: "Machine learning web app that estimates coronary artery disease risk from 7 clinical parameters and gives risk scores with recommendations, for healthcare professionals. Personal Streamlit demo using logistic regression and random forest. A related LightGBM/XGBoost heart-disease model was built in the DEPI graduation team project. Status: student prototype, not a clinical tool. The repo's notebooks report about 63% accuracy on a small 43-row test set. The LightGBM/XGBoost ensemble, SHAP, 92% recall and 0.90 F1 on his CV are not in this repo.",
     tech: ["Python", "Machine Learning", "Streamlit", "Scikit-learn"],
     category: "Healthcare AI",
     icon: Heart,
@@ -337,7 +337,7 @@ const projects = [
     id: 5,
     title: "Multilabel Comment Toxicity Detection",
     featured: false,
-    description: "Multi-label text classifier that flags six types of toxicity (toxic, severe toxic, obscene, threat, insult, identity hate) using a Bidirectional LSTM trained on the Jigsaw Toxic Comment dataset. Ships with a trained Keras model and a Gradio demo for scoring comments. His CV also lists a TF-IDF and scikit-learn version that cut false positives by 18% through threshold optimization.",
+    description: "Multi-label text classifier that flags six types of toxicity (toxic, severe toxic, obscene, threat, insult, identity hate) using a Bidirectional LSTM trained on the Jigsaw Toxic Comment dataset. Ships with a trained Keras model and a Gradio demo for scoring comments. Status: prototype (notebook plus Gradio demo). His CV also lists a TF-IDF and scikit-learn version with 18% fewer false positives from threshold tuning; that version is not in this repo.",
     tech: ["Python", "TensorFlow", "Bidirectional LSTM", "NLP", "Gradio"],
     category: "NLP",
     icon: MessageSquare,
@@ -487,7 +487,7 @@ const projects = [
     caption: "Real output from a DEPI course lab notebook (CNN digit classifier).",
   },
   {
-    id: 17,
+    id: 20,
     title: "Arabic OCR with Fine-tuned Vision-Language Models",
     featured: false,
     description: "Learning project from a course: working through the open-source fine-tuning of a vision-language model for Arabic document OCR (checkpoints, scripts and evaluation notebooks). Based on the public arabic-legal-documents-ocr model; the model is not my own and no results are claimed.",
@@ -952,8 +952,8 @@ const aiResponses: Record<string, string> = {
   "experience": "Mohamed interned at Cellula Technologies (Feb-Mar 2025) as a Machine Learning Intern, where he deployed 3 ML models as REST APIs using Flask and Docker, and developed predictive maintenance systems.",
   "contact": "You can reach Mohamed at:\n📧 mohamedmostafametawea@gmail.com\n📱 +20 105 548 5561\n🔗 LinkedIn: mohamed-mostafa-metawea\n💻 GitHub: MOHAMEDMETAWEA",
   "education": "Mohamed holds a B.Sc. in Communication & Electronics Engineering from October 6 University (2020-2025) with a GPA of 3.44/4.0, specializing in AI & ML.",
-  "medagent": "MedAgent is a bilingual (Arabic/English) clinical triage assistant built in the DEPI program as a team project. It uses a ReAct agent with 14 clinical tools, RAG over a curated knowledge base, safety checks, and Prometheus/OpenTelemetry observability.",
-  "assistant": "The AI Personal Assistant is a multi-agent system with a central Orchestrator routing tasks across 9 sub-agents: Calendar, Email, Search, Weather, Notes, Reminders, Social Media, Data Analysis, and Web Automation. It supports WhatsApp & Telegram with voice/image processing!",
+  "medagent": "MedAgent is a bilingual (Arabic/English) clinical triage assistant built in the DEPI program as a team project. It uses a ReAct agent with 14 clinical tools, RAG over a curated knowledge base, safety checks, and Prometheus/OpenTelemetry observability. Status: MVP; real-clinic pilot not done yet.",
+  "assistant": "The AI Personal Assistant is a multi-agent system with a central Orchestrator routing tasks across 9 sub-agents: Calendar, Email, Search, Weather, Notes, Reminders, Social Media, Data Analysis, and Web Automation. It supports WhatsApp & Telegram with voice/image processing! Status: working prototype.",
   "certifications": "Mohamed's certifications include:\n🎓 IBM AI Engineering Professional Certificate\n🎓 Deep Learning Specialization (DeepLearning.AI)\n🎓 AI Engineering Specialization (Scrimba/Coursera)\n🎓 ML Specialization (Stanford/DeepLearning.AI)\n🎓 AWS AI Practitioner\n🎓 Generative AI Professional (DEPI)\n🎓 Machine Learning for Data Analysis (DEPI, 97%)\n🎓 AI & Machine Learning Bootcamp (Sprints × Microsoft)\n🎓 12 IBM Generative AI & Deep Learning courses\nAnd many more!",
 }
 

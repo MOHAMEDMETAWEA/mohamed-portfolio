@@ -2243,7 +2243,7 @@ export default function Portfolio() {
                     className="resume-btn border-emerald-200 text-emerald-700 hover:bg-emerald-50 bg-white/50 backdrop-blur-sm"
                     asChild
                   >
-                    <a href="/Mohamed_Mostafa_Metawea_Resume.pdf" download>
+                    <a href="#" onClick={(e) => { e.preventDefault(); import("@/lib/cvData").then((m) => { const a = document.createElement("a"); a.href = m.CV; a.download = "Mohamed_Mostafa_Metawea_CV.pdf"; document.body.appendChild(a); a.click(); a.remove(); }); }}>
                       <Download className="mr-2 h-5 w-5" />
                       Download Resume
                     </a>

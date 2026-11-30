@@ -1737,7 +1737,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                 </a>
               </Button>
               {(project as any).extraLink && (
-                <Button asChild variant="outline" className="flex-1">
+                <Button asChild variant="outline" className="flex-1 border-emerald-600 text-emerald-700 hover:bg-emerald-50 bg-white">
                   <a href={(project as any).extraLink.url} target="_blank" rel="noopener noreferrer">
                     {(project as any).extraLink.label}
                     <ExternalLink className="h-3 w-3 ml-2" />

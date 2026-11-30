@@ -29,8 +29,8 @@ const MEDIA: Record<string, string> = {}
 let mediaLoad: Promise<void> | null = null
 function loadMedia(): Promise<void> {
   if (!mediaLoad) {
-    mediaLoad = Promise.all([import("@/lib/mediaA"), import("@/lib/mediaB"), import("@/lib/mediaC"), import("@/lib/mediaD")])
-      .then(([a, b, c, d]) => { Object.assign(MEDIA, a.MEDIAA, b.MEDIAB, c.MEDIAC, d.MEDIAD) })
+    mediaLoad = Promise.all([import("@/lib/mediaA"), import("@/lib/mediaB"), import("@/lib/mediaC"), import("@/lib/mediaD"), import("@/lib/mediaE")])
+      .then(([a, b, c, d, e]) => { Object.assign(MEDIA, a.MEDIAA, b.MEDIAB, c.MEDIAC, d.MEDIAD, e.MEDIAE) })
       .catch(() => { mediaLoad = null })
   }
   return mediaLoad
@@ -212,6 +212,48 @@ const skills = {
 
 const projects = [
   {
+    id: 19,
+    title: "AI Office — Team of AI Employees with a Live Virtual Office",
+    featured: true,
+    isNew: true,
+    description: "A multi-agent system where you are the CEO and give a goal to an AI General Manager. He plans the tasks, AI employees (researcher, copywriter, reviewer and others) work in parallel with their own job descriptions, skills and tool allow-lists, and he reviews the results and reports back. Everything is shown live in an isometric virtual office with a task board, chat with each employee, multi-agent meetings, an approvals inbox and usage stats. Pure Python standard library on the backend, with a single-page web UI. Version 1.5 has 28 bundled skills, task revision and retry, search and .zip export. Some of its skill playbooks are listed for sale on Agensi (4 live on the creator page, more submitted and pending review).",
+    tech: ["Python", "Multi-Agent", "LLM Agents", "OpenRouter", "Anthropic API", "SSE", "SQLite", "Tool Use"],
+    category: "Agentic AI",
+    icon: Bot,
+    github: "https://github.com/MOHAMEDMETAWEA/ai-office",
+    extraLink: { label: "AI Office skills on Agensi", url: "https://agensi.io/creators/mohamed-mostafa-metawea" },
+    image: null,
+    get video() { return MEDIA["ai-office-demo.mp4"] },
+    get gallery() { return [MEDIA["ai-office-1.jpg"], MEDIA["ai-office-2.jpg"], MEDIA["ai-office-3.jpg"]] },
+    caption: "Screenshots from the demo recording: a finished goal with the GM's report, chatting with an employee, and a meeting.",
+    caseStudy: {
+      problem: "One AI chat does not behave like a team. It is hard to give work to several specialists, see who is doing what, and keep a human in control of risky actions.",
+      solution: "The CEO gives a goal. The General Manager splits it into tasks, employees work in waves (research, then making, then review), and each deliverable opens as a formatted document with its quality checks and token use. Hiring, sending email and calendar changes are only requested by agents and happen only when the CEO clicks Approve.",
+      how: "A bounded tool-use loop per run with step and token budgets, an audit log and per-role tool allow-lists. Skills load on demand from SKILL.md files, and untrusted content (emails, web text) is wrapped as data. Live events stream to the UI over SSE. The backend has no third-party runtime dependencies and is covered by automated backend, API and headless-browser UI tests.",
+      status: "Working prototype. The demo video was recorded on real free models through OpenRouter's free tier, which is limited to about 50 requests a day (roughly 3 goals a day), so output quality is that of free models. The project also has an offline mock mode, used only for testing the UI and clearly labelled as scripted output. No live web search in the free-model mode. Version 1.5 adds 28 bundled skills, task revision and retry, search and .zip export. Some of its skill playbooks are listed for sale on Agensi (4 live on the creator page, more submitted and pending review)."
+    },
+  },
+  {
+    id: 21,
+    title: "netauto-lab: Network Automation Platform on Real FRR Routers",
+    featured: true,
+    isNew: true,
+    description: "A network automation platform in Python, tested against 3 real FRRouting (FRR 10.4.5) routers running OSPF and iBGP, not mocks. It renders configs from Jinja2 templates, pushes only the difference, detects drift, audits compliance, keeps change history with rollback, and validates OSPF and BGP after each change. Includes a REST API and dashboard (FastAPI), Prometheus metrics and a CI workflow. Automated tests include integration tests against the live routers.",
+    tech: ["Python", "FastAPI", "FRRouting", "OSPF", "BGP", "Jinja2", "SQLite", "Prometheus", "Netmiko", "GitHub Actions"],
+    category: "Network Automation",
+    icon: Server,
+    github: "https://github.com/MOHAMEDMETAWEA/netauto-lab",
+    image: null,
+    get video() { return MEDIA["netauto-demo.mp4"] },
+    caption: "Topology of the lab (3 FRR routers, OSPF area 0, iBGP AS 65000). The video is a labeled replay of captured output from a real run.",
+    caseStudy: {
+      problem: "Changing router configs by hand causes drift and mistakes, and it is hard to know whether a change broke the network.",
+      solution: "Describe the desired state in templates, see the diff first (dry run is the default), push only what differs, validate the network afterwards, and roll back if needed.",
+      how: "Templates and a hierarchical config parser build the diff and the minimal command set. Drivers talk to FRR (vtysh) or to IOS-style devices (Netmiko). History and snapshots live in SQLite. The FastAPI service exposes drift, compliance, push, validate and rollback.",
+      status: "Working prototype. Tested on emulated FRR routers and, read-only, on a public Cisco IOS XE router. Not tested: pushing configuration to a real Cisco device, more than 3 routers, other vendors. Grafana and docker-compose were not run. The demo video is a labeled replay of captured output."
+    },
+  },
+  {
     id: 18,
     title: "Restaurant n8n AI Agent",
     featured: true,
@@ -247,7 +289,7 @@ const projects = [
     title: "MedAgent — Bilingual Clinical Triage Assistant",
     featured: true,
     isNew: true,
-    description: "DEPI team project I contributed to: a bilingual (Arabic/English) clinical triage assistant. A ReAct agent with 14 clinical tools grounds its answers in a curated knowledge base (RAG), runs red-flag and hallucination safety checks, and can hand a structured summary to a doctor. Stack: FastAPI, Next.js, PostgreSQL with pgvector, Docker, Prometheus and OpenTelemetry. Status per the repo: MVP ready.",
+    description: "DEPI team project I contributed to: a bilingual (Arabic/English) clinical triage assistant. A ReAct agent with 14 clinical tools grounds its answers in a curated knowledge base (RAG), runs red-flag and hallucination safety checks, and can hand a structured summary to a doctor. Stack: FastAPI, Next.js, PostgreSQL with pgvector, Docker, Prometheus and OpenTelemetry. Status per the repo: MVP ready. Clinical reviewer sign-off and a real-clinic pilot are listed as next steps and are not done.",
     tech: ["ReAct Agent", "RAG", "pgvector", "FastAPI", "Next.js", "PostgreSQL", "Docker", "Prometheus", "OpenTelemetry"],
     category: "Agentic AI",
     icon: Bot,
@@ -259,7 +301,7 @@ const projects = [
       solution: "Bilingual (Arabic and English) assistant that gives a severity level (Emergency, Urgent or Routine), the most likely possibilities in hedged language, what to do now and when to escalate, and can hand a structured clinical summary to a doctor.",
       how: "A ReAct agent with 14 clinical tools works in three phases (provisional differential, safety intake, grounded plan). Answers are grounded in a curated knowledge base with RAG, with red-flag and hallucination safety checks.",
       role: "Team lead on this DEPI team project. Built the first demo and explained the project and the experiment to the team, then everyone worked together on the same work.",
-      status: "Status per the repo: MVP ready."
+      status: "MVP (status per the repo). Clinical reviewer sign-off and a real-clinic pilot are not done yet."
     },
   },
   {
@@ -267,7 +309,7 @@ const projects = [
     title: "AI Personal Assistant — Multi-Agent System",
     featured: true,
     isNew: true,
-    description: "Multi-agent AI system built in n8n with central Orchestrator routing tasks across 9 specialized sub-agents (Calendar, Email, Search, Weather, Notes, Reminders, Social Media, Data Analysis, Web Automation). Supports voice (Groq Whisper) and image (Gemini) input through WhatsApp and Telegram. Per his CV, it integrates Google Calendar, Gmail and Sheets via OAuth2, and cost went from about $120 a month to $0 by moving to free-tier APIs.",
+    description: "Multi-agent AI system built in n8n with central Orchestrator routing tasks across 9 specialized sub-agents (Calendar, Email, Search, Weather, Notes, Reminders, Social Media, Data Analysis, Web Automation). Supports voice (Groq Whisper) and image (Gemini) input through WhatsApp and Telegram. Integrates Google Calendar, Gmail and Sheets via OAuth2 and runs on free-tier APIs. Status: working prototype built as a personal project; the repo contains the n8n workflow exports and no usage figures. The monthly saving is an estimate: his CV says about $120 a month and the repo README says about $75 a month, against $0 now.",
     tech: ["n8n", "OpenRouter", "Groq", "Gemini", "Multi-Agent", "OAuth2"],
     category: "Agentic AI",
     icon: Bot,
@@ -284,7 +326,7 @@ const projects = [
     id: 3,
     title: "AI-Based Face Recognition Attendance System",
     featured: true,
-    description: "Graduation project: a real-time face recognition attendance system with a liveness (anti-spoofing) check based on the open-source Silent-Face-Anti-Spoofing models. Flask web dashboard where admins register employees and view date-wise attendance logs, and employees are marked by webcam scan. CNN-based face recognition with 95% accuracy and sub-second inference latency. Per his CV, liveness detection and anti-spoofing blocked 98% of replay attacks and the automated attendance workflow cut manual administrative effort by 80%.",
+    description: "Graduation project: a real-time face recognition attendance system with a liveness (anti-spoofing) check based on the open-source Silent-Face-Anti-Spoofing models. Flask web dashboard where admins register employees and view date-wise attendance logs, and employees are marked by webcam scan. Status: graduation prototype (local Flask app, pickle-file demo database). The figures on his CV (95% recognition accuracy, 98% of replay attacks blocked, 80% less manual effort) are his own reported numbers; the repo does not include an evaluation that reproduces them.",
     tech: ["Python", "OpenCV", "Flask", "CNN", "Liveness Detection"],
     category: "Computer Vision",
     icon: Eye,
@@ -295,14 +337,14 @@ const projects = [
       problem: "Attendance tracking needs to be automatic and hard to fake with a photo or a video.",
       solution: "Employees are marked present by a webcam scan. Admins register employees and view date-wise attendance logs on a web dashboard.",
       how: "Real-time face recognition in Python and OpenCV, with a liveness (anti-spoofing) check based on the open-source Silent-Face-Anti-Spoofing models. Flask serves the dashboard.",
-      status: "Graduation project."
+      status: "Graduation project, working prototype with a pickle-file demo database."
     },
   },
   {
     id: 4,
     title: "Heart Disease Risk Prediction System",
     featured: false,
-    description: "Machine learning web app that estimates coronary artery disease risk from 7 clinical parameters and gives risk scores with recommendations, for healthcare professionals. Personal Streamlit demo using logistic regression and random forest. A related LightGBM/XGBoost heart-disease model was built in the DEPI graduation team project. His CV also lists a LightGBM/XGBoost ensemble with 92% recall and a 0.90 F1-score, with SHAP explainability.",
+    description: "Machine learning web app that estimates coronary artery disease risk from 7 clinical parameters and gives risk scores with recommendations, for healthcare professionals. Personal Streamlit demo using logistic regression and random forest. A related LightGBM/XGBoost heart-disease model was built in the DEPI graduation team project. Status: student prototype, not a clinical tool. The repo's notebooks report about 63% accuracy on a small 43-row test set. The LightGBM/XGBoost ensemble, SHAP, 92% recall and 0.90 F1 on his CV are not in this repo.",
     tech: ["Python", "Machine Learning", "Streamlit", "Scikit-learn"],
     category: "Healthcare AI",
     icon: Heart,
@@ -316,7 +358,7 @@ const projects = [
     id: 5,
     title: "Multilabel Comment Toxicity Detection",
     featured: false,
-    description: "Multi-label text classifier that flags six types of toxicity (toxic, severe toxic, obscene, threat, insult, identity hate) using a Bidirectional LSTM trained on the Jigsaw Toxic Comment dataset. Ships with a trained Keras model and a Gradio demo for scoring comments. His CV also lists a TF-IDF and scikit-learn version that cut false positives by 18% through threshold optimization.",
+    description: "Multi-label text classifier that flags six types of toxicity (toxic, severe toxic, obscene, threat, insult, identity hate) using a Bidirectional LSTM trained on the Jigsaw Toxic Comment dataset. Ships with a trained Keras model and a Gradio demo for scoring comments. Status: prototype (notebook plus Gradio demo). His CV also lists a TF-IDF and scikit-learn version with 18% fewer false positives from threshold tuning; that version is not in this repo.",
     tech: ["Python", "TensorFlow", "Bidirectional LSTM", "NLP", "Gradio"],
     category: "NLP",
     icon: MessageSquare,
@@ -466,7 +508,7 @@ const projects = [
     caption: "Real output from a DEPI course lab notebook (CNN digit classifier).",
   },
   {
-    id: 17,
+    id: 20,
     title: "Arabic OCR with Fine-tuned Vision-Language Models",
     featured: false,
     description: "Learning project from a course: working through the open-source fine-tuning of a vision-language model for Arabic document OCR (checkpoints, scripts and evaluation notebooks). Based on the public arabic-legal-documents-ocr model; the model is not my own and no results are claimed.",
@@ -931,8 +973,8 @@ const aiResponses: Record<string, string> = {
   "experience": "Mohamed interned at Cellula Technologies (Feb-Mar 2025) as a Machine Learning Intern, where he deployed 3 ML models as REST APIs using Flask and Docker, and developed predictive maintenance systems.",
   "contact": "You can reach Mohamed at:\n📧 mohamedmostafametawea@gmail.com\n📱 +20 105 548 5561\n🔗 LinkedIn: mohamed-mostafa-metawea\n💻 GitHub: MOHAMEDMETAWEA",
   "education": "Mohamed holds a B.Sc. in Communication & Electronics Engineering from October 6 University (2020-2025) with a GPA of 3.44/4.0, specializing in AI & ML.",
-  "medagent": "MedAgent is a bilingual (Arabic/English) clinical triage assistant built in the DEPI program as a team project. It uses a ReAct agent with 14 clinical tools, RAG over a curated knowledge base, safety checks, and Prometheus/OpenTelemetry observability.",
-  "assistant": "The AI Personal Assistant is a multi-agent system with a central Orchestrator routing tasks across 9 sub-agents: Calendar, Email, Search, Weather, Notes, Reminders, Social Media, Data Analysis, and Web Automation. It supports WhatsApp & Telegram with voice/image processing!",
+  "medagent": "MedAgent is a bilingual (Arabic/English) clinical triage assistant built in the DEPI program as a team project. It uses a ReAct agent with 14 clinical tools, RAG over a curated knowledge base, safety checks, and Prometheus/OpenTelemetry observability. Status: MVP; real-clinic pilot not done yet.",
+  "assistant": "The AI Personal Assistant is a multi-agent system with a central Orchestrator routing tasks across 9 sub-agents: Calendar, Email, Search, Weather, Notes, Reminders, Social Media, Data Analysis, and Web Automation. It supports WhatsApp & Telegram with voice/image processing! Status: working prototype.",
   "certifications": "Mohamed's certifications include:\n🎓 IBM AI Engineering Professional Certificate\n🎓 Deep Learning Specialization (DeepLearning.AI)\n🎓 AI Engineering Specialization (Scrimba/Coursera)\n🎓 ML Specialization (Stanford/DeepLearning.AI)\n🎓 AWS AI Practitioner\n🎓 Generative AI Professional (DEPI)\n🎓 Machine Learning for Data Analysis (DEPI, 97%)\n🎓 AI & Machine Learning Bootcamp (Sprints × Microsoft)\n🎓 12 IBM Generative AI & Deep Learning courses\nAnd many more!",
 }
 
@@ -1694,6 +1736,14 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                   <ExternalLink className="h-3 w-3 ml-2" />
                 </a>
               </Button>
+              {(project as any).extraLink && (
+                <Button asChild variant="outline" className="flex-1 border-emerald-600 text-emerald-700 hover:bg-emerald-50 bg-white">
+                  <a href={(project as any).extraLink.url} target="_blank" rel="noopener noreferrer">
+                    {(project as any).extraLink.label}
+                    <ExternalLink className="h-3 w-3 ml-2" />
+                  </a>
+                </Button>
+              )}
             </div>
           </div>
         </DialogContent>
@@ -2202,7 +2252,7 @@ export default function Portfolio() {
                     className="resume-btn border-emerald-200 text-emerald-700 hover:bg-emerald-50 bg-white/50 backdrop-blur-sm"
                     asChild
                   >
-                    <a href="/Mohamed_Mostafa_Metawea_Resume.pdf" download>
+                    <a href="#" onClick={(e) => { e.preventDefault(); import("@/lib/cvData").then((m) => { const a = document.createElement("a"); a.href = m.CV; a.download = "Mohamed_Mostafa_Metawea_CV.pdf"; document.body.appendChild(a); a.click(); a.remove(); }); }}>
                       <Download className="mr-2 h-5 w-5" />
                       Download Resume
                     </a>
@@ -2531,7 +2581,7 @@ export default function Portfolio() {
               viewport={{ once: true, margin: "-50px" }}
               className="grid md:grid-cols-2 gap-6"
             >
-              {[1, 18, 2, 3].map((id) => projects.find(p => p.id === id)!).map((project) => (
+              {[19, 21, 1, 18, 2, 3].map((id) => projects.find(p => p.id === id)!).map((project) => (
                 <ProjectCard key={project.id} project={project} isFeatured />
               ))}
             </motion.div>

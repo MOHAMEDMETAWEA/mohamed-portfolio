@@ -29,8 +29,8 @@ const MEDIA: Record<string, string> = {}
 let mediaLoad: Promise<void> | null = null
 function loadMedia(): Promise<void> {
   if (!mediaLoad) {
-    mediaLoad = Promise.all([import("@/lib/mediaA"), import("@/lib/mediaB"), import("@/lib/mediaC"), import("@/lib/mediaD"), import("@/lib/mediaE")])
-      .then(([a, b, c, d, e]) => { Object.assign(MEDIA, a.MEDIAA, b.MEDIAB, c.MEDIAC, d.MEDIAD, e.MEDIAE) })
+    mediaLoad = Promise.all([import("@/lib/mediaA"), import("@/lib/mediaB"), import("@/lib/mediaC"), import("@/lib/mediaD"), import("@/lib/mediaE"), import("@/lib/mediaF")])
+      .then(([a, b, c, d, e, f]) => { Object.assign(MEDIA, a.MEDIAA, b.MEDIAB, c.MEDIAC, d.MEDIAD, e.MEDIAE, f.MEDIAF) })
       .catch(() => { mediaLoad = null })
   }
   return mediaLoad
@@ -224,6 +224,8 @@ const projects = [
     extraLink: { label: "AI Office skills on Agensi", url: "https://agensi.io/creators/mohamed-mostafa-metawea" },
     image: null,
     get video() { return MEDIA["ai-office-demo.mp4"] },
+    get video2() { return MEDIA["ai-office-real-v16.mp4"] },
+    video2Caption: "Second video (v1.6): a real OpenRouter free-model session on local demo data. It is edited, captioned, silent and played at 2x (about 3m47s). It is a demonstration, not proof of reliable behaviour: the meeting created 2 follow-up tasks although told not to, one participant reply was cut off, and a revision was not shorter. Quality % comes from structure checks, $0 is an assumed free-model cost, and the mailbox and calendar are local demo data. The public Render demo is still a scripted mock.",
     get gallery() { return [MEDIA["ai-office-1.jpg"], MEDIA["ai-office-2.jpg"], MEDIA["ai-office-3.jpg"]] },
     caption: "Screenshots from the demo recording: a finished goal with the GM's report, chatting with an employee, and a meeting.",
     caseStudy: {
@@ -1687,6 +1689,15 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
               </div>
             )}
             
+            {(project as any).video2 && (
+              <div>
+                <p className="text-sm font-medium text-slate-700 mb-2">Real-model session (v1.6)</p>
+                <div className="rounded-xl overflow-hidden bg-black flex justify-center items-center border border-slate-800">
+                  <video src={(project as any).video2} controls playsInline preload="metadata" title={`${project.title} real-model session`} className="w-full max-h-80 object-contain" />
+                </div>
+                <p className="text-xs text-slate-500 mt-1">{(project as any).video2Caption}</p>
+              </div>
+            )}
             {(project as any).caption && (
               <p className="text-xs text-slate-500 -mt-2">{(project as any).caption}</p>
             )}

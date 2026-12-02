@@ -231,7 +231,8 @@ const projects = [
     get video() { return MEDIA["ai-office-demo.mp4"] },
     get video2() { return MEDIA["ai-office-real-v16.mp4"] },
     get video3() { return "/ai-office-v17-16x9.mp4" },
-    video3Label: "Real-model session (v1.7)",
+    video3Label: "Newest session (v1.7)",
+    video3Poster: "/media/ai-office-v17-16x9-poster.jpg",
     video3Caption: "Newest session (v1.7, 3m19s): a real OpenRouter free-model call inside the app. The model loads the llm-cost-optimizer skill, runs its bundled cost_model.py through the app's script runner, and reports the numbers the script returned ($1,920/month baseline, $288 saved by trimming input 40%). The office now has 39 skills, 158 automated tests, and trigger testing of the 8 new skill descriptions (80/80 should-load prompts, 0/80 wrong loads, 35/40 vague). The scripts were tested on small fixtures; the public Render demo runs in scripted mock mode.",
     video2Caption: "Second video (v1.6): a real OpenRouter free-model session on local demo data. It is edited, captioned, silent and played at 2x (about 3m47s). Free-tier models vary from run to run: in this take the meeting created 2 follow-up tasks although told not to, one participant reply was cut off, and a revision was not shorter. Quality % comes from structure checks, the model cost is assumed $0, and the mailbox and calendar are local demo data. The public Render demo runs in scripted mock mode.",
     get gallery() { return [MEDIA["ai-office-1.jpg"], MEDIA["ai-office-2.jpg"], MEDIA["ai-office-3.jpg"]] },
@@ -1675,49 +1676,63 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
           </DialogHeader>
           
           <div className="space-y-4 mt-4">
-            {/* Media in modal */}
+            {/* Media in modal: one video per project, newest session first */}
             {(project.image || hasVideo) && (
-              <div className="rounded-xl overflow-hidden bg-black flex justify-center items-center relative border border-slate-800">
-                {hasVideo ? (
-                  <video 
-                    src={(project as any).video} 
-                    controls
-                    autoPlay
-                    loop
-                    playsInline
-                    title={`${project.title} Full Demo Video`}
-                    className="w-full max-h-80 object-contain"
-                  />
-                ) : (
-                  <img 
-                    src={project.image || ''} 
-                    alt={project.title}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full max-h-80 object-cover"
-                  />
+              <div>
+                {(project as any).video3Label && (
+                  <p className="text-sm font-medium text-slate-700 mb-2">{(project as any).video3Label}</p>
+                )}
+                <div className="rounded-xl overflow-hidden bg-black flex justify-center items-center relative border border-slate-800">
+                  {hasVideo ? (
+                    <video
+                      src={(project as any).video3 || (project as any).video}
+                      poster={(project as any).video3Poster}
+                      controls
+                      autoPlay={!(project as any).video3}
+                      loop={!(project as any).video3}
+                      playsInline
+                      preload={(project as any).video3 ? "none" : "metadata"}
+                      title={`${project.title} Full Demo Video`}
+                      className="w-full max-h-80 object-contain"
+                    />
+                  ) : (
+                    <img
+                      src={project.image || ''}
+                      alt={project.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full max-h-80 object-cover"
+                    />
+                  )}
+                </div>
+                {(project as any).video3Caption && (
+                  <p className="text-xs text-slate-500 mt-1">{(project as any).video3Caption}</p>
+                )}
+                {(project as any).video3 && (
+                  <p className="text-xs text-slate-500 mt-1">Same session in other cuts: <a className="underline" href="/ai-office-v17-1x1.mp4">square</a> · <a className="underline" href="/ai-office-v17-9x16.mp4">vertical</a></p>
                 )}
               </div>
             )}
-            
-            {(project as any).video3 && (
-              <div>
-                <p className="text-sm font-medium text-slate-700 mb-2">{(project as any).video3Label}</p>
-                <div className="rounded-xl overflow-hidden bg-black flex justify-center items-center border border-slate-800">
-                  <video src={(project as any).video3} controls playsInline preload="metadata" title={`${project.title} v1.7 real-model session`} className="w-full max-h-80 object-contain" />
-                </div>
-                <p className="text-xs text-slate-500 mt-1">{(project as any).video3Caption}</p>
-                <p className="text-xs text-slate-500 mt-1">Same session in other cuts: <a className="underline" href="/ai-office-v17-1x1.mp4">square</a> · <a className="underline" href="/ai-office-v17-9x16.mp4">vertical</a></p>
-              </div>
-            )}
-            {(project as any).video2 && (
-              <div>
-                <p className="text-sm font-medium text-slate-700 mb-2">Real-model session (v1.6)</p>
-                <div className="rounded-xl overflow-hidden bg-black flex justify-center items-center border border-slate-800">
-                  <video src={(project as any).video2} controls playsInline preload="metadata" title={`${project.title} real-model session`} className="w-full max-h-80 object-contain" />
-                </div>
-                <p className="text-xs text-slate-500 mt-1">{(project as any).video2Caption}</p>
-              </div>
+
+            {((project as any).video2 || ((project as any).video3 && (project as any).video)) && (
+              <details className="rounded-lg border border-slate-200 p-3">
+                <summary className="text-sm font-medium text-slate-700 cursor-pointer">
+                  Earlier recordings ({(project as any).video2 && (project as any).video3 ? "v1.6 and the first demo" : "the first demo"})
+                </summary>
+                <ul className="mt-2 space-y-2 text-xs text-slate-600">
+                  {(project as any).video2 && (
+                    <li>
+                      <a className="underline" href={(project as any).video2} target="_blank" rel="noreferrer">Real-model session (v1.6)</a>
+                      <p className="text-slate-500 mt-1">{(project as any).video2Caption}</p>
+                    </li>
+                  )}
+                  {(project as any).video3 && (project as any).video && (
+                    <li>
+                      <a className="underline" href={(project as any).video} target="_blank" rel="noreferrer">First demo recording</a>
+                    </li>
+                  )}
+                </ul>
+              </details>
             )}
             {(project as any).caption && (
               <p className="text-xs text-slate-500 -mt-2">{(project as any).caption}</p>

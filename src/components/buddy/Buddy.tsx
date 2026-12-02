@@ -147,10 +147,21 @@ export function Buddy({ answer }: Props) {
   const [introPlaying, setIntroPlaying] = useState(false);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
-    try { if (!localStorage.getItem("hamo-intro-seen")) timer = setTimeout(() => setWelcome(true), 7000); } catch { /* ignore */ }
+    try {
+      if (!localStorage.getItem("hamo-intro-seen")) {
+        timer = setTimeout(() => { if (window.scrollY < 240) setWelcome(true); }, 7000);
+      }
+    } catch { /* ignore */ }
     return () => { if (timer) clearTimeout(timer); };
   }, []);
   useEffect(() => { if (welcome) idle(() => { void loadClip("intro"); }); }, [welcome]);
+  // Keep the intro card off the project grid: close it the moment the visitor scrolls away from the hero.
+  useEffect(() => {
+    if (!welcome) return;
+    const onScroll = () => { if (window.scrollY > 240) setWelcome(false); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [welcome]);
   // Auto-dismiss the welcome card so it stops covering page content.
   useEffect(() => {
     if (!welcome) return;

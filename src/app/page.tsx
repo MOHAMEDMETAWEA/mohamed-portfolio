@@ -1456,6 +1456,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
   const Icon = project.icon
   const [isOpen, setIsOpen] = useState(false)
   const [playing, setPlaying] = useState(false)
+  const videoRef = useRef<HTMLVideoElement>(null)
   const hasVideo = Boolean((project as any).video)
   const hasDedicatedRepo = project.github !== personalInfo.github
   const cs = (project as any).caseStudy as Record<string, string> | undefined
@@ -1684,36 +1685,46 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                   <p className="text-sm font-medium text-slate-700 mb-2">{(project as any).video3Label}</p>
                 )}
                 <div className="rounded-xl overflow-hidden bg-black flex justify-center items-center relative border border-slate-800">
-                  {(project as any).video3 && !playing ? (
-                    <button
-                      type="button"
-                      onClick={() => setPlaying(true)}
-                      className="relative block w-full cursor-pointer group"
-                      aria-label={`Play the newest ${project.title} session`}
-                    >
-                      <img
-                        src={(project as any).video3Poster}
-                        alt={`${project.title} newest session preview`}
-                        loading="lazy"
-                        decoding="async"
+                  {hasVideo && (project as any).video3 ? (
+                    <>
+                      <video
+                        ref={videoRef}
+                        src={(project as any).video3}
+                        poster={(project as any).video3Poster}
+                        controls
+                        playsInline
+                        preload="none"
+                        title={`${project.title} Full Demo Video`}
                         className="w-full max-h-80 aspect-video object-contain"
                       />
-                      <span className="absolute inset-0 flex items-center justify-center">
-                        <span className="rounded-full bg-emerald-600/95 text-white px-4 py-2 text-sm font-medium shadow-lg group-hover:bg-emerald-500">
-                          ▶ Play newest session
-                        </span>
-                      </span>
-                    </button>
+                      {!playing && (
+                        <button
+                          type="button"
+                          onClick={() => { setPlaying(true); videoRef.current?.play().catch(() => {}) }}
+                          className="absolute inset-0 flex items-center justify-center group cursor-pointer"
+                          aria-label={`Play the newest ${project.title} session`}
+                        >
+                          <img
+                            src={(project as any).video3Poster}
+                            alt=""
+                            className="absolute inset-0 w-full h-full object-contain"
+                          />
+                          <span className="relative rounded-full bg-emerald-600/95 text-white px-4 py-2 text-sm font-medium shadow-lg group-hover:bg-emerald-500">
+                            ▶ Play newest session
+                          </span>
+                        </button>
+                      )}
+                    </>
                   ) : hasVideo ? (
                     <video
-                      src={(project as any).video3 || (project as any).video}
+                      src={(project as any).video}
                       controls
-                      autoPlay={!(project as any).video3}
-                      loop={!(project as any).video3}
+                      autoPlay
+                      loop
                       playsInline
-                      preload={(project as any).video3 ? "auto" : "metadata"}
+                      preload="metadata"
                       title={`${project.title} Full Demo Video`}
-                      className={(project as any).video3 ? "w-full max-h-80 aspect-video object-contain" : "w-full max-h-80 object-contain"}
+                      className="w-full max-h-80 object-contain"
                     />
                   ) : (
                     <img

@@ -1,0 +1,581 @@
+// Project data for the portfolio. Single source of truth for the home page cards,
+// the per-project pages at /projects/<slug>, and the share images.
+//
+// Media values that start with "MEDIA:" are keys into the lazily loaded media map in
+// src/app/page.tsx (lib/mediaA..F). Anything else is a plain /public path or URL.
+
+export type CaseStudy = {
+  problem?: string
+  solution?: string
+  how?: string
+  status?: string
+  role?: string
+}
+
+export type ProjectData = {
+  id: number
+  title: string
+  shortTitle: string
+  slug: string
+  featured?: boolean
+  isNew?: boolean
+  description: string
+  result: string
+  tech: string[]
+  category: string
+  icon: string
+  github?: string
+  extraLink?: { label: string; url: string }
+  image?: string | null
+  video?: string
+  video2?: string
+  video3?: string
+  video3Label?: string
+  video3Poster?: string
+  video3Caption?: string
+  video2Caption?: string
+  gallery?: string[]
+  caption?: string
+  schematic?: { src: string; caption?: string }
+  caseStudy?: CaseStudy
+}
+
+export const PROJECTS: ProjectData[] = [
+  {
+    "id": 19,
+    "title": "AI Office — Team of AI Employees with a Live Virtual Office",
+    "featured": true,
+    "isNew": true,
+    "description": "A multi-agent system where you are the CEO and give a goal to an AI General Manager. He plans the tasks, AI employees (researcher, copywriter, reviewer and others) work in parallel with their own job descriptions, skills and tool allow-lists, and he reviews the results and reports back. Everything is shown live in an isometric virtual office with a task board, chat with each employee, multi-agent meetings, an approvals inbox and usage stats. Pure Python standard library on the backend, with a single-page web UI. Version 1.7 has 39 bundled skills, 8 of them AI-engineer playbooks that ship with runnable scripts (retrieval metrics, paired prompt comparison, CSV profiling, log triage, cost modelling, skill linting), plus task revision and retry, search and .zip export, and 158 automated tests. Some of its skill playbooks are listed for sale on Agensi (4 live on the creator page, more submitted and pending review).",
+    "tech": [
+      "Python",
+      "Multi-Agent",
+      "LLM Agents",
+      "OpenRouter",
+      "Anthropic API",
+      "SSE",
+      "SQLite",
+      "Tool Use"
+    ],
+    "category": "Agentic AI",
+    "icon": "Bot",
+    "github": "https://github.com/MOHAMEDMETAWEA/ai-office",
+    "extraLink": {
+      "label": "AI Office skills on Agensi",
+      "url": "https://agensi.io/creators/mohamed-mostafa-metawea"
+    },
+    "image": null,
+    "video": "MEDIA:ai-office-demo.mp4",
+    "video2": "MEDIA:ai-office-real-v16.mp4",
+    "video3": "/ai-office-v17-16x9.mp4",
+    "video3Label": "Newest session (v1.7)",
+    "video3Poster": "/media/ai-office-v17-16x9-poster.jpg",
+    "video3Caption": "Newest session (v1.7, 3m19s): a real OpenRouter free-model call inside the app. The model loads the llm-cost-optimizer skill, runs its bundled cost_model.py through the app's script runner, and reports the numbers the script returned ($1,920/month baseline, $288 saved by trimming input 40%). The office now has 39 skills, 158 automated tests, and trigger testing of the 8 new skill descriptions (80/80 should-load prompts, 0/80 wrong loads, 35/40 vague). The scripts were tested on small fixtures; the public Render demo runs in scripted mock mode.",
+    "video2Caption": "Second video (v1.6): a real OpenRouter free-model session on local demo data. It is edited, captioned, silent and played at 2x (about 3m47s). Free-tier models vary from run to run: in this take the meeting created 2 follow-up tasks although told not to, one participant reply was cut off, and a revision was not shorter. Quality % comes from structure checks, the model cost is assumed $0, and the mailbox and calendar are local demo data. The public Render demo runs in scripted mock mode.",
+    "gallery": [
+      "MEDIA:ai-office-1.jpg",
+      "MEDIA:ai-office-2.jpg",
+      "MEDIA:ai-office-3.jpg"
+    ],
+    "caption": "Screenshots from the demo recording: a finished goal with the GM's report, chatting with an employee, and a meeting.",
+    "caseStudy": {
+      "problem": "One AI chat does not behave like a team. It is hard to give work to several specialists, see who is doing what, and keep a human in control of risky actions.",
+      "solution": "The CEO gives a goal. The General Manager splits it into tasks, employees work in waves (research, then making, then review), and each deliverable opens as a formatted document with its quality checks and token use. Hiring, sending email and calendar changes are only requested by agents and happen only when the CEO clicks Approve.",
+      "how": "A bounded tool-use loop per run with step and token budgets, an audit log and per-role tool allow-lists. Skills load on demand from SKILL.md files, and untrusted content (emails, web text) is wrapped as data. Live events stream to the UI over SSE. The backend has no third-party runtime dependencies and is covered by automated backend, API and headless-browser UI tests.",
+      "status": "Working prototype. The demo video was recorded on real free models through OpenRouter's free tier, which is limited to about 50 requests a day (roughly 3 goals a day), so output quality is that of free models. The project also has an offline mock mode, used only for testing the UI and clearly labelled as scripted output. No live web search in the free-model mode. Version 1.5 added task revision and retry, search and .zip export. Version 1.6 (skills update) has 31 bundled skills, 8 of them rewritten with deeper checklists and output formats, versioned skill upgrades, and 124 automated tests that use scripted mock model calls. The public demo runs in scripted mock mode only. Version 1.7 adds 8 AI-engineer skills with 6 callable scripts, a script runner with per-script flag validation, and trigger testing of the 8 new descriptions against 200 prompts (80/80 should-load, 0/80 wrongly loaded). Some skill playbooks are listed for sale on Agensi (25 on the creator page as of Dec 1)."
+    },
+    "slug": "ai-office",
+    "shortTitle": "AI Office",
+    "result": "158 automated tests and 39 skills inside one office; 25 skill playbooks listed for sale on Agensi."
+  },
+  {
+    "id": 21,
+    "title": "netauto-lab: Network Automation Platform on Real FRR Routers",
+    "featured": true,
+    "isNew": true,
+    "description": "A network automation platform in Python, tested against 3 real FRRouting (FRR 10.4.5) routers running OSPF and iBGP, not mocks. It renders configs from Jinja2 templates, pushes only the difference, detects drift, audits compliance, keeps change history with rollback, and validates OSPF and BGP after each change. Includes a REST API and dashboard (FastAPI), Prometheus metrics and a CI workflow. Automated tests include integration tests against the live routers.",
+    "tech": [
+      "Python",
+      "FastAPI",
+      "FRRouting",
+      "OSPF",
+      "BGP",
+      "Jinja2",
+      "SQLite",
+      "Prometheus",
+      "Netmiko",
+      "GitHub Actions"
+    ],
+    "category": "Network Automation",
+    "icon": "Server",
+    "github": "https://github.com/MOHAMEDMETAWEA/netauto-lab",
+    "image": null,
+    "video": "MEDIA:netauto-demo.mp4",
+    "caption": "Topology of the lab (3 FRR routers, OSPF area 0, iBGP AS 65000). The video is a labeled replay of captured output from a real run.",
+    "caseStudy": {
+      "problem": "Changing router configs by hand causes drift and mistakes, and it is hard to know whether a change broke the network.",
+      "solution": "Describe the desired state in templates, see the diff first (dry run is the default), push only what differs, validate the network afterwards, and roll back if needed.",
+      "how": "Templates and a hierarchical config parser build the diff and the minimal command set. Drivers talk to FRR (vtysh) or to IOS-style devices (Netmiko). History and snapshots live in SQLite. The FastAPI service exposes drift, compliance, push, validate and rollback.",
+      "status": "Working prototype. Tested on emulated FRR routers and, read-only, on a public Cisco IOS XE router. Not tested: pushing configuration to a real Cisco device, more than 3 routers, other vendors. Grafana and docker-compose were not run. The demo video is a labeled replay of captured output."
+    },
+    "slug": "netauto-lab",
+    "shortTitle": "netauto-lab",
+    "result": "3 real FRR routers under OSPF and iBGP; every change diffed, validated and rollback-ready before it touches the network."
+  },
+  {
+    "id": 18,
+    "title": "Restaurant n8n AI Agent",
+    "featured": true,
+    "isNew": true,
+    "description": "Restaurant management assistant built with n8n, Supabase and LangChain. Customers and admins use it through a Telegram bot: menu questions answered with RAG over the menu PDFs, ordering with order-status tracking, loyalty points and promo codes, and an admin panel with daily sales reports.",
+    "tech": [
+      "n8n",
+      "LangChain",
+      "Supabase",
+      "PostgreSQL",
+      "OpenRouter",
+      "Telegram Bot"
+    ],
+    "category": "Agentic AI",
+    "icon": "Utensils",
+    "github": "https://github.com/MOHAMEDMETAWEA/Restaurant_n8n_AI_Agent",
+    "image": "https://raw.githubusercontent.com/MOHAMEDMETAWEA/Restaurant_n8n_AI_Agent/main/assets/Screenshot%202026-04-24%20065955.png",
+    "video": "/restaurant_management_system.mp4",
+    "caseStudy": {
+      "problem": "A restaurant needs one place where customers can ask about the menu and order, and admins can manage orders and see sales.",
+      "solution": "A Telegram bot for both sides. Customers browse the menu, order and track order status, with loyalty points and promo codes. Admins get a control panel and daily sales reports.",
+      "how": "An n8n workflow routes each message to an AI agent (OpenRouter LLM with memory and tools). Menu and restaurant questions are answered with RAG over the menu PDFs stored in a Supabase vector store; orders and stats live in Supabase PostgreSQL."
+    },
+    "slug": "restaurant-n8n-agent",
+    "shortTitle": "Restaurant n8n Agent",
+    "result": "Menu questions answered from the restaurant's own PDFs, and every order tracked from Telegram to the daily sales report."
+  },
+  {
+    "id": 17,
+    "title": "Dream AI Analyses Project",
+    "featured": false,
+    "isNew": true,
+    "description": "Comprehensive AI analyses project exploring data-driven insights through generative AI applications.",
+    "tech": [
+      "Python",
+      "Generative AI",
+      "Data Analysis",
+      "NLP",
+      "Machine Learning"
+    ],
+    "category": "Agentic AI",
+    "icon": "Brain",
+    "github": "https://github.com/MOHAMEDMETAWEA/dream-ai-project",
+    "image": null,
+    "video": "/Dreams_Analyses.mp4",
+    "slug": "dream-ai-analyses",
+    "shortTitle": "Dream AI Analyses",
+    "result": "Free-text dream reports turned into structured analysis output, with no manual write-up."
+  },
+  {
+    "id": 1,
+    "title": "MedAgent — Bilingual Clinical Triage Assistant",
+    "featured": true,
+    "isNew": true,
+    "description": "DEPI team project I contributed to: a bilingual (Arabic/English) clinical triage assistant. A ReAct agent with 14 clinical tools grounds its answers in a curated knowledge base (RAG), runs red-flag and hallucination safety checks, and can hand a structured summary to a doctor. Stack: FastAPI, Next.js, PostgreSQL with pgvector, Docker, Prometheus and OpenTelemetry. Status per the repo: MVP ready. Clinical reviewer sign-off and a real-clinic pilot are listed as next steps and are not done.",
+    "tech": [
+      "ReAct Agent",
+      "RAG",
+      "pgvector",
+      "FastAPI",
+      "Next.js",
+      "PostgreSQL",
+      "Docker",
+      "Prometheus",
+      "OpenTelemetry"
+    ],
+    "category": "Agentic AI",
+    "icon": "Bot",
+    "github": "https://github.com/MOHAMEDMETAWEA/MedAgent",
+    "image": null,
+    "video": "/Med-Agent-Test.mp4",
+    "caseStudy": {
+      "problem": "Arabic-speaking patients need to triage symptoms in plain language and know how serious it is, instead of getting a generic 'see a doctor' answer.",
+      "solution": "Bilingual (Arabic and English) assistant that gives a severity level (Emergency, Urgent or Routine), the most likely possibilities in hedged language, what to do now and when to escalate, and can hand a structured clinical summary to a doctor.",
+      "how": "A ReAct agent with 14 clinical tools works in three phases (provisional differential, safety intake, grounded plan). Answers are grounded in a curated knowledge base with RAG, with red-flag and hallucination safety checks.",
+      "role": "Team lead on this DEPI team project. Built the first demo and explained the project and the experiment to the team, then everyone worked together on the same work.",
+      "status": "Early-stage MVP: clinical reviewer sign-off and a real-clinic pilot are not done yet."
+    },
+    "slug": "medagent",
+    "shortTitle": "MedAgent",
+    "result": "14 clinical tools behind one bilingual agent, with red-flag and hallucination checks before any answer reaches a patient."
+  },
+  {
+    "id": 2,
+    "title": "AI Personal Assistant — Multi-Agent System",
+    "featured": true,
+    "isNew": true,
+    "description": "Multi-agent AI system built in n8n with central Orchestrator routing tasks across 9 specialized sub-agents (Calendar, Email, Search, Weather, Notes, Reminders, Social Media, Data Analysis, Web Automation). Supports voice (Groq Whisper) and image (Gemini) input through WhatsApp and Telegram. Integrates Google Calendar, Gmail and Sheets via OAuth2 and runs on free-tier APIs. A personal project built as a working prototype; the n8n workflow exports are in the repo and no usage figures are claimed. The monthly saving is an estimate of about $75 a month, against $0 now.",
+    "tech": [
+      "n8n",
+      "OpenRouter",
+      "Groq",
+      "Gemini",
+      "Multi-Agent",
+      "OAuth2"
+    ],
+    "category": "Agentic AI",
+    "icon": "Bot",
+    "github": "https://github.com/MOHAMEDMETAWEA/My-n8n-Assistant",
+    "image": "/project-ai-assistant.png",
+    "caseStudy": {
+      "problem": "Everyday tasks (calendar, email, search, notes) are spread across many apps and need one command center in the messaging apps people already use.",
+      "solution": "A personal assistant on WhatsApp and Telegram that handles calendar, email, search, weather, notes, reminders, social posting, data work and web requests, with voice and image input.",
+      "how": "A central orchestrator with a Think Tool breaks each request into steps and routes it to one of 9 specialized sub-agents. Voice is transcribed with Groq Whisper and images are analyzed with Gemini."
+    },
+    "schematic": {
+      "src": "https://raw.githubusercontent.com/MOHAMEDMETAWEA/My-n8n-Assistant/main/assets/n8n_workflow.png",
+      "caption": "n8n workflow snapshot from the project repo"
+    },
+    "slug": "ai-personal-assistant",
+    "shortTitle": "AI Personal Assistant",
+    "result": "9 specialist agents behind one chat command; an estimated $75 a month of separate tooling replaced."
+  },
+  {
+    "id": 3,
+    "title": "AI-Based Face Recognition Attendance System",
+    "featured": true,
+    "description": "Graduation project: a real-time face recognition attendance system with a liveness (anti-spoofing) check based on the open-source Silent-Face-Anti-Spoofing models. Flask web dashboard where admins register employees and view date-wise attendance logs, and employees are marked by webcam scan. Graduation prototype: a local Flask app with a pickle-file demo database. The project does not ship an evaluation script, so no accuracy figures are claimed here.",
+    "tech": [
+      "Python",
+      "OpenCV",
+      "Flask",
+      "CNN",
+      "Liveness Detection"
+    ],
+    "category": "Computer Vision",
+    "icon": "Eye",
+    "github": "https://github.com/MOHAMEDMETAWEA/Graduation-project-Face-attendance-system-face-recognition-based-on-AI-",
+    "image": "MEDIA:face.jpg",
+    "caption": "The project's real Flask app running locally: home, login and register pages (no camera in this capture).",
+    "caseStudy": {
+      "problem": "Attendance tracking needs to be automatic and hard to fake with a photo or a video.",
+      "solution": "Employees are marked present by a webcam scan. Admins register employees and view date-wise attendance logs on a web dashboard.",
+      "how": "Real-time face recognition in Python and OpenCV, with a liveness (anti-spoofing) check based on the open-source Silent-Face-Anti-Spoofing models. Flask serves the dashboard.",
+      "status": "Graduation project, working prototype with a pickle-file demo database."
+    },
+    "slug": "face-recognition-attendance",
+    "shortTitle": "Face Recognition Attendance",
+    "result": "Webcam attendance with a liveness check, so a photo cannot mark someone present, and date-wise logs in an admin dashboard."
+  },
+  {
+    "id": 4,
+    "title": "Heart Disease Risk Prediction System",
+    "featured": false,
+    "description": "Machine learning web app that estimates coronary artery disease risk from 7 clinical parameters and gives risk scores with recommendations, for healthcare professionals. Personal Streamlit demo using logistic regression and random forest. A related LightGBM/XGBoost model with SHAP was built in the DEPI graduation team project. Student prototype, not a clinical tool: the notebooks report about 63% accuracy on a small 43-row test set.",
+    "tech": [
+      "Python",
+      "Machine Learning",
+      "Streamlit",
+      "Scikit-learn"
+    ],
+    "category": "Healthcare AI",
+    "icon": "Heart",
+    "github": "https://github.com/MOHAMEDMETAWEA/HeartDisease-Predictor",
+    "image": "MEDIA:heart_result.jpg",
+    "video": "MEDIA:heart.mp4",
+    "gallery": [
+      "MEDIA:heart_form.jpg"
+    ],
+    "caption": "The project's real Streamlit app running locally with its trained model (Low Risk result shown).",
+    "slug": "heart-disease-risk",
+    "shortTitle": "Heart Disease Risk",
+    "result": "7 clinical inputs to a risk score and next steps in one screen; student prototype at about 63% on a 43-row test set."
+  },
+  {
+    "id": 5,
+    "title": "Multilabel Comment Toxicity Detection",
+    "featured": false,
+    "description": "Multi-label text classifier that flags six types of toxicity (toxic, severe toxic, obscene, threat, insult, identity hate) using a Bidirectional LSTM trained on the Jigsaw Toxic Comment dataset. Ships with a trained Keras model and a Gradio demo for scoring comments. Prototype built from a notebook plus the Gradio demo.",
+    "tech": [
+      "Python",
+      "TensorFlow",
+      "Bidirectional LSTM",
+      "NLP",
+      "Gradio"
+    ],
+    "category": "NLP",
+    "icon": "MessageSquare",
+    "github": "https://github.com/MOHAMEDMETAWEA/CommentToxicity_project",
+    "image": "MEDIA:tox_result1.jpg",
+    "video": "MEDIA:tox.mp4",
+    "gallery": [
+      "MEDIA:tox_form.jpg"
+    ],
+    "caption": "The project's real Gradio app running locally with its trained toxicity.keras model.",
+    "slug": "comment-toxicity",
+    "shortTitle": "Comment Toxicity",
+    "result": "6 toxicity labels scored per comment through a trained BiLSTM and a Gradio demo."
+  },
+  {
+    "id": 6,
+    "title": "Job-Resume Matching System",
+    "featured": false,
+    "description": "Flask web app where recruiters enter a job description, candidates upload resumes, and the system ranks resumes by similarity score using scikit-learn text matching.",
+    "tech": [
+      "Python",
+      "Flask",
+      "Scikit-learn",
+      "NLP",
+      "Bootstrap"
+    ],
+    "category": "NLP",
+    "icon": "FileText",
+    "github": "https://github.com/MOHAMEDMETAWEA/Building-a-Job-Description-and-Resume-Matching-System-With-Python-Using-Machine-Learning",
+    "image": "MEDIA:resume_result.jpg",
+    "video": "MEDIA:resume.mp4",
+    "gallery": [
+      "MEDIA:resume_form.jpg"
+    ],
+    "caption": "The project's real Flask app running locally on its 12 sample resumes.",
+    "slug": "job-resume-matching",
+    "shortTitle": "Job-Resume Matching",
+    "result": "Resumes ranked by similarity to the job description, so a recruiter reads a shortlist instead of a stack."
+  },
+  {
+    "id": 7,
+    "title": "FashionGAN - Generative Fashion",
+    "featured": false,
+    "description": "A Generative Adversarial Network for creating synthetic fashion images. Personal deep learning project.",
+    "tech": [
+      "Python",
+      "TensorFlow",
+      "GANs",
+      "Deep Learning",
+      "Computer Vision"
+    ],
+    "category": "Generative AI",
+    "icon": "Sparkles",
+    "github": "https://github.com/MOHAMEDMETAWEA/FashionGAN-project",
+    "image": "MEDIA:gan.jpg",
+    "caption": "Real output from the project's training notebook: generated 4x4 grid and training loss.",
+    "slug": "fashiongan",
+    "shortTitle": "FashionGAN",
+    "result": "A GAN trained from scratch to generate synthetic fashion images."
+  },
+  {
+    "id": 8,
+    "title": "Deep Audio Classification",
+    "featured": false,
+    "description": "A deep learning system for classifying audio files into different categories. Personal deep learning project.",
+    "tech": [
+      "Python",
+      "TensorFlow",
+      "CNN",
+      "Audio Processing"
+    ],
+    "category": "Deep Learning",
+    "icon": "Music",
+    "github": "https://github.com/MOHAMEDMETAWEA/DeepAudioClassification_Project",
+    "image": "MEDIA:audio.jpg",
+    "caption": "Real project output: the exported results.csv from the forest-recording inference run (100 recordings).",
+    "slug": "deep-audio-classification",
+    "shortTitle": "Deep Audio Classification",
+    "result": "Audio files classified into categories by a CNN trained on spectrograms."
+  },
+  {
+    "id": 9,
+    "title": "Potato Disease Classification",
+    "featured": false,
+    "description": "CNN image classifier for potato plant diseases, trained on the PlantVillage potato images, with a FastAPI model server and web and mobile client apps (React, React Native).",
+    "tech": [
+      "Python",
+      "TensorFlow",
+      "CNN",
+      "FastAPI",
+      "React"
+    ],
+    "category": "Computer Vision",
+    "icon": "Leaf",
+    "github": "https://github.com/MOHAMEDMETAWEA/Potato-Disease-Classification-Using-CNN",
+    "image": "MEDIA:potato_result1.jpg",
+    "video": "MEDIA:potato.mp4",
+    "caption": "The project's real Streamlit app running locally with the trained CNN on a sample leaf image.",
+    "slug": "potato-disease",
+    "shortTitle": "Potato Disease",
+    "result": "A CNN classifier served through FastAPI to web and mobile clients."
+  },
+  {
+    "id": 10,
+    "title": "Iris Detection System",
+    "featured": false,
+    "description": "Eye and iris tracking project: captures and annotates webcam images, augments the data, and trains a ResNet50V2-based CNN to predict iris position, with a real-time webcam demo.",
+    "tech": [
+      "Python",
+      "TensorFlow",
+      "OpenCV",
+      "ResNet50V2",
+      "Data Augmentation"
+    ],
+    "category": "Computer Vision",
+    "icon": "Aperture",
+    "github": "https://github.com/MOHAMEDMETAWEA/IrisDetection-project",
+    "image": "MEDIA:iris.jpg",
+    "video": "MEDIA:iris.mp4",
+    "caption": "Notebook outputs, not a live run: labelled samples, training loss and test predictions (dots mark the points). Model weights are not in the repo.",
+    "slug": "iris-detection",
+    "shortTitle": "Iris Detection",
+    "result": "ResNet50V2 predicting iris position in real time from a webcam."
+  },
+  {
+    "id": 11,
+    "title": "Deep CNN Emotion Recognition",
+    "featured": false,
+    "description": "Facial emotion recognition using a deep convolutional neural network.",
+    "tech": [
+      "Python",
+      "Keras",
+      "CNN",
+      "OpenCV"
+    ],
+    "category": "Computer Vision",
+    "icon": "Activity",
+    "github": "https://github.com/MOHAMEDMETAWEA/Deep-CNN-emotion-recognition",
+    "image": "MEDIA:emo.jpg",
+    "video": "MEDIA:emotion.mp4",
+    "caption": "Real run of the saved model on dataset sample images (happy vs sad only, not a general emotion detector). Notebook test accuracy: 93.3% on 15 images.",
+    "slug": "emotion-recognition",
+    "shortTitle": "Emotion Recognition",
+    "result": "A CNN reading facial emotion from a live webcam feed."
+  },
+  {
+    "id": 12,
+    "title": "Healthcare Predictive Analytics",
+    "featured": false,
+    "description": "DEPI team project: a machine learning system for predicting patient health risks from healthcare data, with exploratory analysis, model development and a Streamlit app.",
+    "tech": [
+      "Python",
+      "Scikit-learn",
+      "Pandas",
+      "Streamlit",
+      "Healthcare Analytics"
+    ],
+    "category": "Healthcare AI",
+    "icon": "Activity",
+    "github": "https://github.com/MOHAMEDMETAWEA/Depi_Graduation_project",
+    "image": "MEDIA:health.jpg",
+    "caption": "Real output from the project's EDA notebook: class and feature distributions.",
+    "slug": "healthcare-predictive-analytics",
+    "shortTitle": "Healthcare Analytics",
+    "result": "Risk models and a Streamlit app built on real healthcare tables, in a DEPI team."
+  },
+  {
+    "id": 13,
+    "title": "FastAPI Projects Collection",
+    "featured": false,
+    "description": "A learning collection of FastAPI projects and experiments: path and query parameters, validation, clean architecture, CQRS, dependency injection, Docker, React/Next.js/Vue integrations and small AI agent demos.",
+    "tech": [
+      "Python",
+      "FastAPI",
+      "Docker",
+      "Supabase",
+      "React"
+    ],
+    "category": "Backend",
+    "icon": "Server",
+    "github": "https://github.com/MOHAMEDMETAWEA/Fast_Api",
+    "image": "MEDIA:fa_exec.jpg",
+    "video": "MEDIA:fa.mp4",
+    "gallery": [
+      "MEDIA:fa_docs.jpg"
+    ],
+    "caption": "The collection's FastAPI books app running locally: Swagger docs and a live request.",
+    "slug": "fastapi-projects",
+    "shortTitle": "FastAPI Projects",
+    "result": "A working reference set of FastAPI patterns, from validation to CQRS and Docker."
+  },
+  {
+    "id": 14,
+    "title": "Deep Learning Book RAG",
+    "featured": false,
+    "description": "RAG question-answering system over the Deep Learning book (Goodfellow, Bengio, Courville): hybrid search (70% vector, 30% keyword), query expansion, reranking, chapter filtering and saved chat history. FastAPI backend, PostgreSQL with pgvector, Streamlit UI.",
+    "tech": [
+      "Python",
+      "FastAPI",
+      "PostgreSQL",
+      "pgvector",
+      "Streamlit",
+      "RAG",
+      "Sentence Transformers"
+    ],
+    "category": "Generative AI",
+    "icon": "BookOpen",
+    "github": "https://github.com/MOHAMEDMETAWEA/Deep-Learning-Book_RAG",
+    "image": null,
+    "video": "/RAG_DeepLearningBook.mp4",
+    "slug": "deep-learning-book-rag",
+    "shortTitle": "Deep Learning Book RAG",
+    "result": "Answers grounded in the book with hybrid search (70% vector, 30% keyword), reranking and chapter filters."
+  },
+  {
+    "id": 15,
+    "title": "Prompt Engineering",
+    "featured": false,
+    "description": "Hands-on notebooks for prompt engineering, LangChain and instruction-tuned LLM workflows, used for learning and prototyping.",
+    "tech": [
+      "Python",
+      "OpenAI API",
+      "LangChain",
+      "Prompt Engineering"
+    ],
+    "category": "Generative AI",
+    "icon": "Lightbulb",
+    "github": "https://github.com/MOHAMEDMETAWEA/Prompt-Engineering",
+    "image": "MEDIA:prompt.jpg",
+    "caption": "Real prompt and model response from the project's notebook.",
+    "slug": "prompt-engineering",
+    "shortTitle": "Prompt Engineering",
+    "result": "Hands-on notebooks for prompt patterns, LangChain chains and instruction-tuned workflows."
+  },
+  {
+    "id": 16,
+    "title": "DEPI Generative & Agentic AI Projects",
+    "featured": false,
+    "description": "Collection of projects completed during the DEPI Generative AI Professional program. Labs and projects on LLMs, RAG and autonomous agents.",
+    "tech": [
+      "Python",
+      "LangChain",
+      "OpenAI",
+      "RAG",
+      "Multi-Agent Systems",
+      "LLMs"
+    ],
+    "category": "Generative AI",
+    "icon": "Rocket",
+    "github": "https://github.com/MOHAMEDMETAWEA/DEPI_GENERATIVE---AGENTIC-AI-Professional_Laps-projects",
+    "image": "MEDIA:depi.jpg",
+    "caption": "Real output from a DEPI course lab notebook (CNN digit classifier).",
+    "slug": "depi-genai-projects",
+    "shortTitle": "DEPI AI Projects",
+    "result": "Course labs on LLMs, RAG and agents, kept as runnable reference projects."
+  },
+  {
+    "id": 20,
+    "title": "Arabic OCR with Fine-tuned Vision-Language Models",
+    "featured": false,
+    "description": "Learning project from a course: working through the open-source fine-tuning of a vision-language model for Arabic document OCR (checkpoints, scripts and evaluation notebooks). Based on the public arabic-legal-documents-ocr model; the model is not my own and no results are claimed.",
+    "tech": [
+      "Python",
+      "Vision-Language Models",
+      "Fine-tuning",
+      "Arabic OCR"
+    ],
+    "category": "Computer Vision",
+    "icon": "Eye",
+    "github": "https://github.com/MOHAMEDMETAWEA/Finetune-VLMs-for-Complex-Arabic-OCR",
+    "image": null,
+    "slug": "arabic-ocr-vlm",
+    "shortTitle": "Arabic OCR (VLM)",
+    "result": "Reproduced the open-source fine-tune for Arabic document OCR, with checkpoints, scripts and evaluation notebooks; no results claimed."
+  }
+]
+
+export const projectBySlug = (slug: string) => PROJECTS.find((p) => p.slug === slug)
+
+// Display order for the per-project index and the "more projects" strips.
+export const projectsByRecency = [...PROJECTS].sort((a, b) => b.id - a.id)

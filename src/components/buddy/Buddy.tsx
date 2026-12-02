@@ -504,26 +504,83 @@ export function Buddy({ answer }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
 
-  // Free drift: a slow path along the margins that skips any spot where a card or control sits.
+  // Free drift: an unhurried, never-repeating wander along the lower margins of the page.
   useEffect(() => {
     if (!ready || pinned || open) return;
     let raf = 0;
-    const t0 = performance.now();
-    const step = (now: number) => {
-      const t = (now - t0) / 1000;
-      const w = window.innerWidth;
+    const D = DROP;
+    const clampX = (x: number) => Math.max(12, Math.min(window.innerWidth - D - 12, x));
+    const clampY = (y: number) => {
       const h = window.innerHeight;
-      const phone = w < 640;
-      const minX = 12;
-      const maxX = Math.max(minX + 1, w - DROP - 12);
-      const x = minX + (maxX - minX) * (0.5 + 0.5 * Math.sin(t / 9));
-      const y = h - DROP - (phone ? 18 : 26) - (phone ? 4 : 10) * Math.sin(t / 4.5);
-      if (dragRef.current) { raf = requestAnimationFrame(step); return; }
-      place(x, y);
-
-      raf = requestAnimationFrame(step);
+      const minY = h * 0.58;
+      const maxY = Math.max(minY + 1, h - D - (window.innerWidth < 640 ? 18 : 26));
+      return Math.max(minY, Math.min(maxY, y));
     };
-    raf = requestAnimationFrame(step);
+    const pick = () => {
+      const w = window.innerWidth;
+      const minX = 12;
+      const maxX = Math.max(minX + 1, w - D - 12);
+      const roll = Math.random();
+      const x = roll < 0.42
+        ? minX + Math.random() * (maxX - minX) * 0.25
+        : roll < 0.84
+          ? maxX - Math.random() * (maxX - minX) * 0.25
+          : minX + Math.random() * (maxX - minX);
+      const minY = window.innerHeight * 0.58;
+      const maxY = Math.max(minY + 1, window.innerHeight - D - (w < 640 ? 18 : 26));
+      const y = minY + Math.random() * (maxY - minY);
+      return { x: clampX(x), y: clampY(y) };
+    };
+
+    let from = { ...posRef.current };
+    let to = pick();
+    let phase: "move" | "pause" = "move";
+    let t0 = performance.now();
+    let dur = 1200 + Math.random() * 1400;
+    let pauseUntil = 0;
+    let bobAmp = 3;
+    let bobPhase = Math.random() * Math.PI * 2;
+    let bobFreq = 0.7 + Math.random() * 0.6;
+
+    const tick = (now: number) => {
+      if (dragRef.current) { raf = requestAnimationFrame(tick); return; }
+      if (phase === "move") {
+        const p = Math.min(1, (now - t0) / dur);
+        const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        place(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
+        if (p >= 1) {
+          phase = "pause";
+          // most rests are short; occasionally he lingers, and sometimes not at all
+          const r = Math.random();
+          pauseUntil = now + (r < 0.25 ? 40 : r < 0.75 ? 400 + Math.random() * 900 : 1200 + Math.random() * 1600);
+          bobAmp = 1.5 + Math.random() * 4;
+          bobPhase = Math.random() * Math.PI * 2;
+          bobFreq = 0.55 + Math.random() * 0.9;
+        }
+      } else {
+        const bob = Math.sin((now / 1000) * bobFreq * Math.PI * 2 + bobPhase) * bobAmp;
+        place(to.x, to.y + bob);
+        if (now >= pauseUntil) {
+          from = { x: to.x, y: to.y };
+          if (Math.random() < 0.3) {
+            // a small hop nearby
+            const a = Math.random() * Math.PI * 2;
+            const d = 40 + Math.random() * 60;
+            to = { x: clampX(from.x + Math.cos(a) * d), y: clampY(from.y + Math.sin(a) * d) };
+            dur = 420 + Math.random() * 380;
+          } else {
+            to = pick();
+            const dist = Math.hypot(to.x - from.x, to.y - from.y);
+            const speed = 70 + Math.random() * 190;
+            dur = Math.max(650, Math.min(3600, (dist / speed) * 1000));
+          }
+          t0 = now;
+          phase = "move";
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [ready, pinned, open]);
 

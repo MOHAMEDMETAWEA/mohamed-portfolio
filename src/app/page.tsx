@@ -1457,6 +1457,8 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
   const [isOpen, setIsOpen] = useState(false)
   const [playing, setPlaying] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const [previewing, setPreviewing] = useState(false)
+  const tapRef = useRef(false)
   const hasVideo = Boolean((project as any).video)
   const hasDedicatedRepo = project.github !== personalInfo.github
   const cs = (project as any).caseStudy as Record<string, string> | undefined
@@ -1504,29 +1506,41 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
 
         {/* Media preview if available */}
         {(project.image || hasVideo) && (
-          <div className="h-48 overflow-hidden relative bg-slate-900 group">
+          <div
+            className="h-48 overflow-hidden relative bg-slate-900 group"
+            onPointerEnter={(e) => { if (e.pointerType === 'mouse') setPreviewing(true) }}
+            onPointerLeave={(e) => { if (e.pointerType === 'mouse') setPreviewing(false) }}
+            onPointerDown={(e) => {
+              if (e.pointerType !== 'mouse' && !previewing) {
+                tapRef.current = true
+                setPreviewing(true)
+              }
+            }}
+            onClickCapture={(e) => {
+              if (tapRef.current) { tapRef.current = false; e.stopPropagation(); e.preventDefault() }
+            }}
+          >
             {hasVideo ? (
               <>
-                <motion.video 
-                  src={(project as any).video} 
-                  poster={project.image || posterFor((project as any).video)}
-                  ref={(el: HTMLVideoElement | null) => {
-                    if (!el || (el as any).__io) return
-                    const io = new IntersectionObserver(([entry]) => {
-                      if (entry.isIntersecting) { el.play().catch(() => {}) } else { el.pause() }
-                    }, { threshold: 0.25 })
-                    io.observe(el)
-                    ;(el as any).__io = io
-                  }}
-                  loop 
-                  muted 
-                  playsInline
-                  preload="none"
-                  aria-label={`${project.title} Video Preview`}
-                  className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"
-                  whileHover={{ scale: 1.05 }}
-                  transition={{ duration: 0.5, ease: "easeOut" }}
+                <img
+                  src={project.image || posterFor((project as any).video)}
+                  alt={`${project.title} preview`}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover opacity-90"
                 />
+                {previewing && (
+                  <video
+                    src={(project as any).video}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="none"
+                    aria-label={`${project.title} video preview`}
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                )}
                 <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors flex items-center justify-center">
                   <div className="bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full text-xs font-semibold text-slate-900 flex items-center gap-1.5 shadow-lg group-hover:scale-105 transition-transform">
                     <Play className="h-3.5 w-3.5 fill-emerald-600 text-emerald-600" />

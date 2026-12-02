@@ -1691,7 +1691,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                       autoPlay={!(project as any).video3}
                       loop={!(project as any).video3}
                       playsInline
-                      preload={(project as any).video3 ? "none" : "metadata"}
+                      preload="metadata"
                       title={`${project.title} Full Demo Video`}
                       className={(project as any).video3 ? "w-full max-h-80 aspect-video object-contain" : "w-full max-h-80 object-contain"}
                     />

@@ -2118,11 +2118,18 @@ export default function Portfolio() {
 
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId)
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
-      setActiveSection(sectionId)
-      setIsMenuOpen(false)
-    }
+    if (!element) return
+    setActiveSection(sectionId)
+    // Close the mobile menu first: it unmounts while an in-flight smooth scroll is
+    // still measuring the document, which cancels the scroll and leaves the page
+    // where it was. Close, let layout settle, then scroll with the fixed header offset.
+    setIsMenuOpen(false)
+    window.setTimeout(() => {
+      const header = document.querySelector('header nav') as HTMLElement | null
+      const headerHeight = header?.getBoundingClientRect().height ?? 64
+      const top = element.getBoundingClientRect().top + window.scrollY - headerHeight - 8
+      window.scrollTo({ top: Math.max(top, 0), behavior: 'smooth' })
+    }, 0)
   }
 
   const navItems = [
@@ -3040,4 +3047,4 @@ export default function Portfolio() {
     </div>
     </MotionConfig>
   )
-            }
+    }

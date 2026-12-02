@@ -1693,7 +1693,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                       playsInline
                       preload={(project as any).video3 ? "none" : "metadata"}
                       title={`${project.title} Full Demo Video`}
-                      className="w-full max-h-80 object-contain"
+                      className={(project as any).video3 ? "w-full max-h-80 aspect-video object-contain" : "w-full max-h-80 object-contain"}
                     />
                   ) : (
                     <img

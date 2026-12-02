@@ -495,24 +495,29 @@ export function Buddy({ answer }: Props) {
 
   const onDragStart = (e: React.PointerEvent) => {
     dragRef.current = { sx: e.clientX, sy: e.clientY, ox: posRef.current.x, oy: posRef.current.y, moved: false };
-    try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* ignore */ }
-  };
-  const onDragMove = (e: React.PointerEvent) => {
-    const d = dragRef.current;
-    if (!d) return;
-    const dx = e.clientX - d.sx;
-    const dy = e.clientY - d.sy;
-    if (!d.moved && Math.hypot(dx, dy) > 6) d.moved = true;
-    if (d.moved) place(d.ox + dx, d.oy + dy);
-  };
-  const onDragEnd = () => {
-    const d = dragRef.current;
-    dragRef.current = null;
-    if (!d || !d.moved) return;
-    justDragged.current = true;
-    window.setTimeout(() => { justDragged.current = false; }, 400);
-    setPinned(true);
-    try { sessionStorage.setItem("hamo-pos", JSON.stringify(posRef.current)); } catch { /* ignore */ }
+    const move = (ev: PointerEvent) => {
+      const d = dragRef.current;
+      if (!d) return;
+      const dx = ev.clientX - d.sx;
+      const dy = ev.clientY - d.sy;
+      if (!d.moved && Math.hypot(dx, dy) > 6) d.moved = true;
+      if (d.moved) place(d.ox + dx, d.oy + dy);
+    };
+    const end = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+      const d = dragRef.current;
+      dragRef.current = null;
+      if (!d || !d.moved) return;
+      justDragged.current = true;
+      window.setTimeout(() => { justDragged.current = false; }, 400);
+      setPinned(true);
+      try { sessionStorage.setItem("hamo-pos", JSON.stringify(posRef.current)); } catch { /* ignore */ }
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
   };
 
   if (!booted) return null;
@@ -599,9 +604,6 @@ export function Buddy({ answer }: Props) {
         className="buddy-shell relative overflow-hidden"
         style={{ pointerEvents: "auto", transformOrigin: "bottom left", touchAction: "pan-y", cursor: "grab" }}
         onPointerDown={onDragStart}
-        onPointerMove={onDragMove}
-        onPointerUp={onDragEnd}
-        onPointerCancel={onDragEnd}
         initial={false}
         animate={{ width: DROP, height: DROP, borderRadius: 999 }}
         transition={{ duration: 0 }}

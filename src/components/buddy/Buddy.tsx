@@ -149,7 +149,7 @@ export function Buddy({ answer }: Props) {
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       if (!localStorage.getItem("hamo-intro-seen")) {
-        timer = setTimeout(() => { if (window.scrollY < 240 && window.innerWidth >= 640) setWelcome(true); }, 7000);
+        timer = setTimeout(() => { if (window.scrollY < 240 && window.innerWidth >= 640 && window.innerHeight >= 820) setWelcome(true); }, 7000);
       }
     } catch { /* ignore */ }
     return () => { if (timer) clearTimeout(timer); };
@@ -162,23 +162,6 @@ export function Buddy({ answer }: Props) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [welcome]);
-  // Never let the welcome card sit on top of his hero content: if it would cover a link or button, skip it.
-  useEffect(() => {
-    if (!welcome) return;
-    const id = requestAnimationFrame(() => {
-      const card = document.querySelector('[aria-label="Meet Hamo"]');
-      if (!card) return;
-      const c = card.getBoundingClientRect();
-      const covered = Array.from(document.querySelectorAll("main a, main button")).some((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.width < 4 || r.height < 4 || r.bottom < 0 || r.top > window.innerHeight) return false;
-        return !(r.right < c.left || r.left > c.right || r.bottom < c.top || r.top > c.bottom);
-      });
-      if (covered) setWelcome(false);
-    });
-    return () => cancelAnimationFrame(id);
-  }, [welcome]);
-
   // Auto-dismiss the welcome card so it stops covering page content.
   useEffect(() => {
     if (!welcome) return;

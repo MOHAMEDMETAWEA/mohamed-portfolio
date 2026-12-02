@@ -620,12 +620,12 @@ const certifications = [
     verifyUrl: null
   },
   {
-    title: "AI Training Program",
+    title: "Machine Learning for Data Analysis",
     issuer: "National Telecommunication Institute (NTI)",
-    period: "Oct 2025 - Jan 2026",
-    description: "Intensive government AI training program covering machine learning, deep learning, and practical AI system implementation for national tech development.",
+    period: "15 Oct 2025 - 27 Dec 2025",
+    description: "Digital Egypt Youth Program course at the National Telecommunication Institute: 90 technical hours and 30 freelancing hours (coaching with gigs), completed with a score of 97%.",
     icon: Cpu,
-    certificateUrl: null,
+    certificateUrl: "/NTI-Machine-Learning-for-Data-Analysis.pdf",
     verifyUrl: null
   },
   {
@@ -1418,7 +1418,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
 
       {/* Project Modal */}
       <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); if (!open) setPlaying(false) }}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-slate-900 text-slate-100 border-slate-800 [&_.text-slate-500]:text-slate-400 [&_.text-slate-700]:text-slate-300 [&_.text-slate-600]:text-slate-300 [&_[data-slot=badge].text-foreground]:text-slate-200 [&_[data-slot=badge].text-foreground]:border-slate-600">
+        <DialogContent className="project-panel max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <div className="flex items-start gap-4">
               <div className="p-3 bg-emerald-100 rounded-xl">

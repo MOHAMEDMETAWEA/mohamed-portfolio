@@ -439,6 +439,10 @@ html:not([data-theme="light"]) [class*="text-slate-400"] {
   color: #94a3b8 !important;
 }
 
+html:not([data-theme="light"]) [class*="text-slate-700"] {
+  color: #cbd5e1 !important;
+}
+
 html:not([data-theme="light"]) [class*="border-slate-"], html:not([data-theme="light"]) [class*="border-white/"] {
   border-color: rgba(148, 163, 184, 0.18) !important;
 }
@@ -540,6 +544,68 @@ html[data-theme="light"] .lt-footer { background: #ffffff !important; box-shadow
 
 html[data-theme="light"] .hero-photo-dark { border-color: #e2e8f0; box-shadow: 0 0 0 4px rgba(16,185,129,.35), 0 24px 50px -12px rgba(15,23,42,.35); }
 .break-email{overflow-wrap:anywhere}
+
+/* Project pages: light mode takes the site's own light surface instead of keeping
+   the dark palette. Dark mode is the base look and is unchanged. */
+html[data-theme="light"] .proj-page { background-color: #f8fafc !important; color: #0f172a !important; }
+html[data-theme="light"] .proj-page [class*="text-slate-100"],
+html[data-theme="light"] .proj-page [class*="text-slate-200"],
+html[data-theme="light"] .proj-page [class*="text-slate-300"] { color: #0f172a !important; }
+html[data-theme="light"] .proj-page [class*="text-slate-400"] { color: #475569 !important; }
+html[data-theme="light"] .proj-page [class*="bg-slate-900"],
+html[data-theme="light"] .proj-page [class*="bg-slate-950"] { background-color: #ffffff !important; }
+html[data-theme="light"] .proj-page [class*="bg-white/5"],
+html[data-theme="light"] .proj-page [class*="bg-white/10"] { background-color: #f1f5f9 !important; }
+html[data-theme="light"] .proj-page [class*="border-white/"] { border-color: #e2e8f0 !important; }
+html[data-theme="light"] .proj-page [class*="text-emerald-100"],
+html[data-theme="light"] .proj-page [class*="text-emerald-300"] { color: #047857 !important; }
+html[data-theme="light"] .proj-page [class*="bg-emerald-500/1"] { background-color: #ecfdf5 !important; }
+html[data-theme="light"] .proj-page [class*="border-emerald-400/"] { border-color: #a7f3d0 !important; }
+html[data-theme="light"] .proj-page [class*="text-slate-950"] { color: #052e16 !important; }
+
+/* The project panel: same surface as the page behind it, in both themes. */
+.project-panel { background-color: #090d14 !important; color: #e7edf5 !important; border-color: rgba(255,255,255,.10) !important; }
+html[data-theme="light"] .project-panel { background-color: #f8fafc !important; color: #0f172a !important; border-color: #e2e8f0 !important; }
+.project-panel [class*="text-slate-900"], .project-panel [class*="text-slate-800"], .project-panel [class*="text-slate-700"] { color: #f1f5f9 !important; }
+.project-panel [class*="text-slate-600"], .project-panel [class*="text-slate-500"] { color: #cbd5e1 !important; }
+.project-panel [class*="text-slate-400"] { color: #94a3b8 !important; }
+.project-panel [class*="border-slate-"] { border-color: rgba(148,163,184,.22) !important; }
+html[data-theme="light"] .project-panel [class*="text-slate-900"], html[data-theme="light"] .project-panel [class*="text-slate-800"] { color: #0f172a !important; }
+html[data-theme="light"] .project-panel [class*="text-slate-700"] { color: #334155 !important; }
+html[data-theme="light"] .project-panel [class*="text-slate-600"], html[data-theme="light"] .project-panel [class*="text-slate-500"] { color: #475569 !important; }
+html[data-theme="light"] .project-panel [class*="text-slate-400"] { color: #64748b !important; }
+html[data-theme="light"] .project-panel [class*="border-slate-"] { border-color: #e2e8f0 !important; }
+.project-panel [data-slot="badge"][class*="text-foreground"] { color: #e2e8f0 !important; border-color: rgba(148,163,184,.45) !important; }
+html[data-theme="light"] .project-panel [data-slot="badge"][class*="text-foreground"] { color: #0f172a !important; border-color: #cbd5e1 !important; }
+.break-email{overflow-wrap:anywhere}
+
+/* Project pages: light mode takes the site's own light surface instead of keeping
+   the dark palette. Dark mode is the base look and is unchanged. */
+html[data-theme="light"] .proj-page { background-color: #f8fafc !important; color: #0f172a !important; }
+html[data-theme="light"] .proj-page [class*="text-slate-100"],
+html[data-theme="light"] .proj-page [class*="text-slate-200"],
+html[data-theme="light"] .proj-page [class*="text-slate-300"] { color: #0f172a !important; }
+html[data-theme="light"] .proj-page [class*="text-slate-400"] { color: #475569 !important; }
+html[data-theme="light"] .proj-page [class*="bg-slate-900"],
+html[data-theme="light"] .proj-page [class*="bg-slate-950"] { background-color: #ffffff !important; }
+html[data-theme="light"] .proj-page [class*="bg-white/5"],
+html[data-theme="light"] .proj-page [class*="bg-white/10"] { background-color: #f1f5f9 !important; }
+html[data-theme="light"] .proj-page [class*="border-white/"] { border-color: #e2e8f0 !important; }
+html[data-theme="light"] .proj-page [class*="text-emerald-100"],
+html[data-theme="light"] .proj-page [class*="text-emerald-300"] { color: #047857 !important; }
+html[data-theme="light"] .proj-page [class*="bg-emerald-500/1"] { background-color: #ecfdf5 !important; }
+html[data-theme="light"] .proj-page [class*="border-emerald-400/"] { border-color: #a7f3d0 !important; }
+html[data-theme="light"] .proj-page [class*="text-slate-950"] { color: #052e16 !important; }
+
+/* The project panel: same rule, in case a surface keeps the dark palette. */
+html[data-theme="light"] [role="dialog"] { background-color: #ffffff !important; color: #0f172a !important; border-color: #e2e8f0 !important; }
+html[data-theme="light"] [role="dialog"] [class*="text-slate-900"],
+html[data-theme="light"] [role="dialog"] [class*="text-slate-800"] { color: #0f172a !important; }
+html[data-theme="light"] [role="dialog"] [class*="text-slate-700"] { color: #334155 !important; }
+html[data-theme="light"] [role="dialog"] [class*="text-slate-600"],
+html[data-theme="light"] [role="dialog"] [class*="text-slate-500"] { color: #475569 !important; }
+html[data-theme="light"] [role="dialog"] [class*="border-slate-"] { border-color: #e2e8f0 !important; }
+
 
 /* Dark mode: card titles must stay readable */
 html:not([data-theme="light"]) [data-slot="card-title"] { color: #f8fafc; }

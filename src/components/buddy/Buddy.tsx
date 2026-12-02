@@ -188,23 +188,7 @@ export function Buddy({ answer }: Props) {
     return () => document.removeEventListener("visibilitychange", h);
   }, []);
 
-  // Hamo steps aside while the project grid is on screen, so the droplet never sits on a card.
-  const [overGrid, setOverGrid] = useState(false);
-  useEffect(() => {
-    const el = document.getElementById("projects");
-    if (!el) return;
-    const check = () => {
-      const r = el.getBoundingClientRect();
-      setOverGrid(r.top < window.innerHeight - 120 && r.bottom > 120);
-    };
-    check();
-    window.addEventListener("scroll", check, { passive: true });
-    window.addEventListener("resize", check);
-    return () => {
-      window.removeEventListener("scroll", check);
-      window.removeEventListener("resize", check);
-    };
-  }, []);
+
 
   const glRef = useRef<HTMLCanvasElement>(null);
   const [gl, setGl] = useState(false);
@@ -436,12 +420,100 @@ export function Buddy({ answer }: Props) {
     if (hideTimer.current) clearTimeout(hideTimer.current);
   }, []);
 
+  // Hamo drifts through the free space of the page and a visitor can grab him and drop him anywhere.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const posRef = useRef({ x: 24, y: 0 });
+  const dragRef = useRef<{ sx: number; sy: number; ox: number; oy: number; moved: boolean } | null>(null);
+  const justDragged = useRef(false);
+  const [ready, setReady] = useState(false);
+  const [pinned, setPinned] = useState(false);
+
+  const clampTo = (x: number, y: number) => ({
+    x: Math.max(8, Math.min(x, window.innerWidth - DROP - 8)),
+    y: Math.max(8, Math.min(y, window.innerHeight - DROP - 8)),
+  });
+  const place = (x: number, y: number) => {
+    const c = clampTo(x, y);
+    posRef.current = c;
+    if (rootRef.current) {
+      rootRef.current.style.left = `${c.x}px`;
+      rootRef.current.style.top = `${c.y}px`;
+    }
+  };
+
+  useEffect(() => {
+    let saved: { x: number; y: number } | null = null;
+    try { saved = JSON.parse(sessionStorage.getItem("hamo-pos") || "null"); } catch { /* ignore */ }
+    if (saved && typeof saved.x === "number" && typeof saved.y === "number") {
+      place(saved.x, saved.y);
+      setPinned(true);
+    } else {
+      const phone = window.innerWidth < 640;
+      place(phone ? window.innerWidth - DROP - 16 : 24, window.innerHeight - DROP - 24);
+    }
+    setReady(true);
+    const onResize = () => place(posRef.current.x, posRef.current.y);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  // Free drift: a slow path along the margins that skips any spot where a card or control sits.
+  useEffect(() => {
+    if (!ready || pinned || open) return;
+    let raf = 0;
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const t = (now - t0) / 1000;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const phone = w < 640;
+      const minX = 12;
+      const maxX = Math.max(minX + 1, w - DROP - 12);
+      const x = minX + (maxX - minX) * (0.5 + 0.5 * Math.sin(t / 9));
+      const y = h - DROP - (phone ? 18 : 26) - (phone ? 4 : 10) * Math.sin(t / 4.5);
+      const box = { l: x, t: y, r: x + DROP, b: y + DROP };
+      const blocked = Array.from(
+        document.querySelectorAll("#projects .grid > *, main article, main section a, main section button"),
+      ).some((el) => {
+        const r = (el as HTMLElement).getBoundingClientRect();
+        if (r.width < 8 || r.height < 8) return false;
+        return !(r.right < box.l || r.left > box.r || r.bottom < box.t || r.top > box.b);
+      });
+      if (!blocked) place(x, y);
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [ready, pinned, open]);
+
+  const onDragStart = (e: React.PointerEvent) => {
+    dragRef.current = { sx: e.clientX, sy: e.clientY, ox: posRef.current.x, oy: posRef.current.y, moved: false };
+    try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* ignore */ }
+  };
+  const onDragMove = (e: React.PointerEvent) => {
+    const d = dragRef.current;
+    if (!d) return;
+    const dx = e.clientX - d.sx;
+    const dy = e.clientY - d.sy;
+    if (!d.moved && Math.hypot(dx, dy) > 6) d.moved = true;
+    if (d.moved) place(d.ox + dx, d.oy + dy);
+  };
+  const onDragEnd = () => {
+    const d = dragRef.current;
+    dragRef.current = null;
+    if (!d || !d.moved) return;
+    justDragged.current = true;
+    window.setTimeout(() => { justDragged.current = false; }, 400);
+    setPinned(true);
+    try { sessionStorage.setItem("hamo-pos", JSON.stringify(posRef.current)); } catch { /* ignore */ }
+  };
+
   if (!booted) return null;
 
   return (
-    <div className={`buddy-root fixed bottom-4 right-4 z-[60] sm:bottom-6 sm:right-auto sm:left-6 transition-all duration-300 ${overGrid ? "opacity-0 invisible -translate-x-6" : "opacity-100"}`} style={{ pointerEvents: "none" }}>
+    <div ref={rootRef} className="buddy-root fixed z-[60] transition-opacity duration-300" style={{ left: 24, top: 0, opacity: ready ? 1 : 0, pointerEvents: "none" }}>
       {welcome && !open && !caption && (
-        <div className="buddy-bubble mb-3 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed" style={{ pointerEvents: "auto" }} role="region" aria-label="Meet Hamo">
+        <div className="buddy-bubble absolute bottom-full left-0 mb-3 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed" style={{ pointerEvents: "auto" }} role="region" aria-label="Meet Hamo">
           <div className="mb-1.5 flex items-start justify-between gap-2">
             <p className="font-semibold text-slate-100">Meet Hamo | حمو</p>
             <button type="button" onClick={closeWelcome} className="rounded px-1.5 text-slate-300 hover:text-white" aria-label="Dismiss">×</button>
@@ -518,7 +590,11 @@ export function Buddy({ answer }: Props) {
       <motion.div
         ref={drop}
         className="buddy-shell relative overflow-hidden"
-        style={{ pointerEvents: "auto", transformOrigin: "bottom left" }}
+        style={{ pointerEvents: "auto", transformOrigin: "bottom left", touchAction: "pan-y", cursor: "grab" }}
+        onPointerDown={onDragStart}
+        onPointerMove={onDragMove}
+        onPointerUp={onDragEnd}
+        onPointerCancel={onDragEnd}
         initial={false}
         animate={{ width: DROP, height: DROP, borderRadius: 999 }}
         transition={{ duration: 0 }}
@@ -526,7 +602,7 @@ export function Buddy({ answer }: Props) {
         {/* chrome droplet layer */}
         <motion.button
           type="button"
-          onClick={() => { setOpen((o) => { const n = !o; if (n) { if (hideTimer.current) clearTimeout(hideTimer.current); setAsked(null); say("Hi! Pick a topic or type a question. I answer from Mohamed's CV, GitHub, LinkedIn and portfolio."); } else { setCaption(null); } return n; }); }}
+          onClick={() => { if (justDragged.current) return; setOpen((o) => { const n = !o; if (n) { if (hideTimer.current) clearTimeout(hideTimer.current); setAsked(null); say("Hi! Pick a topic or type a question. I answer from Mohamed's CV, GitHub, LinkedIn and portfolio."); } else { setCaption(null); } return n; }); }}
           aria-label="Hamo: ask about Mohamed"
           aria-expanded={open}
           className={`buddy-chrome absolute inset-0 ${talking ? "buddy-talk" : ""} ${gl ? "buddy-gl-on" : ""}`}

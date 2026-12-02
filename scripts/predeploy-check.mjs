@@ -98,8 +98,9 @@ if (fs.existsSync(pagePath)) {
 
 // 4. First-load JS budget, measured after `next build` when the output exists.
 const nextDir = path.join(root, ".next");
-if (fs.existsSync(nextDir)) {
-  const chunks = walk(path.join(nextDir, "static", "chunks")).filter((f) => f.endsWith(".js"));
+const chunksDir = path.join(nextDir, "static", "chunks");
+if (fs.existsSync(chunksDir)) {
+  const chunks = walk(chunksDir).filter((f) => f.endsWith(".js"));
   const total = chunks.reduce((sum, f) => sum + fs.statSync(f).size, 0);
   notes.push(`built JS chunks: ${(total / 1024 / 1024).toFixed(2)} MB in ${chunks.length} files`);
   if (total > MAX_FIRST_LOAD_JS * 6) {

@@ -149,7 +149,7 @@ export function Buddy({ answer }: Props) {
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       if (!localStorage.getItem("hamo-intro-seen")) {
-        timer = setTimeout(() => { if (window.scrollY < 240) setWelcome(true); }, 7000);
+        timer = setTimeout(() => { if (window.scrollY < 240 && window.innerWidth >= 640) setWelcome(true); }, 7000);
       }
     } catch { /* ignore */ }
     return () => { if (timer) clearTimeout(timer); };
@@ -193,9 +193,17 @@ export function Buddy({ answer }: Props) {
   useEffect(() => {
     const el = document.getElementById("projects");
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setOverGrid(e.isIntersecting), { threshold: 0.08 });
-    io.observe(el);
-    return () => io.disconnect();
+    const check = () => {
+      const r = el.getBoundingClientRect();
+      setOverGrid(r.top < window.innerHeight - 120 && r.bottom > 120);
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => {
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+    };
   }, []);
 
   const glRef = useRef<HTMLCanvasElement>(null);
@@ -431,7 +439,7 @@ export function Buddy({ answer }: Props) {
   if (!booted) return null;
 
   return (
-    <div className={`buddy-root fixed bottom-4 left-4 z-[60] sm:bottom-6 sm:left-6 transition-all duration-300 ${overGrid ? "opacity-0 invisible -translate-x-6" : "opacity-100"}`} style={{ pointerEvents: "none" }}>
+    <div className={`buddy-root fixed bottom-4 right-4 z-[60] sm:bottom-6 sm:right-auto sm:left-6 transition-all duration-300 ${overGrid ? "opacity-0 invisible -translate-x-6" : "opacity-100"}`} style={{ pointerEvents: "none" }}>
       {welcome && !open && !caption && (
         <div className="buddy-bubble mb-3 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed" style={{ pointerEvents: "auto" }} role="region" aria-label="Meet Hamo">
           <div className="mb-1.5 flex items-start justify-between gap-2">

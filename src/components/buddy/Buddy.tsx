@@ -439,7 +439,20 @@ export function Buddy({ answer }: Props) {
   if (!booted) return null;
 
   return (
-    <div className={`buddy-root fixed bottom-4 right-4 z-[60] sm:bottom-6 sm:right-auto sm:left-6 transition-all duration-300 ${overGrid ? "opacity-0 invisible -translate-x-6" : "opacity-100"}`} style={{ pointerEvents: "none" }}>
+    <div className="buddy-root fixed bottom-4 right-4 z-[60] sm:bottom-6 sm:right-auto sm:left-6" style={{ pointerEvents: "none" }}>
+      {overGrid && !open && (
+        <button
+          type="button"
+          onClick={() => { setOpen(true); setAsked(null); say("Hi! Pick a topic or type a question. I answer from Mohamed's CV, GitHub, LinkedIn and portfolio."); }}
+          aria-label="Chat with Hamo"
+          className="fixed bottom-24 right-0 z-[61] flex h-24 w-7 flex-col items-center justify-center gap-1 rounded-l-xl border border-r-0 border-emerald-400/40 bg-slate-900/95 text-emerald-200 shadow-lg backdrop-blur transition-colors hover:bg-emerald-400/15"
+          style={{ pointerEvents: "auto" }}
+        >
+          <span className="text-[13px] leading-none" aria-hidden="true">💬</span>
+          <span className="text-[10px] leading-none [writing-mode:vertical-rl]">حمو</span>
+        </button>
+      )}
+
       {welcome && !open && !caption && (
         <div className="buddy-bubble mb-3 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed" style={{ pointerEvents: "auto" }} role="region" aria-label="Meet Hamo">
           <div className="mb-1.5 flex items-start justify-between gap-2">
@@ -512,7 +525,7 @@ export function Buddy({ answer }: Props) {
       </AnimatePresence>
 
       {/* Chrome droplet */}
-      <div className={reduce ? "buddy-fall-wrap" : "buddy-fall-wrap buddy-fall"} style={{ position: "relative", width: DROP, height: DROP }}>
+      <div className={`${reduce ? "buddy-fall-wrap" : "buddy-fall-wrap buddy-fall"} transition-all duration-300 ${overGrid && !open ? "invisible opacity-0 translate-x-4" : "opacity-100"}`} style={{ position: "relative", width: DROP, height: DROP }}>
       <span className="buddy-ripple" aria-hidden="true" />
       <span className="buddy-ripple buddy-ripple2" aria-hidden="true" />
       <motion.div

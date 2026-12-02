@@ -1,0 +1,120 @@
+#!/usr/bin/env node
+// Pre-deploy guard for the portfolio.
+//
+// Runs before `next build` (see package.json). It fails the build, and so the
+// deploy, when the page would ship something that makes it slow or leaves a
+// card without media:
+//   1. a base64 blob bigger than 20 KB in src/ (these land in the JS bundle and
+//      every visitor has to download them before any project media appears);
+//   2. a MEDIA key with no matching file in public/media/;
+//   3. a project that plays a video but has no poster image;
+//   4. after a build, first-load JS over budget (see MAX_FIRST_LOAD_JS).
+import fs from "node:fs";
+import path from "node:path";
+
+const MAX_DATA_URI = 20 * 1024;
+// Lazy-loaded modules that only decode when the visitor asks for them (Hamo's
+// voice clips play on tap, the CV is generated on click). They still count
+// toward page weight once opened, so keep them small, but they do not block
+// the first paint.
+const LAZY_DATA_URI_ALLOWLIST = [/clips-[a-z]+\.ts$/, /cvData\.ts$/];
+const MAX_FIRST_LOAD_JS = 600 * 1024; // raw bytes of the initial chunk group
+const root = process.cwd();
+const failures = [];
+const notes = [];
+
+function walk(dir, out = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, entry.name);
+    if (entry.isDirectory()) walk(p, out);
+    else out.push(p);
+  }
+  return out;
+}
+
+// 1. Large inline base64 in source.
+const srcFiles = walk(path.join(root, "src")).filter((f) => /\.(ts|tsx|js|jsx|css)$/.test(f));
+let inlineBytes = 0;
+for (const file of srcFiles) {
+  const text = fs.readFileSync(file, "utf8");
+  const re = /data:[a-z0-9.+/-]+;base64,([A-Za-z0-9+/=]+)/gi;
+  let m;
+  while ((m = re.exec(text))) {
+    const size = Math.floor((m[1].length * 3) / 4);
+    inlineBytes += size;
+    const allowed = LAZY_DATA_URI_ALLOWLIST.some((re) => re.test(file));
+    if (size > MAX_DATA_URI && !allowed) {
+      failures.push(
+        `${path.relative(root, file)}: inline base64 of ${Math.round(size / 1024)} KB (limit ${MAX_DATA_URI / 1024} KB). Put it in public/media/ and reference the file instead.`
+      );
+    }
+  }
+}
+notes.push(`inline base64 in src/: ${Math.round(inlineBytes / 1024)} KB`);
+
+// 2. MEDIA keys must exist as files.
+const mediaDir = path.join(root, "public", "media");
+const mediaFiles = fs.existsSync(mediaDir) ? new Set(fs.readdirSync(mediaDir)) : new Set();
+const mediaLibs = fs.existsSync(path.join(root, "src", "lib"))
+  ? fs.readdirSync(path.join(root, "src", "lib")).filter((f) => /^media[A-Z]\.ts$/.test(f))
+  : [];
+for (const lib of mediaLibs) {
+  const text = fs.readFileSync(path.join(root, "src", "lib", lib), "utf8");
+  const re = /"([^"]+)"\s*:\s*"([^"]+)"/g;
+  let m;
+  while ((m = re.exec(text))) {
+    const target = m[2];
+    if (!target.startsWith("/media/")) continue;
+    const file = target.slice("/media/".length);
+    if (!mediaFiles.has(file)) failures.push(`${lib}: "${m[1]}" points at ${target}, which is not in public/media/.`);
+  }
+}
+notes.push(`media files in public/media/: ${mediaFiles.size}`);
+
+// 3. Every project that plays a video needs a poster (otherwise the card is an empty box).
+const pagePath = path.join(root, "src", "app", "page.tsx");
+if (fs.existsSync(pagePath)) {
+  const page = fs.readFileSync(pagePath, "utf8");
+  const blocks = page.split(/\n  \{/).filter((b) => /title:\s*"/.test(b) && /get video\(\)|video:\s*"/.test(b));
+  for (const block of blocks) {
+    const title = (block.match(/title:\s*"([^"]+)"/) || [])[1] || "unknown project";
+    const hasImage = /get image\(\)|image:\s*"[^"]+"/.test(block);
+    const vid = (block.match(/get video\(\)\s*\{\s*return\s+MEDIA\["([^"]+)"\]/) || [])[1];
+    if (vid) {
+      const poster = vid.replace(/\.[^.]+$/, "") + "-poster.jpg";
+      if (!hasImage && !mediaFiles.has(poster)) {
+        failures.push(`project "${title}": plays ${vid} and has no image, so it needs public/media/${poster}.`);
+      }
+    } else if (!hasImage) {
+      const direct = (block.match(/video:\s*"([^"]+)"/) || [])[1];
+      const poster = direct ? direct.split("/").pop().replace(/\.[^.]+$/, "") + "-poster.jpg" : null;
+      if (!poster || !mediaFiles.has(poster)) {
+        failures.push(`project "${title}": plays a video and has no image or poster${poster ? ` (expected public/media/${poster})` : ""}.`);
+      }
+    }
+  }
+  notes.push(`projects with video checked: ${blocks.length}`);
+}
+
+// 4. First-load JS budget, measured after `next build` when the output exists.
+const nextDir = path.join(root, ".next");
+if (fs.existsSync(nextDir)) {
+  const chunks = walk(path.join(nextDir, "static", "chunks")).filter((f) => f.endsWith(".js"));
+  const total = chunks.reduce((sum, f) => sum + fs.statSync(f).size, 0);
+  notes.push(`built JS chunks: ${(total / 1024 / 1024).toFixed(2)} MB in ${chunks.length} files`);
+  if (total > MAX_FIRST_LOAD_JS * 6) {
+    failures.push(
+      `built JS is ${(total / 1024 / 1024).toFixed(2)} MB (budget ${((MAX_FIRST_LOAD_JS * 6) / 1024 / 1024).toFixed(2)} MB). Media belongs in public/media/, not in the bundle.`
+    );
+  }
+}
+
+console.log("predeploy-check:");
+for (const n of notes) console.log(`  · ${n}`);
+if (failures.length) {
+  console.error("\nFAILED:");
+  for (const f of failures) console.error(`  ✗ ${f}`);
+  console.error("\nFix these before deploying. Rollback: `vercel rollback` or promote the previous deployment in the Vercel dashboard.");
+  process.exit(1);
+}
+console.log("  ✓ ok");

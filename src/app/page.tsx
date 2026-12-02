@@ -1456,9 +1456,17 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
   const Icon = project.icon
   const [isOpen, setIsOpen] = useState(false)
   const [playing, setPlaying] = useState(false)
+  const [cutSrc, setCutSrc] = useState<string | null>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const [previewing, setPreviewing] = useState(false)
   const tapRef = useRef(false)
+  useEffect(() => {
+    if (!cutSrc) return
+    const el = videoRef.current
+    if (!el) return
+    el.load()
+    el.play().catch(() => {})
+  }, [cutSrc])
   const hasVideo = Boolean((project as any).video)
   const hasDedicatedRepo = project.github !== personalInfo.github
   const cs = (project as any).caseStudy as Record<string, string> | undefined
@@ -1703,7 +1711,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                     <>
                       <video
                         ref={videoRef}
-                        src={(project as any).video3}
+                        src={cutSrc ?? (project as any).video3}
                         poster={(project as any).video3Poster}
                         controls
                         playsInline
@@ -1757,7 +1765,36 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                   <p className="text-xs text-slate-500 mt-1">{(project as any).video3Caption}</p>
                 )}
                 {(project as any).video3 && (
-                  <p className="text-xs text-slate-500 mt-1">Same session in other cuts: <a className="underline" href="/ai-office-v17-1x1.mp4">square</a> · <a className="underline" href="/ai-office-v17-9x16.mp4">vertical</a></p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Same session in other cuts:{' '}
+                    <button
+                      type="button"
+                      className="underline hover:text-emerald-600"
+                      onClick={() => { setPlaying(true); setCutSrc('/ai-office-v17-1x1.mp4') }}
+                    >
+                      square (1:1)
+                    </button>
+                    {' · '}
+                    <button
+                      type="button"
+                      className="underline hover:text-emerald-600"
+                      onClick={() => { setPlaying(true); setCutSrc('/ai-office-v17-9x16.mp4') }}
+                    >
+                      vertical (9:16)
+                    </button>
+                  </p>
+                )}
+                {cutSrc && (
+                  <p className="text-xs text-slate-500 mt-1">
+                    Playing the {cutSrc.includes('1x1') ? 'square (1:1)' : 'vertical (9:16)'} cut ·{' '}
+                    <button
+                      type="button"
+                      className="underline hover:text-emerald-600"
+                      onClick={() => { setCutSrc(null); setPlaying(false) }}
+                    >
+                      back to the newest session
+                    </button>
+                  </p>
                 )}
               </div>
             )}

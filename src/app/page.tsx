@@ -1660,14 +1660,20 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                 </Button>
               )}
             </motion.div>
-            <motion.div 
-              className="flex items-center text-xs text-slate-400"
+            <motion.button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                setIsOpen(true)
+              }}
+              aria-label={`Open details for ${project.title}`}
+              className="flex items-center text-xs text-slate-400 rounded hover:text-emerald-600"
               animate={{ x: [0, 3, 0] }}
               transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
             >
               <span>Details</span>
-              <ChevronRight className="h-3 w-3 ml-1" />
-            </motion.div>
+              <ChevronRight className="h-3 w-3 ml-1" aria-hidden="true" />
+            </motion.button>
           </div>
         </div>
         
@@ -3084,4 +3090,4 @@ export default function Portfolio() {
     </div>
     </MotionConfig>
   )
-      }
+              }

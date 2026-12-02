@@ -608,13 +608,18 @@ export function Buddy({ answer }: Props) {
       } else {
         const bob = Math.sin((now / 1000) * bobFreq * Math.PI * 2 + bobPhase) * bobAmp;
         place(to.x, to.y + bob);
-        if (now >= pauseUntil) {
+        if (now >= pauseUntil || !isFree(to.x, to.y)) {
           from = { x: to.x, y: to.y };
           if (Math.random() < 0.3) {
-            // a small hop nearby
-            const a = Math.random() * Math.PI * 2;
-            const d = 40 + Math.random() * 60;
-            to = { x: clampX(from.x + Math.cos(a) * d), y: clampY(from.y + Math.sin(a) * d) };
+            // a small hop nearby, but never onto a control
+            let hop = { x: from.x, y: from.y };
+            for (let i = 0; i < 20; i++) {
+              const a = Math.random() * Math.PI * 2;
+              const d = 40 + Math.random() * 60;
+              hop = { x: clampX(from.x + Math.cos(a) * d), y: clampY(from.y + Math.sin(a) * d) };
+              if (isFree(hop.x, hop.y)) break;
+            }
+            to = isFree(hop.x, hop.y) ? hop : pick();
             dur = 260 + Math.random() * 240;
           } else {
             to = pick();

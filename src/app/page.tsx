@@ -16,8 +16,9 @@ import {
   Aperture, Activity, Server, BookOpen, Lightbulb, Menu, X, Workflow,
   TrendingUp, Users, GitFork, ArrowUpRight, Play, ChevronRight,
   Terminal, Cog, Gauge, BarChart3, RefreshCw, Cloud, Send, Loader2,
-  ArrowUp, Utensils, Sun, Moon
+  ArrowUp, Utensils, Sun, Moon, Languages, BadgeCheck, Quote, ShieldCheck
 } from 'lucide-react'
+import { PROJECTS } from "@/lib/projects"
 
 import { useMagnetic } from "@/hooks/use-magnetic"
 import { TiltCard } from "@/components/animations/tilt-card"
@@ -147,6 +148,8 @@ const personalInfo = {
   linkedin: "https://www.linkedin.com/in/mohamed-mostafa-metawea",
   github: "https://github.com/MOHAMEDMETAWEA",
   whatsapp: "https://wa.me/201055485561",
+  // 15-minute intro call: a WhatsApp click-to-chat link, no booking account needed.
+  bookCall: "https://wa.me/201055485561?text=" + encodeURIComponent("Hi Mohamed, I saw your portfolio and I'd like to book a 15-minute call."),
   bio: "I build practical AI applications that connect data, models, and usable software—from machine learning pipelines to RAG and multi-agent systems. My engineering background informs a careful focus on reliable, real-world solutions."
 }
 
@@ -215,321 +218,20 @@ const skills = {
   }
 }
 
-const projects = [
-  {
-    id: 19,
-    title: "AI Office — Team of AI Employees with a Live Virtual Office",
-    featured: true,
-    isNew: true,
-    description: "A multi-agent system where you are the CEO and give a goal to an AI General Manager. He plans the tasks, AI employees (researcher, copywriter, reviewer and others) work in parallel with their own job descriptions, skills and tool allow-lists, and he reviews the results and reports back. Everything is shown live in an isometric virtual office with a task board, chat with each employee, multi-agent meetings, an approvals inbox and usage stats. Pure Python standard library on the backend, with a single-page web UI. Version 1.7 has 39 bundled skills, 8 of them AI-engineer playbooks that ship with runnable scripts (retrieval metrics, paired prompt comparison, CSV profiling, log triage, cost modelling, skill linting), plus task revision and retry, search and .zip export, and 158 automated tests. Some of its skill playbooks are listed for sale on Agensi (4 live on the creator page, more submitted and pending review).",
-    tech: ["Python", "Multi-Agent", "LLM Agents", "OpenRouter", "Anthropic API", "SSE", "SQLite", "Tool Use"],
-    category: "Agentic AI",
-    icon: Bot,
-    github: "https://github.com/MOHAMEDMETAWEA/ai-office",
-    extraLink: { label: "AI Office skills on Agensi", url: "https://agensi.io/creators/mohamed-mostafa-metawea" },
-    image: null,
-    get video() { return MEDIA["ai-office-demo.mp4"] },
-    get video2() { return MEDIA["ai-office-real-v16.mp4"] },
-    get video3() { return "/ai-office-v17-16x9.mp4" },
-    video3Label: "Newest session (v1.7)",
-    video3Poster: "/media/ai-office-v17-16x9-poster.jpg",
-    video3Caption: "Newest session (v1.7, 3m19s): a real OpenRouter free-model call inside the app. The model loads the llm-cost-optimizer skill, runs its bundled cost_model.py through the app's script runner, and reports the numbers the script returned ($1,920/month baseline, $288 saved by trimming input 40%). The office now has 39 skills, 158 automated tests, and trigger testing of the 8 new skill descriptions (80/80 should-load prompts, 0/80 wrong loads, 35/40 vague). The scripts were tested on small fixtures; the public Render demo runs in scripted mock mode.",
-    video2Caption: "Second video (v1.6): a real OpenRouter free-model session on local demo data. It is edited, captioned, silent and played at 2x (about 3m47s). Free-tier models vary from run to run: in this take the meeting created 2 follow-up tasks although told not to, one participant reply was cut off, and a revision was not shorter. Quality % comes from structure checks, the model cost is assumed $0, and the mailbox and calendar are local demo data. The public Render demo runs in scripted mock mode.",
-    get gallery() { return [MEDIA["ai-office-1.jpg"], MEDIA["ai-office-2.jpg"], MEDIA["ai-office-3.jpg"]] },
-    caption: "Screenshots from the demo recording: a finished goal with the GM's report, chatting with an employee, and a meeting.",
-    caseStudy: {
-      problem: "One AI chat does not behave like a team. It is hard to give work to several specialists, see who is doing what, and keep a human in control of risky actions.",
-      solution: "The CEO gives a goal. The General Manager splits it into tasks, employees work in waves (research, then making, then review), and each deliverable opens as a formatted document with its quality checks and token use. Hiring, sending email and calendar changes are only requested by agents and happen only when the CEO clicks Approve.",
-      how: "A bounded tool-use loop per run with step and token budgets, an audit log and per-role tool allow-lists. Skills load on demand from SKILL.md files, and untrusted content (emails, web text) is wrapped as data. Live events stream to the UI over SSE. The backend has no third-party runtime dependencies and is covered by automated backend, API and headless-browser UI tests.",
-      status: "Working prototype. The demo video was recorded on real free models through OpenRouter's free tier, which is limited to about 50 requests a day (roughly 3 goals a day), so output quality is that of free models. The project also has an offline mock mode, used only for testing the UI and clearly labelled as scripted output. No live web search in the free-model mode. Version 1.5 added task revision and retry, search and .zip export. Version 1.6 (skills update) has 31 bundled skills, 8 of them rewritten with deeper checklists and output formats, versioned skill upgrades, and 124 automated tests that use scripted mock model calls. The public demo runs in scripted mock mode only. Version 1.7 adds 8 AI-engineer skills with 6 callable scripts, a script runner with per-script flag validation, and trigger testing of the 8 new descriptions against 200 prompts (80/80 should-load, 0/80 wrongly loaded). Some skill playbooks are listed for sale on Agensi (25 on the creator page as of Dec 1)."
-    },
-  },
-  {
-    id: 21,
-    title: "netauto-lab: Network Automation Platform on Real FRR Routers",
-    featured: true,
-    isNew: true,
-    description: "A network automation platform in Python, tested against 3 real FRRouting (FRR 10.4.5) routers running OSPF and iBGP, not mocks. It renders configs from Jinja2 templates, pushes only the difference, detects drift, audits compliance, keeps change history with rollback, and validates OSPF and BGP after each change. Includes a REST API and dashboard (FastAPI), Prometheus metrics and a CI workflow. Automated tests include integration tests against the live routers.",
-    tech: ["Python", "FastAPI", "FRRouting", "OSPF", "BGP", "Jinja2", "SQLite", "Prometheus", "Netmiko", "GitHub Actions"],
-    category: "Network Automation",
-    icon: Server,
-    github: "https://github.com/MOHAMEDMETAWEA/netauto-lab",
-    image: null,
-    get video() { return MEDIA["netauto-demo.mp4"] },
-    caption: "Topology of the lab (3 FRR routers, OSPF area 0, iBGP AS 65000). The video is a labeled replay of captured output from a real run.",
-    caseStudy: {
-      problem: "Changing router configs by hand causes drift and mistakes, and it is hard to know whether a change broke the network.",
-      solution: "Describe the desired state in templates, see the diff first (dry run is the default), push only what differs, validate the network afterwards, and roll back if needed.",
-      how: "Templates and a hierarchical config parser build the diff and the minimal command set. Drivers talk to FRR (vtysh) or to IOS-style devices (Netmiko). History and snapshots live in SQLite. The FastAPI service exposes drift, compliance, push, validate and rollback.",
-      status: "Working prototype. Tested on emulated FRR routers and, read-only, on a public Cisco IOS XE router. Not tested: pushing configuration to a real Cisco device, more than 3 routers, other vendors. Grafana and docker-compose were not run. The demo video is a labeled replay of captured output."
-    },
-  },
-  {
-    id: 18,
-    title: "Restaurant n8n AI Agent",
-    featured: true,
-    isNew: true,
-    description: "Restaurant management assistant built with n8n, Supabase and LangChain. Customers and admins use it through a Telegram bot: menu questions answered with RAG over the menu PDFs, ordering with order-status tracking, loyalty points and promo codes, and an admin panel with daily sales reports.",
-    tech: ["n8n", "LangChain", "Supabase", "PostgreSQL", "OpenRouter", "Telegram Bot"],
-    category: "Agentic AI",
-    icon: Utensils,
-    github: "https://github.com/MOHAMEDMETAWEA/Restaurant_n8n_AI_Agent",
-    image: "https://raw.githubusercontent.com/MOHAMEDMETAWEA/Restaurant_n8n_AI_Agent/main/assets/Screenshot%202026-04-24%20065955.png",
-    video: "/restaurant_management_system.mp4",
-    caseStudy: {
-      problem: "A restaurant needs one place where customers can ask about the menu and order, and admins can manage orders and see sales.",
-      solution: "A Telegram bot for both sides. Customers browse the menu, order and track order status, with loyalty points and promo codes. Admins get a control panel and daily sales reports.",
-      how: "An n8n workflow routes each message to an AI agent (OpenRouter LLM with memory and tools). Menu and restaurant questions are answered with RAG over the menu PDFs stored in a Supabase vector store; orders and stats live in Supabase PostgreSQL."
-    },
-  },
-  {
-    id: 17,
-    title: "Dream AI Analyses Project",
-    featured: false,
-    isNew: true,
-    description: "Comprehensive AI analyses project exploring data-driven insights through generative AI applications.",
-    tech: ["Python", "Generative AI", "Data Analysis", "NLP", "Machine Learning"],
-    category: "Agentic AI",
-    icon: Brain,
-    github: "https://github.com/MOHAMEDMETAWEA/dream-ai-project",
-    image: null,
-    video: "/Dreams_Analyses.mp4"
-  },
-  {
-    id: 1,
-    title: "MedAgent — Bilingual Clinical Triage Assistant",
-    featured: true,
-    isNew: true,
-    description: "DEPI team project I contributed to: a bilingual (Arabic/English) clinical triage assistant. A ReAct agent with 14 clinical tools grounds its answers in a curated knowledge base (RAG), runs red-flag and hallucination safety checks, and can hand a structured summary to a doctor. Stack: FastAPI, Next.js, PostgreSQL with pgvector, Docker, Prometheus and OpenTelemetry. Status per the repo: MVP ready. Clinical reviewer sign-off and a real-clinic pilot are listed as next steps and are not done.",
-    tech: ["ReAct Agent", "RAG", "pgvector", "FastAPI", "Next.js", "PostgreSQL", "Docker", "Prometheus", "OpenTelemetry"],
-    category: "Agentic AI",
-    icon: Bot,
-    github: "https://github.com/MOHAMEDMETAWEA/MedAgent",
-    image: null,
-    video: "/Med-Agent-Test.mp4",
-    caseStudy: {
-      problem: "Arabic-speaking patients need to triage symptoms in plain language and know how serious it is, instead of getting a generic 'see a doctor' answer.",
-      solution: "Bilingual (Arabic and English) assistant that gives a severity level (Emergency, Urgent or Routine), the most likely possibilities in hedged language, what to do now and when to escalate, and can hand a structured clinical summary to a doctor.",
-      how: "A ReAct agent with 14 clinical tools works in three phases (provisional differential, safety intake, grounded plan). Answers are grounded in a curated knowledge base with RAG, with red-flag and hallucination safety checks.",
-      role: "Team lead on this DEPI team project. Built the first demo and explained the project and the experiment to the team, then everyone worked together on the same work.",
-      status: "Early-stage MVP: clinical reviewer sign-off and a real-clinic pilot are not done yet."
-    },
-  },
-  {
-    id: 2,
-    title: "AI Personal Assistant — Multi-Agent System",
-    featured: true,
-    isNew: true,
-    description: "Multi-agent AI system built in n8n with central Orchestrator routing tasks across 9 specialized sub-agents (Calendar, Email, Search, Weather, Notes, Reminders, Social Media, Data Analysis, Web Automation). Supports voice (Groq Whisper) and image (Gemini) input through WhatsApp and Telegram. Integrates Google Calendar, Gmail and Sheets via OAuth2 and runs on free-tier APIs. A personal project built as a working prototype; the n8n workflow exports are in the repo and no usage figures are claimed. The monthly saving is an estimate of about $75 a month, against $0 now.",
-    tech: ["n8n", "OpenRouter", "Groq", "Gemini", "Multi-Agent", "OAuth2"],
-    category: "Agentic AI",
-    icon: Bot,
-    github: "https://github.com/MOHAMEDMETAWEA/My-n8n-Assistant",
-    image: "/project-ai-assistant.png",
-    caseStudy: {
-      problem: "Everyday tasks (calendar, email, search, notes) are spread across many apps and need one command center in the messaging apps people already use.",
-      solution: "A personal assistant on WhatsApp and Telegram that handles calendar, email, search, weather, notes, reminders, social posting, data work and web requests, with voice and image input.",
-      how: "A central orchestrator with a Think Tool breaks each request into steps and routes it to one of 9 specialized sub-agents. Voice is transcribed with Groq Whisper and images are analyzed with Gemini."
-    },
-    schematic: { src: "https://raw.githubusercontent.com/MOHAMEDMETAWEA/My-n8n-Assistant/main/assets/n8n_workflow.png", caption: "n8n workflow snapshot from the project repo" },
-  },
-  {
-    id: 3,
-    title: "AI-Based Face Recognition Attendance System",
-    featured: true,
-    description: "Graduation project: a real-time face recognition attendance system with a liveness (anti-spoofing) check based on the open-source Silent-Face-Anti-Spoofing models. Flask web dashboard where admins register employees and view date-wise attendance logs, and employees are marked by webcam scan. Graduation prototype: a local Flask app with a pickle-file demo database. The project does not ship an evaluation script, so no accuracy figures are claimed here.",
-    tech: ["Python", "OpenCV", "Flask", "CNN", "Liveness Detection"],
-    category: "Computer Vision",
-    icon: Eye,
-    github: "https://github.com/MOHAMEDMETAWEA/Graduation-project-Face-attendance-system-face-recognition-based-on-AI-",
-    get image() { return MEDIA["face.jpg"] },
-    caption: "The project's real Flask app running locally: home, login and register pages (no camera in this capture).",
-    caseStudy: {
-      problem: "Attendance tracking needs to be automatic and hard to fake with a photo or a video.",
-      solution: "Employees are marked present by a webcam scan. Admins register employees and view date-wise attendance logs on a web dashboard.",
-      how: "Real-time face recognition in Python and OpenCV, with a liveness (anti-spoofing) check based on the open-source Silent-Face-Anti-Spoofing models. Flask serves the dashboard.",
-      status: "Graduation project, working prototype with a pickle-file demo database."
-    },
-  },
-  {
-    id: 4,
-    title: "Heart Disease Risk Prediction System",
-    featured: false,
-    description: "Machine learning web app that estimates coronary artery disease risk from 7 clinical parameters and gives risk scores with recommendations, for healthcare professionals. Personal Streamlit demo using logistic regression and random forest. A related LightGBM/XGBoost model with SHAP was built in the DEPI graduation team project. Student prototype, not a clinical tool: the notebooks report about 63% accuracy on a small 43-row test set.",
-    tech: ["Python", "Machine Learning", "Streamlit", "Scikit-learn"],
-    category: "Healthcare AI",
-    icon: Heart,
-    github: "https://github.com/MOHAMEDMETAWEA/HeartDisease-Predictor",
-    get image() { return MEDIA["heart_result.jpg"] },
-    get video() { return MEDIA["heart.mp4"] },
-    get gallery() { return [MEDIA["heart_form.jpg"]] },
-    caption: "The project's real Streamlit app running locally with its trained model (Low Risk result shown).",
-  },
-  {
-    id: 5,
-    title: "Multilabel Comment Toxicity Detection",
-    featured: false,
-    description: "Multi-label text classifier that flags six types of toxicity (toxic, severe toxic, obscene, threat, insult, identity hate) using a Bidirectional LSTM trained on the Jigsaw Toxic Comment dataset. Ships with a trained Keras model and a Gradio demo for scoring comments. Prototype built from a notebook plus the Gradio demo.",
-    tech: ["Python", "TensorFlow", "Bidirectional LSTM", "NLP", "Gradio"],
-    category: "NLP",
-    icon: MessageSquare,
-    github: "https://github.com/MOHAMEDMETAWEA/CommentToxicity_project",
-    get image() { return MEDIA["tox_result1.jpg"] },
-    get video() { return MEDIA["tox.mp4"] },
-    get gallery() { return [MEDIA["tox_form.jpg"]] },
-    caption: "The project's real Gradio app running locally with its trained toxicity.keras model.",
-  },
-  {
-    id: 6,
-    title: "Job-Resume Matching System",
-    featured: false,
-    description: "Flask web app where recruiters enter a job description, candidates upload resumes, and the system ranks resumes by similarity score using scikit-learn text matching.",
-    tech: ["Python", "Flask", "Scikit-learn", "NLP", "Bootstrap"],
-    category: "NLP",
-    icon: FileText,
-    github: "https://github.com/MOHAMEDMETAWEA/Building-a-Job-Description-and-Resume-Matching-System-With-Python-Using-Machine-Learning",
-    get image() { return MEDIA["resume_result.jpg"] },
-    get video() { return MEDIA["resume.mp4"] },
-    get gallery() { return [MEDIA["resume_form.jpg"]] },
-    caption: "The project's real Flask app running locally on its 12 sample resumes.",
-  },
-  {
-    id: 7,
-    title: "FashionGAN - Generative Fashion",
-    featured: false,
-    description: "A Generative Adversarial Network for creating synthetic fashion images. Personal deep learning project.",
-    tech: ["Python", "TensorFlow", "GANs", "Deep Learning", "Computer Vision"],
-    category: "Generative AI",
-    icon: Sparkles,
-    github: "https://github.com/MOHAMEDMETAWEA/FashionGAN-project",
-    get image() { return MEDIA["gan.jpg"] },
-    caption: "Real output from the project's training notebook: generated 4x4 grid and training loss.",
-  },
-  {
-    id: 8,
-    title: "Deep Audio Classification",
-    featured: false,
-    description: "A deep learning system for classifying audio files into different categories. Personal deep learning project.",
-    tech: ["Python", "TensorFlow", "CNN", "Audio Processing"],
-    category: "Deep Learning",
-    icon: Music,
-    github: "https://github.com/MOHAMEDMETAWEA/DeepAudioClassification_Project",
-    get image() { return MEDIA["audio.jpg"] },
-    caption: "Real project output: the exported results.csv from the forest-recording inference run (100 recordings).",
-  },
-  {
-    id: 9,
-    title: "Potato Disease Classification",
-    featured: false,
-    description: "CNN image classifier for potato plant diseases, trained on the PlantVillage potato images, with a FastAPI model server and web and mobile client apps (React, React Native).",
-    tech: ["Python", "TensorFlow", "CNN", "FastAPI", "React"],
-    category: "Computer Vision",
-    icon: Leaf,
-    github: "https://github.com/MOHAMEDMETAWEA/Potato-Disease-Classification-Using-CNN",
-    get image() { return MEDIA["potato_result1.jpg"] },
-    get video() { return MEDIA["potato.mp4"] },
-    caption: "The project's real Streamlit app running locally with the trained CNN on a sample leaf image.",
-  },
-  {
-    id: 10,
-    title: "Iris Detection System",
-    featured: false,
-    description: "Eye and iris tracking project: captures and annotates webcam images, augments the data, and trains a ResNet50V2-based CNN to predict iris position, with a real-time webcam demo.",
-    tech: ["Python", "TensorFlow", "OpenCV", "ResNet50V2", "Data Augmentation"],
-    category: "Computer Vision",
-    icon: Aperture,
-    github: "https://github.com/MOHAMEDMETAWEA/IrisDetection-project",
-    get image() { return MEDIA["iris.jpg"] },
-    get video() { return MEDIA["iris.mp4"] },
-    caption: "Notebook outputs, not a live run: labelled samples, training loss and test predictions (dots mark the points). Model weights are not in the repo.",
-  },
-  {
-    id: 11,
-    title: "Deep CNN Emotion Recognition",
-    featured: false,
-    description: "Facial emotion recognition using a deep convolutional neural network.",
-    tech: ["Python", "Keras", "CNN", "OpenCV"],
-    category: "Computer Vision",
-    icon: Activity,
-    github: "https://github.com/MOHAMEDMETAWEA/Deep-CNN-emotion-recognition",
-    get image() { return MEDIA["emo.jpg"] },
-    get video() { return MEDIA["emotion.mp4"] },
-    caption: "Real run of the saved model on dataset sample images (happy vs sad only, not a general emotion detector). Notebook test accuracy: 93.3% on 15 images.",
-  },
-  {
-    id: 12,
-    title: "Healthcare Predictive Analytics",
-    featured: false,
-    description: "DEPI team project: a machine learning system for predicting patient health risks from healthcare data, with exploratory analysis, model development and a Streamlit app.",
-    tech: ["Python", "Scikit-learn", "Pandas", "Streamlit", "Healthcare Analytics"],
-    category: "Healthcare AI",
-    icon: Activity,
-    github: "https://github.com/MOHAMEDMETAWEA/Depi_Graduation_project",
-    get image() { return MEDIA["health.jpg"] },
-    caption: "Real output from the project's EDA notebook: class and feature distributions.",
-  },
-  {
-    id: 13,
-    title: "FastAPI Projects Collection",
-    featured: false,
-    description: "A learning collection of FastAPI projects and experiments: path and query parameters, validation, clean architecture, CQRS, dependency injection, Docker, React/Next.js/Vue integrations and small AI agent demos.",
-    tech: ["Python", "FastAPI", "Docker", "Supabase", "React"],
-    category: "Backend",
-    icon: Server,
-    github: "https://github.com/MOHAMEDMETAWEA/Fast_Api",
-    get image() { return MEDIA["fa_exec.jpg"] },
-    get video() { return MEDIA["fa.mp4"] },
-    get gallery() { return [MEDIA["fa_docs.jpg"]] },
-    caption: "The collection's FastAPI books app running locally: Swagger docs and a live request.",
-  },
-  {
-    id: 14,
-    title: "Deep Learning Book RAG",
-    featured: false,
-    description: "RAG question-answering system over the Deep Learning book (Goodfellow, Bengio, Courville): hybrid search (70% vector, 30% keyword), query expansion, reranking, chapter filtering and saved chat history. FastAPI backend, PostgreSQL with pgvector, Streamlit UI.",
-    tech: ["Python", "FastAPI", "PostgreSQL", "pgvector", "Streamlit", "RAG", "Sentence Transformers"],
-    category: "Generative AI",
-    icon: BookOpen,
-    github: "https://github.com/MOHAMEDMETAWEA/Deep-Learning-Book_RAG",
-    image: null,
-    video: "/RAG_DeepLearningBook.mp4",
-  },
-  {
-    id: 15,
-    title: "Prompt Engineering",
-    featured: false,
-    description: "Hands-on notebooks for prompt engineering, LangChain and instruction-tuned LLM workflows, used for learning and prototyping.",
-    tech: ["Python", "OpenAI API", "LangChain", "Prompt Engineering"],
-    category: "Generative AI",
-    icon: Lightbulb,
-    github: "https://github.com/MOHAMEDMETAWEA/Prompt-Engineering",
-    get image() { return MEDIA["prompt.jpg"] },
-    caption: "Real prompt and model response from the project's notebook.",
-  },
-  {
-    id: 16,
-    title: "DEPI Generative & Agentic AI Projects",
-    featured: false,
-    description: "Collection of projects completed during the DEPI Generative AI Professional program. Labs and projects on LLMs, RAG and autonomous agents.",
-    tech: ["Python", "LangChain", "OpenAI", "RAG", "Multi-Agent Systems", "LLMs"],
-    category: "Generative AI",
-    icon: Rocket,
-    github: "https://github.com/MOHAMEDMETAWEA/DEPI_GENERATIVE---AGENTIC-AI-Professional_Laps-projects",
-    get image() { return MEDIA["depi.jpg"] },
-    caption: "Real output from a DEPI course lab notebook (CNN digit classifier).",
-  },
-  {
-    id: 20,
-    title: "Arabic OCR with Fine-tuned Vision-Language Models",
-    featured: false,
-    description: "Learning project from a course: working through the open-source fine-tuning of a vision-language model for Arabic document OCR (checkpoints, scripts and evaluation notebooks). Based on the public arabic-legal-documents-ocr model; the model is not my own and no results are claimed.",
-    tech: ["Python", "Vision-Language Models", "Fine-tuning", "Arabic OCR"],
-    category: "Computer Vision",
-    icon: Eye,
-    github: "https://github.com/MOHAMEDMETAWEA/Finetune-VLMs-for-Complex-Arabic-OCR",
-    image: null,
-  },
-]
+const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  Activity, Aperture, BookOpen, Bot, Brain, Eye, FileText, Heart, Leaf, Lightbulb, MessageSquare, Music, Rocket, Server, Sparkles, Utensils,
+}
+const mediaSrc = (s?: string | null) => (s ? (s.startsWith("MEDIA:") ? MEDIA[s.slice(6)] : s) : undefined)
+// Projects come from src/lib/projects.ts (shared with /projects/<slug> and the share images).
+const projects = PROJECTS.map((p) => ({
+  ...p,
+  icon: ICONS[p.icon] ?? Bot,
+  get image() { return mediaSrc(p.image) },
+  get video() { return mediaSrc(p.video) },
+  get video2() { return mediaSrc(p.video2) },
+  get video3() { return mediaSrc(p.video3) },
+  get gallery() { return (p.gallery ?? []).map((g) => mediaSrc(g)).filter(Boolean) as string[] },
+}))
 
 const certifications = [
   // ═══════ Flagship Professional Certificates ═══════
@@ -1601,6 +1303,10 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
           <p className={`text-sm text-slate-600 mb-3 ${cs ? 'line-clamp-3' : 'line-clamp-2'}`}>
             {cs ? cs.solution : project.description}
           </p>
+          <div className="proj-result mb-3 flex items-start gap-2 rounded-lg border px-3 py-2">
+            <TrendingUp className="h-3.5 w-3.5 text-emerald-600 mt-0.5 shrink-0" />
+            <p className="text-xs leading-relaxed text-slate-700 line-clamp-3">{project.result}</p>
+          </div>
           {cs?.role && isFeatured && (
             <p className="text-xs text-slate-500 mb-3 line-clamp-2"><span className="font-semibold text-slate-700">Role: </span>{cs.role}</p>
           )}
@@ -1660,20 +1366,31 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                 </Button>
               )}
             </motion.div>
-            <motion.button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                setIsOpen(true)
-              }}
-              aria-label={`Open details for ${project.title}`}
-              className="flex items-center text-xs text-slate-400 rounded hover:text-emerald-600"
-              animate={{ x: [0, 3, 0] }}
-              transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-            >
-              <span>Details</span>
-              <ChevronRight className="h-3 w-3 ml-1" aria-hidden="true" />
-            </motion.button>
+            <div className="flex items-center gap-3">
+              <a
+                href={`/projects/${project.slug}`}
+                onClick={(e) => e.stopPropagation()}
+                className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:text-emerald-600 hover:underline"
+                aria-label={`Open the ${project.shortTitle} project page`}
+              >
+                Project page
+                <ArrowUpRight className="h-3 w-3" />
+              </a>
+              <motion.button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setIsOpen(true)
+                }}
+                aria-label={`Open details for ${project.title}`}
+                className="flex items-center text-xs text-slate-400 rounded hover:text-emerald-600"
+                animate={{ x: [0, 3, 0] }}
+                transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <span>Details</span>
+                <ChevronRight className="h-3 w-3 ml-1" aria-hidden="true" />
+              </motion.button>
+            </div>
           </div>
         </div>
         
@@ -2147,7 +1864,7 @@ export default function Portfolio() {
       setScrolled(window.scrollY > 50)
       
       // Track active section for nav highlights
-      const sections = ['hero', 'about', 'skills', 'projects', 'experience', 'certifications', 'contact']
+      const sections = ['hero', 'about', 'skills', 'projects', 'experience', 'recognition', 'certifications', 'contact']
       for (const sectionId of sections.reverse()) {
         const el = document.getElementById(sectionId)
         if (el && window.scrollY >= el.offsetTop - 200) {
@@ -2181,6 +1898,7 @@ export default function Portfolio() {
     { id: 'skills', label: 'Skills' },
     { id: 'projects', label: 'Projects' },
     { id: 'experience', label: 'Experience' },
+    { id: 'recognition', label: 'Recognition' },
     { id: 'certifications', label: 'Certifications' },
     { id: 'contact', label: 'Contact' }
   ]
@@ -2269,6 +1987,15 @@ export default function Portfolio() {
                     {item.label}
                   </motion.button>
                 ))}
+                <a
+                  href="/ar"
+                  hrefLang="ar"
+                  lang="ar"
+                  className="lang-toggle ml-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+                  aria-label="Switch to Arabic"
+                >
+                  العربية
+                </a>
                 <span className="ml-2"><ThemeToggle /></span>
                 <Button size="sm" className="ml-3 bg-emerald-400 text-slate-950 hover:bg-emerald-300" onClick={() => scrollToSection('contact')}>
                   Contact
@@ -2317,6 +2044,15 @@ export default function Portfolio() {
                         {item.label}
                       </motion.button>
                     ))}
+                    <a
+                      href="/ar"
+                      hrefLang="ar"
+                      lang="ar"
+                      className="px-4 py-3 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition-all"
+                      aria-label="Switch to Arabic"
+                    >
+                      العربية
+                    </a>
                   </div>
                 </div>
               </motion.div>
@@ -2348,12 +2084,26 @@ export default function Portfolio() {
               className="hero-copy order-2 lg:order-1 text-center lg:text-left"
             >
               <motion.div variants={fadeInUp}>
-                <motion.div whileHover={{ scale: 1.05 }} className="inline-block">
-                  <Badge className="mb-4 bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-700 hover:from-emerald-200 hover:to-teal-200 px-4 py-1.5 border-0 cursor-default">
-                    <Sparkles className="h-3.5 w-3.5 mr-1.5" />
-                    AI Engineer · Egypt
-                  </Badge>
-                </motion.div>
+                <div className="flex flex-wrap items-center gap-2 justify-center lg:justify-start mb-4">
+                  <a
+                    href="#contact"
+                    onClick={(e) => { e.preventDefault(); scrollToSection('contact') }}
+                    className="avail-badge inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors"
+                    aria-label="Available for work now. Go to the contact section."
+                  >
+                    <span className="relative flex h-2.5 w-2.5">
+                      <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
+                      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                    </span>
+                    Available for work now
+                  </a>
+                  <motion.div whileHover={{ scale: 1.05 }} className="inline-block">
+                    <Badge className="bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-700 hover:from-emerald-200 hover:to-teal-200 px-4 py-1.5 border-0 cursor-default">
+                      <Sparkles className="h-3.5 w-3.5 mr-1.5" />
+                      AI Engineer · Egypt
+                    </Badge>
+                  </motion.div>
+                </div>
               </motion.div>
               
               <h1 className="text-3xl sm:text-5xl lg:text-4xl xl:text-[2.75rem] font-bold text-slate-900 mb-4 leading-tight">
@@ -2401,6 +2151,19 @@ export default function Portfolio() {
                     <a href="#" onClick={(e) => { e.preventDefault(); import("@/lib/cvData").then((m) => { const a = document.createElement("a"); a.href = m.CV; a.download = "Mohamed_Mostafa_Metawea_CV.pdf"; document.body.appendChild(a); a.click(); a.remove(); }); }}>
                       <Download className="mr-2 h-5 w-5" />
                       Download Resume
+                    </a>
+                  </Button>
+                </MagneticButton>
+                <MagneticButton>
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="call-btn border-emerald-200 text-emerald-700 hover:bg-emerald-50 bg-white/50 backdrop-blur-sm"
+                    asChild
+                  >
+                    <a href={personalInfo.bookCall} target="_blank" rel="noopener noreferrer">
+                      <Calendar className="mr-2 h-5 w-5" />
+                      Book a 15-minute call
                     </a>
                   </Button>
                 </MagneticButton>
@@ -2848,10 +2611,88 @@ export default function Portfolio() {
               </motion.div>
             </div>
           </div>
+          {/* Leadership */}
+          <div className="max-w-3xl mx-auto mt-10">
+            <div className="flex items-center gap-2 mb-4">
+              <Users className="h-5 w-5 text-emerald-500" />
+              <h3 className="text-xl font-semibold text-slate-900">Leadership</h3>
+            </div>
+            <div className="grid sm:grid-cols-3 gap-3">
+              {[
+                { title: 'Team Lead', org: 'DEPI Generative AI project', detail: 'MedAgent, the bilingual clinical triage assistant' },
+                { title: 'Team Lead', org: 'DEPI machine-learning project', detail: 'Healthcare predictive analytics' },
+                { title: 'Team Lead', org: 'University graduation project', detail: 'AI face-recognition attendance system' },
+              ].map((role, idx) => (
+                <motion.div key={idx} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: idx * 0.1 }}>
+                  <Card className="h-full border border-emerald-100/60 bg-white/70 backdrop-blur-sm">
+                    <CardContent className="pt-5">
+                      <p className="text-sm font-semibold text-emerald-700">{role.title}</p>
+                      <p className="text-sm font-medium text-slate-900 mt-1">{role.org}</p>
+                      <p className="text-xs text-slate-600 mt-1">{role.detail}</p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
       {/* ═══════════════════════════ CERTIFICATIONS SECTION ═══════════════════════════ */}
+      {/* ═══════════════════════════ RECOGNITION SECTION ═══════════════════════════ */}
+      <section id="recognition" className="py-20 px-4 relative">
+        <div className="max-w-7xl mx-auto">
+          <AnimatedSection className="text-center mb-12">
+            <Badge variant="outline" className="mb-4 border-emerald-200 text-emerald-700 bg-emerald-50/50">
+              From the day job
+            </Badge>
+            <KineticHeading className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4" lead="Recognition" accent="at WE" accentClassName="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent" />
+            <p className="text-slate-600 max-w-2xl mx-auto">
+              Two documents from Telecom Egypt (WE): a Top Agent placement in the monthly performance review, and a thank-you letter from Internal Audits.
+            </p>
+          </AnimatedSection>
+
+          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+            <AnimatedSection delay={0.1}>
+              <Card className="h-full bg-white border-slate-200 shadow-lg">
+                <CardContent className="pt-6">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="p-2.5 rounded-xl bg-amber-100">
+                      <Award className="h-5 w-5 text-amber-600" />
+                    </div>
+                    <Badge className="bg-gradient-to-r from-amber-400 to-orange-400 text-white border-0">Top Agent</Badge>
+                  </div>
+                  <h3 className="text-lg font-semibold text-slate-900 mb-2">Top Agent, South Sinai sector</h3>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    Named Top Agent for the South Sinai sector in WE&apos;s monthly performance evaluation (PDR), announced on 15 August 2026, at the TE Tur Sinai branch.
+                  </p>
+                </CardContent>
+              </Card>
+            </AnimatedSection>
+
+            <AnimatedSection delay={0.2}>
+              <Card className="h-full bg-white border-slate-200 shadow-lg">
+                <CardContent className="pt-6">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="p-2.5 rounded-xl bg-emerald-100">
+                      <FileText className="h-5 w-5 text-emerald-600" />
+                    </div>
+                    <Badge variant="outline" className="border-emerald-200 text-emerald-700">Internal Audits</Badge>
+                  </div>
+                  <h3 className="text-lg font-semibold text-slate-900 mb-2">Thank-you letter, 5 August 2026</h3>
+                  <p className="text-sm text-slate-600 leading-relaxed italic">
+                    &ldquo;You have stood out as an employee who has never wavered in your commitment to excellence... your good communication skills, polite style, alternative solutions, and you discuss matters professionally.&rdquo;
+                  </p>
+                  <p className="text-xs text-slate-500 mt-3">WE Internal Audits, thank-you letter after the internal audit of the Toor Sinai POS shift.</p>
+                </CardContent>
+              </Card>
+            </AnimatedSection>
+          </div>
+
+
+        </div>
+      </section>
+
       <section id="certifications" className="py-20 px-4 relative bg-gradient-to-b from-slate-50 to-white">
         <div className="max-w-7xl mx-auto">
           <AnimatedSection className="text-center mb-12">
@@ -3033,6 +2874,17 @@ export default function Portfolio() {
                 <a href={`mailto:${personalInfo.email}`}>
                   <Mail className="mr-2 h-5 w-5" />
                   Send Email
+                </a>
+              </Button>
+            </motion.div>
+            <motion.div 
+              whileHover={{ scale: 1.06, boxShadow: "0 8px 30px rgba(16,185,129,0.35)" }} 
+              whileTap={{ scale: 0.97 }}
+            >
+              <Button size="lg" className="bg-white/10 text-white border border-emerald-400/40 hover:bg-white/20 backdrop-blur-sm" asChild>
+                <a href={personalInfo.bookCall} target="_blank" rel="noopener noreferrer">
+                  <Calendar className="mr-2 h-5 w-5" />
+                  Book a 15-minute call
                 </a>
               </Button>
             </motion.div>

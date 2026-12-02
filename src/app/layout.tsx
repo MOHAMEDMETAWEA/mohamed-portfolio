@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://mohamed-mostafa-metawea.vercel.app"),
   title: "Mohamed Mostafa Metawea | AI Engineer Portfolio",
   description: "Mohamed Mostafa Metawea is an AI Engineer building practical machine learning, generative AI, RAG, and agentic systems.",
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", languages: { en: "/", ar: "/ar" } },
   keywords: ["AI Engineer", "Machine Learning", "Deep Learning", "Generative AI", "Agentic AI", "Computer Vision", "NLP", "Python", "TensorFlow", "Mohamed Metawea", "MedAgent", "n8n"],
   authors: [{ name: "Mohamed Mostafa Metawea" }],
   robots: {

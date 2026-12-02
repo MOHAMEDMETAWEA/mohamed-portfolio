@@ -827,3 +827,23 @@ html:not([data-theme="light"]) [data-slot="card-title"] { color: #f8fafc; }
 @media (prefers-reduced-motion: reduce) {
   .hero-line, .hero-copy > *, .hero-photo-wrap { animation: none !important; }
 }
+
+/* ── Portfolio additions: availability badge, project result line ───────── */
+.avail-badge { background: rgba(16, 185, 129, 0.14); border-color: rgba(52, 211, 153, 0.45); color: #6ee7b7; }
+.avail-badge:hover { background: rgba(16, 185, 129, 0.24); }
+.proj-result { background: rgba(16, 185, 129, 0.08); border-color: rgba(52, 211, 153, 0.22); }
+.proj-result p { color: #cbd5e1; }
+html[data-theme="light"] .avail-badge { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+html[data-theme="light"] .avail-badge:hover { background: #d1fae5; }
+html[data-theme="light"] .proj-result { background: #ecfdf5; border-color: #a7f3d0; }
+html[data-theme="light"] .proj-result p { color: #334155; }
+
+/* Book-a-call button + language toggle, both themes */
+.call-btn { background: rgba(16, 185, 129, 0.12); border-color: rgba(52, 211, 153, 0.55); color: #6ee7b7; }
+.call-btn:hover { background: rgba(16, 185, 129, 0.24); color: #a7f3d0; }
+html[data-theme="light"] .call-btn { background: #ffffff; border-color: #6ee7b7; color: #047857; }
+html[data-theme="light"] .call-btn:hover { background: #ecfdf5; }
+.lang-toggle { color: #cbd5e1; }
+.lang-toggle:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
+html[data-theme="light"] .lang-toggle { color: #475569; }
+html[data-theme="light"] .lang-toggle:hover { background: #f1f5f9; color: #0f172a; }

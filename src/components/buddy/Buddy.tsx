@@ -457,6 +457,12 @@ export function Buddy({ answer }: Props) {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
+  useEffect(() => {
+    if (!ready) return;
+    place(posRef.current.x, posRef.current.y);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+
   // Free drift: a slow path along the margins that skips any spot where a card or control sits.
   useEffect(() => {
     if (!ready || pinned || open) return;
@@ -471,6 +477,7 @@ export function Buddy({ answer }: Props) {
       const maxX = Math.max(minX + 1, w - DROP - 12);
       const x = minX + (maxX - minX) * (0.5 + 0.5 * Math.sin(t / 9));
       const y = h - DROP - (phone ? 18 : 26) - (phone ? 4 : 10) * Math.sin(t / 4.5);
+      if (dragRef.current) { raf = requestAnimationFrame(step); return; }
       const box = { l: x, t: y, r: x + DROP, b: y + DROP };
       const blocked = Array.from(
         document.querySelectorAll("#projects .grid > *, main article, main section a, main section button"),

@@ -151,6 +151,12 @@ export function Buddy({ answer }: Props) {
     return () => { if (timer) clearTimeout(timer); };
   }, []);
   useEffect(() => { if (welcome) idle(() => { void loadClip("intro"); }); }, [welcome]);
+  // Auto-dismiss the welcome card so it stops covering page content.
+  useEffect(() => {
+    if (!welcome) return;
+    const t = setTimeout(() => setWelcome(false), 12000);
+    return () => clearTimeout(t);
+  }, [welcome]);
   useEffect(() => { if (open) idle(() => { ["skills", "experience", "medagent"].forEach((k) => { void loadClip(k); }); }); }, [open]);
   const closeWelcome = () => {
     try { localStorage.setItem("hamo-intro-seen", "1"); } catch { /* ignore */ }
@@ -406,7 +412,7 @@ export function Buddy({ answer }: Props) {
   return (
     <div className="buddy-root fixed bottom-4 left-4 z-[60] sm:bottom-6 sm:left-6" style={{ pointerEvents: "none" }}>
       {welcome && !open && !caption && (
-        <div className="buddy-bubble mb-3 w-[min(21rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed" style={{ pointerEvents: "auto" }} role="region" aria-label="Meet Hamo">
+        <div className="buddy-bubble mb-3 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed" style={{ pointerEvents: "auto" }} role="region" aria-label="Meet Hamo">
           <div className="mb-1.5 flex items-start justify-between gap-2">
             <p className="font-semibold text-slate-100">Meet Hamo | حمو</p>
             <button type="button" onClick={closeWelcome} className="rounded px-1.5 text-slate-300 hover:text-white" aria-label="Dismiss">×</button>
@@ -427,7 +433,7 @@ export function Buddy({ answer }: Props) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.95 }}
             transition={{ type: "spring", stiffness: 260, damping: 22 }}
-            className="buddy-bubble mb-3 w-[min(21rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed"
+            className="buddy-bubble mb-3 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed"
             style={{ pointerEvents: "auto", transformOrigin: "bottom left" }}
             role={open ? "dialog" : undefined}
             aria-label={open ? "Ask Hamo about Mohamed" : undefined}

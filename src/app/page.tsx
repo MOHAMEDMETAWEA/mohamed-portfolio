@@ -26,6 +26,11 @@ import { Buddy } from "@/components/buddy/Buddy"
 import { KineticHeading } from "@/components/buddy/KineticHeading"
 // Project screenshots and demo clips load in separate chunks after the page is interactive.
 const MEDIA: Record<string, string> = {}
+const posterFor = (src?: string) => {
+  if (!src) return undefined
+  const base = src.split("/").pop() || ""
+  return "/media/" + base.replace(/\.[^.]+$/, "") + "-poster.jpg"
+}
 let mediaLoad: Promise<void> | null = null
 function loadMedia(): Promise<void> {
   if (!mediaLoad) {
@@ -1501,6 +1506,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
               <>
                 <motion.video 
                   src={(project as any).video} 
+                  poster={project.image || posterFor((project as any).video)}
                   ref={(el: HTMLVideoElement | null) => {
                     if (!el || (el as any).__io) return
                     const io = new IntersectionObserver(([entry]) => {
@@ -1512,7 +1518,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                   loop 
                   muted 
                   playsInline
-                  preload="metadata"
+                  preload="none"
                   aria-label={`${project.title} Video Preview`}
                   className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"
                   whileHover={{ scale: 1.05 }}

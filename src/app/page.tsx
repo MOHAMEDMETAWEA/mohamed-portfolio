@@ -175,6 +175,18 @@ const experience = {
   ]
 }
 
+// Telecom Egypt (WE) entry, top of the Experience timeline.
+const WE_PERIOD = "Apr 2026 \u2013 Present"
+const weExperience = {
+  title: "Technical Support Specialist",
+  company: "Telecom Egypt (WE)",
+  period: WE_PERIOD,
+  responsibilities: [
+    "Technical support for customers on telecom services: diagnosing connectivity and service problems and following each case through until it is resolved",
+    "Supports customers over live chat and phone, keeping each case documented until it is closed"
+  ]
+}
+
 const skills = {
   "Programming & APIs": { 
     skills: ["Python", "SQL", "C++", "FastAPI", "Flask", "REST APIs", "Object-Oriented Programming"],
@@ -2503,6 +2515,61 @@ export default function Portfolio() {
                 style={{ background: "linear-gradient(to bottom, #10b981, #14b8a6, #06b6d4)" }}
               />
               
+              <motion.div 
+                initial={{ opacity: 0, x: -50 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] as const }}
+                className="relative pl-20 mb-10"
+              >
+                <motion.div 
+                  whileHover={{ scale: 1.1, rotate: 5 }}
+                  className="absolute left-0 w-16 h-16 bg-white rounded-2xl shadow-lg border-2 border-emerald-500 flex items-center justify-center"
+                >
+                  <Briefcase className="h-7 w-7 text-emerald-600" />
+                </motion.div>
+                
+                <motion.div whileHover={{ y: -3 }} transition={{ duration: 0.3 }}>
+                  <Card className="border-0 shadow-xl bg-white/80 backdrop-blur-sm">
+                    <CardHeader>
+                      <div className="flex items-start justify-between flex-wrap gap-2">
+                        <div>
+                          <CardTitle className="text-xl">{weExperience.title}</CardTitle>
+                          <p className="text-emerald-600 font-medium">{weExperience.company}</p>
+                        </div>
+                        <Badge variant="outline" className="border-emerald-200 text-emerald-700">
+                          <Calendar className="h-3 w-3 mr-1" />
+                          {weExperience.period}
+                        </Badge>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <ul className="space-y-3">
+                        {weExperience.responsibilities.map((resp, idx) => (
+                          <motion.li 
+                            key={idx} 
+                            initial={{ opacity: 0, x: -20 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ delay: idx * 0.12 }}
+                            className="flex items-start gap-3"
+                          >
+                            <motion.div 
+                              className="w-2 h-2 bg-emerald-500 rounded-full mt-2 flex-shrink-0"
+                              initial={{ scale: 0 }}
+                              whileInView={{ scale: 1 }}
+                              viewport={{ once: true }}
+                              transition={{ delay: idx * 0.12 + 0.1, type: "spring" }}
+                            />
+                            <span className="text-slate-600">{resp}</span>
+                          </motion.li>
+                        ))}
+                      </ul>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              </motion.div>
+
               <motion.div 
                 initial={{ opacity: 0, x: -50 }}
                 whileInView={{ opacity: 1, x: 0 }}

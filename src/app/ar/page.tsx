@@ -231,6 +231,16 @@ export default function ArabicHome() {
             <div className="mt-8 space-y-4">
               <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-semibold text-slate-100">أخصائي دعم فني — تيليكوم إيجيبت (WE)</h3>
+                  <span className="text-xs text-emerald-400">أبريل 2026 – الآن</span>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-slate-400">
+                  دعم فني للعملاء على خدمات الاتصالات: تشخيص مشاكل التوصيل والخدمة ومتابعة كل حالة حتى تُغلق، مع دعم
+                  العملاء عبر المحادثات المكتوبة والهاتف خلال الوردية.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-semibold text-slate-100">متدرّب تعلّم آلة — Cellula Technologies</h3>
                   <span className="text-xs text-slate-400">فبراير – مارس ٢٠٢٥</span>
                 </div>

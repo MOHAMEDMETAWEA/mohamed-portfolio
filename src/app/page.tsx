@@ -1707,6 +1707,9 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                           <img
                             src={(project as any).video3Poster}
                             alt=""
+                            loading="eager"
+                            fetchPriority="high"
+                            decoding="async"
                             className="absolute inset-0 w-full h-full object-contain"
                           />
                           <span className="relative rounded-full bg-emerald-600/95 text-white px-4 py-2 text-sm font-medium shadow-lg group-hover:bg-emerald-500">

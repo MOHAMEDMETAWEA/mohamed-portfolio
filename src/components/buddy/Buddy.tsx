@@ -457,6 +457,14 @@ export function Buddy({ answer }: Props) {
         bubble.style.marginBottom = "12px";
         bubble.style.marginTop = "0px";
       }
+      // Last resort: nudge it back inside the viewport so it never clips at an edge.
+      bubble.style.transform = "";
+      const r = bubble.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth;
+      let dx = 0;
+      if (r.left < 8) dx = 8 - r.left;
+      else if (r.right > vw - 8) dx = vw - 8 - r.right;
+      bubble.style.transform = dx ? `translateX(${Math.round(dx)}px)` : "";
     }
   };
 

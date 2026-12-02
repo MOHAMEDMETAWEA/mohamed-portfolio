@@ -1697,6 +1697,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
               </div>
               <div className="flex-1">
                 <DialogTitle className="text-xl">{project.title}</DialogTitle>
+                <DialogDescription className="sr-only">{project.description}</DialogDescription>
                 <div className="flex items-center gap-2 mt-1">
                   <Badge variant="outline">{project.category}</Badge>
                   {hasVideo && <Badge className="bg-emerald-100 text-emerald-700">Interactive Video Demo</Badge>}
@@ -1850,9 +1851,9 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                 ))}
               </div>
             ) : (
-              <DialogDescription className="text-slate-600 text-base leading-relaxed">
+              <p className="text-slate-600 text-base leading-relaxed">
                 {project.description}
-              </DialogDescription>
+              </p>
             )}
             
             <div>
@@ -3090,4 +3091,4 @@ export default function Portfolio() {
     </div>
     </MotionConfig>
   )
-              }
+                  }

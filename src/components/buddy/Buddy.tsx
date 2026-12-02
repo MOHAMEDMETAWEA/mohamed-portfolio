@@ -435,9 +435,32 @@ export function Buddy({ answer }: Props) {
   const place = (x: number, y: number) => {
     const c = clampTo(x, y);
     posRef.current = c;
-    if (rootRef.current) {
-      rootRef.current.style.left = `${c.x}px`;
-      rootRef.current.style.top = `${c.y}px`;
+    const root = rootRef.current;
+    if (!root) return;
+    root.style.left = `${c.x}px`;
+    root.style.top = `${c.y}px`;
+    // Keep his speech bubble attached to him and inside the viewport, wherever he is.
+    const bubble = root.querySelector<HTMLElement>(".buddy-bubble");
+    if (bubble) {
+      const bw = bubble.offsetWidth || 288;
+      if (c.x + bw > window.innerWidth - 8) {
+        bubble.style.left = "auto";
+        bubble.style.right = "0px";
+      } else {
+        bubble.style.right = "auto";
+        bubble.style.left = "0px";
+      }
+      if (c.y < 240) {
+        bubble.style.bottom = "auto";
+        bubble.style.top = "100%";
+        bubble.style.marginTop = "12px";
+        bubble.style.marginBottom = "0px";
+      } else {
+        bubble.style.top = "auto";
+        bubble.style.bottom = "100%";
+        bubble.style.marginBottom = "12px";
+        bubble.style.marginTop = "0px";
+      }
     }
   };
 
@@ -540,7 +563,7 @@ export function Buddy({ answer }: Props) {
             exit={{ opacity: 0, y: 8, scale: 0.95 }}
             transition={{ type: "spring", stiffness: 260, damping: 22 }}
             className="buddy-bubble absolute bottom-full mb-3 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed"
-            style={{ pointerEvents: "auto", transformOrigin: "bottom left", left: posRef.current.x > window.innerWidth / 2 ? -216 : 0 }}
+            style={{ pointerEvents: "auto", transformOrigin: "bottom left", left: 0 }}
             role={open ? "dialog" : undefined}
             aria-label={open ? "Ask Hamo about Mohamed" : undefined}
           >

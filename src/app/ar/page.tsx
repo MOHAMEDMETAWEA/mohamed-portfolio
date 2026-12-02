@@ -3,13 +3,11 @@ import Link from "next/link"
 import { Noto_Sans_Arabic } from "next/font/google"
 import {
   ArrowUpRight,
-  Award,
   Calendar,
   Github,
   Linkedin,
   Mail,
   MapPin,
-  Quote,
   Sparkles,
   TrendingUp,
   Users,
@@ -233,15 +231,6 @@ export default function ArabicHome() {
             <div className="mt-8 space-y-4">
               <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="font-semibold text-slate-100">اختصاصي دعم فني — WE (المصرية للاتصالات)</h3>
-                  <span className="text-xs text-slate-400">حاليًا</span>
-                </div>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                  دعم فني وشبكات في فرع طور سيناء، مع تعامل مباشر مع العملاء وحل مشاكل الخطوط والشبكة.
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-semibold text-slate-100">متدرّب تعلّم آلة — Cellula Technologies</h3>
                   <span className="text-xs text-slate-400">فبراير – مارس ٢٠٢٥</span>
                 </div>
@@ -269,44 +258,6 @@ export default function ArabicHome() {
                     <p className="mt-1 text-xs text-slate-400">{r.detail}</p>
                   </div>
                 ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Recognition */}
-        <section className="px-4 py-16">
-          <div className="mx-auto max-w-5xl">
-            <h2 className="text-2xl font-bold text-slate-100 sm:text-3xl">تقدير من العمل</h2>
-            <div className="mt-8 grid gap-4 md:grid-cols-2">
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
-                <div className="mb-3 flex items-center gap-3">
-                  <span className="rounded-xl bg-amber-400/15 p-2.5">
-                    <Award className="h-5 w-5 text-amber-400" />
-                  </span>
-                  <span className="rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-300">Top Agent</span>
-                </div>
-                <h3 className="font-semibold text-slate-100">أفضل موظف — قطاع جنوب سيناء</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                  اختير «Top Agent» لقطاع جنوب سيناء في تقييم الأداء الشهري (PDR)، المعلن في ١٥ أغسطس ٢٠٢٦،
-                  فرع TE طور سيناء.
-                </p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
-                <div className="mb-3 flex items-center gap-3">
-                  <span className="rounded-xl bg-emerald-500/15 p-2.5">
-                    <Quote className="h-5 w-5 text-emerald-400" />
-                  </span>
-                  <span className="rounded-full border border-emerald-400/30 px-3 py-1 text-xs font-semibold text-emerald-300">
-                    Internal Audits
-                  </span>
-                </div>
-                <h3 className="font-semibold text-slate-100">خطاب شكر — ٥ أغسطس ٢٠٢٦</h3>
-                <p className="mt-2 text-sm italic leading-relaxed text-slate-400">
-                  «تميّزت كموظف لم يتهاون يومًا في التزامه بالتميّز… مهارات تواصل جيدة، وأسلوب مهذّب، وحلول بديلة،
-                  ومناقشة الأمور باحترافية.»
-                </p>
-                <p className="mt-3 text-xs text-slate-500">من الإدارة الداخلية للتدقيق في WE، بعد تدقيق وردية نقطة بيع طور سيناء.</p>
               </div>
             </div>
           </div>

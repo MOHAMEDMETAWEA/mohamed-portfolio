@@ -432,6 +432,35 @@ export function Buddy({ answer }: Props) {
     x: Math.max(8, Math.min(x, window.innerWidth - DROP - 8)),
     y: Math.max(8, Math.min(y, window.innerHeight - DROP - 8)),
   });
+  // Interactive controls he must never park on: buttons, links, nav items, form fields.
+  const avoidRef = useRef<{ l: number; t: number; r: number; b: number }[]>([]);
+  const refreshAvoid = () => {
+    const root = rootRef.current;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const out: { l: number; t: number; r: number; b: number }[] = [];
+    document.querySelectorAll<HTMLElement>('a[href], button, [role="button"], input, select, textarea, summary').forEach((el) => {
+      if (root && root.contains(el)) return;
+      const st = window.getComputedStyle(el);
+      if (st.visibility === "hidden" || st.display === "none" || st.opacity === "0") return;
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) return;
+      if (r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return;
+      out.push({ l: r.left - 6, t: r.top - 6, r: r.right + 6, b: r.bottom + 6 });
+    });
+    avoidRef.current = out;
+  };
+  const isFree = (x: number, y: number) => {
+    const l = x;
+    const t = y;
+    const r = x + DROP;
+    const b = y + DROP;
+    for (const o of avoidRef.current) {
+      if (r > o.l && l < o.r && b > o.t && t < o.b) return false;
+    }
+    return true;
+  };
+
   // Keep his speech bubble attached to him and inside the viewport, wherever he is.
   const anchorBubble = (c: { x: number; y: number }) => {
     const root = rootRef.current;
@@ -517,7 +546,7 @@ export function Buddy({ answer }: Props) {
       const maxY = Math.max(minY + 1, h - D - (phone ? 18 : 26));
       return Math.max(minY, Math.min(maxY, y));
     };
-    const pick = () => {
+    const randSpot = () => {
       const w = window.innerWidth;
       const minX = 12;
       const maxX = Math.max(minX + 1, w - D - 12);
@@ -533,6 +562,15 @@ export function Buddy({ answer }: Props) {
       const y = minY + Math.random() * (maxY - minY);
       return { x: clampX(x), y: clampY(y) };
     };
+    const pick = () => {
+      let last = randSpot();
+      for (let i = 0; i < 60; i++) {
+        last = randSpot();
+        if (isFree(last.x, last.y)) return last;
+      }
+      // nowhere clean in the band: take the last draw and let the motion check push past controls
+      return last;
+    };
 
     let from = { ...posRef.current };
     let to = pick();
@@ -547,7 +585,15 @@ export function Buddy({ answer }: Props) {
     const tick = (now: number) => {
       if (dragRef.current) { raf = requestAnimationFrame(tick); return; }
       if (phase === "move") {
-        const p = Math.min(1, (now - t0) / dur);
+        let p = Math.min(1, (now - t0) / dur);
+        // never come to rest or linger on a control: slip past it quickly instead
+        for (let guard = 0; guard < 10; guard++) {
+          const e2 = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          const cx = from.x + (to.x - from.x) * e2;
+          const cy = from.y + (to.y - from.y) * e2;
+          if (isFree(cx, cy) || p >= 1) break;
+          p = Math.min(1, p + 0.12);
+        }
         const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
         place(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
         if (p >= 1) {
@@ -582,8 +628,17 @@ export function Buddy({ answer }: Props) {
       }
       raf = requestAnimationFrame(tick);
     };
+    refreshAvoid();
+    const refresh = window.setInterval(refreshAvoid, 1200);
+    window.addEventListener("resize", refreshAvoid);
+    window.addEventListener("scroll", refreshAvoid, { passive: true });
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearInterval(refresh);
+      window.removeEventListener("resize", refreshAvoid);
+      window.removeEventListener("scroll", refreshAvoid);
+    };
   }, [ready, pinned, open]);
 
   const onDragStart = (e: React.PointerEvent) => {

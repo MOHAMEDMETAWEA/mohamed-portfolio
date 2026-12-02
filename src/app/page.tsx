@@ -2290,7 +2290,7 @@ export default function Portfolio() {
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] as const }}
-                className="md:hidden overflow-hidden"
+                className="md:hidden overflow-hidden bg-[#090d14] shadow-2xl shadow-black/40"
               >
                 <div className="py-4 border-t border-slate-200">
                   <div className="flex flex-col gap-1">
@@ -3084,4 +3084,4 @@ export default function Portfolio() {
     </div>
     </MotionConfig>
   )
-    }
+      }

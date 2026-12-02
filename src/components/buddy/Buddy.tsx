@@ -536,7 +536,7 @@ export function Buddy({ answer }: Props) {
     let to = pick();
     let phase: "move" | "pause" = "move";
     let t0 = performance.now();
-    let dur = 1200 + Math.random() * 1400;
+    let dur = 700 + Math.random() * 900;
     let pauseUntil = 0;
     let bobAmp = 3;
     let bobPhase = Math.random() * Math.PI * 2;
@@ -552,7 +552,7 @@ export function Buddy({ answer }: Props) {
           phase = "pause";
           // most rests are short; occasionally he lingers, and sometimes not at all
           const r = Math.random();
-          pauseUntil = now + (r < 0.25 ? 40 : r < 0.75 ? 400 + Math.random() * 900 : 1200 + Math.random() * 1600);
+          pauseUntil = now + (r < 0.35 ? 30 : r < 0.8 ? 160 + Math.random() * 480 : 650 + Math.random() * 700);
           bobAmp = 1.5 + Math.random() * 4;
           bobPhase = Math.random() * Math.PI * 2;
           bobFreq = 0.55 + Math.random() * 0.9;
@@ -567,12 +567,12 @@ export function Buddy({ answer }: Props) {
             const a = Math.random() * Math.PI * 2;
             const d = 40 + Math.random() * 60;
             to = { x: clampX(from.x + Math.cos(a) * d), y: clampY(from.y + Math.sin(a) * d) };
-            dur = 420 + Math.random() * 380;
+            dur = 260 + Math.random() * 240;
           } else {
             to = pick();
             const dist = Math.hypot(to.x - from.x, to.y - from.y);
-            const speed = 70 + Math.random() * 190;
-            dur = Math.max(650, Math.min(3600, (dist / speed) * 1000));
+            const speed = 150 + Math.random() * 260;
+            dur = Math.max(420, Math.min(2100, (dist / speed) * 1000));
           }
           t0 = now;
           phase = "move";

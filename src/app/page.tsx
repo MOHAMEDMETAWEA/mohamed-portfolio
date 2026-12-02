@@ -16,7 +16,7 @@ import {
   Aperture, Activity, Server, BookOpen, Lightbulb, Menu, X, Workflow,
   TrendingUp, Users, GitFork, ArrowUpRight, Play, ChevronRight,
   Terminal, Cog, Gauge, BarChart3, RefreshCw, Cloud, Send, Loader2,
-  ArrowUp, Utensils, Sun, Moon, Languages, BadgeCheck, Quote, ShieldCheck
+  ArrowUp, Utensils, Sun, Moon, Languages
 } from 'lucide-react'
 import { PROJECTS } from "@/lib/projects"
 
@@ -1864,7 +1864,7 @@ export default function Portfolio() {
       setScrolled(window.scrollY > 50)
       
       // Track active section for nav highlights
-      const sections = ['hero', 'about', 'skills', 'projects', 'experience', 'recognition', 'certifications', 'contact']
+      const sections = ['hero', 'about', 'skills', 'projects', 'experience', 'certifications', 'contact']
       for (const sectionId of sections.reverse()) {
         const el = document.getElementById(sectionId)
         if (el && window.scrollY >= el.offsetTop - 200) {
@@ -1898,7 +1898,6 @@ export default function Portfolio() {
     { id: 'skills', label: 'Skills' },
     { id: 'projects', label: 'Projects' },
     { id: 'experience', label: 'Experience' },
-    { id: 'recognition', label: 'Recognition' },
     { id: 'certifications', label: 'Certifications' },
     { id: 'contact', label: 'Contact' }
   ]
@@ -2639,60 +2638,6 @@ export default function Portfolio() {
       </section>
 
       {/* ═══════════════════════════ CERTIFICATIONS SECTION ═══════════════════════════ */}
-      {/* ═══════════════════════════ RECOGNITION SECTION ═══════════════════════════ */}
-      <section id="recognition" className="py-20 px-4 relative">
-        <div className="max-w-7xl mx-auto">
-          <AnimatedSection className="text-center mb-12">
-            <Badge variant="outline" className="mb-4 border-emerald-200 text-emerald-700 bg-emerald-50/50">
-              From the day job
-            </Badge>
-            <KineticHeading className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4" lead="Recognition" accent="at WE" accentClassName="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent" />
-            <p className="text-slate-600 max-w-2xl mx-auto">
-              Two documents from Telecom Egypt (WE): a Top Agent placement in the monthly performance review, and a thank-you letter from Internal Audits.
-            </p>
-          </AnimatedSection>
-
-          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-            <AnimatedSection delay={0.1}>
-              <Card className="h-full bg-white border-slate-200 shadow-lg">
-                <CardContent className="pt-6">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="p-2.5 rounded-xl bg-amber-100">
-                      <Award className="h-5 w-5 text-amber-600" />
-                    </div>
-                    <Badge className="bg-gradient-to-r from-amber-400 to-orange-400 text-white border-0">Top Agent</Badge>
-                  </div>
-                  <h3 className="text-lg font-semibold text-slate-900 mb-2">Top Agent, South Sinai sector</h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">
-                    Named Top Agent for the South Sinai sector in WE&apos;s monthly performance evaluation (PDR), announced on 15 August 2026, at the TE Tur Sinai branch.
-                  </p>
-                </CardContent>
-              </Card>
-            </AnimatedSection>
-
-            <AnimatedSection delay={0.2}>
-              <Card className="h-full bg-white border-slate-200 shadow-lg">
-                <CardContent className="pt-6">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="p-2.5 rounded-xl bg-emerald-100">
-                      <FileText className="h-5 w-5 text-emerald-600" />
-                    </div>
-                    <Badge variant="outline" className="border-emerald-200 text-emerald-700">Internal Audits</Badge>
-                  </div>
-                  <h3 className="text-lg font-semibold text-slate-900 mb-2">Thank-you letter, 5 August 2026</h3>
-                  <p className="text-sm text-slate-600 leading-relaxed italic">
-                    &ldquo;You have stood out as an employee who has never wavered in your commitment to excellence... your good communication skills, polite style, alternative solutions, and you discuss matters professionally.&rdquo;
-                  </p>
-                  <p className="text-xs text-slate-500 mt-3">WE Internal Audits, thank-you letter after the internal audit of the Toor Sinai POS shift.</p>
-                </CardContent>
-              </Card>
-            </AnimatedSection>
-          </div>
-
-
-        </div>
-      </section>
-
       <section id="certifications" className="py-20 px-4 relative bg-gradient-to-b from-slate-50 to-white">
         <div className="max-w-7xl mx-auto">
           <AnimatedSection className="text-center mb-12">

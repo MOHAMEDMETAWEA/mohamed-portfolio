@@ -478,15 +478,8 @@ export function Buddy({ answer }: Props) {
       const x = minX + (maxX - minX) * (0.5 + 0.5 * Math.sin(t / 9));
       const y = h - DROP - (phone ? 18 : 26) - (phone ? 4 : 10) * Math.sin(t / 4.5);
       if (dragRef.current) { raf = requestAnimationFrame(step); return; }
-      const box = { l: x, t: y, r: x + DROP, b: y + DROP };
-      const blocked = Array.from(
-        document.querySelectorAll("#projects .grid > *, main article, main section a, main section button"),
-      ).some((el) => {
-        const r = (el as HTMLElement).getBoundingClientRect();
-        if (r.width < 8 || r.height < 8) return false;
-        return !(r.right < box.l || r.left > box.r || r.bottom < box.t || r.top > box.b);
-      });
-      if (!blocked) place(x, y);
+      place(x, y);
+
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);

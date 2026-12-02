@@ -226,6 +226,8 @@ export function Buddy({ answer }: Props) {
   const say = useCallback((text: string, hold = 6500) => {
     if (typeTimer.current) clearInterval(typeTimer.current);
     if (hideTimer.current) clearTimeout(hideTimer.current);
+    // A project dialog or the mobile menu is open: stay quiet rather than talk over it.
+    if (dialogOpenRef.current && !openRef.current) return hold;
     setCaption(text);
     setTyped("");
     setTalking(true);
@@ -434,10 +436,25 @@ export function Buddy({ answer }: Props) {
   });
   // Interactive controls he must never park on: buttons, links, nav items, form fields.
   const avoidRef = useRef<{ l: number; t: number; r: number; b: number }[]>([]);
+  const dialogRef = useRef<{ l: number; t: number; r: number; b: number }[]>([]);
+  const dialogOpenRef = useRef(false);
   const refreshAvoid = () => {
     const root = rootRef.current;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
+    // Any dialog the site opens (a project card, the mobile menu) owns the screen: he never captions over it.
+    const dialogs: { l: number; t: number; r: number; b: number }[] = [];
+    document.querySelectorAll<HTMLElement>('[role="dialog"], [aria-modal="true"]').forEach((el) => {
+      if (root && root.contains(el)) return;
+      const st = window.getComputedStyle(el);
+      if (st.visibility === "hidden" || st.display === "none" || st.opacity === "0") return;
+      const r = el.getBoundingClientRect();
+      if (r.width < 40 || r.height < 40) return;
+      dialogs.push({ l: r.left - 10, t: r.top - 10, r: r.right + 10, b: r.bottom + 10 });
+    });
+    dialogRef.current = dialogs;
+    dialogOpenRef.current = dialogs.length > 0;
+    if (dialogOpenRef.current && !openRef.current) setCaption((c) => (c ? null : c));
     const out: { l: number; t: number; r: number; b: number }[] = [];
     document.querySelectorAll<HTMLElement>('a[href], button, [role="button"], input, select, textarea, summary').forEach((el) => {
       if (root && root.contains(el)) return;
@@ -461,40 +478,71 @@ export function Buddy({ answer }: Props) {
     return true;
   };
 
-  // Keep his speech bubble attached to him and inside the viewport, wherever he is.
+  // Text blocks the speech bubble should not sit on top of (headings, copy, list lines).
+  const textRects = () => {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const out: { l: number; t: number; r: number; b: number }[] = [];
+    document.querySelectorAll<HTMLElement>("main p, main h1, main h2, main h3, main li").forEach((el) => {
+      if (rootRef.current && rootRef.current.contains(el)) return;
+      const st = window.getComputedStyle(el);
+      if (st.visibility === "hidden" || st.display === "none" || st.opacity === "0") return;
+      const r = el.getBoundingClientRect();
+      if (r.width < 40 || r.height < 12) return;
+      if (r.right < 0 || r.left > vw || r.bottom < 0 || r.top > vh) return;
+      out.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+    });
+    return out;
+  };
+
+  // Keep his speech bubble attached to him, inside the viewport, and off other people's text.
+  // A dialog outranks everything; otherwise pick the candidate that covers the least copy.
   const anchorBubble = (c: { x: number; y: number }) => {
     const root = rootRef.current;
     if (!root) return;
     const bubble = root.querySelector<HTMLElement>(".buddy-bubble");
-    if (bubble) {
-      const bw = bubble.offsetWidth || 288;
-      if (c.x + bw > window.innerWidth - 8) {
-        bubble.style.left = "auto";
-        bubble.style.right = "0px";
-      } else {
-        bubble.style.right = "auto";
-        bubble.style.left = "0px";
-      }
-      if (c.y < 240) {
-        bubble.style.bottom = "auto";
-        bubble.style.top = "100%";
-        bubble.style.marginTop = "12px";
-        bubble.style.marginBottom = "0px";
-      } else {
-        bubble.style.top = "auto";
-        bubble.style.bottom = "100%";
-        bubble.style.marginBottom = "12px";
-        bubble.style.marginTop = "0px";
-      }
-      // Last resort: nudge it back inside the viewport so it never clips at an edge.
+    if (!bubble) return;
+    const vw = document.documentElement.clientWidth;
+    const targets = [
+      ...dialogRef.current.map((r) => ({ ...r, w: 1e6 })),
+      ...textRects().map((r) => ({ ...r, w: 1 })),
+    ];
+    const cands = [
+      { left: "0px", right: "auto", top: "auto", bottom: "100%", mt: "12px", mb: "12px" },
+      { left: "auto", right: "0px", top: "auto", bottom: "100%", mt: "12px", mb: "12px" },
+      { left: "0px", right: "auto", top: "100%", bottom: "auto", mt: "12px", mb: "0px" },
+      { left: "auto", right: "0px", top: "100%", bottom: "auto", mt: "12px", mb: "0px" },
+    ];
+    let best: { score: number; dx: number; cd: typeof cands[number] } | null = null;
+    for (const cd of cands) {
+      bubble.style.left = cd.left;
+      bubble.style.right = cd.right;
+      bubble.style.top = cd.top;
+      bubble.style.bottom = cd.bottom;
+      bubble.style.marginTop = cd.mt;
+      bubble.style.marginBottom = cd.mb;
       bubble.style.transform = "";
-      const r = bubble.getBoundingClientRect();
-      const vw = document.documentElement.clientWidth;
+      const r0 = bubble.getBoundingClientRect();
       let dx = 0;
-      if (r.left < 8) dx = 8 - r.left;
-      else if (r.right > vw - 8) dx = vw - 8 - r.right;
-      bubble.style.transform = dx ? `translateX(${Math.round(dx)}px)` : "";
+      if (r0.left < 8) dx = 8 - r0.left;
+      else if (r0.right > vw - 8) dx = vw - 8 - r0.right;
+      const rect = { l: r0.left + dx, t: r0.top, r: r0.right + dx, b: r0.bottom };
+      let score = 0;
+      for (const t of targets) {
+        const ox = Math.min(rect.r, t.r) - Math.max(rect.l, t.l);
+        const oy = Math.min(rect.b, t.b) - Math.max(rect.t, t.t);
+        if (ox > 0 && oy > 0) score += ox * oy * t.w;
+      }
+      if (!best || score < best.score) best = { score, dx, cd };
     }
+    if (!best) return;
+    bubble.style.left = best.cd.left;
+    bubble.style.right = best.cd.right;
+    bubble.style.top = best.cd.top;
+    bubble.style.bottom = best.cd.bottom;
+    bubble.style.marginTop = best.cd.mt;
+    bubble.style.marginBottom = best.cd.mb;
+    bubble.style.transform = best.dx ? `translateX(${Math.round(best.dx)}px)` : "";
   };
 
   useEffect(() => {

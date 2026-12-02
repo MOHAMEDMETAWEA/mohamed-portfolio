@@ -227,15 +227,15 @@ const projects = [
     get video2() { return MEDIA["ai-office-real-v16.mp4"] },
     get video3() { return "/ai-office-v17-16x9.mp4" },
     video3Label: "Real-model session (v1.7)",
-    video3Caption: "Newest session (v1.7, 3m19s): a real OpenRouter free-model call inside the app. The model loads the llm-cost-optimizer skill, runs its bundled cost_model.py through the app's script runner, and reports the numbers the script returned ($1,920/month baseline, $288 saved by trimming input 40%). The office now has 39 skills, 158 automated tests, and trigger testing of the 8 new skill descriptions (80/80 should-load prompts, 0/80 wrong loads, 35/40 vague). The scripts were tested on small fixtures, not production data, and the public Render demo is still a scripted mock.",
-    video2Caption: "Second video (v1.6): a real OpenRouter free-model session on local demo data. It is edited, captioned, silent and played at 2x (about 3m47s). It is a demonstration, not proof of reliable behaviour: the meeting created 2 follow-up tasks although told not to, one participant reply was cut off, and a revision was not shorter. Quality % comes from structure checks, $0 is an assumed free-model cost, and the mailbox and calendar are local demo data. The public Render demo is still a scripted mock.",
+    video3Caption: "Newest session (v1.7, 3m19s): a real OpenRouter free-model call inside the app. The model loads the llm-cost-optimizer skill, runs its bundled cost_model.py through the app's script runner, and reports the numbers the script returned ($1,920/month baseline, $288 saved by trimming input 40%). The office now has 39 skills, 158 automated tests, and trigger testing of the 8 new skill descriptions (80/80 should-load prompts, 0/80 wrong loads, 35/40 vague). The scripts were tested on small fixtures; the public Render demo runs in scripted mock mode.",
+    video2Caption: "Second video (v1.6): a real OpenRouter free-model session on local demo data. It is edited, captioned, silent and played at 2x (about 3m47s). Free-tier models vary from run to run: in this take the meeting created 2 follow-up tasks although told not to, one participant reply was cut off, and a revision was not shorter. Quality % comes from structure checks, the model cost is assumed $0, and the mailbox and calendar are local demo data. The public Render demo runs in scripted mock mode.",
     get gallery() { return [MEDIA["ai-office-1.jpg"], MEDIA["ai-office-2.jpg"], MEDIA["ai-office-3.jpg"]] },
     caption: "Screenshots from the demo recording: a finished goal with the GM's report, chatting with an employee, and a meeting.",
     caseStudy: {
       problem: "One AI chat does not behave like a team. It is hard to give work to several specialists, see who is doing what, and keep a human in control of risky actions.",
       solution: "The CEO gives a goal. The General Manager splits it into tasks, employees work in waves (research, then making, then review), and each deliverable opens as a formatted document with its quality checks and token use. Hiring, sending email and calendar changes are only requested by agents and happen only when the CEO clicks Approve.",
       how: "A bounded tool-use loop per run with step and token budgets, an audit log and per-role tool allow-lists. Skills load on demand from SKILL.md files, and untrusted content (emails, web text) is wrapped as data. Live events stream to the UI over SSE. The backend has no third-party runtime dependencies and is covered by automated backend, API and headless-browser UI tests.",
-      status: "Working prototype. The demo video was recorded on real free models through OpenRouter's free tier, which is limited to about 50 requests a day (roughly 3 goals a day), so output quality is that of free models. The project also has an offline mock mode, used only for testing the UI and clearly labelled as scripted output. No live web search in the free-model mode. Version 1.5 added task revision and retry, search and .zip export. Version 1.6 (skills update) has 31 bundled skills, 8 of them rewritten with deeper checklists and output formats, versioned skill upgrades, and 124 automated tests that use scripted mock model calls (they do not prove real-model behaviour). The public demo runs in scripted mock mode only. Version 1.7 adds 8 AI-engineer skills with 6 callable scripts, a script runner with per-script flag validation, and trigger testing of the 8 new descriptions against 200 prompts (80/80 should-load, 0/80 wrongly loaded). The 158 tests are this project's own: the skill pack shipped with no test suite. Some skill playbooks are listed for sale on Agensi (25 on the creator page as of Dec 1)."
+      status: "Working prototype. The demo video was recorded on real free models through OpenRouter's free tier, which is limited to about 50 requests a day (roughly 3 goals a day), so output quality is that of free models. The project also has an offline mock mode, used only for testing the UI and clearly labelled as scripted output. No live web search in the free-model mode. Version 1.5 added task revision and retry, search and .zip export. Version 1.6 (skills update) has 31 bundled skills, 8 of them rewritten with deeper checklists and output formats, versioned skill upgrades, and 124 automated tests that use scripted mock model calls. The public demo runs in scripted mock mode only. Version 1.7 adds 8 AI-engineer skills with 6 callable scripts, a script runner with per-script flag validation, and trigger testing of the 8 new descriptions against 200 prompts (80/80 should-load, 0/80 wrongly loaded). Some skill playbooks are listed for sale on Agensi (25 on the creator page as of Dec 1)."
     },
   },
   {
@@ -306,7 +306,7 @@ const projects = [
       solution: "Bilingual (Arabic and English) assistant that gives a severity level (Emergency, Urgent or Routine), the most likely possibilities in hedged language, what to do now and when to escalate, and can hand a structured clinical summary to a doctor.",
       how: "A ReAct agent with 14 clinical tools works in three phases (provisional differential, safety intake, grounded plan). Answers are grounded in a curated knowledge base with RAG, with red-flag and hallucination safety checks.",
       role: "Team lead on this DEPI team project. Built the first demo and explained the project and the experiment to the team, then everyone worked together on the same work.",
-      status: "MVP (status per the repo). Clinical reviewer sign-off and a real-clinic pilot are not done yet."
+      status: "Early-stage MVP: clinical reviewer sign-off and a real-clinic pilot are not done yet."
     },
   },
   {
@@ -314,7 +314,7 @@ const projects = [
     title: "AI Personal Assistant — Multi-Agent System",
     featured: true,
     isNew: true,
-    description: "Multi-agent AI system built in n8n with central Orchestrator routing tasks across 9 specialized sub-agents (Calendar, Email, Search, Weather, Notes, Reminders, Social Media, Data Analysis, Web Automation). Supports voice (Groq Whisper) and image (Gemini) input through WhatsApp and Telegram. Integrates Google Calendar, Gmail and Sheets via OAuth2 and runs on free-tier APIs. Status: working prototype built as a personal project; the repo contains the n8n workflow exports and no usage figures. The monthly saving is an estimate: his CV says about $120 a month and the repo README says about $75 a month, against $0 now.",
+    description: "Multi-agent AI system built in n8n with central Orchestrator routing tasks across 9 specialized sub-agents (Calendar, Email, Search, Weather, Notes, Reminders, Social Media, Data Analysis, Web Automation). Supports voice (Groq Whisper) and image (Gemini) input through WhatsApp and Telegram. Integrates Google Calendar, Gmail and Sheets via OAuth2 and runs on free-tier APIs. A personal project built as a working prototype; the n8n workflow exports are in the repo and no usage figures are claimed. The monthly saving is an estimate of about $75 a month, against $0 now.",
     tech: ["n8n", "OpenRouter", "Groq", "Gemini", "Multi-Agent", "OAuth2"],
     category: "Agentic AI",
     icon: Bot,
@@ -331,7 +331,7 @@ const projects = [
     id: 3,
     title: "AI-Based Face Recognition Attendance System",
     featured: true,
-    description: "Graduation project: a real-time face recognition attendance system with a liveness (anti-spoofing) check based on the open-source Silent-Face-Anti-Spoofing models. Flask web dashboard where admins register employees and view date-wise attendance logs, and employees are marked by webcam scan. Status: graduation prototype (local Flask app, pickle-file demo database). The figures on his CV (95% recognition accuracy, 98% of replay attacks blocked, 80% less manual effort) are his own reported numbers; the repo does not include an evaluation that reproduces them.",
+    description: "Graduation project: a real-time face recognition attendance system with a liveness (anti-spoofing) check based on the open-source Silent-Face-Anti-Spoofing models. Flask web dashboard where admins register employees and view date-wise attendance logs, and employees are marked by webcam scan. Graduation prototype: a local Flask app with a pickle-file demo database. The project does not ship an evaluation script, so no accuracy figures are claimed here.",
     tech: ["Python", "OpenCV", "Flask", "CNN", "Liveness Detection"],
     category: "Computer Vision",
     icon: Eye,
@@ -349,7 +349,7 @@ const projects = [
     id: 4,
     title: "Heart Disease Risk Prediction System",
     featured: false,
-    description: "Machine learning web app that estimates coronary artery disease risk from 7 clinical parameters and gives risk scores with recommendations, for healthcare professionals. Personal Streamlit demo using logistic regression and random forest. A related LightGBM/XGBoost heart-disease model was built in the DEPI graduation team project. Status: student prototype, not a clinical tool. The repo's notebooks report about 63% accuracy on a small 43-row test set. The LightGBM/XGBoost ensemble, SHAP, 92% recall and 0.90 F1 on his CV are not in this repo.",
+    description: "Machine learning web app that estimates coronary artery disease risk from 7 clinical parameters and gives risk scores with recommendations, for healthcare professionals. Personal Streamlit demo using logistic regression and random forest. A related LightGBM/XGBoost model with SHAP was built in the DEPI graduation team project. Student prototype, not a clinical tool: the notebooks report about 63% accuracy on a small 43-row test set.",
     tech: ["Python", "Machine Learning", "Streamlit", "Scikit-learn"],
     category: "Healthcare AI",
     icon: Heart,
@@ -363,7 +363,7 @@ const projects = [
     id: 5,
     title: "Multilabel Comment Toxicity Detection",
     featured: false,
-    description: "Multi-label text classifier that flags six types of toxicity (toxic, severe toxic, obscene, threat, insult, identity hate) using a Bidirectional LSTM trained on the Jigsaw Toxic Comment dataset. Ships with a trained Keras model and a Gradio demo for scoring comments. Status: prototype (notebook plus Gradio demo). His CV also lists a TF-IDF and scikit-learn version with 18% fewer false positives from threshold tuning; that version is not in this repo.",
+    description: "Multi-label text classifier that flags six types of toxicity (toxic, severe toxic, obscene, threat, insult, identity hate) using a Bidirectional LSTM trained on the Jigsaw Toxic Comment dataset. Ships with a trained Keras model and a Gradio demo for scoring comments. Prototype built from a notebook plus the Gradio demo.",
     tech: ["Python", "TensorFlow", "Bidirectional LSTM", "NLP", "Gradio"],
     category: "NLP",
     icon: MessageSquare,
@@ -978,8 +978,8 @@ const aiResponses: Record<string, string> = {
   "experience": "Mohamed interned at Cellula Technologies (Feb-Mar 2025) as a Machine Learning Intern, where he deployed 3 ML models as REST APIs using Flask and Docker, and developed predictive maintenance systems.",
   "contact": "You can reach Mohamed at:\n📧 mohamedmostafametawea@gmail.com\n📱 +20 105 548 5561\n🔗 LinkedIn: mohamed-mostafa-metawea\n💻 GitHub: MOHAMEDMETAWEA",
   "education": "Mohamed holds a B.Sc. in Communication & Electronics Engineering from October 6 University (2020-2025) with a GPA of 3.44/4.0, specializing in AI & ML.",
-  "medagent": "MedAgent is a bilingual (Arabic/English) clinical triage assistant built in the DEPI program as a team project. It uses a ReAct agent with 14 clinical tools, RAG over a curated knowledge base, safety checks, and Prometheus/OpenTelemetry observability. Status: MVP; real-clinic pilot not done yet.",
-  "assistant": "The AI Personal Assistant is a multi-agent system with a central Orchestrator routing tasks across 9 sub-agents: Calendar, Email, Search, Weather, Notes, Reminders, Social Media, Data Analysis, and Web Automation. It supports WhatsApp & Telegram with voice/image processing! Status: working prototype.",
+  "medagent": "MedAgent is a bilingual (Arabic/English) clinical triage assistant built in the DEPI program as a team project. It uses a ReAct agent with 14 clinical tools, RAG over a curated knowledge base, safety checks, and Prometheus/OpenTelemetry observability. Early-stage MVP; real-clinic pilot not done yet.",
+  "assistant": "The AI Personal Assistant is a multi-agent system with a central Orchestrator routing tasks across 9 sub-agents: Calendar, Email, Search, Weather, Notes, Reminders, Social Media, Data Analysis, and Web Automation. It supports WhatsApp & Telegram with voice/image processing! Working prototype.",
   "certifications": "Mohamed's certifications include:\n🎓 IBM AI Engineering Professional Certificate\n🎓 Deep Learning Specialization (DeepLearning.AI)\n🎓 AI Engineering Specialization (Scrimba/Coursera)\n🎓 ML Specialization (Stanford/DeepLearning.AI)\n🎓 AWS AI Practitioner\n🎓 Generative AI Professional (DEPI)\n🎓 Machine Learning for Data Analysis (DEPI, 97%)\n🎓 AI & Machine Learning Bootcamp (Sprints × Microsoft)\n🎓 12 IBM Generative AI & Deep Learning courses\nAnd many more!",
 }
 
@@ -1686,6 +1686,8 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                   <img 
                     src={project.image || ''} 
                     alt={project.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full max-h-80 object-cover"
                   />
                 )}
@@ -1715,17 +1717,17 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
               <p className="text-xs text-slate-500 -mt-2">{(project as any).caption}</p>
             )}
             {((project as any).gallery as string[] | undefined)?.map((g) => (
-              <img key={g} src={g} alt={`${project.title} screenshot`} className="w-full max-h-80 object-contain rounded-xl border border-slate-200" />
+              <img key={g} src={g} alt={`${project.title} screenshot`} loading="lazy" decoding="async" className="w-full max-h-80 object-contain rounded-xl border border-slate-200" />
             ))}
             {(project as any).schematic && (
               <div>
-                <img src={(project as any).schematic.src} alt={`${project.title} workflow`} className="w-full max-h-80 object-contain rounded-xl border border-slate-200 bg-white" />
+                <img src={(project as any).schematic.src} alt={`${project.title} workflow`} loading="lazy" decoding="async" className="w-full max-h-80 object-contain rounded-xl border border-slate-200 bg-white" />
                 <p className="text-xs text-slate-500 mt-1">{(project as any).schematic.caption}</p>
               </div>
             )}
             {hasVideo && project.image && (
               <div>
-                <img src={project.image} alt={`${project.title} screenshot`} className="w-full max-h-80 object-contain rounded-xl border border-slate-200" />
+                <img src={project.image} alt={`${project.title} screenshot`} loading="lazy" decoding="async" className="w-full max-h-80 object-contain rounded-xl border border-slate-200" />
                 <p className="text-xs text-slate-500 mt-1">Screenshot from the project repo</p>
               </div>
             )}

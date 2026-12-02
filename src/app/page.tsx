@@ -2183,7 +2183,7 @@ export default function Portfolio() {
               
               {/* Desktop Navigation */}
               <div className="hidden md:flex items-center gap-1">
-                {navItems.map((item, idx) => (
+                {navItems.filter((item) => item.id !== 'contact').map((item, idx) => (
                   <motion.button
                     key={item.id}
                     initial={{ opacity: 0, y: -20 }}

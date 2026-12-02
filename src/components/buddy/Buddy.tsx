@@ -512,8 +512,9 @@ export function Buddy({ answer }: Props) {
     const clampX = (x: number) => Math.max(12, Math.min(window.innerWidth - D - 12, x));
     const clampY = (y: number) => {
       const h = window.innerHeight;
-      const minY = h * 0.58;
-      const maxY = Math.max(minY + 1, h - D - (window.innerWidth < 640 ? 18 : 26));
+      const phone = window.innerWidth < 640;
+      const minY = phone ? h - D - 150 : h * 0.66;
+      const maxY = Math.max(minY + 1, h - D - (phone ? 18 : 26));
       return Math.max(minY, Math.min(maxY, y));
     };
     const pick = () => {
@@ -526,8 +527,9 @@ export function Buddy({ answer }: Props) {
         : roll < 0.84
           ? maxX - Math.random() * (maxX - minX) * 0.25
           : minX + Math.random() * (maxX - minX);
-      const minY = window.innerHeight * 0.58;
-      const maxY = Math.max(minY + 1, window.innerHeight - D - (w < 640 ? 18 : 26));
+      const phone = w < 640;
+      const minY = phone ? window.innerHeight - D - 150 : window.innerHeight * 0.66;
+      const maxY = Math.max(minY + 1, window.innerHeight - D - (phone ? 18 : 26));
       const y = minY + Math.random() * (maxY - minY);
       return { x: clampX(x), y: clampY(y) };
     };

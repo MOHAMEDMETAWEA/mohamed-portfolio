@@ -539,8 +539,8 @@ export function Buddy({ answer }: Props) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.95 }}
             transition={{ type: "spring", stiffness: 260, damping: 22 }}
-            className="buddy-bubble mb-3 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed"
-            style={{ pointerEvents: "auto", transformOrigin: "bottom left" }}
+            className="buddy-bubble absolute bottom-full mb-3 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed"
+            style={{ pointerEvents: "auto", transformOrigin: "bottom left", left: posRef.current.x > window.innerWidth / 2 ? -216 : 0 }}
             role={open ? "dialog" : undefined}
             aria-label={open ? "Ask Hamo about Mohamed" : undefined}
           >

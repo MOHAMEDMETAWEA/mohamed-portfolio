@@ -216,7 +216,7 @@ const projects = [
     title: "AI Office — Team of AI Employees with a Live Virtual Office",
     featured: true,
     isNew: true,
-    description: "A multi-agent system where you are the CEO and give a goal to an AI General Manager. He plans the tasks, AI employees (researcher, copywriter, reviewer and others) work in parallel with their own job descriptions, skills and tool allow-lists, and he reviews the results and reports back. Everything is shown live in an isometric virtual office with a task board, chat with each employee, multi-agent meetings, an approvals inbox and usage stats. Pure Python standard library on the backend, with a single-page web UI. Version 1.5 has 28 bundled skills, task revision and retry, search and .zip export. Some of its skill playbooks are listed for sale on Agensi (4 live on the creator page, more submitted and pending review).",
+    description: "A multi-agent system where you are the CEO and give a goal to an AI General Manager. He plans the tasks, AI employees (researcher, copywriter, reviewer and others) work in parallel with their own job descriptions, skills and tool allow-lists, and he reviews the results and reports back. Everything is shown live in an isometric virtual office with a task board, chat with each employee, multi-agent meetings, an approvals inbox and usage stats. Pure Python standard library on the backend, with a single-page web UI. Version 1.7 has 39 bundled skills, 8 of them AI-engineer playbooks that ship with runnable scripts (retrieval metrics, paired prompt comparison, CSV profiling, log triage, cost modelling, skill linting), plus task revision and retry, search and .zip export, and 158 automated tests. Some of its skill playbooks are listed for sale on Agensi (4 live on the creator page, more submitted and pending review).",
     tech: ["Python", "Multi-Agent", "LLM Agents", "OpenRouter", "Anthropic API", "SSE", "SQLite", "Tool Use"],
     category: "Agentic AI",
     icon: Bot,
@@ -225,6 +225,9 @@ const projects = [
     image: null,
     get video() { return MEDIA["ai-office-demo.mp4"] },
     get video2() { return MEDIA["ai-office-real-v16.mp4"] },
+    get video3() { return "/ai-office-v17-16x9.mp4" },
+    video3Label: "Real-model session (v1.7)",
+    video3Caption: "Newest session (v1.7, 3m19s): a real OpenRouter free-model call inside the app. The model loads the llm-cost-optimizer skill, runs its bundled cost_model.py through the app's script runner, and reports the numbers the script returned ($1,920/month baseline, $288 saved by trimming input 40%). The office now has 39 skills, 158 automated tests, and trigger testing of the 8 new skill descriptions (80/80 should-load prompts, 0/80 wrong loads, 35/40 vague). The scripts were tested on small fixtures, not production data, and the public Render demo is still a scripted mock.",
     video2Caption: "Second video (v1.6): a real OpenRouter free-model session on local demo data. It is edited, captioned, silent and played at 2x (about 3m47s). It is a demonstration, not proof of reliable behaviour: the meeting created 2 follow-up tasks although told not to, one participant reply was cut off, and a revision was not shorter. Quality % comes from structure checks, $0 is an assumed free-model cost, and the mailbox and calendar are local demo data. The public Render demo is still a scripted mock.",
     get gallery() { return [MEDIA["ai-office-1.jpg"], MEDIA["ai-office-2.jpg"], MEDIA["ai-office-3.jpg"]] },
     caption: "Screenshots from the demo recording: a finished goal with the GM's report, chatting with an employee, and a meeting.",
@@ -232,7 +235,7 @@ const projects = [
       problem: "One AI chat does not behave like a team. It is hard to give work to several specialists, see who is doing what, and keep a human in control of risky actions.",
       solution: "The CEO gives a goal. The General Manager splits it into tasks, employees work in waves (research, then making, then review), and each deliverable opens as a formatted document with its quality checks and token use. Hiring, sending email and calendar changes are only requested by agents and happen only when the CEO clicks Approve.",
       how: "A bounded tool-use loop per run with step and token budgets, an audit log and per-role tool allow-lists. Skills load on demand from SKILL.md files, and untrusted content (emails, web text) is wrapped as data. Live events stream to the UI over SSE. The backend has no third-party runtime dependencies and is covered by automated backend, API and headless-browser UI tests.",
-      status: "Working prototype. The demo video was recorded on real free models through OpenRouter's free tier, which is limited to about 50 requests a day (roughly 3 goals a day), so output quality is that of free models. The project also has an offline mock mode, used only for testing the UI and clearly labelled as scripted output. No live web search in the free-model mode. Version 1.5 added task revision and retry, search and .zip export. Version 1.6 (skills update) has 31 bundled skills, 8 of them rewritten with deeper checklists and output formats, versioned skill upgrades, and 124 automated tests that use scripted mock model calls (they do not prove real-model behaviour). The public demo runs in scripted mock mode only. Some skill playbooks are listed for sale on Agensi (25 on the creator page as of Dec 1)."
+      status: "Working prototype. The demo video was recorded on real free models through OpenRouter's free tier, which is limited to about 50 requests a day (roughly 3 goals a day), so output quality is that of free models. The project also has an offline mock mode, used only for testing the UI and clearly labelled as scripted output. No live web search in the free-model mode. Version 1.5 added task revision and retry, search and .zip export. Version 1.6 (skills update) has 31 bundled skills, 8 of them rewritten with deeper checklists and output formats, versioned skill upgrades, and 124 automated tests that use scripted mock model calls (they do not prove real-model behaviour). The public demo runs in scripted mock mode only. Version 1.7 adds 8 AI-engineer skills with 6 callable scripts, a script runner with per-script flag validation, and trigger testing of the 8 new descriptions against 200 prompts (80/80 should-load, 0/80 wrongly loaded). The 158 tests are this project's own: the skill pack shipped with no test suite. Some skill playbooks are listed for sale on Agensi (25 on the creator page as of Dec 1)."
     },
   },
   {
@@ -1689,6 +1692,16 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
               </div>
             )}
             
+            {(project as any).video3 && (
+              <div>
+                <p className="text-sm font-medium text-slate-700 mb-2">{(project as any).video3Label}</p>
+                <div className="rounded-xl overflow-hidden bg-black flex justify-center items-center border border-slate-800">
+                  <video src={(project as any).video3} controls playsInline preload="metadata" title={`${project.title} v1.7 real-model session`} className="w-full max-h-80 object-contain" />
+                </div>
+                <p className="text-xs text-slate-500 mt-1">{(project as any).video3Caption}</p>
+                <p className="text-xs text-slate-500 mt-1">Same session in other cuts: <a className="underline" href="/ai-office-v17-1x1.mp4">square</a> · <a className="underline" href="/ai-office-v17-9x16.mp4">vertical</a></p>
+              </div>
+            )}
             {(project as any).video2 && (
               <div>
                 <p className="text-sm font-medium text-slate-700 mb-2">Real-model session (v1.6)</p>

@@ -709,7 +709,15 @@ export function Buddy({ answer }: Props) {
       }
       return chosen ? { pos: chosenPos, place: { left: chosen.rect.l - chosenPos.x, top: chosen.rect.t - chosenPos.y, tail: chosen.tail } } : null;
     };
-    const clean = search(false);
+    let clean = search(false);
+    if (!clean && openRef.current) {
+      // A narrower panel often fits the strip a dialog leaves, so try that before accepting overlap.
+      bubble.style.maxWidth = "14rem";
+      const again = bubble.getBoundingClientRect();
+      if (again.width > 20) bubbleSizeRef.current = { w: Math.round(again.width), h: Math.round(again.height) };
+      clean = search(false);
+      if (!clean) bubble.style.maxWidth = vw <= 480 ? `${Math.round(vw * 0.72)}px` : "18rem";
+    }
     if (clean) return { pos: clean.pos, place: clean.place, compact: false };
     // A dialog fills the screen: he becomes a small edge handle, but if he has been opened he still
     // answers, so the panel goes to the least-bad spot rather than not appearing at all.

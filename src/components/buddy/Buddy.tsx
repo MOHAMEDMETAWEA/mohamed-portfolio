@@ -692,6 +692,11 @@ export function Buddy({ answer }: Props) {
     const dialogs = dialogRef.current;
     const controls = [...avoidRef.current];
     const texts = textRects();
+    document.querySelectorAll<HTMLElement>("h1, .hero-mask, .hero-badge, [class*='available']").forEach((el) => {
+      if (root?.contains(el)) return;
+      const r = el.getBoundingClientRect();
+      if (r.width > 20 && r.height > 10) texts.push({ l: r.left, t: r.top, r: r.right, b: r.bottom }, { l: r.left, t: r.top, r: r.right, b: r.bottom });
+    });
     const header = document.querySelector("header");
     if (header && !root?.contains(header)) {
       const st = window.getComputedStyle(header);

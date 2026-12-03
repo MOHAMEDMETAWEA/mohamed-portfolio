@@ -144,8 +144,8 @@ export const PROJECTS: ProjectData[] = [
     "caseStudy": {
       "problem": "A restaurant needs one place where customers can ask about the menu and order, and admins can manage orders and see sales.",
       "solution": "A Telegram bot for both sides. Customers browse the menu, order and track order status, with loyalty points and promo codes. Admins get a control panel and daily sales reports.",
-      "how": "An n8n workflow routes each message to an AI agent (OpenRouter LLM with memory and tools). Menu and restaurant questions are answered with RAG over the menu PDFs stored in a Supabase vector store; orders and stats live in Supabase PostgreSQL."
-    },
+      "how": "An n8n workflow routes each message to an AI agent (OpenRouter LLM with memory and tools). Menu and restaurant questions are answered with RAG over the menu PDFs stored in a Supabase vector store; orders and stats live in Supabase PostgreSQL.",
+      "status": "Working prototype. It runs on n8n with Supabase and a Telegram bot; the workflows are the deliverable and no usage figures are claimed."},
     "slug": "restaurant-n8n-agent",
     "shortTitle": "Restaurant n8n Agent",
     "result": "Menu questions answered from the restaurant's own PDFs, and every order tracked from Telegram to the daily sales report."
@@ -226,8 +226,8 @@ export const PROJECTS: ProjectData[] = [
     "caseStudy": {
       "problem": "Everyday tasks (calendar, email, search, notes) are spread across many apps and need one command center in the messaging apps people already use.",
       "solution": "A personal assistant on WhatsApp and Telegram that handles calendar, email, search, weather, notes, reminders, social posting, data work and web requests, with voice and image input.",
-      "how": "A central orchestrator with a Think Tool breaks each request into steps and routes it to one of 9 specialized sub-agents. Voice is transcribed with Groq Whisper and images are analyzed with Gemini."
-    },
+      "how": "A central orchestrator with a Think Tool breaks each request into steps and routes it to one of 9 specialized sub-agents. Voice is transcribed with Groq Whisper and images are analyzed with Gemini.",
+      "status": "Working prototype on n8n. The workflow exports are in the repo, it runs on free-tier APIs, and no usage figures are claimed."},
     "schematic": {
       "src": "https://raw.githubusercontent.com/MOHAMEDMETAWEA/My-n8n-Assistant/main/assets/n8n_workflow.png",
       "caption": "n8n workflow snapshot from the project repo"
@@ -568,7 +568,7 @@ export const PROJECTS: ProjectData[] = [
     "category": "Computer Vision",
     "icon": "Eye",
     "github": "https://github.com/MOHAMEDMETAWEA/Finetune-VLMs-for-Complex-Arabic-OCR",
-    "image": null,
+    "image": "/og/arabic-ocr-vlm.png",
     "slug": "arabic-ocr-vlm",
     "shortTitle": "Arabic OCR (VLM)",
     "result": "Reproduced the open-source fine-tune for Arabic document OCR, with checkpoints, scripts and evaluation notebooks; no results claimed."

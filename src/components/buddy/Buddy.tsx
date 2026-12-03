@@ -29,6 +29,8 @@ const idle = (fn: () => void) => { const w = window as unknown as { requestIdleC
 type Props = {
   /** Pre-written answers, used for the chips and as the fallback when the AI is unavailable. */
   answer: (question: string) => string;
+  /** The project whose page he is standing on, so a question asked there is about that project. */
+  context?: { title: string; body: string } | null;
 };
 
 
@@ -229,9 +231,13 @@ function localAnswer(q: string): string | null {
     const tech = proj.tech.slice(0, 6).join(", ");
     const arDesc = AR[proj.description];
     const arTitle = AR[proj.title];
-    const status = proj.caseStudy?.status ? `\n${proj.caseStudy.status}` : "";
+    const status = proj.caseStudy?.status ? `\n${ar ? (AR[proj.caseStudy.status] ?? proj.caseStudy.status) : proj.caseStudy.status}` : "";
     if (ar) {
-      return `${arTitle ?? proj.title}\n${arDesc ?? proj.description}\n\nالstack: ${tech}.\n${proj.result}${status}`;
+      // The Arabic map gives some projects the same paragraph as both their title and their description,
+      // so the title line is printed only when it is a real, short title. Never twice.
+      const head = arTitle && arTitle !== arDesc && arTitle.length < 80 ? `${arTitle}\n` : "";
+      const arResult = AR[proj.result] ?? proj.result;
+      return `${head}${arDesc ?? proj.description}\n\nالـstack: ${tech}.\n${arResult}${status}`;
     }
     return `${proj.title}\n${proj.description}\n\nStack: ${tech}.\n${proj.result}${status}`;
   }
@@ -334,7 +340,7 @@ let elseTurn = 0;
 const DROP = 72;
 const HAMO_API = "https://hamo-api.mohamedmostafametawea.workers.dev";
 
-export function Buddy({ answer }: Props) {
+export function Buddy({ answer, context }: Props) {
   // Warm lines in the language he was spoken to, for small talk and for the moments the AI is unreachable.
   const isAr = (q: string) => /[\u0600-\u06FF]/.test(q);
   const lagLine = (q: string) => isAr(q)
@@ -748,7 +754,7 @@ export function Buddy({ answer }: Props) {
       const ctl = new AbortController();
       const to = setTimeout(() => ctl.abort(), 12000);
       const arQ = /[\u0600-\u06FF]/.test(q);
-      const proj = openProject();
+      const proj = openProject() ?? (context ? { title: context.title, body: context.body } : null);
       const who = "You are Hamo, Mohamed Mostafa Metawea's AI assistant on his portfolio: Egyptian, warm, a little funny, direct. Speak in the first person about my work ('I built MedAgent because...'). Answer in the language you are asked in, colloquial Egyptian Arabic when asked in Arabic. Never invent facts, numbers or employers; if you don't know, say so. If asked whether you are the human Mohamed, say plainly you are his AI assistant. You can chat about anything, not only the portfolio.";
       const chatMode = offTopic
         ? "\nThe visitor is making conversation, not asking about Mohamed. Reply in the language of their message, short and conversational, and do not mention Mohamed, his work, his projects, his CV or his portfolio at all."
@@ -819,6 +825,29 @@ export function Buddy({ answer }: Props) {
   const [ready, setReady] = useState(false);
   const [pinned, setPinned] = useState(false);
 
+  // Where he starts on a page he has not been moved on: a clear gap near the bottom of the screen,
+  // never on a sentence, a control or a project card.
+  const initialSpot = () => {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const xs = [8, vw - DROP - 8, Math.round((vw - DROP) / 2), Math.round(vw * 0.25), Math.round(vw * 0.75)];
+    const ys: number[] = [];
+    for (let y = vh - DROP - 16; y >= 8; y -= 24) ys.push(y);
+    for (const y of ys) for (const x of xs) if (isFree(x, y)) return { x, y };
+    for (const y of ys) for (let x = 8; x <= vw - DROP - 8; x += 24) if (isFree(x, y)) return { x, y };
+    // Nothing is fully clear: take the spot that covers the fewest controls, low on the page first,
+    // rather than dropping him blindly into a corner that may hold a play button or a menu.
+    let best = { x: 8, y: Math.max(8, vh - DROP - 16) };
+    let bestScore = Infinity;
+    for (const y of ys) for (let x = 8; x <= vw - DROP - 8; x += 24) {
+      let s = 0;
+      for (const o of avoidRef.current) if (x + DROP > o.l && x < o.r && y + DROP > o.t && y < o.b) s += 10;
+      for (const o of textRef.current) if (x + DROP > o.l && x < o.r && y + DROP > o.t && y < o.b) s += 1;
+      if (s < bestScore) { bestScore = s; best = { x, y }; if (s === 0) return best; }
+    }
+    return best;
+  };
+
   const clampTo = (x: number, y: number) => ({
     x: Math.max(8, Math.min(x, window.innerWidth - DROP - 8)),
     y: Math.max(8, Math.min(y, window.innerHeight - DROP - 8)),
@@ -846,7 +875,7 @@ export function Buddy({ answer }: Props) {
     dialogRef.current = dialogs;
     dialogOpenRef.current = dialogs.length > 0;
     const out: { l: number; t: number; r: number; b: number }[] = [];
-    document.querySelectorAll<HTMLElement>('a[href], button, [role="button"], input, select, textarea, summary').forEach((el) => {
+    document.querySelectorAll<HTMLElement>('a[href], button, [role="button"], input, select, textarea, summary, video, iframe, [role="slider"], [role="tab"]').forEach((el) => {
       if (root && root.contains(el)) return;
       const st = window.getComputedStyle(el);
       if (st.visibility === "hidden" || st.display === "none" || st.opacity === "0") return;
@@ -858,37 +887,7 @@ export function Buddy({ answer }: Props) {
     avoidRef.current = out;
     try { textRef.current = textRects(); } catch { textRef.current = []; }
     solvedRef.current.stale = true;
-    fitPhone();
   };
-  // Phones: he keeps to the hero band, in the margin beside the portrait where no words sit, and he
-  // steps aside once the hero has scrolled past instead of drifting over the page text.
-  const fitPhone = () => {
-    const root = rootRef.current;
-    if (!root) return;
-    if (!phoneRef.current) { setPhoneHidden(false); return; }
-    if (userPlacedRef.current) { setPhoneHidden(false); return; }
-    const vh = window.innerHeight;
-    const hero = document.querySelector("main section") ?? document.querySelector("main");
-    const heroBottom = hero ? hero.getBoundingClientRect().bottom : vh;
-    if (heroBottom < 140) { setPhoneHidden(true); return; }
-    const imgs = [...document.querySelectorAll<HTMLElement>("main img")].filter((el) => {
-      const r = el.getBoundingClientRect();
-      return r.width > 120 && r.height > 120;
-    });
-    const portrait = imgs[0];
-    let y = Math.round(vh / 3);
-    if (portrait) {
-      const r = portrait.getBoundingClientRect();
-      y = Math.round(r.top + 10);
-    }
-    y = Math.max(8, Math.min(vh - DROP - 8, y));
-    const x = 6;
-    posRef.current = { x, y };
-    root.style.left = `${x}px`;
-    root.style.top = `${y}px`;
-    setPhoneHidden(false);
-  };
-
   const isFree = (x: number, y: number) => {
     const l = x;
     const t = y;
@@ -897,10 +896,11 @@ export function Buddy({ answer }: Props) {
     for (const o of avoidRef.current) {
       if (r > o.l && l < o.r && b > o.t && t < o.b) return false;
     }
-    if (phoneRef.current) {
-      for (const o of textRef.current) {
-        if (r > o.l && l < o.r && b > o.t && t < o.b) return false;
-      }
+    for (const o of textRef.current) {
+      if (r > o.l && l < o.r && b > o.t && t < o.b) return false;
+    }
+    for (const o of dialogRef.current) {
+      if (r > o.l && l < o.r && b > o.t && t < o.b) return false;
     }
     return true;
   };
@@ -910,7 +910,7 @@ export function Buddy({ answer }: Props) {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const out: { l: number; t: number; r: number; b: number }[] = [];
-    document.querySelectorAll<HTMLElement>("main p, main h1, main h2, main h3, main li").forEach((el) => {
+    const mark = (el: HTMLElement) => {
       if (rootRef.current && rootRef.current.contains(el)) return;
       const st = window.getComputedStyle(el);
       if (st.visibility === "hidden" || st.display === "none" || st.opacity === "0") return;
@@ -918,6 +918,18 @@ export function Buddy({ answer }: Props) {
       if (r.width < 40 || r.height < 12) return;
       if (r.right < 0 || r.left > vw || r.bottom < 0 || r.top > vh) return;
       out.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+    };
+    document.querySelectorAll<HTMLElement>("main p, main h1, main h2, main h3, main li, main figcaption, main small, main label, main [class*='caption']").forEach((el) => {
+      if (rootRef.current && rootRef.current.contains(el)) return;
+      const st = window.getComputedStyle(el);
+      mark(el);
+    });
+    // Small print that is not a paragraph: tag chips, labels, timestamps, captions made of spans.
+    document.querySelectorAll<HTMLElement>("main span").forEach((el) => {
+      if (el.children.length > 0) return;
+      const txt = (el.textContent || "").trim();
+      if (txt.length < 2) return;
+      mark(el);
     });
     return out;
   };
@@ -932,9 +944,8 @@ export function Buddy({ answer }: Props) {
   const bubbleSizeRef = useRef({ w: 288, h: 96 });
   const compactRef = useRef(false);
   const [compact, setCompact] = useState(false);
-  // On a phone he only shows where he fits without covering words; otherwise he steps aside.
-  const [phoneHidden, setPhoneHidden] = useState(false);
   const userPlacedRef = useRef(false);
+  const placedRef = useRef(false);
 
   const hitRect = (a: Rect, b: Rect) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0;
   const overlapArea = (a: Rect, b: Rect) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
@@ -960,6 +971,8 @@ export function Buddy({ answer }: Props) {
   }, []);
 
   useEffect(() => {
+    // Never place before the first real placement has happened, or the default corner wins.
+    if (!placedRef.current) return;
     applyPair(posRef.current.x, posRef.current.y, true);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, phone]);
@@ -1058,12 +1071,13 @@ export function Buddy({ answer }: Props) {
   const applyPair = (x: number, y: number, force = false) => {
     // While a pointer drags him, the pointer owns the position: no page code re-places him.
     if (draggingRef.current) return;
+    // Until the first placement has run, nothing else may place him.
+    if (!placedRef.current) return;
     const root = rootRef.current;
     if (!root) return;
     if (phoneRef.current) {
-      // On a phone, until the visitor drags him, his spot is the hero margin (fitPhone owns it).
-      // After a drag he stays exactly where the visitor left him, clamped inside the viewport.
-      if (!userPlacedRef.current) { fitPhone(); return; }
+      // On a phone he stays wherever he is - where the gentle motion took him, or where the visitor
+      // dragged him - clamped inside the viewport.
       const d = DROP;
       const hx = Math.max(8, Math.min(window.innerWidth - d - 8, x));
       const hy = Math.max(8, Math.min(window.innerHeight - d - 8, y));
@@ -1088,6 +1102,7 @@ export function Buddy({ answer }: Props) {
       c = clampTo(res.pos.x, res.pos.y);
     }
     posRef.current = c;
+    placedRef.current = true;
     root.style.left = `${c.x}px`;
     root.style.top = `${c.y}px`;
     const bubble = root.querySelector<HTMLElement>(".buddy-bubble");
@@ -1137,7 +1152,14 @@ export function Buddy({ answer }: Props) {
   };
 
   useEffect(() => {
-    const onView = () => { solvedRef.current.stale = true; applyPair(posRef.current.x, posRef.current.y); };
+    let lastY = -1;
+    const onView = () => {
+      // Cached rectangles are viewport-relative: once the page moves they are wrong, so re-measure
+      // before anything is placed or the glide picks a target from them.
+      if (window.scrollY !== lastY) { lastY = window.scrollY; refreshAvoid(); }
+      solvedRef.current.stale = true;
+      applyPair(posRef.current.x, posRef.current.y);
+    };
     const tick = window.setInterval(onView, 900);
     const vv = window.visualViewport;
     vv?.addEventListener("resize", onView);
@@ -1155,20 +1177,26 @@ export function Buddy({ answer }: Props) {
   }, []);
 
   useEffect(() => {
+    // He has no element to place until the droplet has booted: placing before that writes nothing and
+    // leaves the default corner to win later. Wait for the element, then place once.
+    if (!booted || !rootRef.current) return;
     let saved: { x: number; y: number } | null = null;
-    try { saved = JSON.parse(sessionStorage.getItem("hamo-pos") || "null"); } catch { /* ignore */ }
+    try { saved = JSON.parse(localStorage.getItem("hamo-pos") || sessionStorage.getItem("hamo-pos") || "null"); } catch { /* ignore */ }
+    // Know where the words, controls and the sticky header are before choosing a spot.
+    refreshAvoid();
+    placedRef.current = true;
     if (saved && typeof saved.x === "number" && typeof saved.y === "number") {
       place(saved.x, saved.y);
-      setPinned(true);
+      if ((saved as { pinned?: boolean }).pinned !== false) setPinned(true);
     } else {
-      const phone = window.innerWidth < 640;
-      place(phone ? window.innerWidth - DROP - 12 : 24, Math.round(window.innerHeight / 3));
+      const spot = initialSpot();
+      place(spot.x, spot.y);
     }
     setReady(true);
     const onResize = () => place(posRef.current.x, posRef.current.y);
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, []);
+  }, [booted]);
 
   useEffect(() => {
     if (!ready) return;
@@ -1176,119 +1204,64 @@ export function Buddy({ answer }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
 
-  // Free drift: an unhurried, never-repeating wander along the lower margins of the page.
+  // Gentle motion: one slow glide every 12 to 20 seconds, 40 to 120 pixels, to a nearby spot that is
+  // clear of words, controls, project cards and his own panel. No bob, no jitter, no wandering, and
+  // nothing at all once the visitor has put him somewhere.
   useEffect(() => {
-    if (!ready || pinned || open || caption || phoneRef.current) return;
+    if (!ready || pinned || open) return;
     let raf = 0;
-    const D = DROP;
-    const clampX = (x: number) => Math.max(12, Math.min(window.innerWidth - D - 12, x));
-    const clampY = (y: number) => {
-      const h = window.innerHeight;
-      const phone = window.innerWidth < 640;
-      const minY = phone ? h - D - 150 : h * 0.66;
-      const maxY = Math.max(minY + 1, h - D - (phone ? 18 : 26));
-      return Math.max(minY, Math.min(maxY, y));
+    let timer = 0;
+    let stopped = false;
+    const clear = () => {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (timer) { clearTimeout(timer); timer = 0; }
     };
-    const randSpot = () => {
-      const w = window.innerWidth;
-      const minX = 12;
-      const maxX = Math.max(minX + 1, w - D - 12);
-      const roll = Math.random();
-      const x = roll < 0.42
-        ? minX + Math.random() * (maxX - minX) * 0.25
-        : roll < 0.84
-          ? maxX - Math.random() * (maxX - minX) * 0.25
-          : minX + Math.random() * (maxX - minX);
-      const phone = w < 640;
-      const minY = phone ? window.innerHeight - D - 150 : window.innerHeight * 0.66;
-      const maxY = Math.max(minY + 1, window.innerHeight - D - (phone ? 18 : 26));
-      const y = minY + Math.random() * (maxY - minY);
-      return { x: clampX(x), y: clampY(y) };
-    };
-    const pick = () => {
-      let last = randSpot();
-      for (let i = 0; i < 60; i++) {
-        last = randSpot();
-        if (isFree(last.x, last.y)) return last;
+    const nearbyFree = (from: { x: number; y: number }) => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      for (let i = 0; i < 48; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const d = 40 + Math.random() * 80;
+        const x = Math.round(Math.max(8, Math.min(vw - DROP - 8, from.x + Math.cos(a) * d)));
+        const y = Math.round(Math.max(8, Math.min(vh - DROP - 8, from.y + Math.sin(a) * d)));
+        if (Math.abs(x - from.x) + Math.abs(y - from.y) < 24) continue;
+        if (isFree(x, y)) return { x, y };
       }
-      // Nowhere clean in the band: on a phone stay put rather than sit on a sentence; on desktop
-      // take the last draw and let the motion check push past controls.
-      if (phoneRef.current) return { x: posRef.current.x, y: posRef.current.y };
-      return last;
+      return null;
     };
-
-    let from = { ...posRef.current };
-    let to = pick();
-    let phase: "move" | "pause" = "move";
-    let t0 = performance.now();
-    let dur = 700 + Math.random() * 900;
-    let pauseUntil = 0;
-    let bobAmp = 3;
-    let bobPhase = Math.random() * Math.PI * 2;
-    let bobFreq = 0.7 + Math.random() * 0.6;
-
-    const tick = (now: number) => {
-      if (dragRef.current) { raf = requestAnimationFrame(tick); return; }
-      if (phase === "move") {
-        let p = Math.min(1, (now - t0) / dur);
-        // never come to rest or linger on a control: slip past it quickly instead
-        for (let guard = 0; guard < 10; guard++) {
-          const e2 = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-          const cx = from.x + (to.x - from.x) * e2;
-          const cy = from.y + (to.y - from.y) * e2;
-          if (isFree(cx, cy) || p >= 1) break;
-          p = Math.min(1, p + 0.12);
-        }
+    const schedule = () => {
+      if (stopped) return;
+      if (timer) clearTimeout(timer);
+      timer = window.setTimeout(step, 12000 + Math.random() * 8000);
+    };
+    const step = () => {
+      timer = 0;
+      if (stopped) return;
+      if (dragRef.current || openRef.current) { schedule(); return; }
+      // Measure the page as it is now, not as it was when the page loaded.
+      refreshAvoid();
+      const from = { ...posRef.current };
+      const to = nearbyFree(from);
+      if (!to) { schedule(); return; }
+      const t0 = performance.now();
+      const dur = 520 + Math.random() * 380;
+      const run = (now: number) => {
+        if (stopped || dragRef.current) { raf = 0; schedule(); return; }
+        const p = Math.min(1, (now - t0) / dur);
         const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-        place(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
-        if (p >= 1) {
-          phase = "pause";
-          // most rests are short; occasionally he lingers, and sometimes not at all
-          const r = Math.random();
-          pauseUntil = now + (r < 0.35 ? 30 : r < 0.8 ? 160 + Math.random() * 480 : 650 + Math.random() * 700);
-          bobAmp = 1.5 + Math.random() * 4;
-          bobPhase = Math.random() * Math.PI * 2;
-          bobFreq = 0.55 + Math.random() * 0.9;
+        placeFast(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
+        if (p < 1) {
+          raf = requestAnimationFrame(run);
+        } else {
+          raf = 0;
+          try { localStorage.setItem("hamo-pos", JSON.stringify({ ...posRef.current, pinned: false })); } catch { /* ignore */ }
+          schedule();
         }
-      } else {
-        const bob = Math.sin((now / 1000) * bobFreq * Math.PI * 2 + bobPhase) * bobAmp;
-        place(to.x, to.y + bob);
-        if (now >= pauseUntil || !isFree(to.x, to.y)) {
-          from = { x: to.x, y: to.y };
-          if (Math.random() < 0.3) {
-            // a small hop nearby, but never onto a control
-            let hop = { x: from.x, y: from.y };
-            for (let i = 0; i < 20; i++) {
-              const a = Math.random() * Math.PI * 2;
-              const d = 40 + Math.random() * 60;
-              hop = { x: clampX(from.x + Math.cos(a) * d), y: clampY(from.y + Math.sin(a) * d) };
-              if (isFree(hop.x, hop.y)) break;
-            }
-            to = isFree(hop.x, hop.y) ? hop : pick();
-            dur = 260 + Math.random() * 240;
-          } else {
-            to = pick();
-            const dist = Math.hypot(to.x - from.x, to.y - from.y);
-            const speed = 150 + Math.random() * 260;
-            dur = Math.max(420, Math.min(2100, (dist / speed) * 1000));
-          }
-          t0 = now;
-          phase = "move";
-        }
-      }
-      raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(run);
     };
-    refreshAvoid();
-    const refresh = window.setInterval(refreshAvoid, 1200);
-    window.addEventListener("resize", refreshAvoid);
-    window.addEventListener("scroll", refreshAvoid, { passive: true });
-    raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.clearInterval(refresh);
-      window.removeEventListener("resize", refreshAvoid);
-      window.removeEventListener("scroll", refreshAvoid);
-    };
+    schedule();
+    return () => { stopped = true; clear(); };
   }, [ready, pinned, open, caption]);
 
   // Drag: the whole droplet is the handle. The position follows the pointer on the next frame, stays
@@ -1366,7 +1339,7 @@ export function Buddy({ answer }: Props) {
       window.setTimeout(() => { justDragged.current = false; }, 400);
       setPinned(true);
       applyPair(posRef.current.x, posRef.current.y, true);
-      try { sessionStorage.setItem("hamo-pos", JSON.stringify(posRef.current)); } catch { /* ignore */ }
+      try { localStorage.setItem("hamo-pos", JSON.stringify({ ...posRef.current, pinned: true })); } catch { /* ignore */ }
     };
     // A resize mid-drag must not leave him outside the new viewport.
     const onResize = () => { placeFast(posRef.current.x, posRef.current.y); };
@@ -1386,8 +1359,7 @@ export function Buddy({ answer }: Props) {
         width: phone && open ? "100vw" : undefined,
         height: phone && open ? "100dvh" : undefined,
         zIndex: phone && open ? 80 : undefined,
-        opacity: ready && !phoneHidden ? 1 : 0, pointerEvents: "none", userSelect: "none", WebkitUserSelect: "none",
-        visibility: phoneHidden ? "hidden" : undefined,
+        opacity: ready ? 1 : 0, pointerEvents: "none", userSelect: "none", WebkitUserSelect: "none",
       }}>
       {welcome && !open && !caption && !phone && (
         <div className="buddy-bubble absolute bottom-full left-0 mb-3 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed" style={{ pointerEvents: "auto" }} role="region" aria-label="Meet Hamo">

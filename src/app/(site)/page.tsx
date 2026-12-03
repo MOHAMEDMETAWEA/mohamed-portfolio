@@ -2863,7 +2863,7 @@ export default function Portfolio() {
             </Badge>
             <KineticHeading className="text-3xl sm:text-4xl font-bold text-white mb-4" lead={L("Let's Build Something", 'خلّينا نبني')} accent={L('Amazing', 'حاجة مميزة')} accentClassName="bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent" />
             <p className="text-slate-400 max-w-2xl mx-auto">
-              {L('Ready to bring AI-powered solutions to your next project? Let&apos;s discuss how we can work together.', 'جاهز تضيف حلول ذكاء اصطناعي لمشروعك الجاي؟ خلّينا نتكلم في إزاي نقدر نشتغل مع بعض.')}
+              {L("Ready to bring AI-powered solutions to your next project? Let's discuss how we can work together.", 'جاهز تضيف حلول ذكاء اصطناعي لمشروعك الجاي؟ خلّينا نتكلم في إزاي نقدر نشتغل مع بعض.')}
             </p>
           </AnimatedSection>
 
@@ -2896,8 +2896,8 @@ export default function Portfolio() {
                       </motion.div>
                       <p className="text-slate-400 text-sm mb-1">{label}</p>
                       {href ? (
-                        <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noopener noreferrer' : undefined} className="break-words text-white hover:text-emerald-400 transition-colors text-sm break-all">
-                          {value}
+                        <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noopener noreferrer' : undefined} className="block text-white hover:text-emerald-400 transition-colors text-[13px] leading-snug">
+                          <span dir="ltr" style={{ unicodeBidi: "isolate", wordBreak: "normal", overflowWrap: "normal" }}>{value}</span>
                         </a>
                       ) : (
                         <p className="text-white text-sm">{value}</p>

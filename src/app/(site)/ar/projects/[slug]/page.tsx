@@ -112,27 +112,27 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
         <div className="space-y-8 text-slate-300">
           <section>
             <h2 className="mb-2 text-lg font-semibold text-slate-100">المشكلة</h2>
-            <p className="leading-relaxed">{T(c.problem ?? project.description)}</p>
+            <CollapsibleText text={T(c.problem ?? project.description)} lines={6} collapseAt={300} />
           </section>
 
           {c.solution && (
             <section>
               <h2 className="mb-2 text-lg font-semibold text-slate-100">ما بنيته</h2>
-              <p className="leading-relaxed">{T(c.solution)}</p>
+              <CollapsibleText text={T(c.solution)} lines={6} collapseAt={300} />
             </section>
           )}
 
           {c.how && (
             <section>
               <h2 className="mb-2 text-lg font-semibold text-slate-100">كيف يعمل</h2>
-              <p className="leading-relaxed">{T(c.how)}</p>
+              <CollapsibleText text={T(c.how)} lines={6} collapseAt={300} />
             </section>
           )}
 
           {!c.solution && (
             <section>
               <h2 className="mb-2 text-lg font-semibold text-slate-100">ما يفعله</h2>
-              <p className="leading-relaxed">{T(project.description)}</p>
+              <CollapsibleText text={T(project.description)} lines={6} collapseAt={300} />
             </section>
           )}
 

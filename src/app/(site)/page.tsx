@@ -1327,11 +1327,11 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
           </div>
           
           <p className={`text-sm text-slate-600 mb-3 ${cs ? 'line-clamp-3' : 'line-clamp-2'}`}>
-            {cs ? cs.solution : T(project.description)}
+            {cs ? T(cs.solution) : T(project.description)}
           </p>
           <div className="proj-result mb-3 flex items-start gap-2 rounded-lg border px-3 py-2">
             <TrendingUp className="h-3.5 w-3.5 text-emerald-600 mt-0.5 shrink-0" />
-            <p className="text-xs leading-relaxed text-slate-700 line-clamp-3">{project.result}</p>
+            <p className="text-xs leading-relaxed text-slate-700 line-clamp-3">{T(project.result)}</p>
           </div>
           {cs?.role && isFeatured && (
             <p className="text-xs text-slate-500 mb-3 line-clamp-2"><span className="font-semibold text-slate-700">Role: </span>{cs.role}</p>
@@ -1376,7 +1376,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                   }}
                 >
                   <Github className="h-4 w-4 mr-1.5" />
-                  View Code
+                  {T("View Code")}
                 </Button>
               ) : (
                 <Button
@@ -1399,7 +1399,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                 className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:text-emerald-600 hover:underline"
                 aria-label={`Open the ${project.shortTitle} project page`}
               >
-                Project page
+                {T("Project page")}
                 <ArrowUpRight className="h-3 w-3" />
               </a>
               <motion.button
@@ -1414,7 +1414,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                 animate={{ x: [0, 3, 0] }}
                 transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
               >
-                <span>Details</span>
+                <span>{T("Details")}</span>
                 <ChevronRight className="h-3 w-3 ml-1" aria-hidden="true" />
               </motion.button>
             </div>

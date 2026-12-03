@@ -143,7 +143,7 @@ function factsAnswer(t: string, ar: boolean): string | null {
     return ar
       ? "أهم شهاداته: IBM AI Engineering، وDeep Learning Specialization من DeepLearning.AI، وAI Engineering Specialization، وAWS AI Practitioner، وGenerative AI Professional من DEPI، وAI & Machine Learning Bootcamp من Sprints × Microsoft. القائمة الكاملة في قسم الشهادات."
       : "His main certificates are IBM AI Engineering, the Deep Learning Specialization from DeepLearning.AI, the AI Engineering Specialization, AWS AI Practitioner, Generative AI Professional from DEPI, and the AI & Machine Learning Bootcamp from Sprints x Microsoft. The full list is in the Certifications section.";
-  if (/(employer|company he works|experience|intern|work history|work now|works now|currently work|where does he work|worked before|previous job|شغله|خبرت|خبرة|وظيف|اشتغل|شغل قبل|شغال فين|شغال ايه|تدريب|بيشتغل فين|قبل كده)/.test(t))
+  if (/(employer|company he works|experience|intern|work history|work now|works now|currently work|where does he work|worked before|previous job|شغله|شغل فين|خبرت|خبرة|وظيف|اشتغل|شغل قبل|شغال فين|شغال ايه|تدريب|بيشتغل فين|قبل كده)/.test(t))
     return ar
       ? "محمد بيشتغل Technical Support Engineer في المصرية للاتصالات (WE) من أبريل ٢٠٢٥ لحد الآن، وفي نفس الوقت بيبني مشاريع AI. قبل كده كان Machine Learning Intern في Cellula Technologies من فبراير لمارس ٢٠٢٥."
       : "Mohamed is a Technical Support Engineer at Telecom Egypt (WE), April 2025 to now, and he builds AI projects alongside it. Before that he was a Machine Learning Intern at Cellula Technologies, Feb to Mar 2025.";
@@ -654,8 +654,9 @@ export function Buddy({ answer }: Props) {
     if (local) lastFactRef.current = local;
     const ov = local ?? st ?? carried ?? verifiedOverride(q);
     // Facts never come from the model: a question that needs a fact either has a local answer or gets the honest fallback.
-    const offTopic = !ov && !needsFact(q);
-    let a: string | null = ov ?? (needsFact(q) ? lagLine(q) : null);
+    const ql = arabizi(q);
+    const offTopic = !ov && !needsFact(ql);
+    let a: string | null = ov ?? (needsFact(ql) ? lagLine(ql) : null);
     try {
       if (a) throw new Error("local");
       const ctl = new AbortController();

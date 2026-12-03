@@ -286,8 +286,8 @@ export function Buddy({ answer }: Props) {
   // Warm lines in the language he was spoken to, for small talk and for the moments the AI is unreachable.
   const isAr = (q: string) => /[\u0600-\u06FF]/.test(q);
   const lagLine = (q: string) => isAr(q)
-    ? "ماعنديش الإجابة دي في سجل محمد، ومش هخترعها. جرّب تسأل عن مشاريعه أو خبرته أو مهاراته."
-    : "I don't have that in Mohamed's record, and I won't invent it. Try asking about his projects, experience or skills.";
+    ? "السؤال ده مش موجود في سجل محمد، ومش هخمّن. ابعتله على mohamedmostafametawea@gmail.com وهو يرد عليك بنفسه."
+    : "That one is not in his record, so I will not guess at it. Email mohamedmostafametawea@gmail.com and he will answer it himself.";
   // Off-portfolio chat gets a fixed line in the visitor's language: no model text reaches the page.
   const chatLine = (q: string) => isAr(q)
     ? "أنا حمو، مساعد محمد على الموقع. السؤال ده برة اللي بغطيه، ومحمد هو اللي يقدر يرد عليه."
@@ -660,7 +660,7 @@ export function Buddy({ answer }: Props) {
     // Facts never come from the model: a question that needs a fact either has a local answer or gets the honest fallback.
     const ql = arabizi(q);
     const offTopic = !ov && !needsFact(ql);
-    let a: string | null = ov ?? (needsFact(ql) ? lagLine(ql) : null);
+    let a: string | null = ov ?? null;
     try {
       if (a) throw new Error("local");
       const ctl = new AbortController();
@@ -706,7 +706,7 @@ export function Buddy({ answer }: Props) {
       if (got) a = got;
     } catch {}
     setThinking(false);
-    let fin = a ?? (offTopic ? chatLine(q) : offline(q));
+    let fin = a ?? (needsFact(ql) ? lagLine(q) : offTopic ? chatLine(q) : offline(q));
     // Last gate before anything is shown: an Arabic question never gets an English answer, whatever the worker returned.
     if (/[\u0600-\u06FF]/.test(q) && !/[\u0600-\u06FF]/.test(fin)) {
       fin = "أنا حمو، مساعد محمد على الموقع. أقدر أجاوبك عن مشاريعه أو خبرته أو مهاراته، ولو السؤال برة السجل بقول ماعنديش الإجابة.";

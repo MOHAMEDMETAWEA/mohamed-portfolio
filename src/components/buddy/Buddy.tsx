@@ -255,14 +255,14 @@ const SECTION_LINES: Record<string, string> = {
 
 const SECTION_ORDER = ["hero", "about", "skills", "projects", "experience", "certifications", "contact"];
 
-const CHIPS: { label: string; q: string }[] = [
-  { label: "Skills", q: "skills" },
-  { label: "Projects", q: "projects" },
-  { label: "Experience", q: "experience" },
-  { label: "Education", q: "education" },
-  { label: "Certifications", q: "certifications" },
-  { label: "MedAgent", q: "medagent" },
-  { label: "Contact", q: "contact" },
+const CHIPS: { label: string; ar: string; q: string; arq: string }[] = [
+  { label: "Skills", ar: "المهارات", q: "skills", arq: "إيه مهاراته؟" },
+  { label: "Projects", ar: "المشاريع", q: "projects", arq: "إيه المشاريع اللي عنده؟" },
+  { label: "Experience", ar: "الخبرة", q: "experience", arq: "إيه خبرته في الشغل؟" },
+  { label: "Education", ar: "التعليم", q: "education", arq: "إيه دراسته؟" },
+  { label: "Certifications", ar: "الشهادات", q: "certifications", arq: "عنده إيه شهادات؟" },
+  { label: "MedAgent", ar: "MedAgent", q: "medagent", arq: "كلمني عن MedAgent" },
+  { label: "Contact", ar: "التواصل", q: "contact", arq: "أتواصل معاه إزاي؟" },
 ];
 
 function verifiedOverride(q: string): string | null {
@@ -309,6 +309,8 @@ export function Buddy({ answer }: Props) {
     return null;
   };
   const offline = (q: string) => {
+    const loc = localAnswer(q);
+    if (loc) return loc;
     const t = q.toLowerCase();
     const map: [RegExp, string][] = [
       [/medagent|triage/, "medagent"], [/skill|python|tensorflow|langchain|stack|technolog|tools/, "skills"],
@@ -614,12 +616,13 @@ export function Buddy({ answer }: Props) {
   const lastFactRef = useRef("");
   openRef.current = open;
 
-  const ask = (label: string, q: string) => {
+  const ask = (label: string, q: string, aq?: string) => {
     stopAudio();
     setSpokenKey(q);
     setSpokenText(null);
     setAsked(label);
-    say(answer(q));
+    const qq = aq || q;
+    say(localAnswer(qq) ?? answer(qq));
     playKey(q, true);
     if (hideTimer.current) clearTimeout(hideTimer.current);
   };
@@ -1224,7 +1227,7 @@ export function Buddy({ answer }: Props) {
           >
             {open && (
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Ask Hamo | حمو</span>
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">{onAr ? "اسأل حمو" : "Ask Hamo | حمو"}</span>
                 <div className="flex items-center gap-1">
                   {((spokenKey && FAMILY[spokenKey]) || spokenText) && (
                     <button type="button" onClick={listen} className="rounded-full border border-emerald-400/40 px-2 py-0.5 text-[11px] text-emerald-200 hover:bg-emerald-400/15" aria-label={playing ? (onAr ? "وقف الصوت" : "Stop voice") : (onAr ? "اسمع الإجابة" : "Listen to this answer")}>
@@ -1237,7 +1240,7 @@ export function Buddy({ answer }: Props) {
                 </div>
               </div>
             )}
-            {asked && open && <p className="mb-1.5 text-[12px] text-slate-400">You: {asked}</p>}
+            {asked && open && <p className="mb-1.5 text-[12px] text-slate-400">{onAr ? "أنت: " : "You: "}{asked}</p>}
             <div className="buddy-answer" style={{ maxHeight: "min(38vh, 300px)", overflowY: "auto", overscrollBehavior: "contain" }}>
               <p className="whitespace-pre-line text-slate-100" aria-live="polite">{typed || caption}</p>
             </div>
@@ -1248,10 +1251,10 @@ export function Buddy({ answer }: Props) {
                     <button
                       key={c.q}
                       type="button"
-                      onClick={() => ask(c.label, c.q)}
+                      onClick={() => ask(onAr ? c.ar : c.label, c.q, onAr ? c.arq : undefined)}
                       className="rounded-full border border-emerald-400/40 px-2.5 py-1 text-[11px] text-emerald-200 transition-colors hover:bg-emerald-400/15"
                     >
-                      {c.label}
+                      {onAr ? c.ar : c.label}
                     </button>
                   ))}
                 </div>
@@ -1263,7 +1266,7 @@ export function Buddy({ answer }: Props) {
                     aria-label="Ask a question"
                     className="min-w-0 flex-1 rounded-lg border border-slate-600 bg-slate-900/80 px-2.5 py-1.5 text-[12px] text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
                   />
-                  <button type="submit" className="rounded-lg bg-emerald-500 px-3 py-1.5 text-[12px] font-semibold text-slate-900 hover:bg-emerald-400">Ask</button>
+                  <button type="submit" className="rounded-lg bg-emerald-500 px-3 py-1.5 text-[12px] font-semibold text-slate-900 hover:bg-emerald-400">{onAr ? "اسأل" : "Ask"}</button>
                 </form>
                 <p className="mt-2 text-[10px] text-slate-500">{onAr ? "حمو بيجاوب من الـCV والـGitHub والـLinkedIn والـportfolio بس. ولو ميعرفش، بيقول ميعرفش." : "Hamo answers only from Mohamed's CV, GitHub, LinkedIn and portfolio. If it does not know, it says so."}</p>
               </>
@@ -1288,7 +1291,7 @@ export function Buddy({ answer }: Props) {
         {/* chrome droplet layer */}
         <motion.button
           type="button"
-          onClick={() => { if (justDragged.current) return; setOpen((o) => { const n = !o; if (n) { if (hideTimer.current) clearTimeout(hideTimer.current); setAsked(null); say("Hi! Pick a topic or type a question. I answer from Mohamed's CV, GitHub, LinkedIn and portfolio."); } else { setCaption(null); } return n; }); }}
+          onClick={() => { if (justDragged.current) return; setOpen((o) => { const n = !o; if (n) { if (hideTimer.current) clearTimeout(hideTimer.current); setAsked(null); say(onAr ? "أهلاً! اختار موضوع أو اكتب سؤالك، وبجاوب من الـCV والـGitHub والـLinkedIn والـportfolio." : "Hi! Pick a topic or type a question. I answer from Mohamed's CV, GitHub, LinkedIn and portfolio."); } else { setCaption(null); } return n; }); }}
           aria-label="Hamo: ask about Mohamed"
           aria-expanded={open}
           className={`buddy-chrome absolute inset-0 ${talking ? "buddy-talk" : ""} ${gl ? "buddy-gl-on" : ""}`}

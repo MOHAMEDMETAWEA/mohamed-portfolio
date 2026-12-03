@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { ArrowLeft, ArrowUpRight, Calendar, Github, TrendingUp } from "lucide-react"
 import { PROJECTS, projectBySlug, type ProjectData } from "@/lib/projects"
 import { AR } from "@/lib/ar"
+import { CollapsibleText } from "@/components/collapsible-text"
 
 const SITE = "https://mohamed-mostafa-metawea.vercel.app"
 const BOOK_CALL =
@@ -145,7 +146,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
           {c.status && (
             <section>
               <h2 className="mb-2 text-lg font-semibold text-slate-100">الوضع الحالي</h2>
-              <p className="leading-relaxed text-slate-400">{T(c.status)}</p>
+              <CollapsibleText text={T(c.status)} lines={3} className="text-slate-400" />
             </section>
           )}
         </div>

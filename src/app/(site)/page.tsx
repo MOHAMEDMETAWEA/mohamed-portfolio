@@ -5,6 +5,7 @@ import { motion, MotionConfig, useInView, useScroll, useTransform, AnimatePresen
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { AR } from "@/lib/ar"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Progress } from "@/components/ui/progress"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
@@ -178,9 +179,9 @@ const experience = {
 }
 
 // Telecom Egypt (WE) entry, top of the Experience timeline.
-const WE_PERIOD = "Apr 2026 \u2013 Present"
+const WE_PERIOD = "Apr 2025 \u2013 Present"
 const weExperience = {
-  title: "Technical Support Specialist",
+  title: "Technical Support Engineer",
   company: "Telecom Egypt (WE)",
   period: WE_PERIOD,
   responsibilities: [
@@ -190,6 +191,11 @@ const weExperience = {
 }
 
 const arabicFont = Noto_Sans_Arabic({ subsets: ["arabic"], display: "swap" })
+
+// The Arabic route is rendered separately, so a module-level flag is enough for the small
+// components (project cards) that render outside the page body.
+let AR_MODE = false
+const T = (text: string) => (AR_MODE ? AR[text] ?? text : text)
 
 // Arabic copy for /ar. The page is the same component either way: same sections,
 // same order, same layout. Only the words and the text direction change.
@@ -622,16 +628,7 @@ const certifications = [
     period: "Nov 2024 - May 2025",
     description: "Government-sponsored data scientist track through the Digital Egypt Pioneers Initiative (DEPI), covering data analysis, machine learning, and data engineering through hands-on projects and real-world case studies.",
     icon: TrendingUp,
-    certificateUrl: "/Screenshot 2025-10-24 232504.png",
-    verifyUrl: null
-  },
-  {
-    title: "Machine Learning for Data Analysis",
-    issuer: "Digital Egypt Pioneers Initiative (DEPI)",
-    period: "Oct 2025 - Dec 2025",
-    description: "Intensive government program (90 technical hours + 30 freelancing hours) covering machine learning for data analysis, completed with a final score of 97%.",
-    icon: TrendingUp,
-    certificateUrl: "/Mohamed-Mostafa-Abdelsattar-Metawea.pdf",
+    certificateUrl: "/cert-ibm-data-science-professional.png",
     verifyUrl: null
   },
   {
@@ -649,7 +646,7 @@ const certifications = [
     period: "Nov 2024",
     description: "AI fundamentals certification (24 hours) covering core machine learning concepts, model building, and practical AI applications from Orange's flagship digital skills program, completed with a 96% score.",
     icon: Sparkles,
-    certificateUrl: "/Screenshot 2025-11-07 061857.png",
+    certificateUrl: "/cert-orange-ai-level-1.png",
     verifyUrl: null
   },
   {
@@ -658,7 +655,7 @@ const certifications = [
     period: "2025",
     description: "40-hour intensive bootcamp in partnership with Microsoft covering artificial intelligence and machine learning fundamentals, model building, and applied AI development.",
     icon: Brain,
-    certificateUrl: "/Screenshot 2025-11-07 061821.png",
+    certificateUrl: "/cert-ai-ml-bootcamp-sprints-microsoft.png",
     verifyUrl: null
   }
 ]
@@ -1140,7 +1137,7 @@ function SkillBar({ name, data, index }: { name: string; data: { skills: string[
           >
             <Icon className="h-5 w-5 text-emerald-600" />
           </motion.div>
-          <h3 className="font-semibold text-slate-900">{name}</h3>
+          <h3 className="font-semibold text-slate-900">{T(name)}</h3>
         </div>
       </div>
       
@@ -1148,13 +1145,13 @@ function SkillBar({ name, data, index }: { name: string; data: { skills: string[
       <div className="flex flex-wrap gap-1.5">
         {data.skills.map((skill, sIdx) => (
           <motion.div
-            key={skill}
+            key={T(skill)}
             initial={{ opacity: 0, scale: 0.8 }}
             animate={isInView ? { opacity: 1, scale: 1 } : {}}
             transition={{ delay: index * 0.08 + 0.4 + sIdx * 0.04 }}
           >
             <Badge variant="secondary" className="bg-slate-50 text-slate-600 text-xs hover:bg-emerald-50 hover:text-emerald-700 transition-colors cursor-default">
-              {skill}
+              {T(skill)}
             </Badge>
           </motion.div>
         ))}
@@ -1227,7 +1224,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
           <div className="absolute top-3 right-3 z-10">
             <Badge className="bg-gradient-to-r from-amber-400 to-orange-400 text-white border-0 text-xs">
               <Star className="h-3 w-3 mr-1" />
-              Featured
+              {T("Featured")}
             </Badge>
           </div>
         )}
@@ -1236,7 +1233,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
         {project.isNew && (
           <div className="absolute top-3 left-3 z-10">
             <Badge className="bg-gradient-to-r from-emerald-500 to-teal-500 text-white border-0 text-xs animate-pulse">
-              New
+              {T("New")}
             </Badge>
           </div>
         )}
@@ -1261,7 +1258,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
               <>
                 <img
                   src={project.image || posterFor((project as any).video)}
-                  alt={`${project.title} preview`}
+                  alt={`${T(project.title)} preview`}
                   loading="lazy"
                   decoding="async"
                   className="w-full h-full object-cover opacity-90"
@@ -1274,21 +1271,21 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                     muted
                     playsInline
                     preload="none"
-                    aria-label={`${project.title} video preview`}
+                    aria-label={`${T(project.title)} video preview`}
                     className="absolute inset-0 w-full h-full object-cover"
                   />
                 )}
                 <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors flex items-center justify-center">
                   <div className="bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full text-xs font-semibold text-slate-900 flex items-center gap-1.5 shadow-lg group-hover:scale-105 transition-transform">
                     <Play className="h-3.5 w-3.5 fill-emerald-600 text-emerald-600" />
-                    <span>Watch Demo</span>
+                    <span>{T("Watch Demo")}</span>
                   </div>
                 </div>
               </>
             ) : (
               <motion.img 
                 src={project.image || ''} 
-                alt={project.title}
+                alt={T(project.title)}
                 loading="lazy"
                 className="w-full h-full object-cover"
                 whileHover={{ scale: 1.08 }}
@@ -1312,15 +1309,15 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
             </motion.div>
             <div className="flex-1 min-w-0">
               <h3 className={`font-semibold truncate ${isFeatured ? 'text-lg text-slate-900' : 'text-base text-slate-800 group-hover:text-emerald-600'} transition-colors`}>
-                {project.title}
+                {T(project.title)}
               </h3>
               <div className="flex items-center gap-1.5 mt-1">
                 <Badge variant="outline" className="text-xs">
-                  {project.category}
+                  {T(project.category)}
                 </Badge>
                 {hasVideo && (
                   <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border-0 text-[10px] py-0">
-                    Video Demo
+                    {T("Video Demo")}
                   </Badge>
                 )}
               </div>
@@ -1328,7 +1325,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
           </div>
           
           <p className={`text-sm text-slate-600 mb-3 ${cs ? 'line-clamp-3' : 'line-clamp-2'}`}>
-            {cs ? cs.solution : project.description}
+            {cs ? cs.solution : T(project.description)}
           </p>
           <div className="proj-result mb-3 flex items-start gap-2 rounded-lg border px-3 py-2">
             <TrendingUp className="h-3.5 w-3.5 text-emerald-600 mt-0.5 shrink-0" />
@@ -1364,7 +1361,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                   }}
                 >
                   <Play className="h-3.5 w-3.5 mr-1 fill-white" />
-                  Watch Demo
+                  {T("Watch Demo")}
                 </Button>
               ) : hasDedicatedRepo ? (
                 <Button 
@@ -1389,7 +1386,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                     setIsOpen(true)
                   }}
                 >
-                  View Details
+                  {T("View Details")}
                 </Button>
               )}
             </motion.div>
@@ -1409,7 +1406,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                   e.stopPropagation()
                   setIsOpen(true)
                 }}
-                aria-label={`Open details for ${project.title}`}
+                aria-label={`Open details for ${T(project.title)}`}
                 className="flex items-center text-xs text-slate-400 rounded hover:text-emerald-600"
                 animate={{ x: [0, 3, 0] }}
                 transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
@@ -1440,11 +1437,11 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                 <Icon className="h-6 w-6 text-emerald-600" />
               </div>
               <div className="flex-1">
-                <DialogTitle className="text-xl">{project.title}</DialogTitle>
-                <DialogDescription className="sr-only">{project.description}</DialogDescription>
+                <DialogTitle className="text-xl">{T(project.title)}</DialogTitle>
+                <DialogDescription className="sr-only">{T(project.description)}</DialogDescription>
                 <div className="flex items-center gap-2 mt-1">
-                  <Badge variant="outline">{project.category}</Badge>
-                  {hasVideo && <Badge className="bg-emerald-100 text-emerald-700">Interactive Video Demo</Badge>}
+                  <Badge variant="outline">{T(project.category)}</Badge>
+                  {hasVideo && <Badge className="bg-emerald-100 text-emerald-700">{T("Interactive Video Demo")}</Badge>}
                 </div>
               </div>
             </div>
@@ -1467,7 +1464,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                         controls
                         playsInline
                         preload="none"
-                        title={`${project.title} Full Demo Video`}
+                        title={`${T(project.title)} Full Demo Video`}
                         className="w-full max-h-80 aspect-video object-contain"
                       />
                       {!playing && (
@@ -1475,7 +1472,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                           type="button"
                           onClick={() => { setPlaying(true); videoRef.current?.play().catch(() => {}) }}
                           className="absolute inset-0 flex items-center justify-center group cursor-pointer"
-                          aria-label={`Play the newest ${project.title} session`}
+                          aria-label={`Play the newest ${T(project.title)} session`}
                         >
                           <img
                             src={(project as any).video3Poster}
@@ -1499,13 +1496,13 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                       loop
                       playsInline
                       preload="metadata"
-                      title={`${project.title} Full Demo Video`}
+                      title={`${T(project.title)} Full Demo Video`}
                       className="w-full max-h-80 object-contain"
                     />
                   ) : (
                     <img
                       src={project.image || ''}
-                      alt={project.title}
+                      alt={T(project.title)}
                       loading="lazy"
                       decoding="async"
                       className="w-full max-h-80 object-cover"
@@ -1574,17 +1571,17 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
               <p className="text-xs text-slate-500 -mt-2">{(project as any).caption}</p>
             )}
             {((project as any).gallery as string[] | undefined)?.map((g) => (
-              <img key={g} src={g} alt={`${project.title} screenshot`} loading="lazy" decoding="async" className="w-full max-h-80 object-contain rounded-xl border border-slate-200" />
+              <img key={g} src={g} alt={`${T(project.title)} screenshot`} loading="lazy" decoding="async" className="w-full max-h-80 object-contain rounded-xl border border-slate-200" />
             ))}
             {(project as any).schematic && (
               <div>
-                <img src={(project as any).schematic.src} alt={`${project.title} workflow`} loading="lazy" decoding="async" className="w-full max-h-80 object-contain rounded-xl border border-slate-200 bg-white" />
+                <img src={(project as any).schematic.src} alt={`${T(project.title)} workflow`} loading="lazy" decoding="async" className="w-full max-h-80 object-contain rounded-xl border border-slate-200 bg-white" />
                 <p className="text-xs text-slate-500 mt-1">{(project as any).schematic.caption}</p>
               </div>
             )}
             {hasVideo && project.image && (
               <div>
-                <img src={project.image} alt={`${project.title} screenshot`} loading="lazy" decoding="async" className="w-full max-h-80 object-contain rounded-xl border border-slate-200" />
+                <img src={project.image} alt={`${T(project.title)} screenshot`} loading="lazy" decoding="async" className="w-full max-h-80 object-contain rounded-xl border border-slate-200" />
                 <p className="text-xs text-slate-500 mt-1">Screenshot from the project repo</p>
               </div>
             )}
@@ -1596,7 +1593,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
               </div>
             ) : (
               <p className="text-slate-600 text-base leading-relaxed">
-                {project.description}
+                {T(project.description)}
               </p>
             )}
             
@@ -1936,6 +1933,8 @@ export default function Portfolio() {
   const ar = pathname === "/ar" || pathname === "/ar.html" || pathname.startsWith("/ar/")
   const P = ar ? AR_INFO : personalInfo
   const L = (en: string, arText: string) => (ar ? arText : en)
+  // Anything with an Arabic twin in src/lib/ar.ts switches with the route.
+  AR_MODE = ar
 
   const navItems = [
     { id: 'about', label: L('About', 'نبذة') },
@@ -2347,8 +2346,8 @@ export default function Portfolio() {
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <h3 className="font-semibold text-lg text-slate-900 mb-1">{education.degree}</h3>
-                    <p className="text-emerald-600 font-medium mb-3">{education.university}</p>
+                    <h3 className="font-semibold text-lg text-slate-900 mb-1">{T(education.degree)}</h3>
+                    <p className="text-emerald-600 font-medium mb-3">{T(education.university)}</p>
                     <div className="flex items-center gap-2 mb-4">
                       <span className="text-sm text-slate-500">{L('GPA:', 'المعدل:')}</span>
                       <Badge className="bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-700 border-0">{education.gpa}</Badge>
@@ -2370,7 +2369,7 @@ export default function Portfolio() {
                             viewport={{ once: true }}
                             transition={{ delay: idx * 0.12 + 0.1, type: "spring" }}
                           />
-                          {highlight}
+                          {T(highlight)}
                         </motion.li>
                       ))}
                     </ul>
@@ -2617,12 +2616,12 @@ export default function Portfolio() {
                     <CardHeader>
                       <div className="flex items-start justify-between flex-wrap gap-2">
                         <div>
-                          <CardTitle className="text-xl">{weExperience.title}</CardTitle>
-                          <p className="text-emerald-600 font-medium">{weExperience.company}</p>
+                          <CardTitle className="text-xl">{T(weExperience.title)}</CardTitle>
+                          <p className="text-emerald-600 font-medium">{T(weExperience.company)}</p>
                         </div>
                         <Badge variant="outline" className="border-emerald-200 text-emerald-700">
                           <Calendar className="h-3 w-3 mr-1" />
-                          {weExperience.period}
+                          {T(weExperience.period)}
                         </Badge>
                       </div>
                     </CardHeader>
@@ -2644,7 +2643,7 @@ export default function Portfolio() {
                               viewport={{ once: true }}
                               transition={{ delay: idx * 0.12 + 0.1, type: "spring" }}
                             />
-                            <span className="text-slate-600">{resp}</span>
+                            <span className="text-slate-600">{T(resp)}</span>
                           </motion.li>
                         ))}
                       </ul>
@@ -2672,12 +2671,12 @@ export default function Portfolio() {
                     <CardHeader>
                       <div className="flex items-start justify-between flex-wrap gap-2">
                         <div>
-                          <CardTitle className="text-xl">{experience.title}</CardTitle>
-                          <p className="text-emerald-600 font-medium">{experience.company}</p>
+                          <CardTitle className="text-xl">{T(experience.title)}</CardTitle>
+                          <p className="text-emerald-600 font-medium">{T(experience.company)}</p>
                         </div>
                         <Badge variant="outline" className="border-emerald-200 text-emerald-700">
                           <Calendar className="h-3 w-3 mr-1" />
-                          {experience.period}
+                          {T(experience.period)}
                         </Badge>
                       </div>
                     </CardHeader>
@@ -2699,7 +2698,7 @@ export default function Portfolio() {
                               viewport={{ once: true }}
                               transition={{ delay: idx * 0.12 + 0.1, type: "spring" }}
                             />
-                            <span className="text-slate-600">{resp}</span>
+                            <span className="text-slate-600">{T(resp)}</span>
                           </motion.li>
                         ))}
                       </ul>
@@ -2774,7 +2773,7 @@ export default function Portfolio() {
                           </motion.div>
                           <div className="flex-1">
                             <h3 className="font-semibold text-slate-900 group-hover:text-emerald-600 transition-colors">
-                              {cert.title}
+                              {T(cert.title)}
                             </h3>
                             <div className="flex flex-wrap items-center gap-2 mt-1">
                               <span className="text-sm text-emerald-600 font-medium">{cert.issuer}</span>
@@ -2790,7 +2789,7 @@ export default function Portfolio() {
                               </div>
                             )}
 
-                            <p className="text-sm text-slate-600 mt-2 line-clamp-2">{cert.description}</p>
+                            <p className="text-sm text-slate-600 mt-2 line-clamp-2">{T(cert.description)}</p>
                             
                             {/* Certificate Actions */}
                             {(cert.certificateUrl || cert.verifyUrl) && (
@@ -2805,7 +2804,7 @@ export default function Portfolio() {
                                     >
                                       <a href={cert.certificateUrl} target="_blank" rel="noopener noreferrer">
                                         <Download className="h-3 w-3 mr-1" />
-                                        View Certificate
+                                        {T("View Certificate")}
                                       </a>
                                     </Button>
                                   </motion.div>
@@ -2820,7 +2819,7 @@ export default function Portfolio() {
                                     >
                                       <a href={cert.verifyUrl} target="_blank" rel="noopener noreferrer">
                                         <ExternalLink className="h-3 w-3 mr-1" />
-                                        Verify
+                                        {T("Verify")}
                                       </a>
                                     </Button>
                                   </motion.div>

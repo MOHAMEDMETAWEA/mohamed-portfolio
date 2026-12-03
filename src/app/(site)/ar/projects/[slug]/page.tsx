@@ -57,7 +57,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
 
   return (
     <div dir="rtl" lang="ar" className="proj-page min-h-screen bg-[#090d14]">
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-slate-950/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#090d14]">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4">
           <Link href="/ar" className="inline-flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-emerald-400">
             <ArrowLeft className="h-4 w-4 rotate-180" />

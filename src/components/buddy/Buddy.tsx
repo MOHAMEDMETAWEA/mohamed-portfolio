@@ -655,7 +655,7 @@ export function Buddy({ answer }: Props) {
       y: Math.max(vTop + 8, Math.min(vh - d - 8, y)),
     });
     const start = clampPos(desired.x, desired.y);
-    if (!bubble) return { pos: start, place: null, compact: false };
+    if (!bubble) return { pos: start, place: null, compact: false, hide: false };
     bubble.style.maxWidth = vw <= 480 ? `${Math.round(vw * 0.72)}px` : vw <= 1024 ? "17rem" : "18rem";
     const measured = bubble.getBoundingClientRect();
     if (measured.width > 20) bubbleSizeRef.current = { w: Math.round(measured.width), h: Math.round(measured.height) };
@@ -729,6 +729,8 @@ export function Buddy({ answer }: Props) {
     if (force || solvedRef.current.stale || !solvedRef.current.place) {
       const res = solvePair(c);
       solvedRef.current = { stale: false, place: res.place };
+      const bb = root.querySelector<HTMLElement>(".buddy-bubble");
+      if (bb) bb.style.visibility = res.hide ? "hidden" : "visible";
       if (res.compact !== compactRef.current) { compactRef.current = res.compact; setCompact(res.compact); }
       c = clampTo(res.pos.x, res.pos.y);
     }
@@ -759,7 +761,7 @@ export function Buddy({ answer }: Props) {
       }
       const vp = viewport();
       bubble.style.maxHeight = `${Math.max(160, vp.vh - 24)}px`;
-      bubble.style.overflowY = "auto";
+      bubble.style.overflowY = "visible";
     }
   };
 
@@ -774,12 +776,14 @@ export function Buddy({ answer }: Props) {
 
   useEffect(() => {
     const onView = () => { solvedRef.current.stale = true; applyPair(posRef.current.x, posRef.current.y); };
+    const tick = window.setInterval(onView, 900);
     const vv = window.visualViewport;
     vv?.addEventListener("resize", onView);
     vv?.addEventListener("scroll", onView);
     window.addEventListener("scroll", onView, { passive: true });
     window.addEventListener("resize", onView);
     return () => {
+      window.clearInterval(tick);
       vv?.removeEventListener("resize", onView);
       vv?.removeEventListener("scroll", onView);
       window.removeEventListener("scroll", onView);
@@ -996,7 +1000,9 @@ export function Buddy({ answer }: Props) {
               </div>
             )}
             {asked && open && <p className="mb-1.5 text-[12px] text-slate-400">You: {asked}</p>}
-            <p className="whitespace-pre-line text-slate-100" aria-live="polite">{typed || caption}</p>
+            <div className="buddy-answer" style={{ maxHeight: "min(38vh, 300px)", overflowY: "auto", overscrollBehavior: "contain" }}>
+              <p className="whitespace-pre-line text-slate-100" aria-live="polite">{typed || caption}</p>
+            </div>
             {open && (
               <>
                 <div className="mt-3 flex flex-wrap gap-1.5">

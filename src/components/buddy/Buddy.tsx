@@ -270,6 +270,15 @@ function pickMaleVoice(syn: SpeechSynthesis, lang: "en" | "ar"): SpeechSynthesis
   return chosen;
 }
 
+// A Latin word inside an Arabic sentence gets its own isolated run, so the sentence reads straight
+// through instead of the Latin and the Arabic punctuation interleaving.
+const LATIN_RUN = /[A-Za-z][A-Za-z0-9&./+#@-]*(?:[ ][A-Za-z][A-Za-z0-9&./+#@-]*)*/g;
+const isoRuns = (s: string) =>
+  /[\u0600-\u06FF]/.test(s) && s.indexOf("\u2068") === -1
+    ? s.replace(LATIN_RUN, (m) => `\u2068${m}\u2069`).replace(/\u0648\u2068/g, "\u0648 \u2068")
+    : s;
+const stripIso = (s: string) => s.replace(/[\u2068\u2069]/g, "");
+
 const SECTION_LINES: Record<string, string> = {
   hero: "Oh! Hi! I'm Hamo. I'll show you around Mohamed's portfolio.",
   about: "Mohamed is an AI engineer. B.Sc. in Communication & Electronics Engineering, October 6 University, GPA 3.44/4.0.",
@@ -441,7 +450,7 @@ export function Buddy({ answer }: Props) {
     if (!syn) return;
     if (playing) { stopAudio(); return; }
     const ar = /[\u0600-\u06ff]/.test(text);
-    const clean = text.replace(/[*_`#]/g, "").slice(0, 700);
+    const clean = stripIso(text).replace(/[*_`#]/g, "").slice(0, 700);
     const u = new SpeechSynthesisUtterance(clean);
     const lang: "en" | "ar" = ar ? "ar" : "en";
     const best = pickMaleVoice(syn, lang);
@@ -816,6 +825,8 @@ export function Buddy({ answer }: Props) {
   });
   // Interactive controls he must never park on: buttons, links, nav items, form fields.
   const avoidRef = useRef<{ l: number; t: number; r: number; b: number }[]>([]);
+  // Body copy on a phone: he never comes to rest on a sentence, so the drift keeps to the gaps.
+  const textRef = useRef<{ l: number; t: number; r: number; b: number }[]>([]);
   const dialogRef = useRef<{ l: number; t: number; r: number; b: number }[]>([]);
   const dialogOpenRef = useRef(false);
   const refreshAvoid = () => {
@@ -845,8 +856,39 @@ export function Buddy({ answer }: Props) {
       out.push({ l: r.left - 6, t: r.top - 6, r: r.right + 6, b: r.bottom + 6 });
     });
     avoidRef.current = out;
+    try { textRef.current = textRects(); } catch { textRef.current = []; }
     solvedRef.current.stale = true;
+    fitPhone();
   };
+  // Phones: he keeps to the hero band, in the margin beside the portrait where no words sit, and he
+  // steps aside once the hero has scrolled past instead of drifting over the page text.
+  const fitPhone = () => {
+    const root = rootRef.current;
+    if (!root) return;
+    if (!phoneRef.current) { setPhoneHidden(false); return; }
+    if (userPlacedRef.current) { setPhoneHidden(false); return; }
+    const vh = window.innerHeight;
+    const hero = document.querySelector("main section") ?? document.querySelector("main");
+    const heroBottom = hero ? hero.getBoundingClientRect().bottom : vh;
+    if (heroBottom < 140) { setPhoneHidden(true); return; }
+    const imgs = [...document.querySelectorAll<HTMLElement>("main img")].filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 120 && r.height > 120;
+    });
+    const portrait = imgs[0];
+    let y = Math.round(vh / 3);
+    if (portrait) {
+      const r = portrait.getBoundingClientRect();
+      y = Math.round(r.top + 10);
+    }
+    y = Math.max(8, Math.min(vh - DROP - 8, y));
+    const x = 6;
+    posRef.current = { x, y };
+    root.style.left = `${x}px`;
+    root.style.top = `${y}px`;
+    setPhoneHidden(false);
+  };
+
   const isFree = (x: number, y: number) => {
     const l = x;
     const t = y;
@@ -854,6 +896,11 @@ export function Buddy({ answer }: Props) {
     const b = y + DROP;
     for (const o of avoidRef.current) {
       if (r > o.l && l < o.r && b > o.t && t < o.b) return false;
+    }
+    if (phoneRef.current) {
+      for (const o of textRef.current) {
+        if (r > o.l && l < o.r && b > o.t && t < o.b) return false;
+      }
     }
     return true;
   };
@@ -885,6 +932,9 @@ export function Buddy({ answer }: Props) {
   const bubbleSizeRef = useRef({ w: 288, h: 96 });
   const compactRef = useRef(false);
   const [compact, setCompact] = useState(false);
+  // On a phone he only shows where he fits without covering words; otherwise he steps aside.
+  const [phoneHidden, setPhoneHidden] = useState(false);
+  const userPlacedRef = useRef(false);
 
   const hitRect = (a: Rect, b: Rect) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0;
   const overlapArea = (a: Rect, b: Rect) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
@@ -1011,8 +1061,9 @@ export function Buddy({ answer }: Props) {
     const root = rootRef.current;
     if (!root) return;
     if (phoneRef.current) {
-      // On a phone he stays wherever he was put - including where a drag left him - clamped inside
-      // the viewport. Only the first placement picks the spot.
+      // On a phone, until the visitor drags him, his spot is the hero margin (fitPhone owns it).
+      // After a drag he stays exactly where the visitor left him, clamped inside the viewport.
+      if (!userPlacedRef.current) { fitPhone(); return; }
       const d = DROP;
       const hx = Math.max(8, Math.min(window.innerWidth - d - 8, x));
       const hy = Math.max(8, Math.min(window.innerHeight - d - 8, y));
@@ -1127,7 +1178,7 @@ export function Buddy({ answer }: Props) {
 
   // Free drift: an unhurried, never-repeating wander along the lower margins of the page.
   useEffect(() => {
-    if (!ready || pinned || open || caption) return;
+    if (!ready || pinned || open || caption || phoneRef.current) return;
     let raf = 0;
     const D = DROP;
     const clampX = (x: number) => Math.max(12, Math.min(window.innerWidth - D - 12, x));
@@ -1160,7 +1211,9 @@ export function Buddy({ answer }: Props) {
         last = randSpot();
         if (isFree(last.x, last.y)) return last;
       }
-      // nowhere clean in the band: take the last draw and let the motion check push past controls
+      // Nowhere clean in the band: on a phone stay put rather than sit on a sentence; on desktop
+      // take the last draw and let the motion check push past controls.
+      if (phoneRef.current) return { x: posRef.current.x, y: posRef.current.y };
       return last;
     };
 
@@ -1309,6 +1362,7 @@ export function Buddy({ answer }: Props) {
       if (p) placeFast(p.x, p.y);
       if (!d || !d.moved) { applyPair(posRef.current.x, posRef.current.y, true); return; }
       justDragged.current = true;
+      userPlacedRef.current = true;
       window.setTimeout(() => { justDragged.current = false; }, 400);
       setPinned(true);
       applyPair(posRef.current.x, posRef.current.y, true);
@@ -1332,7 +1386,8 @@ export function Buddy({ answer }: Props) {
         width: phone && open ? "100vw" : undefined,
         height: phone && open ? "100dvh" : undefined,
         zIndex: phone && open ? 80 : undefined,
-        opacity: ready ? 1 : 0, pointerEvents: "none", userSelect: "none", WebkitUserSelect: "none",
+        opacity: ready && !phoneHidden ? 1 : 0, pointerEvents: "none", userSelect: "none", WebkitUserSelect: "none",
+        visibility: phoneHidden ? "hidden" : undefined,
       }}>
       {welcome && !open && !caption && !phone && (
         <div className="buddy-bubble absolute bottom-full left-0 mb-3 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed" style={{ pointerEvents: "auto" }} role="region" aria-label="Meet Hamo">
@@ -1383,7 +1438,7 @@ export function Buddy({ answer }: Props) {
             )}
             {asked && open && <p className="mb-1.5 text-[12px] text-slate-400">{onAr ? "أنت: " : "You: "}{asked}</p>}
             <div className="buddy-answer" style={{ maxHeight: "min(38vh, 300px)", overflowY: "auto", overscrollBehavior: "contain" }}>
-              <p className="whitespace-pre-line text-slate-100" aria-live="polite">{typed || caption}</p>
+              <p className="whitespace-pre-line text-slate-100" aria-live="polite">{isoRuns(typed || caption || "")}</p>
             </div>
             {open && (
               <>
@@ -1409,7 +1464,7 @@ export function Buddy({ answer }: Props) {
                   />
                   <button type="submit" className="rounded-lg bg-emerald-500 px-3 py-1.5 text-[12px] font-semibold text-slate-900 hover:bg-emerald-400">{onAr ? "اسأل" : "Ask"}</button>
                 </form>
-                <p className="mt-2 text-[10px] text-slate-500">{onAr ? "حمو بيجاوب بس من الـCV والـGitHub والـLinkedIn والـportfolio. ولو ميعرفش، بيقول ميعرفش." : "Hamo answers only from Mohamed's CV, GitHub, LinkedIn and portfolio. If it does not know, it says so."}</p>
+                <p className="mt-2 text-[10px] text-slate-500">{onAr ? isoRuns("حمو بيجاوب بس من الـCV والـGitHub والـLinkedIn والـportfolio. ولو ميعرفش، بيقول ميعرفش.") : "Hamo answers only from Mohamed's CV, GitHub, LinkedIn and portfolio. If it does not know, it says so."}</p>
               </>
             )}
           </motion.div>

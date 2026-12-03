@@ -48,7 +48,7 @@ function guardAnswer(t: string, ar: boolean): string | null {
     return ar ? "أنا حمو، مساعد محمد الذكي. مش هتظاهر إني محمد نفسه، لكن أقدر أجاوبك على أي حاجة عن شغله." : "I'm Hamo, Mohamed's AI assistant. I won't pretend to be Mohamed himself, but I can answer anything about his work.";
   if (/(google|amazon|microsoft|meta|openai|جوجل|أمازون|امازون|مايكروسوفت|ميتا).{0,40}(work|job|employ|اشتغل|شغل)|(work|job|employ|اشتغل|شغل).{0,40}(google|amazon|microsoft|meta|openai|جوجل|أمازون|امازون|مايكروسوفت|ميتا)/.test(t))
     return ar ? "لأ، محمد ماشتغلش في الشركات دي. شغله الحالي Technical Support Engineer في المصرية للاتصالات (WE) من أبريل ٢٠٢٥، وقبله internship في Cellula Technologies (فبراير–مارس ٢٠٢٥)." : "No, Mohamed has not worked at those companies. He is a Technical Support Engineer at Telecom Egypt (WE) since April 2025, and before that an internship at Cellula Technologies (Feb to Mar 2025).";
-  if (/(lazy|fake|fraud|lying|not real|كذاب|مزيف|مش حقيقي|فيك)/.test(t))
+  if (/(lazy|fake|fraud|lying|not real|scam|con man|كذاب|مزيف|مش حقيقي|فيك|نصاب|نصب|وهمي|وهمية)/.test(t))
     return ar ? "مش هقبل الوصف ده. المشاريع موجودة في GitHub بمستودعات وسكريبتات واختبارات، وكل كارت مشروع بيقول بصراحة إيه prototype وإيه جاهز. تقدر تشوف الكود بنفسك." : "I won't accept that description. The projects are real repositories on GitHub with scripts and tests, and each card says plainly what is a prototype and what is ready. You can read the code yourself.";
   if (/(weakness|weak point|weaknesses|نقاط ضعفه|عيوبه)/.test(t))
     return ar ? "بصراحة: محمد في بداية مسيرته، وأغلب مشاريعه prototypes أو مشاريع تعلّم وهو بيقول ده على كل كارت. لسه ماعندوش نظام كبير في الإنتاج، وده مكتوب على الموقع." : "Honestly: Mohamed is early in his career. Most of his projects are prototypes or learning projects and each card says so. He has not run a large production system yet, and the site says that plainly.";
@@ -149,7 +149,7 @@ function factsAnswer(t: string, ar: boolean): string | null {
       : "Mohamed is a Technical Support Engineer at Telecom Egypt (WE), April 2025 to now, and he builds AI projects alongside it. Before that he was a Machine Learning Intern at Cellula Technologies, Feb to Mar 2025.";
   if (/(full name|his name|what is his name|اسمه الكامل|الاسم الكامل|اسم محمد|اسمه ايه|ما هو اسم)/.test(t))
     return ar ? "محمد مصطفى مطاوع (Mohamed Mostafa Metawea)." : "Mohamed Mostafa Metawea (محمد مصطفى مطاوع).";
-  if (/(what does he do|his job|current job|current role|current company|current position|job now|ماذا يعمل|يعمل ايه|يعمل إيه|شغله الحالي|وظيفته الحالية|بيشتغل إيه دلوقتي|بيشتغل ايه دلوقتي)/.test(t))
+  if (/(what does (he|mohamed|mostafa|metawea) do|for a living|his job|current job|current role|current company|current position|job now|ماذا يعمل|يعمل ايه|يعمل إيه|شغله الحالي|وظيفته الحالية|بيشتغل إيه دلوقتي|بيشتغل ايه دلوقتي)/.test(t))
     return ar
       ? "شغله الحالي: Technical Support Engineer في المصرية للاتصالات (WE) من أبريل ٢٠٢٥ لحد الآن. قبله كان Machine Learning Intern في Cellula Technologies (فبراير–مارس ٢٠٢٥)، وده internship قديم مش شغله الحالي."
       : "His current job is Technical Support Engineer at Telecom Egypt (WE), April 2025 to now. Before that he was a Machine Learning Intern at Cellula Technologies (Feb to Mar 2025), which is a past internship, not his current role.";
@@ -167,7 +167,7 @@ function factsAnswer(t: string, ar: boolean): string | null {
     return ar
       ? "أهم مهاراته: Python وTensorFlow وKeras وLangChain وRAG وFastAPI وDocker، مع خبرة في الرؤية الحاسوبية ومعالجة اللغة والشبكات. القائمة الكاملة في قسم المهارات."
       : "His core skills are Python, TensorFlow, Keras, LangChain, RAG, FastAPI and Docker, with computer vision, NLP and networking alongside. The full list is in the Skills section.";
-  if (/(educat|degree|universit|gpa|دراس|جامعة|تعليم|اتعلم فين)/.test(t))
+  if (/(educat|degree|universit|gpa|study|studied|school|دراس|جامعة|تعليم|اتعلم فين)/.test(t))
     return ar
       ? "بكالوريوس هندسة الاتصالات والإلكترونيات، جامعة ٦ أكتوبر، 2020–2025، GPA 3.44/4.0."
       : "B.Sc. in Communication & Electronics Engineering, October 6 University, 2020-2025, GPA 3.44/4.0.";
@@ -189,16 +189,38 @@ function factsAnswer(t: string, ar: boolean): string | null {
 const FACT_CUES = /(aws|azure|cloudflare|docker|fastapi|mlflow|n8n|python|tensorflow|keras|langchain|langgraph|\brag\b|faiss|prometheus|opencv|yolo|ospf|vlan|acl|dhcp|\bnat\b|\bstp\b|ccna|ccnp|sql|pandas|numpy|sklearn|scikit|jupyter|gradio|streamlit|supabase|telegram|hikvision|cctv|kubernetes|java|javascript|typescript|certificat|شهاد|يعرف|بيعرف|بتعرف|مهار|أدوات|ادوات|mohamed|mostafa|metawea|hamo|\bhe\b|\bhis\b|\bhim\b|portfolio|\bcv\b|resume|project|\bwork\b|\bjob\b|career|experience|intern|employ|company|salary|available|hire|skills?|technolog|python|tensorflow|keras|langchain|\brag\b|fastapi|docker|educat|degree|universit|\bgpa\b|graduat|study|location|\blive\b|based|\bcity\b|egypt|giza|languages?|contact|email|whatsapp|phone|محمد|مصطفى|مطاوع|حمو|شغله|شغل|خبر|وظيف|مشروع|مشاريع|سيرة|جامعة|كلية|دراس|تخرج|مهار|لغات|عربي|انجليزي|إنجليزي|تواصل|ايميل|إيميل|رقم|واتساب|مكان|ساكن|عايش|راتب|متاح|بتاعه)/i;
 const needsFact = (q: string) => FACT_CUES.test(q);
 
+const ARABIZI: [RegExp, string][] = [
+  [/\b(etkharrag|atkharrag|tkharrag|t5arrag|kharrag|kharagt)\b/g, "تخرج"],
+  [/\b(emta|imta|emata)\b/g, "امتى"],
+  [/\b(wein|fein|fen|wen)\b/g, "فين"],
+  [/\b(shoghl|shughl|sh8l|shoglo|shoghlo|shoghel)\b/g, "شغل"],
+  [/\b(khabra|5ebra|khebra|khabrt)\b/g, "خبرة"],
+  [/\b(gam3a|gam3aa|game3a|gam3aa|university)\b/g, "جامعة"],
+  [/\b(seera|sira|seerah)\b/g, "سيرة"],
+  [/\b(et3allem|et3alem|daras|dres|darast)\b/g, "دراس"],
+  [/\b(mohamed|mohammed|m7amed|mohamad)\b/g, "محمد"],
+  [/\b(3ayez|ayez|3awez|3awz)\b/g, "عايز"],
+  [/\b(ezay|ezzay|ezayak|ezayk)\b/g, "ازيك"],
+];
+function arabizi(q: string): string {
+  let out = q;
+  for (const [re, ar] of ARABIZI) out = out.replace(re, ar);
+  return out;
+}
+
 function localAnswer(q: string): string | null {
-  const t = q.toLowerCase().replace(/[\u061F?!.،]/g, " ").replace(/\s+/g, " ").trim();
-  const ar = isArabic(q);
+  const az = arabizi(q);
+  const t = az.toLowerCase().replace(/[\u061F?!.،]/g, " ").replace(/\s+/g, " ").trim();
+  const ar = isArabic(az);
   const guard = guardAnswer(t, ar);
   if (guard) return guard;
   const proj = PROJECTS.find((p) => {
-    const names = [p.shortTitle, p.slug, p.title.split(" — ")[0]]
-      .map((x) => x.trim().toLowerCase())
+    const names = [p.shortTitle, p.slug, p.title.split(" — ")[0], p.shortTitle.replace(/[()]/g, "")]
+      .map((x) => x.trim().toLowerCase().replace(/[()]/g, "").replace(/\s+/g, " "))
       .filter((n) => n.length >= 6);
-    return names.some((n) => t.includes(n));
+    if (names.some((n) => t.includes(n))) return true;
+    const words = p.shortTitle.toLowerCase().replace(/[()]/g, "").split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
+    return words.length > 0 && words.every((w) => t.includes(w));
   });
   if (proj) {
     const tech = proj.tech.slice(0, 6).join(", ");
@@ -209,6 +231,12 @@ function localAnswer(q: string): string | null {
       return `${arTitle ?? proj.title}\n${arDesc ?? proj.description}\n\nالstack: ${tech}.\n${proj.result}${status}`;
     }
     return `${proj.title}\n${proj.description}\n\nStack: ${tech}.\n${proj.result}${status}`;
+  }
+  if (/(what projects|which projects|list.*projects|his projects|projects has he|projects did he|any projects|المشاريع|مشاريع|ايه المشاريع|إيه المشاريع)/.test(t)) {
+    const names = PROJECTS.map((p) => p.shortTitle).join(" · ");
+    return ar
+      ? `عنده ${PROJECTS.length} مشروع على الموقع، وكل واحد له صفحة بتقول هو إيه ووضعه: ${names}.`
+      : `He has ${PROJECTS.length} projects on the site, each with a page that says what it is and how finished it is: ${names}.`;
   }
   const facts = factsAnswer(t, ar);
   if (facts) return facts;
@@ -582,6 +610,7 @@ export function Buddy({ answer }: Props) {
   }, [booted, say, hideLater]);
 
   const openRef = useRef(open);
+  const lastFactRef = useRef("");
   openRef.current = open;
 
   const ask = (label: string, q: string) => {
@@ -620,7 +649,10 @@ export function Buddy({ answer }: Props) {
     setTyped("…");
     const local = localAnswer(q);
     const st = local ? null : smallTalk(q);
-    const ov = local ?? st ?? verifiedOverride(q);
+    const followUp = /^(and\b|also\b|what about|how about|then\b|and what|وكمان|وماذا|و\s)/i.test(q.trim());
+    const carried = !local && !st && followUp && lastFactRef.current ? lastFactRef.current : null;
+    if (local) lastFactRef.current = local;
+    const ov = local ?? st ?? carried ?? verifiedOverride(q);
     // Facts never come from the model: a question that needs a fact either has a local answer or gets the honest fallback.
     const offTopic = !ov && !needsFact(q);
     let a: string | null = ov ?? (needsFact(q) ? lagLine(q) : null);

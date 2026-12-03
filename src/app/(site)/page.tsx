@@ -1310,6 +1310,12 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
                 setPreviewing(true)
               }
             }}
+            onTouchStart={() => {
+              // Touch does not always deliver a pointerdown React can see; start the preview here too.
+              if (!canHoverPreview) return
+              tapRef.current = true
+              setPreviewing(true)
+            }}
             onClickCapture={(e) => {
               if (tapRef.current) { tapRef.current = false; e.stopPropagation(); e.preventDefault() }
             }}

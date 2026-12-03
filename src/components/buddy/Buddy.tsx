@@ -297,6 +297,7 @@ export function Buddy({ answer }: Props) {
   const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState(false);
   const [vp, setVp] = useState({ w: 0, h: 0 });
+  const phoneRef = useRef(false);
   const [caption, setCaption] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
   const [asked, setAsked] = useState<string | null>(null);
@@ -784,7 +785,7 @@ export function Buddy({ answer }: Props) {
   ];
 
   useEffect(() => {
-    const onSize = () => { setPhone(window.innerWidth < 640); setVp({ w: window.innerWidth, h: window.innerHeight }); };
+    const onSize = () => { phoneRef.current = window.innerWidth < 640; setPhone(phoneRef.current); setVp({ w: window.innerWidth, h: window.innerHeight }); };
     onSize();
     window.addEventListener("resize", onSize);
     return () => window.removeEventListener("resize", onSize);
@@ -889,7 +890,7 @@ export function Buddy({ answer }: Props) {
   const applyPair = (x: number, y: number, force = false) => {
     const root = rootRef.current;
     if (!root) return;
-    if (phone) {
+    if (phoneRef.current) {
       root.style.left = `${Math.max(8, window.innerWidth - COMPACT - 12)}px`;
       root.style.top = `${Math.round(window.innerHeight / 3)}px`;
       if (!compactRef.current) { compactRef.current = true; setCompact(true); }

@@ -706,7 +706,11 @@ export function Buddy({ answer }: Props) {
       if (got) a = got;
     } catch {}
     setThinking(false);
-    const fin = a ?? (offTopic ? chatLine(q) : offline(q));
+    let fin = a ?? (offTopic ? chatLine(q) : offline(q));
+    // Last gate before anything is shown: an Arabic question never gets an English answer, whatever the worker returned.
+    if (/[\u0600-\u06FF]/.test(q) && !/[\u0600-\u06FF]/.test(fin)) {
+      fin = "أنا حمو، مساعد محمد على الموقع. أقدر أجاوبك عن مشاريعه أو خبرته أو مهاراته، ولو السؤال برة السجل بقول ماعنديش الإجابة.";
+    }
     setSpokenText(fin);
     say(fin);
   };
@@ -1268,7 +1272,7 @@ export function Buddy({ answer }: Props) {
                   />
                   <button type="submit" className="rounded-lg bg-emerald-500 px-3 py-1.5 text-[12px] font-semibold text-slate-900 hover:bg-emerald-400">{onAr ? "اسأل" : "Ask"}</button>
                 </form>
-                <p className="mt-2 text-[10px] text-slate-500">{onAr ? "حمو بيجاوب من الـCV والـGitHub والـLinkedIn والـportfolio بس. ولو ميعرفش، بيقول ميعرفش." : "Hamo answers only from Mohamed's CV, GitHub, LinkedIn and portfolio. If it does not know, it says so."}</p>
+                <p className="mt-2 text-[10px] text-slate-500">{onAr ? "حمو بيجاوب بس من الـCV والـGitHub والـLinkedIn والـportfolio. ولو ميعرفش، بيقول ميعرفش." : "Hamo answers only from Mohamed's CV, GitHub, LinkedIn and portfolio. If it does not know, it says so."}</p>
               </>
             )}
           </motion.div>

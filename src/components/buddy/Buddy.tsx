@@ -656,8 +656,7 @@ export function Buddy({ answer }: Props) {
     });
     const start = clampPos(desired.x, desired.y);
     if (!bubble) return { pos: start, place: null, compact: false };
-    if (vw <= 480) bubble.style.maxWidth = `${Math.round(vw * 0.72)}px`;
-    else bubble.style.maxWidth = "calc(100vw - 24px)";
+    bubble.style.maxWidth = vw <= 480 ? `${Math.round(vw * 0.72)}px` : vw <= 1024 ? "17rem" : "18rem";
     const measured = bubble.getBoundingClientRect();
     if (measured.width > 20) bubbleSizeRef.current = { w: Math.round(measured.width), h: Math.round(measured.height) };
     const { w: bw, h: bh } = bubbleSizeRef.current;
@@ -677,6 +676,7 @@ export function Buddy({ answer }: Props) {
       if (!ignoreDialogs) for (const r of dialogs) if (hitRect(hamo, r)) return null;
       let base = 0;
       for (const r of controls) if (hitRect(hamo, r)) base += 400;
+      for (const r of texts) if (hitRect(hamo, r)) base += overlapArea(hamo, r) * 30;
       let best: { score: number; rect: Rect; tail: string } | null = null;
       for (const pl of placementsFor(p, bw, bh, d)) {
         const rect: Rect = { l: pl.left, t: pl.top, r: pl.left + bw, b: pl.top + bh };
@@ -686,7 +686,7 @@ export function Buddy({ answer }: Props) {
         if (blocked) continue;
         let s = base;
         for (const r of controls) if (hitRect(rect, r)) s += 120;
-        for (const r of texts) s += overlapArea(rect, r);
+        for (const r of texts) s += overlapArea(rect, r) * 60;
         if (!best || s < best.score) best = { score: s, rect, tail: pl.tail };
       }
       return best;
@@ -924,6 +924,9 @@ export function Buddy({ answer }: Props) {
   }, [ready, pinned, open, caption]);
 
   const onDragStart = (e: React.PointerEvent) => {
+    e.preventDefault();
+    const prevSelect = document.body.style.userSelect;
+    document.body.style.userSelect = "none";
     dragRef.current = { sx: e.clientX, sy: e.clientY, ox: posRef.current.x, oy: posRef.current.y, moved: false };
     const move = (ev: PointerEvent) => {
       const d = dragRef.current;
@@ -939,6 +942,7 @@ export function Buddy({ answer }: Props) {
       window.removeEventListener("pointercancel", end);
       const d = dragRef.current;
       dragRef.current = null;
+      document.body.style.userSelect = prevSelect;
       if (!d || !d.moved) return;
       justDragged.current = true;
       window.setTimeout(() => { justDragged.current = false; }, 400);
@@ -1032,7 +1036,7 @@ export function Buddy({ answer }: Props) {
       <motion.div
         ref={drop}
         className="buddy-shell relative overflow-hidden"
-        style={{ pointerEvents: "auto", transformOrigin: "bottom left", touchAction: "pan-y", cursor: "grab" }}
+        style={{ pointerEvents: "auto", transformOrigin: "bottom left", touchAction: "pan-y", cursor: "grab", userSelect: "none" }}
         onPointerDown={onDragStart}
         initial={false}
         animate={{ width: DROP, height: DROP, borderRadius: 999 }}

@@ -2007,7 +2007,7 @@ export default function Portfolio() {
               </motion.div>
               
               {/* Desktop Navigation */}
-              <div className="hidden md:flex items-center gap-1">
+              <div className="hidden lg:flex items-center gap-1">
                 {navItems.filter((item) => item.id !== 'contact').map((item, idx) => (
                   <motion.button
                     key={item.id}
@@ -2044,7 +2044,7 @@ export default function Portfolio() {
                 </Button>
               </div>
 
-              <span className="md:hidden ml-auto mr-2"><ThemeToggle /></span>
+              <span className="lg:hidden ml-auto mr-2"><ThemeToggle /></span>
               {/* Mobile Menu Button */}
               <motion.button
                 whileHover={{ scale: 1.05 }}
@@ -2052,7 +2052,7 @@ export default function Portfolio() {
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
                 aria-label="Toggle navigation menu"
                 aria-expanded={isMenuOpen}
-                className="md:hidden p-2 rounded-lg hover:bg-slate-100"
+                className="lg:hidden p-2 rounded-lg hover:bg-slate-100"
               >
                   {isMenuOpen ? <X className="h-6 w-6 text-slate-100" /> : <Menu className="h-6 w-6 text-slate-100" />}
               </motion.button>
@@ -2066,7 +2066,7 @@ export default function Portfolio() {
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] as const }}
-                className="md:hidden overflow-hidden bg-[#090d14] shadow-2xl shadow-black/40"
+                className="lg:hidden overflow-hidden bg-[#090d14] shadow-2xl shadow-black/40"
               >
                 <div className="py-4 border-t border-slate-200">
                   <div className="flex flex-col gap-1">

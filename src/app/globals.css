@@ -946,3 +946,40 @@ html[data-theme="light"] .lang-toggle:hover { background: #f1f5f9; color: #0f172
 
 /* No clear strip left beside a full-screen dialog: he shrinks to a tappable edge handle. */
 .buddy-compact .buddy-shell { box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.6), 0 8px 20px rgba(0, 0, 0, 0.45); }
+
+/* Hamo's bubble in light mode: dark text on the light panel, so an answer is never invisible. */
+html[data-theme="light"] .buddy-bubble {
+  background: rgba(255, 255, 255, 0.97) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16) !important;
+}
+html[data-theme="light"] .buddy-bubble p,
+html[data-theme="light"] .buddy-bubble span,
+html[data-theme="light"] .buddy-bubble div,
+html[data-theme="light"] .buddy-bubble input {
+  color: #0f172a !important;
+}
+html[data-theme="light"] .buddy-bubble .text-emerald-300,
+html[data-theme="light"] .buddy-bubble .text-emerald-200,
+html[data-theme="light"] .buddy-bubble button {
+  color: #047857 !important;
+}
+html[data-theme="light"] .buddy-bubble .text-slate-400,
+html[data-theme="light"] .buddy-bubble .text-slate-500,
+html[data-theme="light"] .buddy-bubble .text-slate-300 {
+  color: #475569 !important;
+}
+html[data-theme="light"] .buddy-bubble input {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-theme="light"] .buddy-bubble button[type="submit"] { color: #052e16 !important; }
+
+/* The panel only captures clicks on its own controls, so a visitor reading Hamo can still open a
+   project card underneath him. */
+.buddy-bubble { pointer-events: none; }
+.buddy-bubble button,
+.buddy-bubble input,
+.buddy-bubble a,
+.buddy-bubble form,
+.buddy-bubble [role="button"] { pointer-events: auto; }

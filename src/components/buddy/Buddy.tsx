@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { PROJECTS } from "@/lib/projects";
+import { AR } from "@/lib/ar";
 
 // Voice clips live in separate chunks that load only when needed (never in the main bundle).
 type ClipMap = Record<string, string>;
@@ -28,6 +30,64 @@ type Props = {
   /** Pre-written answers, used for the chips and as the fallback when the AI is unavailable. */
   answer: (question: string) => string;
 };
+
+
+// Answers that come from the site's own data, so a question about Mohamed or a project is
+// never answered with a self-introduction. The AI is only used for everything else.
+const isArabic = (q: string) => /[\u0600-\u06FF]/.test(q);
+
+function factsAnswer(t: string, ar: boolean): string | null {
+  if (/(current job|job now|work now|where does he work|employer|company he works|what does he do now|شغال فين|بيشتغل فين|وظيفته|شغله الحالي)/.test(t))
+    return ar
+      ? "محمد بيشتغل Technical Support Engineer في المصرية للاتصالات (WE) من أبريل ٢٠٢٥ لحد الآن، وفي نفس الوقت بيبني مشاريع AI."
+      : "Mohamed is a Technical Support Engineer at Telecom Egypt (WE), April 2025 to now, and he builds AI projects alongside it.";
+  if (/(where does he live|where is he based|location|city|يسكن|ساكن فين|مكانه|عايش فين)/.test(t))
+    return ar ? "محمد في ٦ أكتوبر، الجيزة، مصر." : "Mohamed is in 6 October City, Giza, Egypt.";
+  if (/(strongest project|best project|most impressive|أقوى مشروع|احسن مشروع|أفضل مشروع)/.test(t))
+    return ar
+      ? "أقوى مشروع عنده AI Office: نظام وكلاء متعدد فيه 39 مهارة و158 اختبار آلي، وبعض مهاراته معروضة للبيع على Agensi. بعده netauto-lab على راوترات FRR حقيقية."
+      : "His strongest project is AI Office: a multi-agent office with 39 skills and 158 automated tests, with some skill playbooks listed for sale on Agensi. After that, netauto-lab on real FRR routers.";
+  if (/(who is mohamed|who's mohamed|about mohamed|مين محمد|من هو محمد|محمد مين)/.test(t))
+    return ar
+      ? "محمد مصطفى مطاوع مهندس ذكاء اصطناعي من الجيزة، بكالوريوس هندسة اتصالات وإلكترونيات من جامعة ٦ أكتوبر (GPA 3.44). بيبني تطبيقات AI عملية، وبيشتغل Technical Support Engineer في WE من أبريل ٢٠٢٥."
+      : "Mohamed Mostafa Metawea is an AI engineer from Giza, with a B.Sc. in Communication & Electronics Engineering from October 6 University (GPA 3.44). He builds practical AI applications and works as a Technical Support Engineer at Telecom Egypt (WE) since April 2025.";
+  if (/(\bskills?\b|technolog|tools he|مهارات|بيستخدم إيه)/.test(t))
+    return ar
+      ? "أهم مهاراته: Python وTensorFlow وKeras وLangChain وRAG وFastAPI وDocker، مع خبرة في الرؤية الحاسوبية ومعالجة اللغة والشبكات. القائمة الكاملة في قسم المهارات."
+      : "His core skills are Python, TensorFlow, Keras, LangChain, RAG, FastAPI and Docker, with computer vision, NLP and networking alongside. The full list is in the Skills section.";
+  if (/(educat|degree|universit|gpa|دراس|جامعة|تعليم)/.test(t))
+    return ar
+      ? "بكالوريوس هندسة الاتصالات والإلكترونيات، جامعة ٦ أكتوبر، 2020–2025، GPA 3.44/4.0."
+      : "B.Sc. in Communication & Electronics Engineering, October 6 University, 2020-2025, GPA 3.44/4.0.";
+  if (/(contact|email|reach|hire|phone|تواصل|إيميل|ايميل|رقم)/.test(t))
+    return ar
+      ? "تقدر تكلمه على mohamedmostafametawea@gmail.com أو واتساب +20 105 548 5561، وفيه زرار لمكالمة ١٥ دقيقة في الصفحة."
+      : "You can reach him at mohamedmostafametawea@gmail.com or WhatsApp +20 105 548 5561, and there is a 15-minute call button on the page.";
+  return null;
+}
+
+function localAnswer(q: string): string | null {
+  const t = q.toLowerCase().replace(/[\u061F?!.،]/g, " ").replace(/\s+/g, " ").trim();
+  const ar = isArabic(q);
+  const proj = PROJECTS.find((p) => {
+    const names = [p.shortTitle, p.slug, p.title.split(" — ")[0]]
+      .map((x) => x.trim().toLowerCase())
+      .filter((n) => n.length >= 6);
+    return names.some((n) => t.includes(n));
+  });
+  if (proj) {
+    const tech = proj.tech.slice(0, 6).join(", ");
+    const arDesc = AR[proj.description];
+    const arTitle = AR[proj.title];
+    if (ar) {
+      return `${arTitle ?? proj.title}\n${arDesc ?? proj.description}\n\nالstack: ${tech}.\n${proj.result}`;
+    }
+    return `${proj.title}\n${proj.description}\n\nStack: ${tech}.\n${proj.result}`;
+  }
+  const facts = factsAnswer(t, ar);
+  if (facts) return facts;
+  return null;
+}
 
 const SECTION_LINES: Record<string, string> = {
   hero: "Oh! Hi! I'm Hamo. I'll show you around Mohamed's portfolio.",
@@ -425,8 +485,9 @@ export function Buddy({ answer }: Props) {
     if (hideTimer.current) clearTimeout(hideTimer.current);
     setThinking(true);
     setTyped("…");
-    const st = smallTalk(q);
-    const ov = st ?? verifiedOverride(q);
+    const local = localAnswer(q);
+    const st = local ? null : smallTalk(q);
+    const ov = local ?? st ?? verifiedOverride(q);
     let a: string | null = ov;
     try {
       if (ov) throw new Error("local");
@@ -451,6 +512,14 @@ export function Buddy({ answer }: Props) {
       for (let attempt = 0; attempt < 2 && (!got || /i (can ?not|can't|cannot) (comply|help with that)|i'm sorry, but i can/i.test(got)); attempt++) {
         await new Promise((r) => setTimeout(r, 900));
         got = await ask(proj ? `About my project "${proj.title}": ${q}` : q);
+      }
+      if (got && arQ && !/[\u0600-\u06FF]/.test(got)) {
+        const again = await ask(`أجب بالعربية فقط على هذا السؤال:\n${q}`);
+        if (again && /[\u0600-\u06FF]/.test(again)) got = again;
+      }
+      if (got && !arQ && /[\u0600-\u06FF]/.test(got)) {
+        const again = await ask(`Answer in English only: ${q}`);
+        if (again && !/[\u0600-\u06FF]/.test(again)) got = again;
       }
       if (got) a = got;
     } catch {}
@@ -587,6 +656,10 @@ export function Buddy({ answer }: Props) {
     });
     const start = clampPos(desired.x, desired.y);
     if (!bubble) return { pos: start, place: null, compact: false };
+    if (vw <= 480) bubble.style.maxWidth = `${Math.round(vw * 0.72)}px`;
+    else bubble.style.maxWidth = "calc(100vw - 24px)";
+    const measured = bubble.getBoundingClientRect();
+    if (measured.width > 20) bubbleSizeRef.current = { w: Math.round(measured.width), h: Math.round(measured.height) };
     const { w: bw, h: bh } = bubbleSizeRef.current;
     const dialogs = dialogRef.current;
     const controls = [...avoidRef.current];

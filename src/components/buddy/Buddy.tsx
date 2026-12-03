@@ -785,7 +785,7 @@ export function Buddy({ answer }: Props) {
   ];
 
   useEffect(() => {
-    const onSize = () => { phoneRef.current = window.innerWidth < 640; setPhone(phoneRef.current); setVp({ w: window.innerWidth, h: window.innerHeight }); };
+    const onSize = () => { phoneRef.current = window.innerWidth < 640 || window.innerHeight < 520; setPhone(phoneRef.current); setVp({ w: window.innerWidth, h: window.innerHeight }); };
     onSize();
     window.addEventListener("resize", onSize);
     return () => window.removeEventListener("resize", onSize);

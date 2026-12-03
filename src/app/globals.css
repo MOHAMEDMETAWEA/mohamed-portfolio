@@ -983,3 +983,13 @@ html[data-theme="light"] .buddy-bubble button[type="submit"] { color: #052e16 !i
 .buddy-bubble a,
 .buddy-bubble form,
 .buddy-bubble [role="button"] { pointer-events: auto; }
+
+/* Short viewports (a phone held sideways): keep the name, the role and the buttons on screen. */
+@media (max-height: 560px) {
+  #hero { min-height: auto !important; padding-top: 4rem; padding-bottom: 1.5rem; }
+  #hero h1 { font-size: 1.9rem !important; line-height: 1.15 !important; margin-bottom: 0.4rem !important; }
+  #hero .accent-text { display: none !important; }
+  #hero p.max-w-lg { display: none !important; }
+  #hero .hero-photo-wrap { display: none !important; }
+  #hero .hero-copy > div:last-child { margin-bottom: 0 !important; }
+}

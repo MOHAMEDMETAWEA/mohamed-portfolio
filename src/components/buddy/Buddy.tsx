@@ -237,7 +237,10 @@ function localAnswer(q: string): string | null {
       // so the title line is printed only when it is a real, short title. Never twice.
       const head = arTitle && arTitle !== arDesc && arTitle.length < 80 ? `${arTitle}\n` : "";
       const arResult = AR[proj.result] ?? proj.result;
-      return `${head}${arDesc ?? proj.description}\n\nالـstack: ${tech}.\n${arResult}${status}`;
+      // A comma between two Latin runs jumps to the wrong side in an Arabic paragraph, so the Arabic
+      // list uses the Arabic connector, the way the description line above it does.
+      const arTech = proj.tech.slice(0, 6).join(" و");
+      return `${head}${arDesc ?? proj.description}\n\nالتقنيات: ${arTech}\n${arResult}${status}`;
     }
     return `${proj.title}\n${proj.description}\n\nStack: ${tech}.\n${proj.result}${status}`;
   }

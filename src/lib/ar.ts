@@ -14,6 +14,7 @@ export const AR: Record<string, string> = {
   "View Code on GitHub": "شوف الكود على GitHub",
   "View GitHub Profile": "شوف بروفايل GitHub",
 
+  "Full-time technical role": "دور تقني بدوام كامل",
   "B.Sc. Communication & Electronics Engineering": "بكالوريوس هندسة الاتصالات والإلكترونيات",
   "October 6 University": "جامعة ٦ أكتوبر",
   "Specialized in AI & Machine Learning applications": "تخصص في تطبيقات الذكاء الاصطناعي وتعلّم الآلة",

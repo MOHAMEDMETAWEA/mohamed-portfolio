@@ -181,7 +181,7 @@ const experience = {
 // Telecom Egypt (WE) entry, top of the Experience timeline.
 const WE_PERIOD = "Apr 2025 \u2013 Present"
 const weExperience = {
-  title: "Technical Support Engineer",
+  title: "Full-time technical role",
   company: "Telecom Egypt (WE)",
   period: WE_PERIOD,
   responsibilities: [

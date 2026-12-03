@@ -228,7 +228,6 @@ function localAnswer(q: string): string | null {
     return words.length > 0 && words.every((w) => t.includes(w));
   });
   if (proj) {
-    const tech = proj.tech.slice(0, 6).join(", ");
     const arDesc = AR[proj.description];
     const arTitle = AR[proj.title];
     const status = proj.caseStudy?.status ? `\n${ar ? (AR[proj.caseStudy.status] ?? proj.caseStudy.status) : proj.caseStudy.status}` : "";
@@ -237,12 +236,10 @@ function localAnswer(q: string): string | null {
       // so the title line is printed only when it is a real, short title. Never twice.
       const head = arTitle && arTitle !== arDesc && arTitle.length < 80 ? `${arTitle}\n` : "";
       const arResult = AR[proj.result] ?? proj.result;
-      // A comma between two Latin runs jumps to the wrong side in an Arabic paragraph, so the Arabic
-      // list uses the Arabic connector, the way the description line above it does.
-      const arTech = proj.tech.slice(0, 6).join(" و");
-      return `${head}${arDesc ?? proj.description}\n\nالتقنيات: ${arTech}\n${arResult}${status}`;
+      // The description already names the whole stack in a sentence, so there is no second stack line.
+      return `${head}${arDesc ?? proj.description}\n\n${arResult}${status}`;
     }
-    return `${proj.title}\n${proj.description}\n\nStack: ${tech}.\n${proj.result}${status}`;
+    return `${proj.title}\n${proj.description}\n\n${proj.result}${status}`;
   }
   if (/(what projects|which projects|list.*projects|his projects|projects has he|projects did he|any projects|المشاريع|مشاريع|ايه المشاريع|إيه المشاريع)/.test(t)) {
     const names = PROJECTS.map((p) => p.shortTitle).join(" · ");

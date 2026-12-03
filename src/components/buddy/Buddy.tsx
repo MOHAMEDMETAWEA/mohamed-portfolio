@@ -230,16 +230,15 @@ function localAnswer(q: string): string | null {
   if (proj) {
     const arDesc = AR[proj.description];
     const arTitle = AR[proj.title];
-    const status = proj.caseStudy?.status ? `\n${ar ? (AR[proj.caseStudy.status] ?? proj.caseStudy.status) : proj.caseStudy.status}` : "";
     if (ar) {
       // The Arabic map gives some projects the same paragraph as both their title and their description,
       // so the title line is printed only when it is a real, short title. Never twice.
       const head = arTitle && arTitle !== arDesc && arTitle.length < 80 ? `${arTitle}\n` : "";
-      const arResult = AR[proj.result] ?? proj.result;
-      // The description already names the whole stack in a sentence, so there is no second stack line.
-      return `${head}${arDesc ?? proj.description}\n\n${arResult}${status}`;
+      // One block per answer: the description already carries what the project is, its stack and its
+      // status, so nothing is appended after it. No second list, no restated status, no orphan line.
+      return `${head}${arDesc ?? proj.description}`;
     }
-    return `${proj.title}\n${proj.description}\n\n${proj.result}${status}`;
+    return `${proj.title}\n${proj.description}`;
   }
   if (/(what projects|which projects|list.*projects|his projects|projects has he|projects did he|any projects|المشاريع|مشاريع|ايه المشاريع|إيه المشاريع)/.test(t)) {
     const names = PROJECTS.map((p) => p.shortTitle).join(" · ");

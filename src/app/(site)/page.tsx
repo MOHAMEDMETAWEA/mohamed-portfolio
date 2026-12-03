@@ -1196,6 +1196,8 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
   const hasVideo = Boolean((project as any).video)
   const hasDedicatedRepo = project.github !== personalInfo.github
   const cs = (project as any).caseStudy as Record<string, string> | undefined
+  // Escape must put focus back on the Details button that opened the dialog, not on the body.
+  const detailsRef = useRef<HTMLButtonElement>(null)
 
   return (
     <>
@@ -1401,6 +1403,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                 <ArrowUpRight className="h-3 w-3" />
               </a>
               <motion.button
+                ref={detailsRef}
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation()
@@ -1429,7 +1432,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
       </TiltCard>
 
       {/* Project Modal */}
-      <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); if (!open) setPlaying(false) }}>
+      <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); if (!open) { setPlaying(false); window.setTimeout(() => detailsRef.current?.focus(), 0) } }}>
         <DialogContent className="project-panel max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <div className="flex items-start gap-4">

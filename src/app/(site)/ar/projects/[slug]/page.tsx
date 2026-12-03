@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const p = projectBySlug(slug)
   if (!p) return {}
   return {
-    title: `${p.shortTitle} — محمد مصطفى مطاوع`,
+    title: `${p.titleAr ?? p.title} — محمد مصطفى مطاوع`,
     description: T(p.result),
     alternates: { canonical: `/ar/projects/${p.slug}` },
   }
@@ -74,9 +74,13 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
     return d <= 12;
   };
   const showHero = Boolean(img) && !(videoSrc && near(img, posterSrc));
-  const gallery = ((project.gallery ?? []).map((g) => mediaUrl(g)).filter(Boolean) as string[]).filter(
-    (g) => !near(g, img) && !near(g, posterSrc)
-  );
+  // A project with a video shows the video and nothing else: the video is the demo, the gallery
+  // is only for projects that have no video to show.
+  const gallery = project.video
+    ? []
+    : ((project.gallery ?? []).map((g) => mediaUrl(g)).filter(Boolean) as string[]).filter(
+        (g) => !near(g, img) && !near(g, posterSrc)
+      )
   const others = PROJECTS.filter((p) => p.slug !== project.slug).slice(0, 3)
 
   return (
@@ -110,7 +114,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
           <span className="text-xs text-slate-400">مشروع من محمد مصطفى مطاوع</span>
         </div>
 
-        <h1 className="mb-4 text-3xl font-bold leading-tight text-slate-100 sm:text-4xl">{project.shortTitle}</h1>
+        <h1 className="mb-4 text-3xl font-bold leading-tight text-slate-100 sm:text-4xl">{project.titleAr ?? project.title}</h1>
 
         <div className="mb-6 flex items-start gap-3 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3">
           <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
@@ -242,5 +246,5 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
         </div>
       </main>
     </div>
-  )
+      )
 }

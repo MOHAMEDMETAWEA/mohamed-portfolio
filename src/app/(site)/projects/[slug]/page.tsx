@@ -98,9 +98,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     return d <= 12;
   };
   const showHero = Boolean(img) && !(videoSrc && near(img, posterSrc));
-  const gallery = ((project.gallery ?? []).map((g) => mediaUrl(g)).filter(Boolean) as string[]).filter(
-    (g) => !near(g, img) && !near(g, posterSrc)
-  );
+  // A project with a video shows the video and nothing else: the video is the demo, the gallery
+  // is only for projects that have no video to show.
+  const gallery = project.video
+    ? []
+    : ((project.gallery ?? []).map((g) => mediaUrl(g)).filter(Boolean) as string[]).filter(
+        (g) => !near(g, img) && !near(g, posterSrc)
+      )
   const others = PROJECTS.filter((p) => p.slug !== project.slug).slice(0, 3)
 
   return (
@@ -322,5 +326,5 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         </div>
       </footer>
     </div>
-  )
+      )
 }

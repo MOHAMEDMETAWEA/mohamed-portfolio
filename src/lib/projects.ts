@@ -16,6 +16,7 @@ export type ProjectData = {
   id: number
   title: string
   shortTitle: string
+  titleAr?: string
   slug: string
   featured?: boolean
   isNew?: boolean
@@ -85,6 +86,7 @@ export const PROJECTS: ProjectData[] = [
       "status": "Working prototype. The demo video was recorded on real free models through OpenRouter's free tier, which is limited to about 50 requests a day (roughly 3 goals a day), so output quality is that of free models. The project also has an offline mock mode, used only for testing the UI and clearly labelled as scripted output. No live web search in the free-model mode. Version 1.5 added task revision and retry, search and .zip export. Version 1.6 (skills update) shipped 31 bundled skills, 8 of them rewritten with deeper checklists and output formats, versioned skill upgrades, and 124 automated tests that use scripted mock model calls; version 1.7, now merged into main, brings it to 39 bundled skills and 158 automated tests. The public demo runs in scripted mock mode only. Version 1.7 adds 8 AI-engineer skills with 6 callable scripts, a script runner with per-script flag validation, and trigger testing of the 8 new descriptions against 200 prompts (80/80 should-load, 0/80 wrongly loaded). Some skill playbooks are listed for sale on Agensi (36 on the creator page, counted on the page itself on Dec 3)."
     },
     "slug": "ai-office",
+    "titleAr": "AI Office — فريق موظفي ذكاء اصطناعي في مكتب افتراضي مباشر",
     "shortTitle": "AI Office",
     "result": "158 automated tests and 39 skills inside one office; 36 skill playbooks live on Agensi."
   },
@@ -119,6 +121,7 @@ export const PROJECTS: ProjectData[] = [
       "status": "Working prototype. Tested on emulated FRR routers and, read-only, on a public Cisco IOS XE router. Not tested: pushing configuration to a real Cisco device, more than 3 routers, other vendors. Grafana and docker-compose were not run. The demo video is a labeled replay of captured output."
     },
     "slug": "netauto-lab",
+    "titleAr": "netauto-lab: منصة أتمتة شبكات على موجهات FRR حقيقية",
     "shortTitle": "netauto-lab",
     "result": "3 real FRR routers under OSPF and iBGP; every change diffed, validated and rollback-ready before it touches the network."
   },
@@ -147,6 +150,7 @@ export const PROJECTS: ProjectData[] = [
       "how": "An n8n workflow routes each message to an AI agent (OpenRouter LLM with memory and tools). Menu and restaurant questions are answered with RAG over the menu PDFs stored in a Supabase vector store; orders and stats live in Supabase PostgreSQL.",
       "status": "Working prototype. It runs on n8n with Supabase and a Telegram bot; the workflows are the deliverable and no usage figures are claimed."},
     "slug": "restaurant-n8n-agent",
+    "titleAr": "وكيل ذكاء اصطناعي لإدارة المطاعم على n8n",
     "shortTitle": "Restaurant n8n Agent",
     "result": "Menu questions answered from the restaurant's own PDFs, and every order tracked from Telegram to the daily sales report."
   },
@@ -169,6 +173,7 @@ export const PROJECTS: ProjectData[] = [
     "image": null,
     "video": "/Dreams_Analyses.mp4",
     "slug": "dream-ai-analyses",
+    "titleAr": "مشروع تحليل الأحلام بالذكاء الاصطناعي",
     "shortTitle": "Dream AI Analyses",
     "result": "Free-text dream reports turned into structured analysis output, with no manual write-up."
   },
@@ -202,6 +207,7 @@ export const PROJECTS: ProjectData[] = [
       "status": "Early-stage MVP: clinical reviewer sign-off and a real-clinic pilot are not done yet."
     },
     "slug": "medagent",
+    "titleAr": "MedAgent — مساعد فرز سريري ثنائي اللغة",
     "shortTitle": "MedAgent",
     "result": "14 clinical tools behind one bilingual agent, with red-flag and hallucination checks before any answer reaches a patient."
   },
@@ -233,6 +239,7 @@ export const PROJECTS: ProjectData[] = [
       "caption": "n8n workflow snapshot from the project repo"
     },
     "slug": "ai-personal-assistant",
+    "titleAr": "مساعد شخصي بالذكاء الاصطناعي — نظام متعدد الوكلاء",
     "shortTitle": "AI Personal Assistant",
     "result": "9 specialist agents behind one chat command; an estimated $75 a month of separate tooling replaced."
   },
@@ -260,6 +267,7 @@ export const PROJECTS: ProjectData[] = [
       "status": "Graduation project, working prototype with a pickle-file demo database."
     },
     "slug": "face-recognition-attendance",
+    "titleAr": "نظام حضور بالتعرف على الوجه",
     "shortTitle": "Face Recognition Attendance",
     "result": "Webcam attendance with a liveness check, so a photo cannot mark someone present, and date-wise logs in an admin dashboard."
   },
@@ -284,6 +292,7 @@ export const PROJECTS: ProjectData[] = [
     ],
     "caption": "The project's real Streamlit app running locally with its trained model (Low Risk result shown).",
     "slug": "heart-disease-risk",
+    "titleAr": "نظام توقع خطر أمراض القلب",
     "shortTitle": "Heart Disease Risk",
     "result": "7 clinical inputs to a risk score and next steps in one screen; student prototype at about 63% on a 43-row test set."
   },
@@ -309,6 +318,7 @@ export const PROJECTS: ProjectData[] = [
     ],
     "caption": "The project's real Gradio app running locally with its trained toxicity.keras model.",
     "slug": "comment-toxicity",
+    "titleAr": "كشف سمية التعليقات متعدد التصنيفات",
     "shortTitle": "Comment Toxicity",
     "result": "6 toxicity labels scored per comment through a trained BiLSTM and a Gradio demo."
   },
@@ -334,6 +344,7 @@ export const PROJECTS: ProjectData[] = [
     ],
     "caption": "The project's real Flask app running locally on its 12 sample resumes.",
     "slug": "job-resume-matching",
+    "titleAr": "نظام مطابقة السيرة الذاتية بالوظائف",
     "shortTitle": "Job-Resume Matching",
     "result": "Resumes ranked by similarity to the job description, so a recruiter reads a shortlist instead of a stack."
   },
@@ -355,6 +366,7 @@ export const PROJECTS: ProjectData[] = [
     "image": "MEDIA:gan.jpg",
     "caption": "Real output from the project's training notebook: generated 4x4 grid and training loss.",
     "slug": "fashiongan",
+    "titleAr": "FashionGAN — أزياء توليدية",
     "shortTitle": "FashionGAN",
     "result": "A GAN trained from scratch to generate synthetic fashion images."
   },
@@ -375,6 +387,7 @@ export const PROJECTS: ProjectData[] = [
     "image": "MEDIA:audio.jpg",
     "caption": "Real project output: the exported results.csv from the forest-recording inference run (100 recordings).",
     "slug": "deep-audio-classification",
+    "titleAr": "تصنيف الصوت بالتعلم العميق",
     "shortTitle": "Deep Audio Classification",
     "result": "Audio files classified into categories by a CNN trained on spectrograms."
   },
@@ -397,6 +410,7 @@ export const PROJECTS: ProjectData[] = [
     "video": "MEDIA:potato.mp4",
     "caption": "The project's real Streamlit app running locally with the trained CNN on a sample leaf image.",
     "slug": "potato-disease",
+    "titleAr": "تصنيف أمراض البطاطس",
     "shortTitle": "Potato Disease",
     "result": "A CNN classifier served through FastAPI to web and mobile clients."
   },
@@ -419,6 +433,7 @@ export const PROJECTS: ProjectData[] = [
     "video": "MEDIA:iris.mp4",
     "caption": "Notebook outputs, not a live run: labelled samples, training loss and test predictions (dots mark the points). Model weights are not in the repo.",
     "slug": "iris-detection",
+    "titleAr": "نظام كشف القزحية وتتبعها",
     "shortTitle": "Iris Detection",
     "result": "ResNet50V2 predicting iris position in real time from a webcam."
   },
@@ -440,6 +455,7 @@ export const PROJECTS: ProjectData[] = [
     "video": "MEDIA:emotion.mp4",
     "caption": "Real run of the saved model on dataset sample images (happy vs sad only, not a general emotion detector). Notebook test accuracy: 93.3% on 15 images.",
     "slug": "emotion-recognition",
+    "titleAr": "التعرف على المشاعر بشبكة CNN عميقة",
     "shortTitle": "Emotion Recognition",
     "result": "A CNN reading facial emotion from a live webcam feed."
   },
@@ -461,6 +477,7 @@ export const PROJECTS: ProjectData[] = [
     "image": "MEDIA:health.jpg",
     "caption": "Real output from the project's EDA notebook: class and feature distributions.",
     "slug": "healthcare-predictive-analytics",
+    "titleAr": "تحليلات تنبؤية للرعاية الصحية",
     "shortTitle": "Healthcare Analytics",
     "result": "Risk models and a Streamlit app built on real healthcare tables, in a DEPI team."
   },
@@ -486,6 +503,7 @@ export const PROJECTS: ProjectData[] = [
     ],
     "caption": "The collection's FastAPI books app running locally: Swagger docs and a live request.",
     "slug": "fastapi-projects",
+    "titleAr": "مجموعة مشاريع FastAPI",
     "shortTitle": "FastAPI Projects",
     "result": "A working reference set of FastAPI patterns, from validation to CQRS and Docker."
   },
@@ -509,6 +527,7 @@ export const PROJECTS: ProjectData[] = [
     "image": null,
     "video": "/RAG_DeepLearningBook.mp4",
     "slug": "deep-learning-book-rag",
+    "titleAr": "نظام RAG على كتاب Deep Learning",
     "shortTitle": "Deep Learning Book RAG",
     "result": "Answers grounded in the book with hybrid search (70% vector, 30% keyword), reranking and chapter filters."
   },
@@ -529,6 +548,7 @@ export const PROJECTS: ProjectData[] = [
     "image": "MEDIA:prompt.jpg",
     "caption": "Real prompt and model response from the project's notebook.",
     "slug": "prompt-engineering",
+    "titleAr": "هندسة الأوامر",
     "shortTitle": "Prompt Engineering",
     "result": "Hands-on notebooks for prompt patterns, LangChain chains and instruction-tuned workflows."
   },
@@ -551,6 +571,7 @@ export const PROJECTS: ProjectData[] = [
     "image": "MEDIA:depi.jpg",
     "caption": "Real output from a DEPI course lab notebook (CNN digit classifier).",
     "slug": "depi-genai-projects",
+    "titleAr": "مشاريع DEPI للذكاء الاصطناعي التوليدي والوكيل",
     "shortTitle": "DEPI AI Projects",
     "result": "Course labs on LLMs, RAG and agents, kept as runnable reference projects."
   },
@@ -570,6 +591,7 @@ export const PROJECTS: ProjectData[] = [
     "github": "https://github.com/MOHAMEDMETAWEA/Finetune-VLMs-for-Complex-Arabic-OCR",
     "image": "/og/arabic-ocr-vlm.png",
     "slug": "arabic-ocr-vlm",
+    "titleAr": "استخراج النص العربي بنماذج لغوية بصرية مضبوطة",
     "shortTitle": "Arabic OCR (VLM)",
     "result": "Reproduced the open-source fine-tune for Arabic document OCR, with checkpoints, scripts and evaluation notebooks; no results claimed."
   }

@@ -295,6 +295,8 @@ export function Buddy({ answer }: Props) {
   const [booted, setBooted] = useState(false);
   const [reduce, setReduce] = useState(false);
   const [open, setOpen] = useState(false);
+  const [phone, setPhone] = useState(false);
+  const [vp, setVp] = useState({ w: 0, h: 0 });
   const [caption, setCaption] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
   const [asked, setAsked] = useState<string | null>(null);
@@ -781,6 +783,18 @@ export function Buddy({ answer }: Props) {
     { left: p.x + d - bw, top: p.y + d + GAP, tail: "top-right" },
   ];
 
+  useEffect(() => {
+    const onSize = () => { setPhone(window.innerWidth < 640); setVp({ w: window.innerWidth, h: window.innerHeight }); };
+    onSize();
+    window.addEventListener("resize", onSize);
+    return () => window.removeEventListener("resize", onSize);
+  }, []);
+
+  useEffect(() => {
+    applyPair(posRef.current.x, posRef.current.y, true);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, phone]);
+
   const viewport = () => {
     const vv = window.visualViewport;
     if (vv) return { vw: Math.round(vv.width), vh: Math.round(vv.height + vv.offsetTop), top: Math.round(vv.offsetTop), left: Math.round(vv.offsetLeft) };
@@ -875,6 +889,12 @@ export function Buddy({ answer }: Props) {
   const applyPair = (x: number, y: number, force = false) => {
     const root = rootRef.current;
     if (!root) return;
+    if (phone) {
+      root.style.left = `${Math.max(8, window.innerWidth - COMPACT - 12)}px`;
+      root.style.top = `${Math.round(window.innerHeight / 3)}px`;
+      if (!compactRef.current) { compactRef.current = true; setCompact(true); }
+      return;
+    }
     const probe = root.querySelector<HTMLElement>(".buddy-bubble");
     if (probe) {
       const r = probe.getBoundingClientRect();
@@ -1115,8 +1135,15 @@ export function Buddy({ answer }: Props) {
   if (!booted) return null;
 
   return (
-    <div ref={rootRef} className={`buddy-root fixed z-[60] transition-opacity duration-300${compact ? " buddy-compact" : ""}`} style={{ left: 24, top: 0, opacity: ready ? 1 : 0, pointerEvents: "none", userSelect: "none", WebkitUserSelect: "none" }}>
-      {welcome && !open && !caption && (
+    <div ref={rootRef} data-phone={String(phone)} className={`buddy-root fixed z-[60] transition-opacity duration-300${compact ? " buddy-compact" : ""}`} style={{
+        left: phone ? (open ? 0 : Math.max(8, (vp.w || 360) - COMPACT - 12)) : 24,
+        top: phone ? (open ? 0 : Math.round((vp.h || 780) / 3)) : 0,
+        width: phone && open ? "100vw" : undefined,
+        height: phone && open ? "100dvh" : undefined,
+        zIndex: phone && open ? 80 : undefined,
+        opacity: ready ? 1 : 0, pointerEvents: "none", userSelect: "none", WebkitUserSelect: "none",
+      }}>
+      {welcome && !open && !caption && !phone && (
         <div className="buddy-bubble absolute bottom-full left-0 mb-3 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed" style={{ pointerEvents: "auto" }} role="region" aria-label="Meet Hamo">
           <div className="mb-1.5 flex items-start justify-between gap-2">
             <p className="font-semibold text-slate-100">Meet Hamo | حمو</p>
@@ -1129,17 +1156,22 @@ export function Buddy({ answer }: Props) {
           </div>
         </div>
       )}
+      {phone && open && (
+        <div className="fixed inset-0 bg-slate-950/60" style={{ zIndex: 80, pointerEvents: "auto" }} onClick={() => { stopAudio(); setOpen(false); }} aria-hidden="true" />
+      )}
       {/* Speech bubble / Q&A panel */}
       <AnimatePresence>
-        {(open || caption) && (
+        {(open || (caption && !phone)) && (
           <motion.div
             key={open ? "panel" : "bubble"}
             initial={{ opacity: 0, y: 12, scale: 0.92 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.95 }}
             transition={{ type: "spring", stiffness: 260, damping: 22 }}
-            className="buddy-bubble absolute bottom-full mb-3 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed"
-            style={{ pointerEvents: "auto", transformOrigin: "bottom left", left: 0, maxWidth: "calc(100vw - 24px)" }}
+            className={`${phone ? "buddy-sheet" : "buddy-bubble"} absolute bottom-full mb-3 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed`}
+            style={phone
+              ? { pointerEvents: "auto", position: "fixed", left: 8, right: 8, bottom: 8, top: "auto", width: "auto", maxWidth: "none", maxHeight: "72vh", overflowY: "auto", zIndex: 81, background: "#0b1220", border: "1px solid #1e293b", borderRadius: 18, boxShadow: "0 -10px 40px rgba(0,0,0,0.55)" }
+              : { pointerEvents: "auto", transformOrigin: "bottom left", left: 0, maxWidth: "calc(100vw - 24px)" }}
             role={open ? "dialog" : undefined}
             aria-label={open ? "Ask Hamo about Mohamed" : undefined}
           >
@@ -1190,7 +1222,7 @@ export function Buddy({ answer }: Props) {
       </AnimatePresence>
 
       {/* Chrome droplet */}
-      <div className={reduce ? "buddy-fall-wrap" : "buddy-fall-wrap buddy-fall"} style={{ position: "relative", width: DROP, height: DROP, transform: compact ? "scale(0.64)" : undefined, transformOrigin: "bottom left" }}>
+      <div className={reduce ? "buddy-fall-wrap" : "buddy-fall-wrap buddy-fall"} style={{ position: "relative", width: DROP, height: DROP, transform: compact ? "scale(0.64)" : undefined, transformOrigin: "bottom left", display: phone && open ? "none" : undefined }}>
       <span className="buddy-ripple" aria-hidden="true" />
       <span className="buddy-ripple buddy-ripple2" aria-hidden="true" />
       <motion.div

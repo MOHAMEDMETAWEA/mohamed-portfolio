@@ -286,7 +286,7 @@ const certifications = [
     period: "Oct 2025",
     description: "3-course specialization by Andrew Ng covering supervised learning, unsupervised learning, recommender systems, and reinforcement learning with hands-on model building.",
     icon: Brain,
-    certificateUrl: "/Coursera K2UKWZ4APRL6.pdf",
+    certificateUrl: "/Coursera-K2UKWZ4APRL6.pdf",
     verifyUrl: "https://coursera.org/verify/specialization/K2UKWZ4APRL6"
   },
   {
@@ -295,7 +295,7 @@ const certifications = [
     period: "Mar 2025",
     description: "9-course specialization covering the OpenAI suite, LangChain, RAG, vector databases, AI agents, and the Model Context Protocol (MCP).",
     icon: Bot,
-    certificateUrl: "/Coursera KA9W2QX9ME4U.pdf",
+    certificateUrl: "/Coursera-KA9W2QX9ME4U.pdf",
     verifyUrl: "https://coursera.org/verify/specialization/KA9W2QX9ME4U"
   },
   {
@@ -315,7 +315,7 @@ const certifications = [
     period: "Jun 2026",
     description: "5-course specialization by Andrew Ng covering the foundations of deep learning: neural networks, hyperparameter tuning and optimization, ML strategy, convolutional networks for computer vision, and sequence models (RNNs, LSTMs, Transformers) that power modern LLMs.",
     icon: Cpu,
-    certificateUrl: "/Coursera NANC9WTEWYDL.pdf",
+    certificateUrl: "/Coursera-NANC9WTEWYDL.pdf",
     verifyUrl: "https://coursera.org/verify/specialization/NANC9WTEWYDL"
   },
   {
@@ -324,7 +324,7 @@ const certifications = [
     period: "2025",
     description: "Foundational deep learning course covering neural network architecture, forward and backpropagation, and vectorized implementation from scratch.",
     icon: Cpu,
-    certificateUrl: "/Coursera CTGWDS950MKC.pdf",
+    certificateUrl: "/Coursera-CTGWDS950MKC.pdf",
     verifyUrl: "https://coursera.org/verify/CTGWDS950MKC"
   },
   {
@@ -333,7 +333,7 @@ const certifications = [
     period: "2025",
     description: "Advanced techniques for tuning, regularizing, and optimizing deep neural networks, including initialization, batch normalization, and Adam optimization.",
     icon: Gauge,
-    certificateUrl: "/Coursera Z7KTIV7G08FZ.pdf",
+    certificateUrl: "/Coursera-Z7KTIV7G08FZ.pdf",
     verifyUrl: "https://coursera.org/verify/Z7KTIV7G08FZ"
   },
   {
@@ -342,7 +342,7 @@ const certifications = [
     period: "2025",
     description: "Strategic course on building production ML systems - train/dev/test splits, error analysis, data distribution mismatch, and end-to-end learning workflows.",
     icon: Workflow,
-    certificateUrl: "/Coursera S5DD3AFNRB3L.pdf",
+    certificateUrl: "/Coursera-S5DD3AFNRB3L.pdf",
     verifyUrl: "https://coursera.org/verify/S5DD3AFNRB3L"
   },
   {
@@ -351,7 +351,7 @@ const certifications = [
     period: "2025",
     description: "Hands-on CNN course covering visual recognition, residual networks, object detection, face recognition, and neural style transfer for computer vision.",
     icon: Eye,
-    certificateUrl: "/Coursera YUJETL39JUMZ.pdf",
+    certificateUrl: "/Coursera-YUJETL39JUMZ.pdf",
     verifyUrl: "https://coursera.org/verify/YUJETL39JUMZ"
   },
   {
@@ -360,7 +360,7 @@ const certifications = [
     period: "2025",
     description: "Deep learning for sequential data - RNNs, GRUs, LSTMs, attention mechanisms, and the Transformer architecture that powers modern LLMs.",
     icon: Layers,
-    certificateUrl: "/Coursera HHEB3VS9FIJC.pdf",
+    certificateUrl: "/Coursera-HHEB3VS9FIJC.pdf",
     verifyUrl: "https://coursera.org/verify/HHEB3VS9FIJC"
   },
 
@@ -490,7 +490,7 @@ const certifications = [
     period: "Oct 2025",
     description: "Course covering neural networks, decision trees, and best practices for building, training, and tuning machine learning models.",
     icon: TrendingUp,
-    certificateUrl: "/Coursera 7KHL0EX5HTK6.pdf",
+    certificateUrl: "/Coursera-7KHL0EX5HTK6.pdf",
     verifyUrl: "https://coursera.org/verify/7KHL0EX5HTK6"
   },
   {
@@ -499,7 +499,7 @@ const certifications = [
     period: "Oct 2025",
     description: "Advanced ML course covering clustering, anomaly detection, recommender systems, and reinforcement learning techniques.",
     icon: TrendingUp,
-    certificateUrl: "/Coursera VTHCGLVU4BQP.pdf",
+    certificateUrl: "/Coursera-VTHCGLVU4BQP.pdf",
     verifyUrl: "https://coursera.org/verify/VTHCGLVU4BQP"
   },
 
@@ -510,7 +510,7 @@ const certifications = [
     period: "Mar 2025",
     description: "Comprehensive course on designing and building autonomous AI agents with modern frameworks, tool use, and multi-step reasoning.",
     icon: Bot,
-    certificateUrl: "/Coursera 9LXRFGOHE9Y8.pdf",
+    certificateUrl: "/Coursera-9LXRFGOHE9Y8.pdf",
     verifyUrl: "https://coursera.org/verify/9LXRFGOHE9Y8"
   },
   {
@@ -519,7 +519,7 @@ const certifications = [
     period: "Mar 2025",
     description: "Practical course on building production AI applications using the LangChain.js framework for chaining LLMs, tools, and memory.",
     icon: Code,
-    certificateUrl: "/Coursera GQ84048LIJG7.pdf",
+    certificateUrl: "/Coursera-GQ84048LIJG7.pdf",
     verifyUrl: "https://coursera.org/verify/GQ84048LIJG7"
   },
   {
@@ -528,7 +528,7 @@ const certifications = [
     period: "Mar 2025",
     description: "Hands-on training with OpenAI's Assistant API for building intelligent conversational agents with function calling and code execution.",
     icon: MessageSquare,
-    certificateUrl: "/Coursera RWD0Q1ORABUQ.pdf",
+    certificateUrl: "/Coursera-RWD0Q1ORABUQ.pdf",
     verifyUrl: "https://coursera.org/verify/RWD0Q1ORABUQ"
   },
   {
@@ -537,7 +537,7 @@ const certifications = [
     period: "Mar 2025",
     description: "Course covering DALL.E image generation and GPT Vision for building multimodal AI applications that understand images and text.",
     icon: Eye,
-    certificateUrl: "/Coursera 9CJFM7RPO753.pdf",
+    certificateUrl: "/Coursera-9CJFM7RPO753.pdf",
     verifyUrl: "https://coursera.org/verify/9CJFM7RPO753"
   },
   {
@@ -546,7 +546,7 @@ const certifications = [
     period: "Mar 2025",
     description: "Introduction to the Model Context Protocol for securely connecting AI models with external tools, data sources, and services.",
     icon: Cpu,
-    certificateUrl: "/Coursera AXMGLBYIMYJF.pdf",
+    certificateUrl: "/Coursera-AXMGLBYIMYJF.pdf",
     verifyUrl: "https://coursera.org/verify/AXMGLBYIMYJF"
   },
   {
@@ -555,7 +555,7 @@ const certifications = [
     period: "Mar 2025",
     description: "Comprehensive course on Retrieval-Augmented Generation, embeddings, and vector databases for building accurate, knowledge-grounded AI.",
     icon: Database,
-    certificateUrl: "/Coursera D6ZYH0HP6SM3.pdf",
+    certificateUrl: "/Coursera-D6ZYH0HP6SM3.pdf",
     verifyUrl: "https://coursera.org/verify/D6ZYH0HP6SM3"
   },
   {
@@ -564,7 +564,7 @@ const certifications = [
     period: "Mar 2025",
     description: "Foundational course introducing AI engineering concepts, the modern toolchain, and best practices for building AI-powered applications.",
     icon: Rocket,
-    certificateUrl: "/Coursera 29TTEDKUJRP1.pdf",
+    certificateUrl: "/Coursera-29TTEDKUJRP1.pdf",
     verifyUrl: "https://coursera.org/verify/29TTEDKUJRP1"
   },
   {
@@ -573,7 +573,7 @@ const certifications = [
     period: "Mar 2025",
     description: "Course covering open-source AI models - selection, deployment, and integration into production applications as cost-effective alternatives.",
     icon: Code,
-    certificateUrl: "/Coursera AWWBPIHIVH5S.pdf",
+    certificateUrl: "/Coursera-AWWBPIHIVH5S.pdf",
     verifyUrl: "https://coursera.org/verify/AWWBPIHIVH5S"
   },
   {
@@ -582,7 +582,7 @@ const certifications = [
     period: "Mar 2025",
     description: "Practical course on deploying AI applications using Cloudflare's edge computing platform and serverless functions for low-latency inference.",
     icon: Cloud,
-    certificateUrl: "/Coursera PTC1WJO0Y35E.pdf",
+    certificateUrl: "/Coursera-PTC1WJO0Y35E.pdf",
     verifyUrl: "https://coursera.org/verify/PTC1WJO0Y35E"
   },
   {
@@ -591,7 +591,7 @@ const certifications = [
     period: "Mar 2025",
     description: "Enterprise-focused course on AI workflows, business alignment, and data ingestion strategies for delivering impactful AI projects.",
     icon: Workflow,
-    certificateUrl: "/Coursera 7EZ36W89PBT4.pdf",
+    certificateUrl: "/Coursera-7EZ36W89PBT4.pdf",
     verifyUrl: "https://coursera.org/verify/7EZ36W89PBT4"
   },
 
@@ -631,7 +631,7 @@ const certifications = [
     period: "Oct 2025 - Dec 2025",
     description: "Intensive government program (90 technical hours + 30 freelancing hours) covering machine learning for data analysis, completed with a final score of 97%.",
     icon: TrendingUp,
-    certificateUrl: "/Mohamed Mostafa Abdelsattar Metawea.pdf",
+    certificateUrl: "/Mohamed-Mostafa-Abdelsattar-Metawea.pdf",
     verifyUrl: null
   },
   {

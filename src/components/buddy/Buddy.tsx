@@ -412,19 +412,26 @@ export function Buddy({ answer }: Props) {
       const to = setTimeout(() => ctl.abort(), 12000);
       const arQ = /[\u0600-\u06FF]/.test(q);
       const proj = openProject();
-      const brief = [
-        "You are Hamo, Mohamed Mostafa Metawea's AI assistant on his portfolio site.",
-        "Answer in the first person about the work, the way Mohamed would: 'I built MedAgent because...', 'in AI Office I...'. Never say 'Mohamed built'.",
-        "If the visitor asks outright whether they are talking to the human Mohamed, say plainly that you are Mohamed's AI assistant who knows his work inside out, then carry on in that voice.",
-        "Be strictly honest: no invented numbers, employers or results. If the record does not contain something, say you do not have it.",
-        proj ? `The visitor currently has this project open on the page${proj.title ? `: ${proj.title}` : ""}. Its content: ${proj.body}` : "",
-        arQ ? "Reply in Arabic, the same language as the question." : "",
-        `Question: ${q}`,
-      ].filter(Boolean).join("\n");
-      const r = await fetch(HAMO_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: brief }), signal: ctl.signal });
-      clearTimeout(to);
-      const d = await r.json();
-      if (d && typeof d.answer === "string" && d.answer.trim()) a = d.answer.trim();
+      const brief = proj
+        ? `The visitor is looking at my project "${proj.title}" on my portfolio. Its page says: ${proj.body.slice(0, 700)}. My question: ${q}`
+        : q;
+      const ask = async (body: string) => {
+        const ctl = new AbortController();
+        const to = setTimeout(() => ctl.abort(), 12000);
+        try {
+          const r = await fetch(HAMO_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: arQ ? `${body}\n(Reply in Arabic, in the same language as the question.)` : body }), signal: ctl.signal });
+          const d = await r.json();
+          return d && typeof d.answer === "string" ? d.answer.trim() : "";
+        } catch { return ""; } finally { clearTimeout(to); }
+      };
+      let got = await ask(brief);
+      if (!got || /i (can ?not|can't|cannot) (comply|help with that)|i'm sorry, but i can/i.test(got)) {
+        got = await ask(proj ? `About my project "${proj.title}": ${q}` : q);
+      }
+      if (!got || /i (can ?not|can't|cannot) (comply|help with that)|i'm sorry, but i can/i.test(got)) {
+        got = await ask(q);
+      }
+      if (got) a = got;
     } catch {}
     setThinking(false);
     const fin = a ?? offline(q);

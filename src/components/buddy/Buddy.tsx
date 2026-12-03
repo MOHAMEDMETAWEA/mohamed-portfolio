@@ -937,7 +937,9 @@ export function Buddy({ answer, context }: Props) {
       const r = el.getBoundingClientRect();
       if (r.width < 40 || r.height < 12) return;
       if (r.right < 0 || r.left > vw || r.bottom < 0 || r.top > vh) return;
-      out.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+      // A small margin so he clears a heading edge instead of grazing it.
+      const pad = 6;
+      out.push({ l: r.left - pad, t: r.top - pad, r: r.right + pad, b: r.bottom + pad });
     };
     document.querySelectorAll<HTMLElement>("main p, main h1, main h2, main h3, main li, main figcaption, main small, main label, main [class*='caption']").forEach((el) => {
       if (rootRef.current && rootRef.current.contains(el)) return;
@@ -948,6 +950,13 @@ export function Buddy({ answer, context }: Props) {
     document.querySelectorAll<HTMLElement>("main img, main video, main figure").forEach((el) => {
       const r = el.getBoundingClientRect();
       if (r.width < 80 || r.height < 60) return;
+      mark(el);
+    });
+    // Copy set in a plain div rather than a paragraph: the hero role line is one, and he must not sit on it.
+    document.querySelectorAll<HTMLElement>("main div").forEach((el) => {
+      if (el.children.length > 0) return;
+      const txt = (el.textContent || "").trim();
+      if (txt.length < 4) return;
       mark(el);
     });
     // Small print that is not a paragraph: tag chips, labels, timestamps, captions made of spans.

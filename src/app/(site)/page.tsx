@@ -2126,7 +2126,7 @@ export default function Portfolio() {
               initial={false}
               animate="visible"
               variants={staggerContainer}
-              className="hero-copy order-1 lg:order-1 text-center lg:text-left"
+              className="hero-copy order-2 lg:order-1 text-center lg:text-left"
             >
               <motion.div variants={fadeInUp}>
                 <div className="flex flex-wrap items-center gap-2 justify-center lg:justify-start mb-4">
@@ -2234,7 +2234,7 @@ export default function Portfolio() {
 
             <motion.div 
               initial={false}
-              className="hero-photo-wrap order-2 lg:order-2 flex justify-center"
+              className="hero-photo-wrap order-1 lg:order-2 flex justify-center mb-2 pt-3 sm:mb-0 sm:pt-0"
             >
               <motion.div 
                 className="relative"
@@ -2252,57 +2252,43 @@ export default function Portfolio() {
                 <motion.img
                   src="/my-photo.jpg"
                   alt={P.name}
-                  className="hero-photo-dark relative w-36 h-36 sm:w-80 sm:h-80 object-cover rounded-3xl shadow-2xl border-4 border-white z-10"
+                  className="hero-photo-dark relative w-44 h-44 sm:w-80 sm:h-80 object-cover rounded-[26px] sm:rounded-3xl shadow-2xl border-2 sm:border-4 border-white z-10"
                   whileHover={{ scale: 1.03, rotate: 1 }}
                   transition={{ duration: 0.3 }}
                 />
 
                 {/* Floating Tech Icons */}
                 <motion.div 
-                  className="fx-fa absolute -top-6 -right-6 p-3 bg-white rounded-2xl shadow-lg border border-emerald-100 z-20"
+                  className="fx-fa absolute -top-6 -right-6 hidden p-3 bg-white rounded-2xl shadow-lg border border-emerald-100 z-20 sm:block"
                 >
                   <Brain className="h-6 w-6 text-emerald-500" />
                 </motion.div>
                 <motion.div 
-                  className="fx-fb absolute top-1/2 -left-10 p-2.5 bg-white rounded-2xl shadow-lg border border-teal-100 z-20"
+                  className="fx-fb absolute top-1/2 -left-10 hidden p-2.5 bg-white rounded-2xl shadow-lg border border-teal-100 z-20 sm:block"
                 >
                   <Code className="h-5 w-5 text-teal-500" />
                 </motion.div>
                 <motion.div 
-                  className="fx-fc absolute bottom-10 -right-8 p-2 bg-white rounded-2xl shadow-lg border border-cyan-100 z-20"
+                  className="fx-fc absolute bottom-10 -right-8 hidden p-2 bg-white rounded-2xl shadow-lg border border-cyan-100 z-20 sm:block"
                 >
                   <Sparkles className="h-4 w-4 text-cyan-500" />
                 </motion.div>
                 
-                {/* Floating badges */}
-                <motion.div 
-                  initial={{ opacity: 0, x: 30, y: 10 }}
-                  animate={{ opacity: 1, x: 0, y: 0 }}
+                {/* The two badges sit in a row under the portrait: fully readable, never clipped by the photo. */}
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.7, duration: 0.5 }}
-                  className="absolute -bottom-4 -right-4 bg-white/90 backdrop-blur-sm rounded-2xl shadow-xl p-4 border border-slate-100"
+                  className="absolute -bottom-8 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap sm:-bottom-9 sm:gap-2"
                 >
-                  <motion.div 
-                    className="flex items-center gap-2"
-                    whileHover={{ scale: 1.05 }}
-                  >
-                    <div className="w-3 h-3 bg-emerald-500 rounded-full animate-pulse" />
-                    <span className="text-sm font-medium text-slate-700">AI · ML · GenAI</span>
-                  </motion.div>
-                </motion.div>
-                
-                <motion.div 
-                  initial={{ opacity: 0, x: -30, y: -10 }}
-                  animate={{ opacity: 1, x: 0, y: 0 }}
-                  transition={{ delay: 0.8, duration: 0.5 }}
-                  className="absolute -top-4 -left-4 bg-white/90 backdrop-blur-sm rounded-2xl shadow-xl p-4 border border-slate-100"
-                >
-                  <motion.div 
-                    className="flex items-center gap-2"
-                    whileHover={{ scale: 1.05 }}
-                  >
-                    <Award className="h-5 w-5 text-amber-500" />
-                    <span className="text-sm font-medium text-slate-700">Data → Models → Software</span>
-                  </motion.div>
+                  <span className="flex items-center gap-1.5 rounded-full border border-slate-100 bg-white/90 px-2.5 py-1 text-[11px] font-medium text-slate-700 shadow-lg backdrop-blur-sm sm:px-3 sm:py-1.5 sm:text-xs">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                    AI · ML · GenAI
+                  </span>
+                  <span className="flex items-center gap-1.5 rounded-full border border-slate-100 bg-white/90 px-2.5 py-1 text-[11px] font-medium text-slate-700 shadow-lg backdrop-blur-sm sm:px-3 sm:py-1.5 sm:text-xs">
+                    <Award className="h-3.5 w-3.5 text-amber-500" />
+                    Data → Models → Software
+                  </span>
                 </motion.div>
               </motion.div>
             </motion.div>

@@ -12,6 +12,7 @@ import {
 } from "lucide-react"
 import { PROJECTS, projectBySlug, type ProjectData } from "@/lib/projects"
 import { CvDownload } from "@/components/cv-download"
+import HASHES from "@/lib/media-hashes.json"
 
 const SITE = "https://mohamed-mostafa-metawea.vercel.app"
 const BOOK_CALL =
@@ -84,7 +85,22 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         .replace(/\.[^.]+$/, "") +
       "-poster.jpg"
     : undefined
-  const gallery = (project.gallery ?? []).map((g) => mediaUrl(g)).filter(Boolean) as string[]
+  // One visual per distinct asset. Images are compared with an 8x8 average hash stored in
+  // src/lib/media-hashes.json, so a gallery shot that repeats the hero or the video poster is dropped,
+  // and a hero still that repeats the poster is not rendered at all.
+  const assetName = (u?: string | null) => (u ? u.split("/").pop() || u : "");
+  const near = (a?: string | null, b?: string | null) => {
+    const A = HASHES[assetName(a) as keyof typeof HASHES];
+    const B = HASHES[assetName(b) as keyof typeof HASHES];
+    if (!A || !B) return false;
+    let d = 0;
+    for (let i = 0; i < A.length; i++) if (A[i] !== B[i]) d++;
+    return d <= 12;
+  };
+  const showHero = Boolean(img) && !(videoSrc && near(img, posterSrc));
+  const gallery = ((project.gallery ?? []).map((g) => mediaUrl(g)).filter(Boolean) as string[]).filter(
+    (g) => !near(g, img) && !near(g, posterSrc)
+  );
   const others = PROJECTS.filter((p) => p.slug !== project.slug).slice(0, 3)
 
   return (
@@ -135,7 +151,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           ))}
         </div>
 
-        {img && (
+        {showHero && img && (
           <figure className="mb-8 overflow-hidden rounded-2xl border border-white/10 bg-slate-900">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={img} alt={`${project.title} preview`} className="w-full object-cover" />

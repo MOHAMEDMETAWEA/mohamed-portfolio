@@ -1218,12 +1218,12 @@ export function Buddy({ answer, context }: Props) {
     const nearbyFree = (from: { x: number; y: number }) => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      for (let i = 0; i < 48; i++) {
+      for (let i = 0; i < 64; i++) {
         const a = Math.random() * Math.PI * 2;
-        const d = 40 + Math.random() * 80;
+        const d = 90 + Math.random() * 110;
         const x = Math.round(Math.max(8, Math.min(vw - DROP - 8, from.x + Math.cos(a) * d)));
         const y = Math.round(Math.max(8, Math.min(vh - DROP - 8, from.y + Math.sin(a) * d)));
-        if (Math.abs(x - from.x) + Math.abs(y - from.y) < 24) continue;
+        if (Math.abs(x - from.x) + Math.abs(y - from.y) < 40) continue;
         if (isFree(x, y)) return { x, y };
       }
       return null;
@@ -1231,7 +1231,8 @@ export function Buddy({ answer, context }: Props) {
     const schedule = () => {
       if (stopped) return;
       if (timer) clearTimeout(timer);
-      timer = window.setTimeout(step, 12000 + Math.random() * 8000);
+      // Uneven gaps so the drift never reads as a loop.
+      timer = window.setTimeout(step, 8000 + Math.random() * 10000);
     };
     const step = () => {
       timer = 0;
@@ -1243,7 +1244,7 @@ export function Buddy({ answer, context }: Props) {
       const to = nearbyFree(from);
       if (!to) { schedule(); return; }
       const t0 = performance.now();
-      const dur = 520 + Math.random() * 380;
+      const dur = 900 + Math.random() * 700;
       const run = (now: number) => {
         if (stopped || dragRef.current) { raf = 0; schedule(); return; }
         const p = Math.min(1, (now - t0) / dur);
@@ -1262,6 +1263,54 @@ export function Buddy({ answer, context }: Props) {
     schedule();
     return () => { stopped = true; clear(); };
   }, [ready, pinned, open, caption]);
+
+  // A continuous, slow drift on top of wherever he is resting, so he reads as alive rather than parked.
+  // It never changes the stored position, it eases to nothing while a drag is in progress or his panel
+  // is open, and it eases back afterwards instead of snapping. The pointer slows it rather than fighting it.
+  useEffect(() => {
+    if (!ready || reduce) return;
+    const root = rootRef.current;
+    if (!root) return;
+    let raf = 0;
+    let stopped = false;
+    let gain = 0;
+    let hoverAt = 0;
+    const t0 = performance.now();
+    let last = t0;
+    const onMove = (e: PointerEvent) => {
+      const r = root.getBoundingClientRect();
+      const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right);
+      const dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom);
+      if (Math.hypot(dx, dy) < 150) hoverAt = Date.now();
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    const loop = (now: number) => {
+      if (stopped) return;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const busy = !!dragRef.current || openRef.current;
+      const target = busy ? 0 : Date.now() - hoverAt < 1600 ? 0.25 : 1;
+      gain += (target - gain) * Math.min(1, dt * 1.7);
+      if (!openRef.current) {
+        const t = (now - t0) / 1000;
+        const x = Math.sin(t * 0.42) * 7 + Math.sin(t * 0.17 + 1.3) * 3;
+        const y = Math.cos(t * 0.31) * 5 + Math.sin(t * 0.13 + 0.7) * 3;
+        const p = posRef.current;
+        root.style.left = `${(p.x + x * gain).toFixed(2)}px`;
+        root.style.top = `${(p.y + y * gain).toFixed(2)}px`;
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => {
+      stopped = true;
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onMove);
+      const p = posRef.current;
+      root.style.left = `${p.x}px`;
+      root.style.top = `${p.y}px`;
+    };
+  }, [ready, reduce]);
 
   // Drag: the whole droplet is the handle. The position follows the pointer on the next frame, stays
   // inside the viewport at any size, and always ends cleanly - including when the pointer is released

@@ -409,6 +409,9 @@ export const PROJECTS: ProjectData[] = [
     "image": "MEDIA:potato_result1.jpg",
     "video": "MEDIA:potato.mp4",
     "caption": "The project's real Streamlit app running locally with the trained CNN on a sample leaf image.",
+    "caseStudy": {
+      "role": "Team lead on this NTI course project. He chose the lead role for it."
+    },
     "slug": "potato-disease",
     "titleAr": "تصنيف أمراض البطاطس",
     "shortTitle": "Potato Disease",

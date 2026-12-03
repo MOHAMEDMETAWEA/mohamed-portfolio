@@ -1155,6 +1155,9 @@ function DiagramCard({ steps, compact = false }: { steps: string[]; compact?: bo
   )
 }
 
+// Videos too heavy to start on hover without a stall; these keep click-to-play.
+const HEAVY_VIDEO = new Set(["restaurant-n8n-agent", "deep-learning-book-rag", "dream-ai-analyses", "medagent"])
+
 function ProjectCard({ project, isFeatured = false, ar = false }: { project: typeof projects[0]; isFeatured?: boolean; ar?: boolean }) {
   const Icon = project.icon
   const [isOpen, setIsOpen] = useState(false)
@@ -1163,6 +1166,8 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
   const videoRef = useRef<HTMLVideoElement>(null)
   const [previewing, setPreviewing] = useState(false)
   const tapRef = useRef(false)
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => { if (hoverTimer.current) clearTimeout(hoverTimer.current) }, [])
   useEffect(() => {
     if (!cutSrc) return
     const el = videoRef.current
@@ -1171,6 +1176,9 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
     el.play().catch(() => {})
   }, [cutSrc])
   const hasVideo = Boolean((project as any).video)
+  // Hover preview only where the file is small enough to start on intent. The heavy demos
+  // (10 to 24 MB) keep the poster and still open on click, rather than stalling mid-hover.
+  const canHoverPreview = hasVideo && !HEAVY_VIDEO.has(project.slug)
   const hasDedicatedRepo = project.github !== personalInfo.github
   const cs = (project as any).caseStudy as Record<string, string> | undefined
   // Escape must put focus back on the Details button that opened the dialog, not on the body.
@@ -1221,8 +1229,18 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
         {(project.image || hasVideo) && (
           <div
             className="h-48 overflow-hidden relative bg-slate-900 group"
-            onPointerEnter={(e) => { if (e.pointerType === 'mouse') setPreviewing(true) }}
-            onPointerLeave={(e) => { if (e.pointerType === 'mouse') setPreviewing(false) }}
+            onPointerEnter={(e) => {
+              if (e.pointerType !== 'mouse' || !canHoverPreview) return
+              if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+              if (hoverTimer.current) clearTimeout(hoverTimer.current)
+              // Hover intent: the pointer has to rest here before anything downloads or plays.
+              hoverTimer.current = setTimeout(() => setPreviewing(true), 350)
+            }}
+            onPointerLeave={(e) => {
+              if (e.pointerType !== 'mouse') return
+              if (hoverTimer.current) { clearTimeout(hoverTimer.current); hoverTimer.current = null }
+              setPreviewing(false)
+            }}
             onPointerDown={(e) => {
               if (e.pointerType !== 'mouse' && !previewing) {
                 tapRef.current = true
@@ -2086,7 +2104,7 @@ export default function Portfolio() {
     <main id="main-content">
 
       {/* ═══════════════════════════ HERO SECTION ═══════════════════════════ */}
-      <section id="hero" className="min-h-screen flex items-center justify-center pt-16 pb-20 px-4 relative overflow-hidden">
+      <section id="hero" className="min-h-screen lg:min-h-[74vh] flex items-center justify-center pt-16 pb-20 px-4 relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none z-0">
           <motion.div 
             className="absolute -inset-[100px] opacity-50"

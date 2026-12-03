@@ -209,6 +209,7 @@ export const AR: Record<string, string> = {
   "Learning prototype. A Flask app that ranks resumes by text similarity, with no evaluation set and no accuracy claimed.": "نموذج أولي تعليمي. تطبيق Flask يرتب السير الذاتية حسب تشابه النص، دون مجموعة تقييم ودون ادعاء دقة.",
   "Learning project. A GAN experiment for synthetic fashion images, not used in production.": "مشروع تعليمي. تجربة شبكة خصومة توليدية لصور أزياء اصطناعية، غير مستخدمة في الإنتاج.",
   "Learning project. A deep learning experiment for audio classification, with no benchmark results claimed.": "مشروع تعليمي. تجربة تعلم عميق لتصنيف الصوت، دون ادعاء نتائج قياس.",
+  "Team lead on this NTI course project. He chose the lead role for it.": "قائد الفريق في مشروع كورس NTI هذا. اختار دور القيادة في هذا المشروع.",
   "Course project. A CNN trained on PlantVillage potato images with a FastAPI model server and web and mobile clients; no field validation.": "مشروع كورس. شبكة CNN مدربة على صور بطاطس من PlantVillage مع خادم نموذج FastAPI وعملاء ويب وموبايل؛ دون تحقق ميداني.",
   "Learning project. A ResNet50V2-based CNN with a real-time webcam demo; no accuracy figures claimed.": "مشروع تعليمي. شبكة CNN مبنية على ResNet50V2 مع عرض مباشر من الكاميرا؛ دون ادعاء أرقام دقة.",
   "Learning project. A deep CNN for facial emotion recognition, with no benchmark results claimed.": "مشروع تعليمي. شبكة CNN عميقة للتعرف على تعابير الوجه، دون ادعاء نتائج قياس.",

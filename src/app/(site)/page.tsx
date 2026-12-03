@@ -2031,13 +2031,13 @@ export default function Portfolio() {
                   </motion.button>
                 ))}
                 <a
-                  href="/ar"
-                  hrefLang="ar"
-                  lang="ar"
+                  href={ar ? "/" : "/ar"}
+                  hrefLang={ar ? "en" : "ar"}
+                  lang={ar ? "en" : "ar"}
                   className="lang-toggle ml-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors"
-                  aria-label="Switch to Arabic"
+                  aria-label={ar ? "Switch to English" : "Switch to Arabic"}
                 >
-                  العربية
+                  {ar ? "English" : "العربية"}
                 </a>
                 <span className="ml-2"><ThemeToggle /></span>
                 <Button size="sm" className="ml-3 bg-emerald-400 text-slate-950 hover:bg-emerald-300" onClick={() => scrollToSection('contact')}>
@@ -2088,13 +2088,13 @@ export default function Portfolio() {
                       </motion.button>
                     ))}
                     <a
-                      href="/ar"
-                      hrefLang="ar"
-                      lang="ar"
+                      href={ar ? "/" : "/ar"}
+                      hrefLang={ar ? "en" : "ar"}
+                      lang={ar ? "en" : "ar"}
                       className="px-4 py-3 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition-all"
-                      aria-label="Switch to Arabic"
+                      aria-label={ar ? "Switch to English" : "Switch to Arabic"}
                     >
-                      العربية
+                      {ar ? "English" : "العربية"}
                     </a>
                   </div>
                 </div>

@@ -671,6 +671,19 @@ export function Buddy({ answer }: Props) {
       bubble.style.left = `${Math.round(pl.left)}px`;
       bubble.style.top = `${Math.round(pl.top)}px`;
       bubble.dataset.tail = pl.tail;
+      // If he has moved since the pair was solved, the cached offsets can push the bubble off
+      // screen. Re-solve instead of leaving it clipped.
+      const live = bubble.getBoundingClientRect();
+      const lim = viewport();
+      if (live.left < -1 || live.top < lim.top - 1 || live.right > lim.vw + 1 || live.bottom > lim.vh + 1) {
+        const res = solvePair(c);
+        solvedRef.current = { stale: false, place: res.place };
+        if (res.place) {
+          bubble.style.left = `${Math.round(res.place.left)}px`;
+          bubble.style.top = `${Math.round(res.place.top)}px`;
+          bubble.dataset.tail = res.place.tail;
+        }
+      }
       const vp = viewport();
       bubble.style.maxHeight = `${Math.max(160, vp.vh - 24)}px`;
       bubble.style.overflowY = "auto";

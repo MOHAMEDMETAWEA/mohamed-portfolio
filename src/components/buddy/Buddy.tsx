@@ -64,7 +64,7 @@ function guardAnswer(t: string, ar: boolean): string | null {
 }
 
 function factsAnswer(t: string, ar: boolean): string | null {
-  if (/(employer|company he works|experience|internship|خبرة|تدريب)/.test(t))
+  if (/(employer|company he works|experience|internship|work history|خبرت|خبرة|وظيف|شغل قبل|اشتغل قبل|شغال فين|شغال ايه|تدريب)/.test(t))
     return ar
       ? "محمد بيشتغل Technical Support Engineer في المصرية للاتصالات (WE) من أبريل ٢٠٢٥ لحد الآن، وفي نفس الوقت بيبني مشاريع AI."
       : "Mohamed is a Technical Support Engineer at Telecom Egypt (WE), April 2025 to now, and he builds AI projects alongside it.";
@@ -92,6 +92,9 @@ function factsAnswer(t: string, ar: boolean): string | null {
       : "You can reach him at mohamedmostafametawea@gmail.com or WhatsApp +20 105 548 5561, and there is a 15-minute call button on the page.";
   return null;
 }
+
+const FACT_CUES = /(mohamed|mostafa|metawea|hamo|\bhe\b|\bhis\b|\bhim\b|portfolio|\bcv\b|resume|project|\bwork\b|\bjob\b|career|experience|intern|employ|company|salary|available|hire|skills?|technolog|python|tensorflow|keras|langchain|\brag\b|fastapi|docker|educat|degree|universit|\bgpa\b|graduat|study|location|\blive\b|based|\bcity\b|egypt|giza|languages?|contact|email|whatsapp|phone|محمد|مصطفى|مطاوع|حمو|شغله|شغل|خبر|وظيف|مشروع|مشاريع|سيرة|جامعة|كلية|دراس|تخرج|مهار|لغات|عربي|انجليزي|إنجليزي|تواصل|ايميل|إيميل|رقم|واتساب|مكان|ساكن|عايش|راتب|متاح|بتاعه)/i;
+const needsFact = (q: string) => FACT_CUES.test(q);
 
 function localAnswer(q: string): string | null {
   const t = q.toLowerCase().replace(/[\u061F?!.،]/g, " ").replace(/\s+/g, " ").trim();
@@ -517,9 +520,10 @@ export function Buddy({ answer }: Props) {
     const local = localAnswer(q);
     const st = local ? null : smallTalk(q);
     const ov = local ?? st ?? verifiedOverride(q);
-    let a: string | null = ov;
+    // Facts never come from the model: a question that needs a fact either has a local answer or gets the honest fallback.
+    let a: string | null = ov ?? (needsFact(q) ? lagLine(q) : null);
     try {
-      if (ov) throw new Error("local");
+      if (a) throw new Error("local");
       const ctl = new AbortController();
       const to = setTimeout(() => ctl.abort(), 12000);
       const arQ = /[\u0600-\u06FF]/.test(q);
@@ -544,7 +548,9 @@ export function Buddy({ answer }: Props) {
       }
       if (got && arQ && !/[\u0600-\u06FF]/.test(got)) {
         const again = await ask(`أجب بالعربية فقط على هذا السؤال:\n${q}`);
-        if (again && /[\u0600-\u06FF]/.test(again)) got = again;
+        got = again && /[\u0600-\u06FF]/.test(again)
+          ? again
+          : "أنا حمو، مساعد محمد على الموقع. أقدر أجاوبك عن مشاريعه أو خبرته أو مهاراته، ولو السؤال برة السجل بقول ماعنديش الإجابة.";
       }
       if (got && !arQ && /[\u0600-\u06FF]/.test(got)) {
         const again = await ask(`Answer in English only: ${q}`);

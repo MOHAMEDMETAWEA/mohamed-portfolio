@@ -244,8 +244,8 @@ export const PROJECTS: ProjectData[] = [
     "tech": [
       "Python",
       "OpenCV",
+      "dlib",
       "Flask",
-      "CNN",
       "Liveness Detection"
     ],
     "category": "Computer Vision",
@@ -256,7 +256,7 @@ export const PROJECTS: ProjectData[] = [
     "caseStudy": {
       "problem": "Attendance tracking needs to be automatic and hard to fake with a photo or a video.",
       "solution": "Employees are marked present by a webcam scan. Admins register employees and view date-wise attendance logs on a web dashboard.",
-      "how": "Real-time face recognition in Python and OpenCV, with a liveness (anti-spoofing) check based on the open-source Silent-Face-Anti-Spoofing models. Flask serves the dashboard.",
+      "how": "Real-time face recognition in Python with OpenCV and the dlib face_recognition library, plus a liveness (anti-spoofing) check based on the open-source Silent-Face-Anti-Spoofing models. Flask serves the dashboard.",
       "status": "Graduation project, working prototype with a pickle-file demo database."
     },
     "slug": "face-recognition-attendance",

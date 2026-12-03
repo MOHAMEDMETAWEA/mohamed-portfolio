@@ -1173,8 +1173,14 @@ function DiagramCard({ steps, compact = false }: { steps: string[]; compact?: bo
   )
 }
 
-// Videos too heavy to start on hover without a stall; these keep click-to-play.
-const HEAVY_VIDEO = new Set(["restaurant-n8n-agent", "deep-learning-book-rag", "dream-ai-analyses", "medagent"])
+// Short, light clips cut from the big demos so every card can play on hover without a stall.
+// The full recording still opens in the dialog.
+const PREVIEW_CLIP: Record<string, string> = {
+  "medagent": "/media/previews/medagent.mp4",
+  "restaurant-n8n-agent": "/media/previews/restaurant-n8n-agent.mp4",
+  "deep-learning-book-rag": "/media/previews/deep-learning-book-rag.mp4",
+  "dream-ai-analyses": "/media/previews/dream-ai-analyses.mp4",
+}
 
 function ProjectCard({ project, isFeatured = false, ar = false }: { project: typeof projects[0]; isFeatured?: boolean; ar?: boolean }) {
   const Icon = project.icon
@@ -1194,9 +1200,12 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
     el.play().catch(() => {})
   }, [cutSrc])
   const hasVideo = Boolean((project as any).video)
-  // Hover preview only where the file is small enough to start on intent. The heavy demos
-  // (10 to 24 MB) keep the poster and still open on click, rather than stalling mid-hover.
-  const canHoverPreview = hasVideo && !HEAVY_VIDEO.has(project.slug)
+  // Every card with a video plays on hover. The four biggest demos use a short cut so the
+  // download stays small; the rest play their own file.
+  const canHoverPreview = hasVideo
+  const previewSrc = PREVIEW_CLIP[project.slug] ?? (project as any).video
+  const mediaRef = useRef<HTMLDivElement>(null)
+  const pointerRef = useRef<{ x: number; y: number } | null>(null)
   const hasDedicatedRepo = project.github !== personalInfo.github
   const cs = (project as any).caseStudy as Record<string, string> | undefined
   // Escape must put focus back on the Details button that opened the dialog, not on the body.
@@ -1246,17 +1255,31 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
         {/* Media preview if available */}
         {(project.image || hasVideo) && (
           <div
+            ref={mediaRef}
             className="h-48 overflow-hidden relative bg-slate-900 group"
             onPointerEnter={(e) => {
               if (e.pointerType !== 'mouse' || !canHoverPreview) return
               if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
               if (hoverTimer.current) clearTimeout(hoverTimer.current)
+              pointerRef.current = { x: e.clientX, y: e.clientY }
               // Hover intent: the pointer has to rest here before anything downloads or plays.
-              hoverTimer.current = setTimeout(() => setPreviewing(true), 350)
+              // The timer is not cancelled by a stray pointerleave (a lazy image loading lower down
+              // can shift the card and fire one); when it fires we check the pointer is still on the
+              // media, so a real exit still cancels and a shift no longer swallows the preview.
+              hoverTimer.current = setTimeout(() => {
+                const el = mediaRef.current
+                const pt = pointerRef.current
+                if (!el || !pt) return
+                const r = el.getBoundingClientRect()
+                if (pt.x >= r.left && pt.x <= r.right && pt.y >= r.top && pt.y <= r.bottom) setPreviewing(true)
+              }, 350)
+            }}
+            onPointerMove={(e) => {
+              if (e.pointerType !== 'mouse') return
+              pointerRef.current = { x: e.clientX, y: e.clientY }
             }}
             onPointerLeave={(e) => {
               if (e.pointerType !== 'mouse') return
-              if (hoverTimer.current) { clearTimeout(hoverTimer.current); hoverTimer.current = null }
               setPreviewing(false)
             }}
             onPointerDown={(e) => {
@@ -1280,7 +1303,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
                 />
                 {previewing && (
                   <video
-                    src={(project as any).video}
+                    src={previewSrc}
                     autoPlay
                     loop
                     muted

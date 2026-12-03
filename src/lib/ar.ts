@@ -260,3 +260,29 @@ export const AR: Record<string, string> = {
   "MLOps": "MLOps",
 
 }
+
+// Technology tags. Kept apart from AR because a tag can share its English text with a project
+// title, and that title key holds the Arabic description, which would turn a chip into a sentence.
+// Proper nouns (Python, FastAPI, Docker, n8n, Sentence Transformers) stay Latin and are absent here.
+export const AR_TAGS: Record<string, string> = {
+  "Audio Processing": "معالجة الصوت",
+  "Data Augmentation": "زيادة البيانات",
+  "Healthcare Analytics": "تحليلات الرعاية الصحية",
+  "Liveness Detection": "فحص الحياة",
+  "Multi-Agent Systems": "أنظمة الوكلاء المتعددة",
+  "Multi-Agent": "متعدد الوكلاء",
+  "Vision-Language Models": "نماذج الرؤية واللغة",
+  "Fine-tuning": "الضبط الدقيق",
+  "Tool Use": "استخدام الأدوات",
+  "ReAct Agent": "وكيل ReAct",
+  "Telegram Bot": "بوت Telegram",
+  "Bidirectional LSTM": "شبكة LSTM ثنائية الاتجاه",
+  "LLM Agents": "وكلاء النماذج اللغوية",
+  "Arabic OCR": "استخراج النص العربي",
+  "Computer Vision": "الرؤية الحاسوبية",
+  "Data Analysis": "تحليل البيانات",
+  "Deep Learning": "التعلم العميق",
+  "Generative AI": "الذكاء التوليدي",
+  "Machine Learning": "تعلّم الآلة",
+  "NLP": "معالجة اللغة"
+}

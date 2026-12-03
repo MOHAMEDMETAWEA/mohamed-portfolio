@@ -5,7 +5,7 @@ import { motion, MotionConfig, useInView, useScroll, useTransform, AnimatePresen
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { AR } from "@/lib/ar"
+import { AR, AR_TAGS } from "@/lib/ar"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Progress } from "@/components/ui/progress"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
@@ -196,9 +196,27 @@ const arabicFont = Noto_Sans_Arabic({ subsets: ["arabic"], display: "swap" })
 // components (project cards) that render outside the page body.
 let AR_MODE = false
 // Latin runs inside Arabic text are isolated so a full stop never jumps to the wrong end.
-const iso = (s: string) =>
-  (s ?? "").replace(/[A-Za-z][A-Za-z0-9]*(?:[ \t.,:/&+#·()'’\-–_]*[A-Za-z0-9][A-Za-z0-9]*)*/g, (m) => "\u2068" + m + "\u2069")
+const iso = (s: string) => {
+  const latin = /[A-Za-z][A-Za-z0-9]*(?:[ \t.,:/&+#·()'’\-–_]*[A-Za-z0-9][A-Za-z0-9]*)*/g
+  const nums = /[0-9]+(?:[.,:×xX%\/-][0-9]+)*%?/g
+  const wrapped = (s ?? "").replace(latin, (m) => "\u2068" + m + "\u2069")
+  // Numbers are direction-neutral, so a bare 3 or 65000 inside an Arabic sentence can jump.
+  // Wrap each numeric run of its own, but leave numbers already inside a Latin run alone.
+  let out = "", last = 0, m: RegExpExecArray | null
+  nums.lastIndex = 0
+  while ((m = nums.exec(wrapped))) {
+    const i = m.index
+    const open = wrapped.lastIndexOf("\u2068", i) > wrapped.lastIndexOf("\u2069", i)
+    const prev = i > 0 ? wrapped[i - 1] : ""
+    if (open || /[0-9]/.test(prev)) continue
+    out += wrapped.slice(last, i) + "\u2068" + m[0] + "\u2069"
+    last = i + m[0].length
+  }
+  return out + wrapped.slice(last)
+}
 const T = (text?: string | null): string => (text == null ? "" : AR_MODE ? iso(AR[text] ?? text) : text)
+// Tech tags: their own map, so a tag never picks up the Arabic description stored under a title key.
+const TTAG = (text: string): string => (AR_MODE ? iso(AR_TAGS[text] ?? text) : text)
 // Same idea for components that render outside the page body and only get AR_MODE.
 const L2 = (en: string, arText: string) => (AR_MODE ? iso(arText) : en)
 // Project titles: the Arabic title is its own short string, not a translation of the English one,
@@ -1335,7 +1353,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
           <div className="flex flex-wrap gap-1.5 mb-4">
             {project.tech.slice(0, 3).map((tech) => (
               <Badge key={tech} variant="secondary" className="text-xs bg-slate-50 text-slate-600">
-                <bdi dir="ltr">{tech}</bdi>
+                <bdi>{TTAG(tech)}</bdi>
               </Badge>
             ))}
             {project.tech.length > 3 && (
@@ -1489,6 +1507,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
                   ) : hasVideo ? (
                     <video
                       src={(project as any).video}
+                      poster={posterFor((project as any).video)}
                       controls
                       autoPlay
                       loop
@@ -1600,7 +1619,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
               <div className="flex flex-wrap gap-2">
                 {project.tech.map((tech) => (
                   <Badge key={tech} className="bg-emerald-100 text-emerald-700 hover:bg-emerald-200">
-                    {tech}
+                    <bdi>{TTAG(tech)}</bdi>
                   </Badge>
                 ))}
               </div>

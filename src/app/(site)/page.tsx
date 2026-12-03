@@ -2259,7 +2259,7 @@ export default function Portfolio() {
 
                 {/* Floating Tech Icons */}
                 <motion.div 
-                  className="fx-fa absolute -top-16 -right-3 p-3 bg-white rounded-2xl shadow-lg border border-emerald-100 z-20"
+                  className="fx-fa absolute -bottom-16 -left-3 p-3 bg-white rounded-2xl shadow-lg border border-emerald-100 z-20 sm:bottom-auto sm:left-auto sm:-top-16 sm:right-3"
                 >
                   <Brain className="h-6 w-6 text-emerald-500" />
                 </motion.div>

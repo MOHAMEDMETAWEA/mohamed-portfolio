@@ -157,8 +157,8 @@ function factsAnswer(t: string, ar: boolean): string | null {
     return ar ? "محمد في ٦ أكتوبر، الجيزة، مصر." : "Mohamed is in 6 October City, Giza, Egypt.";
   if (/(strongest project|best project|most impressive|أقوى مشروع|احسن مشروع|أفضل مشروع)/.test(t))
     return ar
-      ? "أقوى مشروع عنده AI Office: نظام وكلاء متعدد فيه 39 مهارة على فرع v1.7، والفرع الرئيسي فيه 31 مهارة و124 اختبار آلي، وبعض مهاراته معروضة للبيع على Agensi. بعده netauto-lab على راوترات FRR حقيقية."
-      : "His strongest project is AI Office: a multi-agent office with 39 skills on the v1.7 branch and 124 automated tests on main, with some skill playbooks listed for sale on Agensi. After that, netauto-lab on real FRR routers.";
+      ? "أقوى مشروع عنده AI Office: نظام وكلاء متعدد فيه 39 مهارة و158 اختبار آلي، وبعض مهاراته معروضة للبيع على Agensi. بعده netauto-lab على راوترات FRR حقيقية."
+      : "His strongest project is AI Office: a multi-agent office with 39 skills and 158 automated tests, with some skill playbooks listed for sale on Agensi. After that, netauto-lab on real FRR routers.";
   if (/(who is mohamed|who's mohamed|about mohamed|about him|مين محمد|من هو محمد|محمد مين|عرفني بيه)/.test(t))
     return ar
       ? "محمد مصطفى مطاوع مهندس ذكاء اصطناعي من الجيزة، بكالوريوس هندسة اتصالات وإلكترونيات من جامعة ٦ أكتوبر (GPA 3.44). بيبني تطبيقات AI عملية، وبيشتغل Technical Support Engineer في WE من أبريل ٢٠٢٥."

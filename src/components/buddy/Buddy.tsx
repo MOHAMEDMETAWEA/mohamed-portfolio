@@ -299,6 +299,27 @@ export function Buddy({ answer }: Props) {
     const t = q.toLowerCase().trim();
     const ar = isAr(q);
     const pick = (arr: string[]) => arr[Math.floor(Math.random() * arr.length)];
+    // Identity and "what else" answered here, so the off-topic gate cannot swallow them.
+    if (/^(who are you|what are you|are you mohamed|انت مين|إنت مين|مين انت|انت محمد)/i.test(t))
+      return ar
+        ? "أنا حمو، مساعد محمد على الموقع. عارف مشاريعه وسيرته، وبجاوب الزوار هنا."
+        : "I'm Hamo, Mohamed's assistant on this site. I know his projects and his CV, and I answer visitors here.";
+    if (/(what else|anything else|tell me more|ايه تاني|إيه تاني|تاني ايه|حاجة تانية|قولي تاني)/i.test(t))
+      return ar
+        ? pick([
+            "فيه netauto-lab: أتمتة شبكات على 3 راوترات FRR حقيقية، templates وdiff وdry run، وبعدها تحقق من OSPF وBGP.",
+            "MedAgent: ReAct agent واحد بـ14 أداة إكلينيكية، فرز عربي وإنجليزي، ومبني على قاعدة معرفة مع فحص red flags.",
+            "عنده نظام حضور بالتعرف على الوجه من مشروع التخرج بتقدير A، مع فحص liveness.",
+            "وفي الداتا: classifier لسمية التعليقات بـmacro AUC 0.985، وبروتوتايب لخطر الشريان التاجي بدقة حوالي 63%.",
+            "AI Office v1.7: 39 مهارة و158 اختبار آلي، بروتوتايب شغال فعلاً.",
+          ])
+        : pick([
+            "Then there is netauto-lab: network automation on 3 real FRR routers, templates and diff first, then OSPF and BGP checks.",
+            "MedAgent: one ReAct agent with 14 clinical tools, bilingual triage, grounded in a knowledge base with red-flag checks.",
+            "He built a face recognition attendance system for his graduation project, grade A, with liveness detection.",
+            "On the data side: a comment toxicity classifier at macro AUC 0.985, and a heart disease prototype at about 63%.",
+            "AI Office v1.7: 39 bundled skills and 158 automated tests, a working prototype.",
+          ]);
     if (/^(hi|hey|hello|yo|sup|good (morning|evening|afternoon))( hamo| mohamed)?[\s!.,]*$/.test(t) || /^(اهلا|أهلا|هاي|السلام عليكم|ازيك|إزيك|صباح الخير|مساء الخير|ازيك يا حمو|إزيك يا حمو)/.test(t))
       return ar ? pick(["أهلاً بيك! أنا حمو، مساعد محمد الذكي. عامل إيه النهاردة؟", "أهلاً! حمو معاك. تحب نتكلم عن شغل محمد ولا نبدأ بكلام خفيف؟"]) : pick(["Hey! I'm Hamo, Mohamed's AI assistant. How's your day going?", "Hey there! Hamo here. Want the tour of Mohamed's work, or just a chat?"]);
     if (/(عامل ايه|عامل إيه|اخبارك|أخبارك|ازيك|إزيك|how are you|how's it going|how are things|what's up|whats up|كيف حالك)/.test(t))

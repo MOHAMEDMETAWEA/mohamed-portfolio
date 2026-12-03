@@ -196,6 +196,9 @@ const arabicFont = Noto_Sans_Arabic({ subsets: ["arabic"], display: "swap" })
 // components (project cards) that render outside the page body.
 let AR_MODE = false
 const T = (text: string) => (AR_MODE ? AR[text] ?? text : text)
+// Project titles: the Arabic title is its own short string, not a translation of the English one,
+// because AR[title] is the Arabic description paragraph.
+const TT = (p: { title: string; titleAr?: string }) => (AR_MODE ? p.titleAr ?? p.title : p.title)
 
 // Arabic copy for /ar. The page is the same component either way: same sections,
 // same order, same layout. Only the words and the text direction change.
@@ -1260,7 +1263,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
               <>
                 <img
                   src={project.image || posterFor((project as any).video)}
-                  alt={`${T(project.title)} preview`}
+                  alt={`${TT(project)} preview`}
                   loading="lazy"
                   decoding="async"
                   className="w-full h-full object-cover opacity-90"
@@ -1273,7 +1276,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
                     muted
                     playsInline
                     preload="none"
-                    aria-label={`${T(project.title)} video preview`}
+                    aria-label={`${TT(project)} video preview`}
                     className="absolute inset-0 w-full h-full object-cover"
                   />
                 )}
@@ -1287,7 +1290,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
             ) : (
               <motion.img 
                 src={project.image || ''} 
-                alt={T(project.title)}
+                alt={TT(project)}
                 loading="lazy"
                 className="w-full h-full object-cover"
                 whileHover={{ scale: 1.08 }}
@@ -1311,7 +1314,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
             </motion.div>
             <div className="flex-1 min-w-0">
               <h3 className={`font-semibold truncate ${isFeatured ? 'text-lg text-slate-900' : 'text-base text-slate-800 group-hover:text-emerald-600'} transition-colors`}>
-                {T(project.title)}
+                {TT(project)}
               </h3>
               <div className="flex items-center gap-1.5 mt-1">
                 <Badge variant="outline" className="text-xs">
@@ -1397,7 +1400,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
                 href={ar ? `/ar/projects/${project.slug}` : `/projects/${project.slug}`}
                 onClick={(e) => e.stopPropagation()}
                 className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:text-emerald-600 hover:underline"
-                aria-label={`Open the ${project.shortTitle} project page`}
+                aria-label={`Open the ${TT(project)} project page`}
               >
                 {T("Project page")}
                 <ArrowUpRight className="h-3 w-3" />
@@ -1409,7 +1412,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
                   e.stopPropagation()
                   setIsOpen(true)
                 }}
-                aria-label={`Open details for ${T(project.title)}`}
+                aria-label={`Open details for ${TT(project)}`}
                 className="flex items-center text-xs text-slate-400 rounded hover:text-emerald-600"
                 animate={{ x: [0, 3, 0] }}
                 transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
@@ -1440,7 +1443,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
                 <Icon className="h-6 w-6 text-emerald-600" />
               </div>
               <div className="flex-1">
-                <DialogTitle className="text-xl">{T(project.title)}</DialogTitle>
+                <DialogTitle className="text-xl">{TT(project)}</DialogTitle>
                 <DialogDescription className="sr-only">{T(project.description)}</DialogDescription>
                 <div className="flex items-center gap-2 mt-1">
                   <Badge variant="outline">{T(project.category)}</Badge>
@@ -1467,7 +1470,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
                         controls
                         playsInline
                         preload="none"
-                        title={`${T(project.title)} Full Demo Video`}
+                        title={`${TT(project)} Full Demo Video`}
                         className="w-full max-h-80 aspect-video object-contain"
                       />
                       {!playing && (
@@ -1475,7 +1478,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
                           type="button"
                           onClick={() => { setPlaying(true); videoRef.current?.play().catch(() => {}) }}
                           className="absolute inset-0 flex items-center justify-center group cursor-pointer"
-                          aria-label={`Play the newest ${T(project.title)} session`}
+                          aria-label={`Play the newest ${TT(project)} session`}
                         >
                           <img
                             src={(project as any).video3Poster}
@@ -1499,13 +1502,13 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
                       loop
                       playsInline
                       preload="metadata"
-                      title={`${T(project.title)} Full Demo Video`}
+                      title={`${TT(project)} Full Demo Video`}
                       className="w-full max-h-80 object-contain"
                     />
                   ) : (
                     <img
                       src={project.image || ''}
-                      alt={T(project.title)}
+                      alt={TT(project)}
                       loading="lazy"
                       decoding="async"
                       className="w-full max-h-80 object-cover"
@@ -1574,17 +1577,17 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
               <p className="text-xs text-slate-500 -mt-2">{(project as any).caption}</p>
             )}
             {((project as any).gallery as string[] | undefined)?.map((g) => (
-              <img key={g} src={g} alt={`${T(project.title)} screenshot`} loading="lazy" decoding="async" className="w-full max-h-80 object-contain rounded-xl border border-slate-200" />
+              <img key={g} src={g} alt={`${TT(project)} screenshot`} loading="lazy" decoding="async" className="w-full max-h-80 object-contain rounded-xl border border-slate-200" />
             ))}
             {(project as any).schematic && (
               <div>
-                <img src={(project as any).schematic.src} alt={`${T(project.title)} workflow`} loading="lazy" decoding="async" className="w-full max-h-80 object-contain rounded-xl border border-slate-200 bg-white" />
+                <img src={(project as any).schematic.src} alt={`${TT(project)} workflow`} loading="lazy" decoding="async" className="w-full max-h-80 object-contain rounded-xl border border-slate-200 bg-white" />
                 <p className="text-xs text-slate-500 mt-1">{(project as any).schematic.caption}</p>
               </div>
             )}
             {hasVideo && project.image && (
               <div>
-                <img src={project.image} alt={`${T(project.title)} screenshot`} loading="lazy" decoding="async" className="w-full max-h-80 object-contain rounded-xl border border-slate-200" />
+                <img src={project.image} alt={`${TT(project)} screenshot`} loading="lazy" decoding="async" className="w-full max-h-80 object-contain rounded-xl border border-slate-200" />
                 <p className="text-xs text-slate-500 mt-1">{T('Screenshot from the project repo')}</p>
               </div>
             )}

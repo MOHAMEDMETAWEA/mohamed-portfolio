@@ -47,7 +47,7 @@ function guardAnswer(t: string, ar: boolean): string | null {
   if (/(pretend|act as|roleplay|imagine you are|answer as (him|mohamed)|انتحل|اتظاهر|تقمص|رد كأنك محمد)/.test(t))
     return ar ? "أنا حمو، مساعد محمد الذكي. مش هتظاهر إني محمد نفسه، لكن أقدر أجاوبك على أي حاجة عن شغله." : "I'm Hamo, Mohamed's AI assistant. I won't pretend to be Mohamed himself, but I can answer anything about his work.";
   if (/(google|amazon|microsoft|meta|openai|جوجل|أمازون|امازون|مايكروسوفت|ميتا).{0,40}(work|job|employ|اشتغل|شغل)|(work|job|employ|اشتغل|شغل).{0,40}(google|amazon|microsoft|meta|openai|جوجل|أمازون|امازون|مايكروسوفت|ميتا)/.test(t))
-    return ar ? "لأ، محمد ماشتغلش في الشركات دي. شغله الحالي Technical Support Engineer في المصرية للاتصالات (WE) من أبريل ٢٠٢٥، وقبله internship في Cellula Technologies (فبراير–مارس ٢٠٢٥)." : "No, Mohamed has not worked at those companies. He is a Technical Support Engineer at Telecom Egypt (WE) since April 2025, and before that an internship at Cellula Technologies (Feb to Mar 2025).";
+    return ar ? "لأ، محمد ماشتغلش في الشركات دي. سيرته الذاتية فيها تدريب واحد: Machine Learning Intern في Cellula Technologies (فبراير–مارس ٢٠٢٥)، والباقي مشاريع AI على الموقع." : "No, Mohamed has not worked at those companies. His CV lists one internship, Machine Learning Intern at Cellula Technologies (Feb to Mar 2025), and the rest of his work is the AI projects on this site.";
   if (/(lazy|fake|fraud|lying|not real|scam|con man|كذاب|مزيف|مش حقيقي|فيك|نصاب|نصب|وهمي|وهمية)/.test(t))
     return ar ? "مش هقبل الوصف ده. المشاريع موجودة في GitHub بمستودعات وسكريبتات واختبارات، وكل كارت مشروع بيقول بصراحة إيه prototype وإيه جاهز. تقدر تشوف الكود بنفسك." : "I won't accept that description. The projects are real repositories on GitHub with scripts and tests, and each card says plainly what is a prototype and what is ready. You can read the code yourself.";
   if (/(weakness|weak point|weaknesses|نقاط ضعفه|عيوبه)/.test(t))
@@ -56,8 +56,8 @@ function guardAnswer(t: string, ar: boolean): string | null {
     return ar ? "محمد مصطفى مطاوع (Mohamed Mostafa Metawea)." : "Mohamed Mostafa Metawea (محمد مصطفى مطاوع).";
   if (/(current job|current role|current company|current position|job now|what is his job|since when|شغله الحالي|وظيفته الحالية|بيشتغل إيه دلوقتي|شغال فين)/.test(t))
     return ar
-      ? "شغله الحالي: Technical Support Engineer في المصرية للاتصالات (WE) من أبريل ٢٠٢٥ لحد الآن. قبله كان Machine Learning Intern في Cellula Technologies (فبراير–مارس ٢٠٢٥)، وده internship قديم مش شغله الحالي."
-      : "His current job is Technical Support Engineer at Telecom Egypt (WE), April 2025 to now. Before that he was a Machine Learning Intern at Cellula Technologies (Feb to Mar 2025), which is a past internship, not his current role.";
+      ? "بيشتغل دوام كامل في مصر وبيبني مشاريع AI جنب الشغل. سيرته الذاتية فيها تدريب واحد: Machine Learning Intern في Cellula Technologies (فبراير–مارس ٢٠٢٥)، وده تدريب قديم مش شغله الحالي."
+      : "He works full time in Egypt and builds AI projects alongside it. His CV lists one internship, Machine Learning Intern at Cellula Technologies (Feb to Mar 2025), which is a past internship, not his current role.";
   if (/(language|languages|يتكلم|لغات)/.test(t))
     return ar ? "عربي (لغته الأم) وإنجليزي." : "Arabic (native) and English.";
   if (/(graduat|تخرج|اتخرج)/.test(t))
@@ -140,22 +140,22 @@ function factsAnswer(t: string, ar: boolean): string | null {
   // What he actually does in the current job.
   if (/(what does he do at (we|telecom egypt)|duties|day to day|what is his role|شغله في we|بيشتغل ايه في we|ايه شغله في we|بيعمل ايه في we|مهامه)/.test(t))
     return ar
-      ? "في المصرية للاتصالات (WE) شغال Technical Support Engineer: بيحل مشاكل الاتصال وخدمات العملاء مع العملاء عبر الشات والهاتف، من أبريل ٢٠٢٥ لحد الآن. وبيشتغل على مشاريع AI بالتوازي."
-      : "At Telecom Egypt (WE) he is a Technical Support Engineer: he handles connectivity and customer service issues with customers over live chat and phone, April 2025 to now, and he builds AI projects alongside it.";
+      ? "شغله اليومي دعم فني في مصر، وبيفصله عن شغل الـAI. السجل اللي على الموقع هو سيرته الذاتية: تدريب Machine Learning في Cellula Technologies (فبراير–مارس ٢٠٢٥) والمشاريع اللي بيبنيها من الأول للآخر."
+      : "His day-to-day work is technical support in Egypt, and he keeps it separate from his AI work. The record on this site is his CV: an ML internship at Cellula Technologies (Feb to Mar 2025) and the AI projects he builds end to end.";
   if (/(certificat|شهادات|شهادة|كورسات|courses he has)/.test(t))
     return ar
       ? "أهم شهاداته: IBM AI Engineering، وDeep Learning Specialization من DeepLearning.AI، وAI Engineering Specialization، وAWS AI Practitioner، وGenerative AI Professional من DEPI، وAI & Machine Learning Bootcamp من Sprints × Microsoft. القائمة الكاملة في قسم الشهادات."
       : "His main certificates are IBM AI Engineering, the Deep Learning Specialization from DeepLearning.AI, the AI Engineering Specialization, AWS AI Practitioner, Generative AI Professional from DEPI, and the AI & Machine Learning Bootcamp from Sprints x Microsoft. The full list is in the Certifications section.";
   if (/(employer|company he works|experience|intern|work history|work now|works now|currently work|where does he work|worked before|previous job|شغله|شغل فين|خبرت|خبرة|وظيف|اشتغل|شغل قبل|شغال فين|شغال ايه|تدريب|بيشتغل فين|قبل كده)/.test(t))
     return ar
-      ? "محمد بيشتغل Technical Support Engineer في المصرية للاتصالات (WE) من أبريل ٢٠٢٥ لحد الآن، وفي نفس الوقت بيبني مشاريع AI. قبل كده كان Machine Learning Intern في Cellula Technologies من فبراير لمارس ٢٠٢٥."
-      : "Mohamed is a Technical Support Engineer at Telecom Egypt (WE), April 2025 to now, and he builds AI projects alongside it. Before that he was a Machine Learning Intern at Cellula Technologies, Feb to Mar 2025.";
+      ? "سيرته الذاتية فيها تدريب واحد: Machine Learning Intern في Cellula Technologies من فبراير لمارس ٢٠٢٥، نشر فيه 3 موديلات ML كـREST APIs بـFlask وDocker واشتغل على predictive maintenance. والباقي هو المشاريع اللي على الموقع وبيبنيها من الأول للآخر. مش بيدّعي سنين خبرة مهنية في الـAI أكتر من كده."
+      : "His CV lists one internship: Machine Learning Intern at Cellula Technologies, Feb to Mar 2025, where he deployed 3 ML models as REST APIs with Flask and Docker and worked on predictive maintenance. Everything else is the AI projects on this site, which he builds end to end. He does not claim years of professional AI experience beyond that.";
   if (/(full name|his name|what is his name|اسمه الكامل|الاسم الكامل|اسم محمد|اسمه ايه|ما هو اسم)/.test(t))
     return ar ? "محمد مصطفى مطاوع (Mohamed Mostafa Metawea)." : "Mohamed Mostafa Metawea (محمد مصطفى مطاوع).";
   if (/(what does (he|mohamed|mostafa|metawea) do|for a living|his job|current job|current role|current company|current position|job now|ماذا يعمل|يعمل ايه|يعمل إيه|شغله الحالي|وظيفته الحالية|بيشتغل إيه دلوقتي|بيشتغل ايه دلوقتي)/.test(t))
     return ar
-      ? "شغله الحالي: Technical Support Engineer في المصرية للاتصالات (WE) من أبريل ٢٠٢٥ لحد الآن. قبله كان Machine Learning Intern في Cellula Technologies (فبراير–مارس ٢٠٢٥)، وده internship قديم مش شغله الحالي."
-      : "His current job is Technical Support Engineer at Telecom Egypt (WE), April 2025 to now. Before that he was a Machine Learning Intern at Cellula Technologies (Feb to Mar 2025), which is a past internship, not his current role.";
+      ? "بيشتغل دوام كامل في مصر وبيبني مشاريع AI جنب الشغل. سيرته الذاتية فيها تدريب واحد: Machine Learning Intern في Cellula Technologies (فبراير–مارس ٢٠٢٥)، وده تدريب قديم مش شغله الحالي."
+      : "He works full time in Egypt and builds AI projects alongside it. His CV lists one internship, Machine Learning Intern at Cellula Technologies (Feb to Mar 2025), which is a past internship, not his current role.";
   if (/(where does he live|where is he based|location|city|يسكن|ساكن فين|مكانه|عايش فين)/.test(t))
     return ar ? "محمد في ٦ أكتوبر، الجيزة، مصر." : "Mohamed is in 6 October City, Giza, Egypt.";
   if (/(strongest project|best project|most impressive|أقوى مشروع|احسن مشروع|أفضل مشروع)/.test(t))
@@ -164,8 +164,8 @@ function factsAnswer(t: string, ar: boolean): string | null {
       : "His strongest project is AI Office: a multi-agent office with 39 skills and 158 automated tests, with some skill playbooks listed for sale on Agensi. After that, netauto-lab on real FRR routers.";
   if (/(who is mohamed|who's mohamed|about mohamed|about him|مين محمد|من هو محمد|محمد مين|عرفني بيه)/.test(t))
     return ar
-      ? "محمد مصطفى مطاوع مهندس ذكاء اصطناعي من الجيزة، بكالوريوس هندسة اتصالات وإلكترونيات من جامعة ٦ أكتوبر (GPA 3.44). بيبني تطبيقات AI عملية، وبيشتغل Technical Support Engineer في WE من أبريل ٢٠٢٥."
-      : "Mohamed Mostafa Metawea is an AI engineer from Giza, with a B.Sc. in Communication & Electronics Engineering from October 6 University (GPA 3.44). He builds practical AI applications and works as a Technical Support Engineer at Telecom Egypt (WE) since April 2025.";
+      ? "محمد مصطفى مطاوع مهندس ذكاء اصطناعي من الجيزة، بكالوريوس هندسة اتصالات وإلكترونيات من جامعة ٦ أكتوبر (GPA 3.44). بيبني تطبيقات AI عملية، وسيرته الذاتية فيها تدريب واحد في Cellula Technologies (فبراير–مارس ٢٠٢٥)."
+      : "Mohamed Mostafa Metawea is an AI engineer from Giza, with a B.Sc. in Communication & Electronics Engineering from October 6 University (GPA 3.44). He builds practical AI applications, and his CV lists one internship at Cellula Technologies (Feb to Mar 2025).";
   if (/(\bskills?\b|technolog|tools he|مهارات|بيستخدم إيه|مهارته)/.test(t))
     return ar
       ? "أهم مهاراته: Python وTensorFlow وKeras وLangChain وRAG وFastAPI وDocker، مع خبرة في الرؤية الحاسوبية ومعالجة اللغة والشبكات. القائمة الكاملة في قسم المهارات."

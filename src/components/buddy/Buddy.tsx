@@ -73,8 +73,7 @@ function factsAnswer(t: string, ar: boolean): string | null {
     ["keras", "deep learning, alongside TensorFlow"],
     ["langchain", "LLM app building, with LangGraph"],
     ["langgraph", "agent workflows"],
-    ["rag", "retrieval-augmented generation with FAISS"],
-    ["faiss", "vector search inside his RAG work"],
+    ["rag", "retrieval-augmented generation, for example pgvector in MedAgent"],
     ["fastapi", "the API layer on several projects"],
     ["docker", "containerising his apps, part of his MLOps work"],
     ["mlflow", "experiment tracking in his MLOps work"],
@@ -275,7 +274,7 @@ function verifiedOverride(q: string): string | null {
   const ar = /[\u0600-\u06FF]/.test(q);
   const rules: [RegExp, string, string][] = [
     [/heart|cardio|قلب/, "The Heart Disease project is a student prototype, not a clinical tool. The notebooks use logistic regression and random forest and report about 63% accuracy on a small 43-row test set. It has a simple Streamlit demo.", "مشروع أمراض القلب نموذج تجريبي من مشاريع الدراسة وليس أداة طبية. استخدم الانحدار اللوجستي وRandom Forest وبلغت الدقة حوالي 63% على مجموعة اختبار صغيرة (43 صف). فيه واجهة Streamlit بسيطة للتجربة."],
-    [/\bface|attendance|liveness|spoof|وجه|حضور/, "The face recognition attendance system is a graduation project (grade A) built with OpenCV and CNN/DNN models, a Flask admin dashboard and attendance logs. It includes a liveness check based on open-source Silent-Face-Anti-Spoofing models. It is a prototype and its accuracy has not been independently measured.", "نظام الحضور بالتعرف على الوجه مشروع تخرج (تقدير A) باستخدام OpenCV ونماذج CNN/DNN ولوحة تحكم Flask وسجلات حضور، وفيه فحص حيوية مبني على نماذج Silent-Face-Anti-Spoofing المفتوحة. هو نموذج تجريبي ولم تُقَس دقته بشكل مستقل."],
+    [/\bface|attendance|liveness|spoof|وجه|حضور/, "The face recognition attendance system is a graduation project (grade A) built with OpenCV and the dlib face_recognition library, a Flask admin dashboard and attendance logs. It includes a liveness check based on open-source Silent-Face-Anti-Spoofing models. It is a prototype and its accuracy has not been independently measured.", "نظام الحضور بالتعرف على الوجه مشروع تخرج (تقدير A) باستخدام OpenCV ومكتبة dlib face_recognition ولوحة تحكم Flask وسجلات حضور، وفيه فحص حيوية مبني على نماذج Silent-Face-Anti-Spoofing المفتوحة. هو نموذج تجريبي ولم تُقَس دقته بشكل مستقل."],
     [/toxic|toxicity|سمية/, "The comment toxicity project is a multi-label classifier (TensorFlow/Keras, Jigsaw dataset). In the notebook it reaches a macro AUC of 0.985 and a macro F1 of 0.42. Rare classes such as threat and identity_hate were not learned.", "مشروع كشف سمية التعليقات مصنف متعدد التصنيفات (TensorFlow/Keras وبيانات Jigsaw). في الـnotebook وصل macro AUC إلى 0.985 وmacro F1 إلى 0.42، والفئات النادرة مثل threat وidentity_hate لم يتعلمها النموذج."],
     [/(assistant|n8n|مساعد).*(cost|saving|save|\$|توفير|تكلفة|دولار)|(cost|saving|save|\$|توفير|تكلفة|دولار).*(assistant|n8n|مساعد)/, "The AI Personal Assistant is an n8n prototype. It moved to free-tier APIs, which removes paid-API costs. The saving is an estimate, not a measured figure.", "المساعد الشخصي نموذج تجريبي على n8n. انتقل لواجهات مجانية فاختفت تكلفة الـAPI المدفوعة، لكن التوفير تقدير وليس رقمًا مقاسًا."],
   ];

@@ -222,7 +222,7 @@ const skills = {
     icon: Cpu
   },
   "Generative AI & LLMs": { 
-    skills: ["LangChain", "LangGraph", "OpenAI API", "GPT-4o", "RAG", "AI Agents", "Prompt Engineering", "Fine-tuning (LoRA, PEFT)", "RLHF", "Embeddings", "Multimodal AI", "Vector Databases", "MCP"],
+    skills: ["LangChain", "LangGraph", "OpenAI API", "GPT-4o", "RAG", "AI Agents", "Prompt Engineering", "Fine-tuning (LoRA, PEFT)", "Embeddings", "Multimodal AI", "Vector Databases", "MCP"],
     icon: Sparkles
   },
   "Computer Vision": { 
@@ -246,7 +246,7 @@ const skills = {
     icon: Cloud
   },
   "Databases & Data": { 
-    skills: ["MongoDB", "PostgreSQL", "FAISS", "Data Pipelines", "Data Visualization"],
+    skills: ["MongoDB", "PostgreSQL", "pgvector", "Data Pipelines", "Data Visualization"],
     icon: Database
   }
 }
@@ -703,7 +703,7 @@ const languageColors: Record<string, string> = {
 const aiResponses: Record<string, string> = {
   "hello": "Hello! 👋 I'm Mohamed's AI Assistant. I can help you learn about his skills, projects, and experience. What would you like to know?",
   "hi": "Hi there! 👋 I'm Mohamed's AI Personal Assistant demo. Ask me about his projects, skills, or experience!",
-  "skills": "Mohamed's top skills include:\n• Python, TensorFlow, Keras\n• LangChain, LangGraph, RAG with FAISS, AI Agents\n• GPT-4o and other LLM APIs\n• Computer Vision (OpenCV, CNNs, YOLO)\n• NLP (Transformers, text classification)\n• MLOps (Docker, FastAPI, MLflow)\n• n8n Workflow Automation",
+  "skills": "Mohamed's top skills include:\n• Python, TensorFlow, Keras\n• LangChain, LangGraph, RAG (pgvector), AI Agents\n• GPT-4o and other LLM APIs\n• Computer Vision (OpenCV, CNNs, YOLO)\n• NLP (Transformers, text classification)\n• MLOps (Docker, FastAPI, MLflow)\n• n8n Workflow Automation",
   "projects": "Mohamed's projects on the site, each with a page that says what it is and how finished it is:\n🍽️ Restaurant n8n AI Agent — working prototype (n8n, Supabase, Telegram)\n🤖 AI Personal Assistant — working prototype, 9 sub-agents\n🏥 MedAgent — clinical triage assistant, DEPI team project, early-stage MVP\n❤️ Heart Disease Predictor — student prototype, about 63% accuracy on a 43-row test set\n🧠 Comment Toxicity — prototype, macro AUC 0.985, macro F1 0.42\n👁️ Face Recognition Attendance — graduation project\nPlus networking (netauto-lab on real FRR routers), computer vision and RAG projects.",
   "restaurant": "The Restaurant n8n AI Agent is a complete management system that handles ordering, order tracking, loyalty points and admin reports using n8n and Supabase. Customers and admins use it through a Telegram bot!",
   "dream ai": "Dream AI Analyses is a project exploring data-driven insights through generative AI applications. It showcases the integration of NLP and Machine Learning for comprehensive data analysis.",
@@ -2442,9 +2442,9 @@ export default function Portfolio() {
                 icon: Sparkles,
                 title: "Generative AI & RAG",
                 subtitle: "Vector Search",
-                desc: "FAISS vector indexing, hybrid search, reranking, prompt engineering, and fine-tuning (LoRA, PEFT) and RLHF.",
+                desc: "pgvector vector search, reranking, prompt engineering, and fine-tuning (LoRA, PEFT).",
                 gradient: "from-teal-500/20 to-cyan-500/20",
-                badge: "FAISS · LoRA"
+                badge: "pgvector · LoRA"
               },
               {
                 icon: Eye,

@@ -1566,7 +1566,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
               </details>
             )}
             {(project as any).caption && (
-              <p className="text-xs text-slate-500 -mt-2">{(project as any).caption}</p>
+              <p className="text-xs text-slate-500 -mt-2">{T((project as any).caption)}</p>
             )}
             {((project as any).gallery as string[] | undefined)?.map((g) => (
               <img key={g} src={g} alt={`${TT(project)} screenshot`} loading="lazy" decoding="async" className="w-full max-h-80 object-contain rounded-xl border border-slate-200" />
@@ -1574,7 +1574,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
             {(project as any).schematic && (
               <div>
                 <img src={(project as any).schematic.src} alt={`${TT(project)} workflow`} loading="lazy" decoding="async" className="w-full max-h-80 object-contain rounded-xl border border-slate-200 bg-white" />
-                <p className="text-xs text-slate-500 mt-1">{(project as any).schematic.caption}</p>
+                <p className="text-xs text-slate-500 mt-1">{T((project as any).schematic.caption)}</p>
               </div>
             )}
             {hasVideo && project.image && (

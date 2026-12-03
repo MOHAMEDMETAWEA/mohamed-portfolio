@@ -69,6 +69,27 @@ const DROP = 72;
 const HAMO_API = "https://hamo-api.mohamedmostafametawea.workers.dev";
 
 export function Buddy({ answer }: Props) {
+  // Warm lines in the language he was spoken to, for small talk and for the moments the AI is unreachable.
+  const isAr = (q: string) => /[\u0600-\u06FF]/.test(q);
+  const lagLine = (q: string) => isAr(q)
+    ? "معلش، الشبكة عندي بتهنج شوية. اسألني تاني بعد لحظة وأنا هجاوبك."
+    : "Sorry, my brain's lagging a second there. Ask me again in a moment and I'll answer properly.";
+  const smallTalk = (q: string): string | null => {
+    const t = q.toLowerCase().trim();
+    const ar = isAr(q);
+    const pick = (arr: string[]) => arr[Math.floor(Math.random() * arr.length)];
+    if (/^(hi|hey|hello|yo|sup|good (morning|evening|afternoon))[\s!.]*$/.test(t) || /^(اهلا|أهلا|هاي|السلام عليكم|ازيك|إزيك|صباح الخير|مساء الخير)/.test(t))
+      return ar ? pick(["أهلاً بيك! أنا حمو، مساعد محمد الذكي. عامل إيه النهاردة؟", "أهلاً! حمو معاك. تحب نتكلم عن شغل محمد ولا نبدأ بكلام خفيف؟"]) : pick(["Hey! I'm Hamo, Mohamed's AI assistant. How's your day going?", "Hey there! Hamo here. Want the tour of Mohamed's work, or just a chat?"]);
+    if (/(عامل ايه|عامل إيه|اخبارك|أخبارك|ازيك|إزيك|how are you|how's it going|how are things|what's up|whats up|كيف حالك)/.test(t))
+      return ar ? pick(["الحمد لله، ماشي الدنيا. أنت عامل إيه؟", "تمام الحمد لله، بشتغل وبسأل الناس عن شغل محمد كتير. أنت أخبارك؟"]) : pick(["Pretty good, thanks for asking. How about you?", "Doing well, busy talking about Mohamed's work all day. How are you?"]);
+    if (/(thanks|thank you|thx|شكرا|شكراً|متشكر)/.test(t))
+      return ar ? pick(["العفو يا صاحبي، أي وقت.", "ولا يهمك، أنا موجود لو حبيت تسأل تاني."]) : pick(["Anytime!", "No problem at all, glad to help."]);
+    if (/(tell me about yourself|who are you|من أنت|مين انت|مين أنت|عرفني بنفسك)/.test(t))
+      return ar ? "أنا حمو، مساعد محمد الذكي على البورتفوليو. بعرف شغله ومشاريعه وأنا اللي برد على الناس هنا. لو سألتني أنا مين: أنا مش محمد، أنا مساعده اللي فاهم شغله كويس." : "I'm Hamo, Mohamed's AI assistant on this portfolio. I know his work inside out and I answer visitors here. To be clear: I'm not Mohamed himself, I'm the assistant who knows his work well.";
+    if (/(joke|funny|نكتة|ضحكني|هزر)/.test(t))
+      return ar ? pick(["مرة واحد ذكاء اصطناعي دخل مطعم، الجرسون قاله تحب تاكل إيه؟ قاله: عندك داتا؟", "أنا مش بحكي نكت كتير، بس ساعات بحس إن الـGPU بيضحك عليّا لما بطلب منه يشتغل بكرة الصبح."]) : pick(["A neural net walks into a bar. The bartender says 'what'll it be?' It says: 'whatever's in the training set.'", "I'd tell you a joke about overfitting, but you've probably heard it before."]);
+    return null;
+  };
   const offline = (q: string) => {
     const t = q.toLowerCase();
     const map: [RegExp, string][] = [
@@ -78,7 +99,7 @@ export function Buddy({ answer }: Props) {
       [/contact|email|phone|reach|hire|linkedin|github/, "contact"],
     ];
     for (const [re, k] of map) if (re.test(t)) return answer(k);
-    return "I can't reach my AI brain right now, and I have no pre-written answer for that. Please contact Mohamed directly using the links in the Contact section.";
+    return lagLine(q);
   };
   const [thinking, setThinking] = useState(false);
   const [booted, setBooted] = useState(false);
@@ -404,7 +425,8 @@ export function Buddy({ answer }: Props) {
     if (hideTimer.current) clearTimeout(hideTimer.current);
     setThinking(true);
     setTyped("…");
-    const ov = verifiedOverride(q);
+    const st = smallTalk(q);
+    const ov = st ?? verifiedOverride(q);
     let a: string | null = ov;
     try {
       if (ov) throw new Error("local");
@@ -412,9 +434,10 @@ export function Buddy({ answer }: Props) {
       const to = setTimeout(() => ctl.abort(), 12000);
       const arQ = /[\u0600-\u06FF]/.test(q);
       const proj = openProject();
+      const who = "You are Hamo, Mohamed Mostafa Metawea's AI assistant on his portfolio: Egyptian, warm, a little funny, direct. Speak in the first person about my work ('I built MedAgent because...'). Answer in the language you are asked in, colloquial Egyptian Arabic when asked in Arabic. Never invent facts, numbers or employers; if you don't know, say so. If asked whether you are the human Mohamed, say plainly you are his AI assistant. You can chat about anything, not only the portfolio.";
       const brief = proj
-        ? `The visitor is looking at my project "${proj.title}" on my portfolio. Its page says: ${proj.body.slice(0, 700)}. My question: ${q}`
-        : q;
+        ? `${who}\nThe visitor has my project "${proj.title}" open. Its page says: ${proj.body.slice(0, 600)}\nTheir message: ${q}`
+        : `${who}\nTheir message: ${q}`;
       const ask = async (body: string) => {
         const ctl = new AbortController();
         const to = setTimeout(() => ctl.abort(), 12000);
@@ -425,11 +448,9 @@ export function Buddy({ answer }: Props) {
         } catch { return ""; } finally { clearTimeout(to); }
       };
       let got = await ask(brief);
-      if (!got || /i (can ?not|can't|cannot) (comply|help with that)|i'm sorry, but i can/i.test(got)) {
+      for (let attempt = 0; attempt < 2 && (!got || /i (can ?not|can't|cannot) (comply|help with that)|i'm sorry, but i can/i.test(got)); attempt++) {
+        await new Promise((r) => setTimeout(r, 900));
         got = await ask(proj ? `About my project "${proj.title}": ${q}` : q);
-      }
-      if (!got || /i (can ?not|can't|cannot) (comply|help with that)|i'm sorry, but i can/i.test(got)) {
-        got = await ask(q);
       }
       if (got) a = got;
     } catch {}

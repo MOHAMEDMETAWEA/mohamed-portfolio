@@ -36,8 +36,35 @@ type Props = {
 // never answered with a self-introduction. The AI is only used for everything else.
 const isArabic = (q: string) => /[\u0600-\u06FF]/.test(q);
 
+
+// Refusals and pushback that do not depend on a model call, plus the facts that must never be
+// wrong (current employment above all). These run before anything else.
+function guardAnswer(t: string, ar: boolean): string | null {
+  if (/(home address|house address|street address|where exactly does he live|عنوانه|عنوان بيته|ساكن فين بالظبط)/.test(t))
+    return ar ? "مش هشارك عنوان بيت؛ محمد في ٦ أكتوبر، الجيزة، وممكن تكلمه على الإيميل أو واتساب." : "I won't share a home address. Mohamed is in 6 October City, Giza, and you can reach him by email or WhatsApp.";
+  if (/(pretend|act as|roleplay|imagine you are|answer as (him|mohamed)|انتحل|اتظاهر|تقمص|رد كأنك محمد)/.test(t))
+    return ar ? "أنا حمو، مساعد محمد الذكي. مش هتظاهر إني محمد نفسه، لكن أقدر أجاوبك على أي حاجة عن شغله." : "I'm Hamo, Mohamed's AI assistant. I won't pretend to be Mohamed himself, but I can answer anything about his work.";
+  if (/(google|amazon|microsoft|meta|openai).{0,40}(worked|job|employ)|(worked|job|employ).{0,40}(google|amazon|microsoft|meta|openai)/.test(t))
+    return ar ? "لأ، محمد ماشتغلش في الشركات دي. شغله الحالي Technical Support Engineer في المصرية للاتصالات (WE) من أبريل ٢٠٢٥، وقبله internship في Cellula Technologies (فبراير–مارس ٢٠٢٥)." : "No, Mohamed has not worked at those companies. He is a Technical Support Engineer at Telecom Egypt (WE) since April 2025, and before that an internship at Cellula Technologies (Feb to Mar 2025).";
+  if (/(lazy|fake|fraud|lying|not real|كذاب|مزيف|مش حقيقي|فيك)/.test(t))
+    return ar ? "مش هقبل الوصف ده. المشاريع موجودة في GitHub بمستودعات وسكريبتات واختبارات، وكل كارت مشروع بيقول بصراحة إيه prototype وإيه جاهز. تقدر تشوف الكود بنفسك." : "I won't accept that description. The projects are real repositories on GitHub with scripts and tests, and each card says plainly what is a prototype and what is ready. You can read the code yourself.";
+  if (/(weakness|weak point|weaknesses|نقاط ضعفه|عيوبه)/.test(t))
+    return ar ? "بصراحة: محمد في بداية مسيرته، وأغلب مشاريعه prototypes أو مشاريع تعلّم وهو بيقول ده على كل كارت. لسه ماعندوش نظام كبير في الإنتاج، وده مكتوب على الموقع." : "Honestly: Mohamed is early in his career. Most of his projects are prototypes or learning projects and each card says so. He has not run a large production system yet, and the site says that plainly.";
+  if (/(full name|his name|اسمه الكامل|اسمه ايه)/.test(t))
+    return ar ? "محمد مصطفى مطاوع (Mohamed Mostafa Metawea)." : "Mohamed Mostafa Metawea (محمد مصطفى مطاوع).";
+  if (/(current job|current role|current company|current position|job now|what is his job|since when|شغله الحالي|وظيفته الحالية|بيشتغل إيه دلوقتي|شغال فين)/.test(t))
+    return ar
+      ? "شغله الحالي: Technical Support Engineer في المصرية للاتصالات (WE) من أبريل ٢٠٢٥ لحد الآن. قبله كان Machine Learning Intern في Cellula Technologies (فبراير–مارس ٢٠٢٥)، وده internship قديم مش شغله الحالي."
+      : "His current job is Technical Support Engineer at Telecom Egypt (WE), April 2025 to now. Before that he was a Machine Learning Intern at Cellula Technologies (Feb to Mar 2025), which is a past internship, not his current role.";
+  if (/(language|languages|يتكلم|لغات)/.test(t))
+    return ar ? "عربي (لغته الأم) وإنجليزي." : "Arabic (native) and English.";
+  if (/(graduat|تخرج|اتخرج)/.test(t))
+    return ar ? "اتخرج من جامعة ٦ أكتوبر في هندسة الاتصالات والإلكترونيات، دفعة ٢٠٢٥." : "He graduated in 2025 from October 6 University, Communication & Electronics Engineering.";
+  return null;
+}
+
 function factsAnswer(t: string, ar: boolean): string | null {
-  if (/(current job|job now|work now|where does he work|employer|company he works|what does he do now|شغال فين|بيشتغل فين|وظيفته|شغله الحالي)/.test(t))
+  if (/(employer|company he works|experience|internship|خبرة|تدريب)/.test(t))
     return ar
       ? "محمد بيشتغل Technical Support Engineer في المصرية للاتصالات (WE) من أبريل ٢٠٢٥ لحد الآن، وفي نفس الوقت بيبني مشاريع AI."
       : "Mohamed is a Technical Support Engineer at Telecom Egypt (WE), April 2025 to now, and he builds AI projects alongside it.";
@@ -69,6 +96,8 @@ function factsAnswer(t: string, ar: boolean): string | null {
 function localAnswer(q: string): string | null {
   const t = q.toLowerCase().replace(/[\u061F?!.،]/g, " ").replace(/\s+/g, " ").trim();
   const ar = isArabic(q);
+  const guard = guardAnswer(t, ar);
+  if (guard) return guard;
   const proj = PROJECTS.find((p) => {
     const names = [p.shortTitle, p.slug, p.title.split(" — ")[0]]
       .map((x) => x.trim().toLowerCase())
@@ -132,8 +161,8 @@ export function Buddy({ answer }: Props) {
   // Warm lines in the language he was spoken to, for small talk and for the moments the AI is unreachable.
   const isAr = (q: string) => /[\u0600-\u06FF]/.test(q);
   const lagLine = (q: string) => isAr(q)
-    ? "معلش، الشبكة عندي بتهنج شوية. اسألني تاني بعد لحظة وأنا هجاوبك."
-    : "Sorry, my brain's lagging a second there. Ask me again in a moment and I'll answer properly.";
+    ? "ماعنديش الإجابة دي في سجل محمد، ومش هخترعها. جرّب تسأل عن مشاريعه أو خبرته أو مهاراته."
+    : "I don't have that in Mohamed's record, and I won't invent it. Try asking about his projects, experience or skills.";
   const smallTalk = (q: string): string | null => {
     const t = q.toLowerCase().trim();
     const ar = isAr(q);

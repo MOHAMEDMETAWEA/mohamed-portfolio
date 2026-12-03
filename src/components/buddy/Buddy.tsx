@@ -891,8 +891,19 @@ export function Buddy({ answer }: Props) {
     const root = rootRef.current;
     if (!root) return;
     if (phoneRef.current) {
-      root.style.left = `${Math.max(8, window.innerWidth - COMPACT - 12)}px`;
-      root.style.top = `${Math.round(window.innerHeight / 3)}px`;
+      const d = COMPACT;
+      const hx = Math.max(8, window.innerWidth - d - 12);
+      const boxes = [...document.querySelectorAll<HTMLElement>("main h1, main h2, main h3, main p, main li, main a, main button, main form, .hero-badge, [class*='available']")]
+        .filter((el) => !root.contains(el))
+        .map((el) => el.getBoundingClientRect())
+        .filter((r) => r.width > 8 && r.height > 8)
+        .map((r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom }));
+      const clashes = (y: number) => boxes.some((b) => Math.min(hx + d, b.r) - Math.max(hx, b.l) > 0 && Math.min(y + d, b.b) - Math.max(y, b.t) > 0);
+      let hy = Math.round(window.innerHeight / 3);
+      for (let i = 0; i < 18 && clashes(hy); i++) hy += 26;
+      if (clashes(hy)) hy = Math.round(window.innerHeight * 0.78);
+      root.style.left = `${hx}px`;
+      root.style.top = `${hy}px`;
       if (!compactRef.current) { compactRef.current = true; setCompact(true); }
       return;
     }

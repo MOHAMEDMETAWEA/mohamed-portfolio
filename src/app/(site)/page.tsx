@@ -2126,7 +2126,7 @@ export default function Portfolio() {
               initial={false}
               animate="visible"
               variants={staggerContainer}
-              className="hero-copy order-2 lg:order-1 text-center lg:text-left"
+              className="hero-copy order-1 lg:order-1 text-center lg:text-left"
             >
               <motion.div variants={fadeInUp}>
                 <div className="flex flex-wrap items-center gap-2 justify-center lg:justify-start mb-4">
@@ -2234,7 +2234,7 @@ export default function Portfolio() {
 
             <motion.div 
               initial={false}
-              className="hero-photo-wrap order-1 lg:order-2 flex justify-center"
+              className="hero-photo-wrap order-2 lg:order-2 flex justify-center"
             >
               <motion.div 
                 className="relative"

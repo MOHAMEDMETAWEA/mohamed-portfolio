@@ -19,6 +19,8 @@ import {
   ArrowUp, Utensils, Sun, Moon, Languages
 } from 'lucide-react'
 import { PROJECTS } from "@/lib/projects"
+import { usePathname } from "next/navigation"
+import { Noto_Sans_Arabic } from "next/font/google"
 
 import { useMagnetic } from "@/hooks/use-magnetic"
 import { TiltCard } from "@/components/animations/tilt-card"
@@ -185,6 +187,19 @@ const weExperience = {
     "Technical support for customers on telecom services: diagnosing connectivity and service problems and following each case through until it is resolved",
     "Supports customers over live chat and phone, keeping each case documented until it is closed"
   ]
+}
+
+const arabicFont = Noto_Sans_Arabic({ subsets: ["arabic"], display: "swap" })
+
+// Arabic copy for /ar. The page is the same component either way: same sections,
+// same order, same layout. Only the words and the text direction change.
+const AR_INFO = {
+  ...personalInfo,
+  name: "محمد مصطفى مطاوع",
+  role: "مهندس ذكاء اصطناعي · أنظمة توليدية ووكلاء أذكياء",
+  specialization: "تعلّم الآلة · الذكاء التوليدي · RAG · أنظمة الوكلاء المتعددة",
+  bio: "أبني تطبيقات ذكاء اصطناعي عملية تربط البيانات بالموديلات ببرمجيات قابلة للاستخدام، من خطوط تعلّم الآلة إلى RAG وأنظمة الوكلاء المتعددة. خلفيتي في هندسة الاتصالات والإلكترونيات تجعلني أهتم أولًا بأن يعمل النظام في الواقع، لا أن يبدو جيدًا في العرض فقط.",
+  location: "٦ أكتوبر، الجيزة، مصر",
 }
 
 const skills = {
@@ -1917,19 +1932,24 @@ export default function Portfolio() {
     }, 0)
   }
 
+  const pathname = usePathname()
+  const ar = pathname === "/ar" || pathname === "/ar.html" || pathname.startsWith("/ar/")
+  const P = ar ? AR_INFO : personalInfo
+  const L = (en: string, arText: string) => (ar ? arText : en)
+
   const navItems = [
-    { id: 'about', label: 'About' },
-    { id: 'skills', label: 'Skills' },
-    { id: 'projects', label: 'Projects' },
-    { id: 'experience', label: 'Experience' },
-    { id: 'certifications', label: 'Certifications' },
-    { id: 'contact', label: 'Contact' }
+    { id: 'about', label: L('About', 'نبذة') },
+    { id: 'skills', label: L('Skills', 'المهارات') },
+    { id: 'projects', label: L('Projects', 'المشاريع') },
+    { id: 'experience', label: L('Experience', 'الخبرة') },
+    { id: 'certifications', label: L('Certifications', 'الشهادات') },
+    { id: 'contact', label: L('Contact', 'تواصل') }
   ]
 
   return (
     <MotionConfig reducedMotion="user">
     <FxEnhancer />
-    <div className="min-h-screen bg-[#090d14] overflow-x-hidden">
+    <div dir={ar ? "rtl" : "ltr"} className={`min-h-screen bg-[#090d14] overflow-x-hidden${ar ? " ar-mode " + arabicFont.className : ""}`}>
       {/* Advanced Animation Layer */}
       
       {/* Scroll Progress */}
@@ -1979,11 +1999,11 @@ export default function Portfolio() {
                 onClick={() => scrollToSection('hero')}
               >
                 <Avatar className="h-10 w-10 border-2 border-emerald-500 ring-2 ring-emerald-500/20">
-                  <AvatarImage src="/avatar.png" alt={personalInfo.name} />
+                  <AvatarImage src="/avatar.png" alt={P.name} />
                   <AvatarFallback className="bg-gradient-to-br from-emerald-500 to-teal-500 text-white">MM</AvatarFallback>
                 </Avatar>
                 <span className={`font-bold text-lg ${scrolled ? 'text-slate-900' : 'text-slate-800'}`}>
-                  Mohamed Metawea
+                  {L('Mohamed Metawea', 'محمد مصطفى مطاوع')}
                 </span>
               </motion.div>
               
@@ -2021,7 +2041,7 @@ export default function Portfolio() {
                 </a>
                 <span className="ml-2"><ThemeToggle /></span>
                 <Button size="sm" className="ml-3 bg-emerald-400 text-slate-950 hover:bg-emerald-300" onClick={() => scrollToSection('contact')}>
-                  Contact
+                  {L('Contact', 'تواصل')}
                 </Button>
               </div>
 
@@ -2118,39 +2138,39 @@ export default function Portfolio() {
                       <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
                       <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
                     </span>
-                    Available for work now
+                    {L('Available for work now', 'متاح للعمل الآن')}
                   </a>
                   <motion.div whileHover={{ scale: 1.05 }} className="inline-block">
                     <Badge className="bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-700 hover:from-emerald-200 hover:to-teal-200 px-4 py-1.5 border-0 cursor-default">
                       <Sparkles className="h-3.5 w-3.5 mr-1.5" />
-                      AI Engineer · Egypt
+                      {L('AI Engineer · Egypt', 'مهندس ذكاء اصطناعي · مصر')}
                     </Badge>
                   </motion.div>
                 </div>
               </motion.div>
               
               <h1 className="text-3xl sm:text-5xl lg:text-4xl xl:text-[2.75rem] font-bold text-slate-900 mb-4 leading-tight">
-                <span className="hero-mask mr-3"><span className="hero-line">Mohamed Mostafa</span></span>
+                <span className="hero-mask me-3"><span className="hero-line">{L('Mohamed Mostafa', 'محمد مصطفى')}</span></span>
                 <span className="hero-mask">
                   <span
                     className="hero-line fx-grad bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-500 bg-clip-text text-transparent bg-[length:200%_200%]"
                     style={{ animationDelay: "0.12s" }}
                   >
-                    Metawea
+                    {L('Metawea', 'مطاوع')}
                   </span>
                 </span>
               </h1>
               
               <motion.div variants={fadeInUp} className="text-xl sm:text-2xl text-slate-600 mb-4 font-medium min-h-8">
-                {personalInfo.role}
+                {P.role}
               </motion.div>
               
               <motion.p variants={fadeInUp} className="accent-text text-emerald-600 font-semibold mb-6 text-lg">
-                {personalInfo.specialization}
+                {P.specialization}
               </motion.p>
               
               <motion.p variants={fadeInUp} className="text-slate-600 mb-8 max-w-lg mx-auto lg:mx-0 leading-relaxed">
-                {personalInfo.bio}
+                {P.bio}
               </motion.p>
               
               <motion.div variants={fadeInUp} className="flex flex-wrap gap-3 justify-center lg:justify-start mb-8">
@@ -2161,7 +2181,7 @@ export default function Portfolio() {
                     onClick={() => scrollToSection('projects')}
                   >
                     <Rocket className="mr-2 h-5 w-5" />
-                    View Projects
+                    {L('View Projects', 'شوف المشاريع')}
                   </Button>
                 </MagneticButton>
                 <MagneticButton>
@@ -2173,7 +2193,7 @@ export default function Portfolio() {
                   >
                     <a href="#" onClick={(e) => { e.preventDefault(); import("@/lib/cvData").then((m) => { const a = document.createElement("a"); a.href = m.CV; a.download = "Mohamed_Mostafa_Metawea_CV.pdf"; document.body.appendChild(a); a.click(); a.remove(); }); }}>
                       <Download className="mr-2 h-5 w-5" />
-                      Download Resume
+                      {L('Download Resume', 'حمّل السيرة الذاتية')}
                     </a>
                   </Button>
                 </MagneticButton>
@@ -2184,9 +2204,9 @@ export default function Portfolio() {
                     className="call-btn border-emerald-200 text-emerald-700 hover:bg-emerald-50 bg-white/50 backdrop-blur-sm"
                     asChild
                   >
-                    <a href={personalInfo.bookCall} target="_blank" rel="noopener noreferrer">
+                    <a href={P.bookCall} target="_blank" rel="noopener noreferrer">
                       <Calendar className="mr-2 h-5 w-5" />
-                      Book a 15-minute call
+                      {L('Book a 15-minute call', 'احجز مكالمة ١٥ دقيقة')}
                     </a>
                   </Button>
                 </MagneticButton>
@@ -2194,10 +2214,10 @@ export default function Portfolio() {
 
               <motion.div variants={fadeInUp} className="flex items-center gap-4 justify-center lg:justify-start">
                 {[
-                  { href: personalInfo.github, icon: Github, label: "GitHub Profile" },
-                  { href: personalInfo.linkedin, icon: Linkedin, label: "LinkedIn Profile" },
-                  { href: personalInfo.whatsapp, icon: MessageSquare, label: "WhatsApp" },
-                  { href: `mailto:${personalInfo.email}`, icon: Mail, label: "Email Mohamed" }
+                  { href: P.github, icon: Github, label: "GitHub Profile" },
+                  { href: P.linkedin, icon: Linkedin, label: "LinkedIn Profile" },
+                  { href: P.whatsapp, icon: MessageSquare, label: "WhatsApp" },
+                  { href: `mailto:${P.email}`, icon: Mail, label: "Email Mohamed" }
                 ].map(({ href, icon: Icon, label }, idx) => (
                   <MagneticButton key={idx}>
                     <Button variant="ghost" size="icon" aria-label={label} className="hover:bg-emerald-50 hover:text-emerald-600 rounded-xl" asChild>
@@ -2229,7 +2249,7 @@ export default function Portfolio() {
                 
                 <motion.img
                   src="/my-photo.jpg"
-                  alt={personalInfo.name}
+                  alt={P.name}
                   className="hero-photo-dark relative w-36 h-36 sm:w-80 sm:h-80 object-cover rounded-3xl shadow-2xl border-4 border-white z-10"
                   whileHover={{ scale: 1.03, rotate: 1 }}
                   transition={{ duration: 0.3 }}
@@ -2302,9 +2322,9 @@ export default function Portfolio() {
         <div className="max-w-7xl mx-auto">
           <AnimatedSection className="text-center mb-12">
             <Badge variant="outline" className="mb-4 border-emerald-200 text-emerald-700 bg-emerald-50/50">
-              About Me
+              {L('About Me', 'نبذة عني')}
             </Badge>
-            <KineticHeading className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4" lead="Engineering the Future of" accent="Intelligent Systems" accentClassName="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent" />
+            <KineticHeading className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4" lead={L('Engineering the Future of', 'هندسة مستقبل')} accent={L('Intelligent Systems', 'الأنظمة الذكية')} accentClassName="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent" />
           </AnimatedSection>
 
           <div className="max-w-3xl mx-auto mb-12">
@@ -2321,7 +2341,7 @@ export default function Portfolio() {
                         <GraduationCap className="h-6 w-6 text-emerald-600" />
                       </motion.div>
                       <div>
-                        <CardTitle className="text-xl">Education</CardTitle>
+                        <CardTitle className="text-xl">{L('Education', 'التعليم')}</CardTitle>
                         <CardDescription>{education.period}</CardDescription>
                       </div>
                     </div>
@@ -2330,7 +2350,7 @@ export default function Portfolio() {
                     <h3 className="font-semibold text-lg text-slate-900 mb-1">{education.degree}</h3>
                     <p className="text-emerald-600 font-medium mb-3">{education.university}</p>
                     <div className="flex items-center gap-2 mb-4">
-                      <span className="text-sm text-slate-500">GPA:</span>
+                      <span className="text-sm text-slate-500">{L('GPA:', 'المعدل:')}</span>
                       <Badge className="bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-700 border-0">{education.gpa}</Badge>
                     </div>
                     <ul className="space-y-2">
@@ -2375,7 +2395,7 @@ export default function Portfolio() {
                 </div>
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                   <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white hover:bg-white/10" asChild>
-                    <a href={personalInfo.github} target="_blank" rel="noopener noreferrer">
+                    <a href={P.github} target="_blank" rel="noopener noreferrer">
                       <ExternalLink className="h-4 w-4 mr-1" />
                       View Profile
                     </a>
@@ -2474,9 +2494,9 @@ export default function Portfolio() {
         <div className="max-w-7xl mx-auto">
           <AnimatedSection className="text-center mb-12">
             <Badge variant="outline" className="mb-4 border-emerald-200 text-emerald-700 bg-emerald-50/50">
-              Technical Skills
+              {L('Technical Skills', 'المهارات التقنية')}
             </Badge>
-            <KineticHeading className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4" lead="Technologies &" accent="Expertise" accentClassName="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent" />
+            <KineticHeading className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4" lead={L('Technologies &', 'التقنيات و')} accent={L('Expertise', 'الخبرات')} accentClassName="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent" />
           </AnimatedSection>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -2492,9 +2512,9 @@ export default function Portfolio() {
         <div className="max-w-7xl mx-auto">
           <AnimatedSection className="text-center mb-12">
             <Badge variant="outline" className="mb-4 border-emerald-200 text-emerald-700 bg-emerald-50/50">
-              Featured Work
+              {L('Featured Work', 'شغل مختار')}
             </Badge>
-            <KineticHeading className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4" lead="My" accent="Projects" accentClassName="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent" />
+            <KineticHeading className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4" lead={L('My', 'مشاريعي')} accent={L('Projects', 'المختارة')} accentClassName="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent" />
             <p className="text-slate-600 max-w-2xl mx-auto">
               A collection of 15+ projects showcasing expertise in AI, Machine Learning, Computer Vision, NLP, and n8n Automation
             </p>
@@ -2504,7 +2524,7 @@ export default function Portfolio() {
           <AnimatedSection className="mb-12" delay={0.1}>
             <div className="flex items-center gap-2 mb-6">
               <Star className="h-5 w-5 text-amber-500" />
-              <h3 className="text-xl font-semibold text-slate-900">Featured Projects</h3>
+              <h3 className="text-xl font-semibold text-slate-900">{L('Featured Projects', 'مشاريع مختارة')}</h3>
             </div>
             <motion.div 
               variants={staggerContainer}
@@ -2562,9 +2582,9 @@ export default function Portfolio() {
         <div className="max-w-7xl mx-auto">
           <AnimatedSection className="text-center mb-12">
             <Badge variant="outline" className="mb-4 border-emerald-200 text-emerald-700 bg-emerald-50/50">
-              Career Journey
+              {L('Career Journey', 'المسار المهني')}
             </Badge>
-            <KineticHeading className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4" lead="Professional" accent="Experience" accentClassName="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent" />
+            <KineticHeading className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4" lead={L('Professional', 'الخبرة')} accent={L('Experience', 'المهنية')} accentClassName="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent" />
           </AnimatedSection>
 
           <div className="max-w-3xl mx-auto">
@@ -2721,10 +2741,10 @@ export default function Portfolio() {
         <div className="max-w-7xl mx-auto">
           <AnimatedSection className="text-center mb-12">
             <Badge variant="outline" className="mb-4 border-emerald-200 text-emerald-700 bg-emerald-50/50">
-              Credentials
+              {L('Credentials', 'الشهادات')}
             </Badge>
-            <KineticHeading className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4" lead="Professional" accent="Certifications" accentClassName="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent" />
-            <p className="text-slate-600">{certifications.length} industry-recognized certifications in AI and Data Science</p>
+            <KineticHeading className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4" lead={L('Professional', 'الشهادات')} accent={L('Certifications', 'المهنية')} accentClassName="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent" />
+            <p className="text-slate-600">{L(`${certifications.length} industry-recognized certifications in AI and Data Science`, `${certifications.length} شهادة معتمدة في الذكاء الاصطناعي وعلوم البيانات`)}</p>
           </AnimatedSection>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -2839,11 +2859,11 @@ export default function Portfolio() {
         <div className="max-w-7xl mx-auto relative z-10">
           <AnimatedSection className="text-center mb-12">
             <Badge className="mb-4 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-              Get in Touch
+              {L('Get in Touch', 'تواصل معايا')}
             </Badge>
-            <KineticHeading className="text-3xl sm:text-4xl font-bold text-white mb-4" lead="Let's Build Something" accent="Amazing" accentClassName="bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent" />
+            <KineticHeading className="text-3xl sm:text-4xl font-bold text-white mb-4" lead={L("Let's Build Something", 'خلّينا نبني')} accent={L('Amazing', 'حاجة مميزة')} accentClassName="bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent" />
             <p className="text-slate-400 max-w-2xl mx-auto">
-              Ready to bring AI-powered solutions to your next project? Let&apos;s discuss how we can work together.
+              {L('Ready to bring AI-powered solutions to your next project? Let&apos;s discuss how we can work together.', 'جاهز تضيف حلول ذكاء اصطناعي لمشروعك الجاي؟ خلّينا نتكلم في إزاي نقدر نشتغل مع بعض.')}
             </p>
           </AnimatedSection>
 
@@ -2855,11 +2875,11 @@ export default function Portfolio() {
             className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 max-w-6xl mx-auto mb-12"
           >
             {[
-              { icon: Mail, label: 'Email', value: personalInfo.email, href: `mailto:${personalInfo.email}` },
-              { icon: Phone, label: 'Phone', value: personalInfo.phone, href: 'tel:+201055485561' },
-              { icon: MessageSquare, label: 'WhatsApp', value: 'Message me', href: personalInfo.whatsapp },
-              { icon: MapPin, label: 'Location', value: personalInfo.location, href: null },
-              { icon: Linkedin, label: 'LinkedIn', value: 'Connect', href: personalInfo.linkedin }
+              { icon: Mail, label: L('Email', 'الإيميل'), value: P.email, href: `mailto:${P.email}` },
+              { icon: Phone, label: L('Phone', 'الموبايل'), value: P.phone, href: 'tel:+201055485561' },
+              { icon: MessageSquare, label: L('WhatsApp', 'واتساب'), value: L('Message me', 'كلّمني'), href: P.whatsapp },
+              { icon: MapPin, label: L('Location', 'المكان'), value: P.location, href: null },
+              { icon: Linkedin, label: L('LinkedIn', 'لينكدإن'), value: L('Connect', 'تواصل'), href: P.linkedin }
             ].map(({ icon: Icon, label, value, href }, idx) => (
               <motion.div key={idx} variants={scaleIn}>
                 <motion.div
@@ -2895,7 +2915,7 @@ export default function Portfolio() {
               whileTap={{ scale: 0.97 }}
             >
               <Button size="lg" className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-lg shadow-emerald-500/25 border-0" asChild>
-                <a href={`mailto:${personalInfo.email}`}>
+                <a href={`mailto:${P.email}`}>
                   <Mail className="mr-2 h-5 w-5" />
                   Send Email
                 </a>
@@ -2906,7 +2926,7 @@ export default function Portfolio() {
               whileTap={{ scale: 0.97 }}
             >
               <Button size="lg" className="bg-white/10 text-white border border-emerald-400/40 hover:bg-white/20 backdrop-blur-sm" asChild>
-                <a href={personalInfo.bookCall} target="_blank" rel="noopener noreferrer">
+                <a href={P.bookCall} target="_blank" rel="noopener noreferrer">
                   <Calendar className="mr-2 h-5 w-5" />
                   Book a 15-minute call
                 </a>
@@ -2917,7 +2937,7 @@ export default function Portfolio() {
               whileTap={{ scale: 0.97 }}
             >
               <Button variant="outline" size="lg" className="border-white/20 text-white hover:bg-white/10" asChild>
-                <a href={personalInfo.github} target="_blank" rel="noopener noreferrer">
+                <a href={P.github} target="_blank" rel="noopener noreferrer">
                   <Github className="mr-2 h-5 w-5" />
                   GitHub Profile
                 </a>
@@ -2938,19 +2958,19 @@ export default function Portfolio() {
               className="flex items-center gap-3"
             >
               <Avatar className="h-8 w-8">
-                <AvatarImage src="/avatar.png" alt={personalInfo.name} />
+                <AvatarImage src="/avatar.png" alt={P.name} />
                 <AvatarFallback className="bg-gradient-to-br from-emerald-500 to-teal-500 text-white text-xs">MM</AvatarFallback>
               </Avatar>
               <span className="text-slate-400 text-sm">
-                © 2026 {personalInfo.name}. All rights reserved.
+                {L(`© 2026 ${P.name}. All rights reserved.`, `© ٢٠٢٦ ${P.name}. جميع الحقوق محفوظة.`)}
               </span>
             </motion.div>
             <div className="flex items-center gap-4">
               {[
-                { href: personalInfo.github, icon: Github, label: "GitHub Profile" },
-                { href: personalInfo.linkedin, icon: Linkedin, label: "LinkedIn Profile" },
-                { href: personalInfo.whatsapp, icon: MessageSquare, label: "WhatsApp" },
-                { href: `mailto:${personalInfo.email}`, icon: Mail, label: "Email Mohamed" }
+                { href: P.github, icon: Github, label: "GitHub Profile" },
+                { href: P.linkedin, icon: Linkedin, label: "LinkedIn Profile" },
+                { href: P.whatsapp, icon: MessageSquare, label: "WhatsApp" },
+                { href: `mailto:${P.email}`, icon: Mail, label: "Email Mohamed" }
               ].map(({ href, icon: Icon, label }, idx) => (
                 <motion.div key={idx} whileHover={{ scale: 1.15, y: -3 }} whileTap={{ scale: 0.9 }}>
                   <Button variant="ghost" size="icon" aria-label={label} className="hover:bg-slate-800 hover:text-emerald-400" asChild>

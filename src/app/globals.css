@@ -563,6 +563,12 @@ html[data-theme="light"] .proj-page [class*="bg-emerald-500/1"] { background-col
 html[data-theme="light"] .proj-page [class*="border-emerald-400/"] { border-color: #a7f3d0 !important; }
 html[data-theme="light"] .proj-page [class*="text-slate-950"] { color: #052e16 !important; }
 
+/* Arabic page: mirrored layout, right-aligned text with breathing room at the edges. */
+.ar-mode p, .ar-mode h1, .ar-mode h2, .ar-mode h3, .ar-mode h4, .ar-mode li,
+.ar-mode blockquote, .ar-mode dd, .ar-mode dt, .ar-mode summary, .ar-mode figcaption { line-height: 1.9; }
+.ar-mode .text-center, .ar-mode .text-center p, .ar-mode .text-center h2, .ar-mode .text-center h3, .ar-mode .text-center li { text-align: center; }
+.ar-mode p { padding-inline-end: 0.25rem; }
+
 /* Gradient-clipped headline words keep their gradient in light mode, in a darker
    pair so they stay readable on the light surface instead of vanishing. */
 html[data-theme="light"] [class*="bg-clip-text"] { background-image: linear-gradient(to right, #047857, #0f766e) !important; -webkit-background-clip: text !important; background-clip: text !important; }

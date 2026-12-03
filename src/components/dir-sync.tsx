@@ -11,7 +11,7 @@ import { useEffect } from "react"
 export function DirSync() {
   const pathname = usePathname()
   useEffect(() => {
-    const arabic = pathname === "/ar" || pathname.startsWith("/ar/")
+    const arabic = pathname === "/ar" || pathname === "/ar.html" || pathname.startsWith("/ar/")
     document.documentElement.lang = arabic ? "ar" : "en"
     document.documentElement.dir = arabic ? "rtl" : "ltr"
   }, [pathname])

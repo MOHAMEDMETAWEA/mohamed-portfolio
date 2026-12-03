@@ -1178,7 +1178,7 @@ function DiagramCard({ steps, compact = false }: { steps: string[]; compact?: bo
   )
 }
 
-function ProjectCard({ project, isFeatured = false }: { project: typeof projects[0]; isFeatured?: boolean }) {
+function ProjectCard({ project, isFeatured = false, ar = false }: { project: typeof projects[0]; isFeatured?: boolean; ar?: boolean }) {
   const Icon = project.icon
   const [isOpen, setIsOpen] = useState(false)
   const [playing, setPlaying] = useState(false)
@@ -1394,7 +1394,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
             </motion.div>
             <div className="flex items-center gap-3">
               <a
-                href={`/projects/${project.slug}`}
+                href={ar ? `/ar/projects/${project.slug}` : `/projects/${project.slug}`}
                 onClick={(e) => e.stopPropagation()}
                 className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:text-emerald-600 hover:underline"
                 aria-label={`Open the ${project.shortTitle} project page`}
@@ -2536,7 +2536,7 @@ export default function Portfolio() {
               className="grid md:grid-cols-2 gap-6"
             >
               {[19, 21, 1, 18, 2, 3].map((id) => projects.find(p => p.id === id)!).map((project) => (
-                <ProjectCard key={project.id} project={project} isFeatured />
+                <ProjectCard key={project.id} project={project} isFeatured ar={ar} />
               ))}
             </motion.div>
           </AnimatedSection>
@@ -2555,7 +2555,7 @@ export default function Portfolio() {
               className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"
             >
               {projects.filter(p => !p.featured).map((project) => (
-                <ProjectCard key={project.id} project={project} />
+                <ProjectCard key={project.id} project={project} ar={ar} />
               ))}
             </motion.div>
           </AnimatedSection>

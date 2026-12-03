@@ -1,0 +1,191 @@
+import type { Metadata } from "next"
+import Link from "next/link"
+import { notFound } from "next/navigation"
+import { ArrowLeft, ArrowUpRight, Calendar, Github, TrendingUp } from "lucide-react"
+import { PROJECTS, projectBySlug, type ProjectData } from "@/lib/projects"
+import { AR } from "@/lib/ar"
+
+const SITE = "https://mohamed-mostafa-metawea.vercel.app"
+const BOOK_CALL =
+  "https://wa.me/201055485561?text=" +
+  encodeURIComponent("مرحبًا محمد، شفت البورتفوليو وعايز أحجز مكالمة 15 دقيقة.")
+
+export const dynamicParams = false
+
+export function generateStaticParams() {
+  return PROJECTS.map((p) => ({ slug: p.slug }))
+}
+
+const T = (s: string) => AR[s] ?? s
+
+const mediaUrl = (v?: string | null) => {
+  if (!v) return undefined
+  if (v.startsWith("MEDIA:")) return "/media/" + v.slice(6)
+  return v
+}
+
+function heroImage(p: ProjectData) {
+  if (p.image && !p.image.startsWith("http")) return mediaUrl(p.image)
+  if (p.video) {
+    const base = (p.video.startsWith("MEDIA:") ? p.video.slice(6) : p.video.split("/").pop() || "")
+      .replace(/\.[^.]+$/, "")
+    return "/media/" + base + "-poster.jpg"
+  }
+  return mediaUrl(p.image) ?? undefined
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const p = projectBySlug(slug)
+  if (!p) return {}
+  return {
+    title: `${p.shortTitle} — محمد مصطفى مطاوع`,
+    description: T(p.result),
+    alternates: { canonical: `/ar/projects/${p.slug}` },
+  }
+}
+
+export default async function ArabicProjectPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params
+  const project = projectBySlug(slug)
+  if (!project) notFound()
+
+  const c = project.caseStudy ?? {}
+  const img = heroImage(project)
+  const others = PROJECTS.filter((p) => p.slug !== project.slug).slice(0, 3)
+
+  return (
+    <div dir="rtl" lang="ar" className="proj-page min-h-screen bg-[#090d14]">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-slate-950/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4">
+          <Link href="/ar" className="inline-flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-emerald-400">
+            <ArrowLeft className="h-4 w-4 rotate-180" />
+            محمد مصطفى مطاوع
+          </Link>
+          <a
+            href={BOOK_CALL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3 py-1.5 text-sm font-semibold text-slate-950 hover:bg-emerald-300"
+          >
+            <Calendar className="h-4 w-4" />
+            احجز مكالمة 15 دقيقة
+          </a>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-4xl px-4 py-12">
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <span className="rounded-full border border-emerald-400/40 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
+            {T(project.category)}
+          </span>
+          {project.featured && (
+            <span className="rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-300">مميز</span>
+          )}
+          <span className="text-xs text-slate-400">مشروع من محمد مصطفى مطاوع</span>
+        </div>
+
+        <h1 className="mb-4 text-3xl font-bold leading-tight text-slate-100 sm:text-4xl">{project.shortTitle}</h1>
+
+        <div className="mb-6 flex items-start gap-3 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3">
+          <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+          <p className="text-sm leading-relaxed text-emerald-100">{T(project.result)}</p>
+        </div>
+
+        <div className="mb-8 flex flex-wrap gap-2">
+          {project.tech.map((t) => (
+            <span key={t} className="rounded-md border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300">
+              {t}
+            </span>
+          ))}
+        </div>
+
+        {img && (
+          <figure className="mb-8 overflow-hidden rounded-2xl border border-white/10 bg-slate-900">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={img} alt={project.shortTitle} className="w-full object-cover" />
+            {project.caption && <figcaption className="px-4 py-3 text-xs text-slate-400">{T(project.caption)}</figcaption>}
+          </figure>
+        )}
+
+        <div className="space-y-8 text-slate-300">
+          <section>
+            <h2 className="mb-2 text-lg font-semibold text-slate-100">المشكلة</h2>
+            <p className="leading-relaxed">{T(c.problem ?? project.description)}</p>
+          </section>
+
+          {c.solution && (
+            <section>
+              <h2 className="mb-2 text-lg font-semibold text-slate-100">ما بنيته</h2>
+              <p className="leading-relaxed">{T(c.solution)}</p>
+            </section>
+          )}
+
+          {c.how && (
+            <section>
+              <h2 className="mb-2 text-lg font-semibold text-slate-100">كيف يعمل</h2>
+              <p className="leading-relaxed">{T(c.how)}</p>
+            </section>
+          )}
+
+          {!c.solution && (
+            <section>
+              <h2 className="mb-2 text-lg font-semibold text-slate-100">ما يفعله</h2>
+              <p className="leading-relaxed">{T(project.description)}</p>
+            </section>
+          )}
+
+          {c.role && (
+            <section>
+              <h2 className="mb-2 text-lg font-semibold text-slate-100">دوري في المشروع</h2>
+              <p className="leading-relaxed">{T(c.role)}</p>
+            </section>
+          )}
+
+          {c.status && (
+            <section>
+              <h2 className="mb-2 text-lg font-semibold text-slate-100">الوضع الحالي</h2>
+              <p className="leading-relaxed text-slate-400">{T(c.status)}</p>
+            </section>
+          )}
+        </div>
+
+        <div className="mt-10 flex flex-wrap gap-3">
+          {project.github && (
+            <a
+              href={project.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10"
+            >
+              <Github className="h-4 w-4" />
+              الكود على GitHub
+            </a>
+          )}
+          <Link
+            href="/ar"
+            className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10"
+          >
+            رجوع للبورتفوليو
+          </Link>
+        </div>
+
+        <div className="mt-14 border-t border-white/10 pt-8">
+          <h2 className="mb-4 text-lg font-semibold text-slate-100">مشاريع أخرى</h2>
+          <div className="flex flex-wrap gap-3">
+            {others.map((p) => (
+              <Link
+                key={p.slug}
+                href={`/ar/projects/${p.slug}`}
+                className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-300 hover:bg-white/10"
+              >
+                {p.shortTitle}
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            ))}
+          </div>
+        </div>
+      </main>
+    </div>
+  )
+}

@@ -474,15 +474,13 @@ export function Buddy({ answer, context }: Props) {
   // First-visit welcome card: asks before playing anything.
   const [welcome, setWelcome] = useState(false);
   const [introPlaying, setIntroPlaying] = useState(false);
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    try {
-      if (!localStorage.getItem("hamo-intro-seen")) {
-        timer = setTimeout(() => { if (window.scrollY < 240 && window.innerWidth >= 640 && window.innerHeight >= 820) setWelcome(true); }, 7000);
-      }
-    } catch { /* ignore */ }
-    return () => { if (timer) clearTimeout(timer); };
-  }, []);
+  // The intro card never opens on its own: it used to sit over whatever media was on screen. It opens
+  // when the visitor points at him, and only until they have seen it once.
+  const maybeWelcome = () => {
+    if (open || caption || phoneRef.current || welcome) return;
+    try { if (localStorage.getItem("hamo-intro-seen")) return; } catch { /* ignore */ }
+    setWelcome(true);
+  };
   useEffect(() => { if (welcome) idle(() => { void loadClip("intro"); }); }, [welcome]);
   // Keep the intro card off the project grid: close it the moment the visitor scrolls away from the hero.
   useEffect(() => {
@@ -830,8 +828,13 @@ export function Buddy({ answer, context }: Props) {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const xs = [8, vw - DROP - 8, Math.round((vw - DROP) / 2), Math.round(vw * 0.25), Math.round(vw * 0.75)];
+    // Start from the bottom of the hero band when there is one: that strip is the calmest place on a
+    // first screen, and it keeps him off the heading that now sits just under the fold.
+    const hero = document.querySelector("#hero");
+    const heroBottom = hero ? Math.round(hero.getBoundingClientRect().bottom) : vh;
+    const startY = Math.max(8, Math.min(vh - DROP - 16, heroBottom - DROP - 16));
     const ys: number[] = [];
-    for (let y = vh - DROP - 16; y >= 8; y -= 24) ys.push(y);
+    for (let y = startY; y >= 8; y -= 24) ys.push(y);
     for (const y of ys) for (const x of xs) if (isFree(x, y)) return { x, y };
     for (const y of ys) for (let x = 8; x <= vw - DROP - 8; x += 24) if (isFree(x, y)) return { x, y };
     // Nothing is fully clear: take the spot that covers the fewest controls, low on the page first,
@@ -885,6 +888,7 @@ export function Buddy({ answer, context }: Props) {
     });
     avoidRef.current = out;
     try { textRef.current = textRects(); } catch { textRef.current = []; }
+    (window as any).__hamoDbg = { texts: textRef.current.length, controls: avoidRef.current.length, textsInView: textRef.current.filter((r) => r.b < window.innerHeight && r.t > 0).length };
     solvedRef.current.stale = true;
   };
   const isFree = (x: number, y: number) => {
@@ -904,6 +908,23 @@ export function Buddy({ answer, context }: Props) {
     return true;
   };
 
+  // The closest spot to (x, y) that is clear of words, controls and media. Used on phones, where
+  // every pixel is content and he has to move rather than overlap.
+  const nearestFree = (x: number, y: number) => {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    let best: { x: number; y: number } | null = null;
+    let bestD = Infinity;
+    for (let ty = vh - DROP - 8; ty >= 8; ty -= 24) {
+      for (let tx = 8; tx <= vw - DROP - 8; tx += 24) {
+        if (!isFree(tx, ty)) continue;
+        const dd = Math.abs(tx - x) + Math.abs(ty - y);
+        if (dd < bestD) { bestD = dd; best = { x: tx, y: ty }; }
+      }
+    }
+    return best;
+  };
+
   // Text blocks the speech bubble should not sit on top of (headings, copy, list lines).
   const textRects = () => {
     const vw = window.innerWidth;
@@ -921,6 +942,12 @@ export function Buddy({ answer, context }: Props) {
     document.querySelectorAll<HTMLElement>("main p, main h1, main h2, main h3, main li, main figcaption, main small, main label, main [class*='caption']").forEach((el) => {
       if (rootRef.current && rootRef.current.contains(el)) return;
       const st = window.getComputedStyle(el);
+      mark(el);
+    });
+    // Media blocks: a poster, a video or a figure is content he must not sit on either.
+    document.querySelectorAll<HTMLElement>("main img, main video, main figure").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 80 || r.height < 60) return;
       mark(el);
     });
     // Small print that is not a paragraph: tag chips, labels, timestamps, captions made of spans.
@@ -1078,8 +1105,14 @@ export function Buddy({ answer, context }: Props) {
       // On a phone he stays wherever he is - where the gentle motion took him, or where the visitor
       // dragged him - clamped inside the viewport.
       const d = DROP;
-      const hx = Math.max(8, Math.min(window.innerWidth - d - 8, x));
-      const hy = Math.max(8, Math.min(window.innerHeight - d - 8, y));
+      let hx = Math.max(8, Math.min(window.innerWidth - d - 8, x));
+      let hy = Math.max(8, Math.min(window.innerHeight - d - 8, y));
+      // A phone has no room to spare, and content moves under him as it loads and scrolls. When the
+      // spot he is on holds words, controls or media, move him to the nearest clear spot instead.
+      if (!userPlacedRef.current && !isFree(hx, hy)) {
+        const alt = nearestFree(hx, hy);
+        if (alt) { hx = alt.x; hy = alt.y; }
+      }
       posRef.current = { x: hx, y: hy };
       root.style.left = `${hx}px`;
       root.style.top = `${hy}px`;
@@ -1092,6 +1125,9 @@ export function Buddy({ answer, context }: Props) {
       if (r.width > 20 && r.height > 20) bubbleSizeRef.current = { w: Math.round(r.width), h: Math.round(r.height) };
     }
     let c = clampTo(x, y);
+    // If what is on screen has moved onto him (a heading that revealed in, a video that loaded),
+    // re-solve instead of leaving him sitting on it. A spot the visitor chose is his and is kept.
+    if (!force && !userPlacedRef.current && !isFree(c.x, c.y)) force = true;
     if (force || solvedRef.current.stale || !solvedRef.current.place) {
       const res = solvePair(c);
       solvedRef.current = { stale: false, place: res.place };
@@ -1152,10 +1188,13 @@ export function Buddy({ answer, context }: Props) {
 
   useEffect(() => {
     let lastY = -1;
+    let views = 0;
     const onView = () => {
       // Cached rectangles are viewport-relative: once the page moves they are wrong, so re-measure
-      // before anything is placed or the glide picks a target from them.
-      if (window.scrollY !== lastY) { lastY = window.scrollY; refreshAvoid(); }
+      // before anything is placed or the glide picks a target from them. Content also reveals and
+      // loads after the page settles, so re-measure every third tick even without a scroll.
+      views += 1;
+      if (window.scrollY !== lastY || views % 3 === 0) { lastY = window.scrollY; refreshAvoid(); }
       solvedRef.current.stale = true;
       applyPair(posRef.current.x, posRef.current.y);
     };
@@ -1401,7 +1440,7 @@ export function Buddy({ answer, context }: Props) {
   if (!booted) return null;
 
   return (
-    <div ref={rootRef} data-phone={String(phone)} className={`buddy-root fixed z-[60] transition-opacity duration-300${compact ? " buddy-compact" : ""}`} style={{
+    <div ref={rootRef} onPointerEnter={maybeWelcome} data-phone={String(phone)} className={`buddy-root fixed z-[60] transition-opacity duration-300${compact ? " buddy-compact" : ""}`} style={{
         left: phone && open ? 0 : posRef.current.x,
         top: phone && open ? 0 : posRef.current.y,
         width: phone && open ? "100vw" : undefined,

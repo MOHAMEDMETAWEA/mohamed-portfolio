@@ -1468,7 +1468,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
             {(project.image || hasVideo) && (
               <div>
                 {(project as any).video3Label && (
-                  <p className="text-sm font-medium text-slate-700 mb-2">{(project as any).video3Label}</p>
+                  <p className="text-sm font-medium text-slate-700 mb-2">{T((project as any).video3Label)}</p>
                 )}
                 <div className="rounded-xl overflow-hidden bg-black flex justify-center items-center relative border border-slate-800">
                   {hasVideo && (project as any).video3 ? (
@@ -1527,17 +1527,17 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
                   )}
                 </div>
                 {(project as any).video3Caption && (
-                  <p className="text-xs text-slate-500 mt-1">{(project as any).video3Caption}</p>
+                  <p className="text-xs text-slate-500 mt-1">{T((project as any).video3Caption)}</p>
                 )}
                 {(project as any).video3 && (
                   <p className="text-xs text-slate-500 mt-1">
-                    Same session in other cuts:{' '}
+                    {T('Same session in other cuts:')}{' '}
                     <button
                       type="button"
                       className="underline hover:text-emerald-600"
                       onClick={() => { setPlaying(true); setCutSrc('/ai-office-v17-1x1.mp4') }}
                     >
-                      square (1:1)
+                      {T('square (1:1)')}
                     </button>
                     {' · '}
                     <button
@@ -1545,7 +1545,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
                       className="underline hover:text-emerald-600"
                       onClick={() => { setPlaying(true); setCutSrc('/ai-office-v17-9x16.mp4') }}
                     >
-                      vertical (9:16)
+                      {T('vertical (9:16)')}
                     </button>
                   </p>
                 )}
@@ -1567,13 +1567,13 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
             {((project as any).video2 || ((project as any).video3 && (project as any).video)) && (
               <details className="rounded-lg border border-slate-200 p-3">
                 <summary className="text-sm font-medium text-slate-700 cursor-pointer">
-                  Earlier recordings ({(project as any).video2 && (project as any).video3 ? "v1.6 and the first demo" : "the first demo"})
+                  {T('Earlier recordings')} ({(project as any).video2 && (project as any).video3 ? T('v1.6 and the first demo') : T('the first demo')})
                 </summary>
                 <ul className="mt-2 space-y-2 text-xs text-slate-600">
                   {(project as any).video2 && (
                     <li>
-                      <a className="underline" href={(project as any).video2} target="_blank" rel="noreferrer">Real-model session (v1.6)</a>
-                      <p className="text-slate-500 mt-1">{(project as any).video2Caption}</p>
+                      <a className="underline" href={(project as any).video2} target="_blank" rel="noreferrer">{T('Real-model session (v1.6)')}</a>
+                      <p className="text-slate-500 mt-1">{T((project as any).video2Caption)}</p>
                     </li>
                   )}
                   {(project as any).video3 && (project as any).video && (

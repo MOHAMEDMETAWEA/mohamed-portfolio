@@ -119,10 +119,11 @@ function localAnswer(q: string): string | null {
     const tech = proj.tech.slice(0, 6).join(", ");
     const arDesc = AR[proj.description];
     const arTitle = AR[proj.title];
+    const status = proj.caseStudy?.status ? `\n${proj.caseStudy.status}` : "";
     if (ar) {
-      return `${arTitle ?? proj.title}\n${arDesc ?? proj.description}\n\nالstack: ${tech}.\n${proj.result}`;
+      return `${arTitle ?? proj.title}\n${arDesc ?? proj.description}\n\nالstack: ${tech}.\n${proj.result}${status}`;
     }
-    return `${proj.title}\n${proj.description}\n\nStack: ${tech}.\n${proj.result}`;
+    return `${proj.title}\n${proj.description}\n\nStack: ${tech}.\n${proj.result}${status}`;
   }
   const facts = factsAnswer(t, ar);
   if (facts) return facts;

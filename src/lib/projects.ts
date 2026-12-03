@@ -579,3 +579,30 @@ export const projectBySlug = (slug: string) => PROJECTS.find((p) => p.slug === s
 
 // Display order for the per-project index and the "more projects" strips.
 export const projectsByRecency = [...PROJECTS].sort((a, b) => b.id - a.id)
+
+// Honest one-line status for every project, so no page leaves the reader guessing how finished it is.
+const PROJECT_STATUS: Record<string, string> = {
+  "restaurant-n8n-agent": "Working prototype. It runs on n8n with Supabase and a Telegram bot; the workflows are the deliverable and no usage figures are claimed.",
+  "dream-ai-analyses": "Learning project. Exploratory analyses with generative AI, no production deployment.",
+  "ai-personal-assistant": "Working prototype on n8n. The workflow exports are in the repo, it runs on free-tier APIs, and no usage figures are claimed.",
+  "heart-disease-risk": "Student prototype, not a clinical tool. About 63% accuracy on a small 43-row test set.",
+  "comment-toxicity": "Prototype from a notebook plus a Gradio demo: macro AUC 0.985 and macro F1 0.42, and the rare classes were not learned.",
+  "job-resume-matching": "Learning prototype. A Flask app that ranks resumes by text similarity, with no evaluation set and no accuracy claimed.",
+  "fashiongan": "Learning project. A GAN experiment for synthetic fashion images, not used in production.",
+  "deep-audio-classification": "Learning project. A deep learning experiment for audio classification, with no benchmark results claimed.",
+  "potato-disease": "Course project. A CNN trained on PlantVillage potato images with a FastAPI model server and web and mobile clients; no field validation.",
+  "iris-detection": "Learning project. A ResNet50V2-based CNN with a real-time webcam demo; no accuracy figures claimed.",
+  "emotion-recognition": "Learning project. A deep CNN for facial emotion recognition, with no benchmark results claimed.",
+  "healthcare-predictive-analytics": "DEPI team project. Exploratory analysis, model development and a Streamlit app, with no clinical validation.",
+  "fastapi-projects": "Learning collection. Small FastAPI experiments and integrations, not a single product.",
+  "deep-learning-book-rag": "Working prototype. RAG over the Deep Learning book with hybrid search, reranking and chat history; no accuracy benchmark claimed.",
+  "prompt-engineering": "Learning notebooks. Prompt engineering, LangChain and instruction-tuned workflows, kept for practice.",
+  "depi-genai-projects": "Course work. Labs and projects from the DEPI Generative AI program.",
+  "arabic-ocr-vlm": "Learning project from a course. The model is not mine and no results are claimed; the checkpoints, scripts and evaluation notebooks are the work."
+}
+
+for (const p of PROJECTS) {
+  if (!p.caseStudy?.status && PROJECT_STATUS[p.slug]) {
+    p.caseStudy = { ...(p.caseStudy ?? {}), status: PROJECT_STATUS[p.slug] }
+  }
+}

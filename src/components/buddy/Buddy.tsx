@@ -1299,7 +1299,7 @@ export function Buddy({ answer }: Props) {
         {/* chrome droplet layer */}
         <motion.button
           type="button"
-          onClick={() => { if (justDragged.current) return; setOpen((o) => { const n = !o; if (n) { if (hideTimer.current) clearTimeout(hideTimer.current); setAsked(null); say(onAr ? "أهلاً! اختار موضوع أو اكتب سؤالك، وبجاوب من الـCV والـGitHub والـLinkedIn والـportfolio." : "Hi! Pick a topic or type a question. I answer from Mohamed's CV, GitHub, LinkedIn and portfolio."); } else { setCaption(null); } return n; }); }}
+          onClick={() => { if (justDragged.current) return; setOpen((o) => { const n = !o; if (n) { if (hideTimer.current) clearTimeout(hideTimer.current); setAsked(null); say(onAr ? "أهلاً! أنا حمو. اسألني عن شغل محمد أو مشاريعه، أو قولي إيه اللي محتاج تعرفه." : "Hi, I'm Hamo. Ask me about Mohamed's work or his projects, or tell me what you need to know."); } else { setCaption(null); } return n; }); }}
           aria-label="Hamo: ask about Mohamed"
           aria-expanded={open}
           className={`buddy-chrome absolute inset-0 ${talking ? "buddy-talk" : ""} ${gl ? "buddy-gl-on" : ""}`}

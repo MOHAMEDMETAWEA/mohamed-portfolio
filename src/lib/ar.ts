@@ -255,4 +255,6 @@ export const AR: Record<string, string> = {
   "The collection's FastAPI books app running locally: Swagger docs and a live request.": "تطبيق الكتب بـFastAPI من المجموعة يعمل محليًا: توثيق Swagger وطلب مباشر.",
   "Real prompt and model response from the project's notebook.": "أمر حقيقي واستجابة النموذج من دفتر المشروع.",
   "Real output from a DEPI course lab notebook (CNN digit classifier).": "مخرجات حقيقية من دفتر مختبر في دورة DEPI (مصنف أرقام CNN).",
+  "Data Analysis": "تحليل البيانات",
+  "MLOps": "MLOps"
 }

@@ -246,6 +246,30 @@ function localAnswer(q: string): string | null {
   return null;
 }
 
+// Known male voices by platform (iOS/macOS, Windows, Android, Chrome) and the female names that must
+// never be picked. The choice is cached per language so every reply uses the same voice.
+const MALE_NAMES: Record<"en" | "ar", string[]> = {
+  en: ["Google UK English Male", "Google US English Male", "Microsoft Guy", "Microsoft David", "Microsoft Mark",
+       "Microsoft Ryan", "Aaron", "Alex", "Daniel", "Arthur", "Fred", "Rishi", "Oliver", "Thomas", "Gordon",
+       "Lee", "Junior", "Ralph", "Albert", "Tom"],
+  ar: ["Maged", "Majed", "Muhammad", "Mohammed", "Hamza", "Tarik", "Tariq", "Yousef", "Omar", "Khalid", "Nasser", "Ali"],
+};
+const FEMALE_NAMES = /(samantha|karen|moira|tessa|victoria|fiona|serena|susan|zira|hazel|catherine|amy|emma|joanna|salli|kendra|kimberly|ivy|nicole|aria|jenny|michelle|allison|ava|female|woman|salma|laila|layla|zeina|huda|sana|amira|nora|maryam|fatima|hala|dalia|rana|reem|mona|nour|yasmin|sara|sarah)/i;
+const voiceCache: Partial<Record<"en" | "ar", SpeechSynthesisVoice>> = {};
+function pickMaleVoice(syn: SpeechSynthesis, lang: "en" | "ar"): SpeechSynthesisVoice | undefined {
+  if (voiceCache[lang]) return voiceCache[lang];
+  const voices = syn.getVoices();
+  if (!voices.length) return undefined; // list not loaded yet: ask again next time, do not cache a default
+  const pool = voices.filter((v) => v.lang.toLowerCase().startsWith(lang));
+  let chosen = pool.find((v) => {
+    const n = v.name.toLowerCase();
+    return MALE_NAMES[lang].some((m) => n.includes(m.toLowerCase())) && !FEMALE_NAMES.test(v.name);
+  });
+  if (!chosen) chosen = pool.find((v) => !FEMALE_NAMES.test(v.name));
+  if (chosen) voiceCache[lang] = chosen;
+  return chosen;
+}
+
 const SECTION_LINES: Record<string, string> = {
   hero: "Oh! Hi! I'm Hamo. I'll show you around Mohamed's portfolio.",
   about: "Mohamed is an AI engineer. B.Sc. in Communication & Electronics Engineering, October 6 University, GPA 3.44/4.0.",
@@ -254,6 +278,21 @@ const SECTION_LINES: Record<string, string> = {
   experience: "Machine Learning Intern at Cellula Technologies, Feb to Mar 2025.",
   certifications: "IBM AI Engineering, Deep Learning Specialization, AWS AI Practitioner and more.",
   contact: "Want to talk to Mohamed? The links are right here.",
+};
+
+// Same lines in Arabic for the /ar page, in Hamo's own voice.
+const SECTION_LINES_AR: Record<string, string> = {
+  intro: "أنا حمو، مساعد محمد على الموقع. أقدر أجاوبك عن شغله ومشاريعه وسيرته الذاتية، بالعربي أو بالإنجليزي. اسألني زي ما تحب.",
+  hero: "أهلًا! أنا حمو، هوريك الموقع.",
+  about: "محمد مهندس ذكاء اصطناعي، بكالوريوس هندسة اتصالات وإلكترونيات من جامعة أكتوبر 6 بتقدير 3.44 من 4.",
+  skills: "Python وTensorFlow وKeras وLangChain وRAG وFastAPI وDocker. القائمة الكاملة هنا.",
+  projects: "مشاريع بكود حقيقي، والمشاريع الجماعية مكتوب عليها إنها جماعية.",
+  experience: "تدريب في تعلّم الآلة في Cellula Technologies، من فبراير لمارس 2025.",
+  certifications: "IBM AI Engineering وDeep Learning Specialization وAWS AI Practitioner وغيرها.",
+  contact: "عايز تتكلم مع محمد؟ اللينكات هنا.",
+};
+const onArabicPage = () => {
+  try { const p = window.location.pathname; return p === "/ar" || p.startsWith("/ar/"); } catch { return false; }
 };
 
 const SECTION_ORDER = ["hero", "about", "skills", "projects", "experience", "certifications", "contact"];
@@ -395,6 +434,8 @@ export function Buddy({ answer }: Props) {
     else loadClip(key).then((src) => { if (src) go(src); else { setPlaying(false); setIntroPlaying(false); } });
   };
   // Free-typed answers have no recorded clip, so they use the browser's own voice (free, no server). Tap only.
+  // One male voice per language, picked once and kept for the whole visit: no female voice is ever used,
+  // and the voice does not change between replies.
   const speakText = (text: string) => {
     const syn = typeof window !== "undefined" ? window.speechSynthesis : undefined;
     if (!syn) return;
@@ -402,13 +443,12 @@ export function Buddy({ answer }: Props) {
     const ar = /[\u0600-\u06ff]/.test(text);
     const clean = text.replace(/[*_`#]/g, "").slice(0, 700);
     const u = new SpeechSynthesisUtterance(clean);
-    const voices = syn.getVoices();
-    const lang = ar ? "ar" : "en";
-    const pool = voices.filter((v) => v.lang.toLowerCase().startsWith(lang));
-    const best = (ar ? pool.find((v) => /ar-EG/i.test(v.lang)) : pool.find((v) => /william/i.test(v.name)) || pool.find((v) => /natural|online/i.test(v.name) && /male|guy|andrew|brian|ryan|christopher|eric|davis|william/i.test(v.name)) || pool.find((v) => /en-AU/i.test(v.lang))) || pool[0];
+    const lang: "en" | "ar" = ar ? "ar" : "en";
+    const best = pickMaleVoice(syn, lang);
     if (best) u.voice = best;
     u.lang = best?.lang || (ar ? "ar-EG" : "en-US");
     u.rate = 1;
+    u.pitch = 0.85;
     u.onend = () => setPlaying(false);
     u.onerror = () => setPlaying(false);
     syn.cancel();
@@ -453,6 +493,7 @@ export function Buddy({ answer }: Props) {
   const playIntro = () => {
     try { localStorage.setItem("hamo-intro-seen", "1"); } catch { /* ignore */ }
     setIntroPlaying(true);
+    if (onArabicPage()) { setIntroPlaying(false); speakText(SECTION_LINES_AR.intro); return; }
     playKey("intro");
   };
 
@@ -525,7 +566,7 @@ export function Buddy({ answer }: Props) {
   // Droplet landing: caption "I'm Hamo" with the splash, voice on first gesture (autoplay is tried first).
   useEffect(() => {
     if (!booted) return;
-    const t = setTimeout(() => { if (!openRef.current) { const h = say("I'm Hamo", 3000); hideLater(h > 3000 ? 3000 : h); } }, reduce ? 300 : 1250);
+    const t = setTimeout(() => { if (!openRef.current) { const h = say(onArabicPage() ? "أنا حمو" : "I'm Hamo", 3000); hideLater(h > 3000 ? 3000 : h); } }, reduce ? 300 : 1250);
     let done = false;
     try { if (sessionStorage.getItem("hamo-hi")) done = true; } catch { /* ignore */ }
     let armed = false;
@@ -564,7 +605,7 @@ export function Buddy({ answer }: Props) {
     const t = setTimeout(() => {
       if (openRef.current) return;
       try { if (!localStorage.getItem("hamo-intro-seen")) return; } catch { /* ignore */ }
-      const hold = say(SECTION_LINES.hero);
+      const hold = say((onArabicPage() ? SECTION_LINES_AR : SECTION_LINES).hero);
       hideLater(hold + 2500);
     }, 700);
     return () => clearTimeout(t);
@@ -631,7 +672,7 @@ export function Buddy({ answer }: Props) {
         if (best && best !== lastSection.current) {
           lastSection.current = best;
           if (!openRef.current && best !== "hero") {
-            const hold = say(SECTION_LINES[best]);
+            const hold = say((onArabicPage() ? SECTION_LINES_AR : SECTION_LINES)[best]);
             hideLater(hold + 1500);
           }
         }
@@ -648,12 +689,14 @@ export function Buddy({ answer }: Props) {
 
   const ask = (label: string, q: string, aq?: string) => {
     stopAudio();
-    setSpokenKey(q);
-    setSpokenText(null);
-    setAsked(label);
     const qq = aq || q;
-    say(localAnswer(qq) ?? answer(qq));
-    playKey(q, true);
+    const text = localAnswer(qq) ?? answer(qq);
+    // The recorded clips are English. On the Arabic page the answer is spoken in Arabic instead.
+    if (onArabicPage()) { setSpokenKey(null); setSpokenText(text); }
+    else { setSpokenKey(q); setSpokenText(null); }
+    setAsked(label);
+    say(text);
+    if (!onArabicPage()) playKey(q, true);
     if (hideTimer.current) clearTimeout(hideTimer.current);
   };
 
@@ -759,7 +802,10 @@ export function Buddy({ answer }: Props) {
   // Hamo drifts through the free space of the page and a visitor can grab him and drop him anywhere.
   const rootRef = useRef<HTMLDivElement>(null);
   const posRef = useRef({ x: 24, y: 0 });
-  const dragRef = useRef<{ sx: number; sy: number; ox: number; oy: number; moved: boolean } | null>(null);
+  const dragRef = useRef<{ sx: number; sy: number; ox: number; oy: number; moved: boolean; id: number } | null>(null);
+  const draggingRef = useRef(false);
+  const dragRaf = useRef(0);
+  const dragPending = useRef<{ x: number; y: number } | null>(null);
   const justDragged = useRef(false);
   const [ready, setReady] = useState(false);
   const [pinned, setPinned] = useState(false);
@@ -960,20 +1006,17 @@ export function Buddy({ answer }: Props) {
   };
 
   const applyPair = (x: number, y: number, force = false) => {
+    // While a pointer drags him, the pointer owns the position: no page code re-places him.
+    if (draggingRef.current) return;
     const root = rootRef.current;
     if (!root) return;
     if (phoneRef.current) {
-      const d = COMPACT;
-      const hx = Math.max(8, window.innerWidth - d - 12);
-      const boxes = [...document.querySelectorAll<HTMLElement>("main h1, main h2, main h3, main p, main li, main a, main button, main form, .hero-badge, [class*='available']")]
-        .filter((el) => !root.contains(el))
-        .map((el) => el.getBoundingClientRect())
-        .filter((r) => r.width > 8 && r.height > 8)
-        .map((r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom }));
-      const clashes = (y: number) => boxes.some((b) => Math.min(hx + d, b.r) - Math.max(hx, b.l) > 0 && Math.min(y + d, b.b) - Math.max(y, b.t) > 0);
-      let hy = Math.round(window.innerHeight / 3);
-      for (let i = 0; i < 18 && clashes(hy); i++) hy += 26;
-      if (clashes(hy)) hy = Math.round(window.innerHeight * 0.78);
+      // On a phone he stays wherever he was put - including where a drag left him - clamped inside
+      // the viewport. Only the first placement picks the spot.
+      const d = DROP;
+      const hx = Math.max(8, Math.min(window.innerWidth - d - 8, x));
+      const hy = Math.max(8, Math.min(window.innerHeight - d - 8, y));
+      posRef.current = { x: hx, y: hy };
       root.style.left = `${hx}px`;
       root.style.top = `${hy}px`;
       if (!compactRef.current) { compactRef.current = true; setCompact(true); }
@@ -1032,6 +1075,15 @@ export function Buddy({ answer }: Props) {
   }, [open, caption, welcome]);
 
   const place = (x: number, y: number) => applyPair(x, y);
+  // Drag path: clamp and write the position directly, no bubble solving, no React state.
+  const placeFast = (x: number, y: number) => {
+    const root = rootRef.current;
+    if (!root) return;
+    const c = clampTo(x, y);
+    posRef.current = c;
+    root.style.left = `${c.x}px`;
+    root.style.top = `${c.y}px`;
+  };
 
   useEffect(() => {
     const onView = () => { solvedRef.current.stale = true; applyPair(posRef.current.x, posRef.current.y); };
@@ -1059,7 +1111,7 @@ export function Buddy({ answer }: Props) {
       setPinned(true);
     } else {
       const phone = window.innerWidth < 640;
-      place(phone ? window.innerWidth - DROP - 16 : 24, window.innerHeight - DROP - 24);
+      place(phone ? window.innerWidth - DROP - 12 : 24, Math.round(window.innerHeight / 3));
     }
     setReady(true);
     const onResize = () => place(posRef.current.x, posRef.current.y);
@@ -1186,42 +1238,97 @@ export function Buddy({ answer }: Props) {
     };
   }, [ready, pinned, open, caption]);
 
+  // Drag: the whole droplet is the handle. The position follows the pointer on the next frame, stays
+  // inside the viewport at any size, and always ends cleanly - including when the pointer is released
+  // outside the window or the window is resized or scrolled mid-drag.
+  // A click that is not a drag opens or closes the panel. It sits on the droplet shell, not the inner
+  // button, so a click still lands after the shell captures the pointer for a drag.
+  const toggleOpen = () => {
+    if (justDragged.current) return;
+    setOpen((o) => {
+      const n = !o;
+      if (n) {
+        if (hideTimer.current) clearTimeout(hideTimer.current);
+        setAsked(null);
+        say(onAr ? "أهلاً! أنا حمو. اسألني عن شغل محمد أو مشاريعه، أو قولي إيه اللي محتاج تعرفه." : "Hi, I'm Hamo. Ask me about Mohamed's work or his projects, or tell me what you need to know.");
+      } else {
+        setCaption(null);
+      }
+      return n;
+    });
+  };
+
   const onDragStart = (e: React.PointerEvent) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const el = e.currentTarget as HTMLElement;
     const prevSelect = document.body.style.userSelect;
+    const prevTouch = el.style.touchAction;
     document.body.style.userSelect = "none";
-    dragRef.current = { sx: e.clientX, sy: e.clientY, ox: posRef.current.x, oy: posRef.current.y, moved: false };
+    el.style.touchAction = "none";
+    el.style.cursor = "grabbing";
+    draggingRef.current = true;
+    try { el.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+    dragRef.current = { sx: e.clientX, sy: e.clientY, ox: posRef.current.x, oy: posRef.current.y, moved: false, id: e.pointerId };
+
     const move = (ev: PointerEvent) => {
       const d = dragRef.current;
-      if (!d) return;
+      if (!d || ev.pointerId !== d.id) return;
       const dx = ev.clientX - d.sx;
       const dy = ev.clientY - d.sy;
-      if (!d.moved && Math.hypot(dx, dy) > 6) d.moved = true;
-      if (d.moved) place(d.ox + dx, d.oy + dy);
+      if (!d.moved && Math.hypot(dx, dy) > 4) d.moved = true;
+      if (!d.moved) return;
+      dragPending.current = { x: d.ox + dx, y: d.oy + dy };
+      if (!dragRaf.current) {
+        dragRaf.current = requestAnimationFrame(() => {
+          dragRaf.current = 0;
+          const p = dragPending.current;
+          if (p) placeFast(p.x, p.y);
+        });
+      }
     };
-    const end = () => {
+
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
       window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", end);
-      window.removeEventListener("pointercancel", end);
+      window.removeEventListener("pointerup", finish);
+      window.removeEventListener("pointercancel", finish);
+      window.removeEventListener("blur", finish);
+      window.removeEventListener("resize", onResize);
+      try { el.releasePointerCapture(dragRef.current?.id ?? e.pointerId); } catch { /* ignore */ }
+      if (dragRaf.current) { cancelAnimationFrame(dragRaf.current); dragRaf.current = 0; }
+      const p = dragPending.current;
+      dragPending.current = null;
       const d = dragRef.current;
       dragRef.current = null;
+      draggingRef.current = false;
       document.body.style.userSelect = prevSelect;
-      if (!d || !d.moved) return;
+      el.style.touchAction = prevTouch;
+      el.style.cursor = "grab";
+      if (p) placeFast(p.x, p.y);
+      if (!d || !d.moved) { applyPair(posRef.current.x, posRef.current.y, true); return; }
       justDragged.current = true;
       window.setTimeout(() => { justDragged.current = false; }, 400);
       setPinned(true);
+      applyPair(posRef.current.x, posRef.current.y, true);
       try { sessionStorage.setItem("hamo-pos", JSON.stringify(posRef.current)); } catch { /* ignore */ }
     };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", end);
-    window.addEventListener("pointercancel", end);
+    // A resize mid-drag must not leave him outside the new viewport.
+    const onResize = () => { placeFast(posRef.current.x, posRef.current.y); };
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("pointerup", finish);
+    window.addEventListener("pointercancel", finish);
+    window.addEventListener("blur", finish);
+    window.addEventListener("resize", onResize);
   };
 
   if (!booted) return null;
 
   return (
     <div ref={rootRef} data-phone={String(phone)} className={`buddy-root fixed z-[60] transition-opacity duration-300${compact ? " buddy-compact" : ""}`} style={{
-        left: phone ? (open ? 0 : Math.max(8, (vp.w || 360) - COMPACT - 12)) : 24,
-        top: phone ? (open ? 0 : Math.round((vp.h || 780) / 3)) : 0,
+        left: phone && open ? 0 : posRef.current.x,
+        top: phone && open ? 0 : posRef.current.y,
         width: phone && open ? "100vw" : undefined,
         height: phone && open ? "100dvh" : undefined,
         zIndex: phone && open ? 80 : undefined,
@@ -1316,8 +1423,9 @@ export function Buddy({ answer }: Props) {
       <motion.div
         ref={drop}
         className="buddy-shell relative overflow-hidden"
-        style={{ pointerEvents: "auto", transformOrigin: "bottom left", touchAction: "pan-y", cursor: "grab", userSelect: "none" }}
+        style={{ pointerEvents: "auto", transformOrigin: "bottom left", touchAction: "none", cursor: "grab", userSelect: "none" }}
         onPointerDown={onDragStart}
+        onClick={toggleOpen}
         initial={false}
         animate={{ width: DROP, height: DROP, borderRadius: 999 }}
         transition={{ duration: 0 }}
@@ -1325,7 +1433,6 @@ export function Buddy({ answer }: Props) {
         {/* chrome droplet layer */}
         <motion.button
           type="button"
-          onClick={() => { if (justDragged.current) return; setOpen((o) => { const n = !o; if (n) { if (hideTimer.current) clearTimeout(hideTimer.current); setAsked(null); say(onAr ? "أهلاً! أنا حمو. اسألني عن شغل محمد أو مشاريعه، أو قولي إيه اللي محتاج تعرفه." : "Hi, I'm Hamo. Ask me about Mohamed's work or his projects, or tell me what you need to know."); } else { setCaption(null); } return n; }); }}
           aria-label="Hamo: ask about Mohamed"
           aria-expanded={open}
           className={`buddy-chrome absolute inset-0 ${talking ? "buddy-talk" : ""} ${gl ? "buddy-gl-on" : ""}`}

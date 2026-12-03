@@ -195,10 +195,15 @@ const arabicFont = Noto_Sans_Arabic({ subsets: ["arabic"], display: "swap" })
 // The Arabic route is rendered separately, so a module-level flag is enough for the small
 // components (project cards) that render outside the page body.
 let AR_MODE = false
-const T = (text: string) => (AR_MODE ? AR[text] ?? text : text)
+// Latin runs inside Arabic text are isolated so a full stop never jumps to the wrong end.
+const iso = (s: string) =>
+  (s ?? "").replace(/[A-Za-z][A-Za-z0-9]*(?:[ \t.,:/&+#·()'’\-–_]*[A-Za-z0-9][A-Za-z0-9]*)*/g, (m) => "\u2068" + m + "\u2069")
+const T = (text?: string | null): string => (text == null ? "" : AR_MODE ? iso(AR[text] ?? text) : text)
+// Same idea for components that render outside the page body and only get AR_MODE.
+const L2 = (en: string, arText: string) => (AR_MODE ? iso(arText) : en)
 // Project titles: the Arabic title is its own short string, not a translation of the English one,
 // because AR[title] is the Arabic description paragraph.
-const TT = (p: { title: string; titleAr?: string }) => (AR_MODE ? p.titleAr ?? p.title : p.title)
+const TT = (p: { title: string; titleAr?: string }) => (AR_MODE ? iso(p.titleAr ?? p.title) : p.title)
 
 // Arabic copy for /ar. The page is the same component either way: same sections,
 // same order, same layout. Only the words and the text direction change.
@@ -1054,10 +1059,10 @@ function GitHubStats() {
   if (!stats) return null
 
   const statItems = [
-    { icon: GitBranch, value: `${stats.totalRepos}+`, label: "Repositories", gradient: "from-emerald-500/10 to-teal-500/10", border: "border-emerald-500/20", iconColor: "text-emerald-400" },
-    { icon: Star, value: stats.totalStars, label: "Stars Earned", gradient: "from-amber-500/10 to-orange-500/10", border: "border-amber-500/20", iconColor: "text-amber-400" },
-    { icon: GitFork, value: stats.totalForks, label: "Forks", gradient: "from-blue-500/10 to-indigo-500/10", border: "border-blue-500/20", iconColor: "text-blue-400" },
-    { icon: Users, value: stats.followers, label: "Followers", gradient: "from-purple-500/10 to-pink-500/10", border: "border-purple-500/20", iconColor: "text-purple-400" },
+    { icon: GitBranch, value: `${stats.totalRepos}+`, label: L2("Repositories", "المستودعات"), gradient: "from-emerald-500/10 to-teal-500/10", border: "border-emerald-500/20", iconColor: "text-emerald-400" },
+    { icon: Star, value: stats.totalStars, label: L2("Stars Earned", "النجوم"), gradient: "from-amber-500/10 to-orange-500/10", border: "border-amber-500/20", iconColor: "text-amber-400" },
+    { icon: GitFork, value: stats.totalForks, label: L2("Forks", "التفرعات"), gradient: "from-blue-500/10 to-indigo-500/10", border: "border-blue-500/20", iconColor: "text-blue-400" },
+    { icon: Users, value: stats.followers, label: L2("Followers", "المتابعون"), gradient: "from-purple-500/10 to-pink-500/10", border: "border-purple-500/20", iconColor: "text-purple-400" },
   ]
 
   return (
@@ -1091,7 +1096,7 @@ function GitHubStats() {
           <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-4">
             <h4 className="text-white font-medium mb-3 flex items-center gap-2">
               <BarChart3 className="h-4 w-4 text-emerald-400" />
-              Top Languages
+              {L2("Top Languages", "أكثر اللغات استخدامًا")}
             </h4>
             <div className="flex flex-wrap gap-2">
               {stats.languages.map((lang) => (
@@ -1104,7 +1109,7 @@ function GitHubStats() {
                     className="w-3 h-3 rounded-full"
                     style={{ backgroundColor: languageColors[lang.name] || '#8B8B8B' }}
                   />
-                  <span className="text-white text-sm">{lang.name}</span>
+                  <span className="text-white text-sm"><bdi dir="ltr">{lang.name}</bdi></span>
                   <span className="text-slate-400 text-xs">{lang.count}</span>
                 </motion.div>
               ))}
@@ -1154,7 +1159,7 @@ function SkillBar({ name, data, index }: { name: string; data: { skills: string[
             transition={{ delay: index * 0.08 + 0.4 + sIdx * 0.04 }}
           >
             <Badge variant="secondary" className="bg-slate-50 text-slate-600 text-xs hover:bg-emerald-50 hover:text-emerald-700 transition-colors cursor-default">
-              {T(skill)}
+              <bdi dir="ltr">{T(skill)}</bdi>
             </Badge>
           </motion.div>
         ))}
@@ -1337,13 +1342,13 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
             <p className="text-xs leading-relaxed text-slate-700 line-clamp-3">{T(project.result)}</p>
           </div>
           {cs?.role && isFeatured && (
-            <p className="text-xs text-slate-500 mb-3 line-clamp-2"><span className="font-semibold text-slate-700">Role: </span>{cs.role}</p>
+            <p className="text-xs text-slate-500 mb-3 line-clamp-2"><span className="font-semibold text-slate-700">{ar ? 'الدور: ' : 'Role: '}</span>{T(cs.role)}</p>
           )}
           
           <div className="flex flex-wrap gap-1.5 mb-4">
             {project.tech.slice(0, 3).map((tech) => (
               <Badge key={tech} variant="secondary" className="text-xs bg-slate-50 text-slate-600">
-                {tech}
+                <bdi dir="ltr">{tech}</bdi>
               </Badge>
             ))}
             {project.tech.length > 3 && (
@@ -1747,17 +1752,17 @@ function GitHubRepos() {
               >
                 <Icon className="h-4 w-4 text-slate-600 group-hover:text-emerald-600 transition-colors" />
               </motion.div>
-              <h3 className="font-medium text-slate-800 group-hover:text-emerald-600 transition-colors line-clamp-1">
+              <h3 dir="ltr" className="font-medium text-slate-800 group-hover:text-emerald-600 transition-colors line-clamp-1 text-left">
                 {repo.title}
               </h3>
             </div>
             
-            <p className="text-sm text-slate-600 mb-3 line-clamp-2">{repo.description}</p>
+            <p dir="ltr" className="text-sm text-slate-600 mb-3 line-clamp-2 text-left">{repo.description}</p>
             
             <div className="flex flex-wrap gap-1.5 mb-3">
               {repo.tech.slice(0, 3).map((tech: string) => (
                 <Badge key={tech} variant="secondary" className="text-xs bg-slate-50 text-slate-600">
-                  {tech}
+                  <bdi dir="ltr">{tech}</bdi>
                 </Badge>
               ))}
             </div>
@@ -1781,7 +1786,7 @@ function GitHubRepos() {
                 <Button variant="ghost" size="sm" className="h-7 text-xs" asChild>
                   <a href={repo.github} target="_blank" rel="noopener noreferrer">
                     <Github className="h-3 w-3 mr-1" />
-                    View
+                    {L2("View", "عرض")}
                   </a>
                 </Button>
               </motion.div>
@@ -1938,7 +1943,7 @@ export default function Portfolio() {
   const pathname = usePathname()
   const ar = pathname === "/ar" || pathname === "/ar.html" || pathname.startsWith("/ar/")
   const P = ar ? AR_INFO : personalInfo
-  const L = (en: string, arText: string) => (ar ? arText : en)
+  const L = (en: string, arText: string) => (ar ? iso(arText) : en)
   // Anything with an Arabic twin in src/lib/ar.ts switches with the route.
   AR_MODE = ar
 
@@ -1980,7 +1985,7 @@ export default function Portfolio() {
       </div>
 
       <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-emerald-400 focus:px-4 focus:py-2 focus:text-slate-950">
-        Skip to content
+        {L("Skip to content", "تخطَّ إلى المحتوى")}
       </a>
 
       {/* Navigation Header */}
@@ -2385,13 +2390,13 @@ export default function Portfolio() {
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-3">
                   <Github className="h-6 w-6 text-white" />
-                  <h3 className="text-xl font-bold text-white">GitHub Activity</h3>
+                  <h3 className="text-xl font-bold text-white">{L("GitHub Activity", "نشاط GitHub")}</h3>
                 </div>
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                   <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white hover:bg-white/10" asChild>
                     <a href={P.github} target="_blank" rel="noopener noreferrer">
                       <ExternalLink className="h-4 w-4 mr-1" />
-                      View Profile
+                      {L("View Profile", "عرض الملف")}
                     </a>
                   </Button>
                 </motion.div>
@@ -2410,13 +2415,14 @@ export default function Portfolio() {
         <div className="relative z-10 max-w-6xl mx-auto">
           <AnimatedSection className="text-center mb-12">
             <Badge className="mb-4 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-              Core Specialization
+              {L("Core Specialization", "تخصص أساسي")}
             </Badge>
             <h2 className="text-3xl sm:text-4xl font-bold mb-4">
-              AI System Pillars & Architecture
+              {L("AI System Pillars & Architecture", "أعمدة أنظمة الذكاء الاصطناعي وهندستها")}
             </h2>
             <p className="text-slate-400 max-w-2xl mx-auto text-sm sm:text-base">
-              Building multi-agent orchestrations, RAG systems, computer vision pipelines, and deployment tooling.
+              {L("Building multi-agent orchestrations, RAG systems, computer vision pipelines, and deployment tooling.",
+                 "بناء أنظمة متعددة الوكلاء، وأنظمة RAG، وخطوط الرؤية الحاسوبية، وأدوات النشر.")}
             </p>
           </AnimatedSection>
 
@@ -2424,33 +2430,37 @@ export default function Portfolio() {
             {[
               {
                 icon: Bot,
-                title: "Agentic Systems",
-                subtitle: "Multi-Agent Orchestrations",
-                desc: "LangChain, LangGraph, n8n workflows, Model Context Protocol (MCP), and autonomous tool execution.",
+                title: L("Agentic Systems", "أنظمة الوكلاء"),
+                subtitle: L("Multi-Agent Orchestrations", "تنسيق بين وكلاء متعددين"),
+                desc: L("LangChain, LangGraph, n8n workflows, Model Context Protocol (MCP), and autonomous tool execution.",
+                        "سير عمل بـLangChain وLangGraph وn8n، وبروتوكول سياق النموذج (MCP)، وتنفيذ أدوات مستقل."),
                 gradient: "from-emerald-500/20 to-teal-500/20",
                 badge: "LangGraph · MCP"
               },
               {
                 icon: Sparkles,
-                title: "Generative AI & RAG",
-                subtitle: "Vector Search",
-                desc: "pgvector vector search, reranking, prompt engineering, and fine-tuning (LoRA, PEFT).",
+                title: L("Generative AI & RAG", "الذكاء التوليدي وRAG"),
+                subtitle: L("Vector Search", "البحث المتجهي"),
+                desc: L("pgvector vector search, reranking, prompt engineering, and fine-tuning (LoRA, PEFT).",
+                        "بحث متجهي بـpgvector، وإعادة ترتيب، وهندسة أوامر، وضبط دقيق (LoRA وPEFT)."),
                 gradient: "from-teal-500/20 to-cyan-500/20",
                 badge: "pgvector · LoRA"
               },
               {
                 icon: Eye,
-                title: "Computer Vision",
-                subtitle: "Deep Perception & Biometrics",
-                desc: "CNN emotion recognition, YOLO object detection, face recognition with an anti-spoofing liveness check, and image classification.",
+                title: L("Computer Vision", "الرؤية الحاسوبية"),
+                subtitle: L("Deep Perception & Biometrics", "إدراك عميق وقياسات حيوية"),
+                desc: L("CNN emotion recognition, YOLO object detection, face recognition with an anti-spoofing liveness check, and image classification.",
+                        "التعرف على المشاعر بـCNN، وكشف الأجسام بـYOLO، والتعرف على الوجه مع فحص حياة مقاوم للانتحال، وتصنيف الصور."),
                 gradient: "from-cyan-500/20 to-blue-500/20",
                 badge: "OpenCV · YOLO"
               },
               {
                 icon: Server,
-                title: "MLOps & Deployment",
-                subtitle: "Deployment Tooling",
-                desc: "Docker containerization, FastAPI RESTful services, CI/CD, MLflow experiment tracking, and Prometheus monitoring.",
+                title: L("MLOps & Deployment", "MLOps والنشر"),
+                subtitle: L("Deployment Tooling", "أدوات النشر"),
+                desc: L("Docker containerization, FastAPI RESTful services, CI/CD, MLflow experiment tracking, and Prometheus monitoring.",
+                        "حاويات Docker، وخدمات FastAPI، وCI/CD، وتتبع التجارب بـMLflow، ومراقبة بـPrometheus."),
                 gradient: "from-blue-500/20 to-emerald-500/20",
                 badge: "Docker · FastAPI"
               }
@@ -2469,7 +2479,7 @@ export default function Portfolio() {
                         <PillarIcon className="h-6 w-6 text-emerald-400" />
                       </div>
                       <Badge variant="outline" className="text-[10px] text-emerald-300 border-emerald-500/30">
-                        {pillar.badge}
+                        <bdi dir="ltr">{pillar.badge}</bdi>
                       </Badge>
                     </div>
                     <h3 className="text-lg font-bold text-white mb-1">{pillar.title}</h3>
@@ -2510,7 +2520,8 @@ export default function Portfolio() {
             </Badge>
             <KineticHeading className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4" lead={L('My', 'مشاريعي')} accent={L('Projects', 'المختارة')} accentClassName="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent" />
             <p className="text-slate-600 max-w-2xl mx-auto">
-              A collection of 15+ projects showcasing expertise in AI, Machine Learning, Computer Vision, NLP, and n8n Automation
+              {L("A collection of 15+ projects showcasing expertise in AI, Machine Learning, Computer Vision, NLP, and n8n Automation",
+                 "مجموعة من أكثر من 15 مشروعًا في الذكاء الاصطناعي وتعلّم الآلة والرؤية الحاسوبية ومعالجة اللغة وأتمتة n8n")}
             </p>
           </AnimatedSection>
 
@@ -2537,7 +2548,7 @@ export default function Portfolio() {
           <AnimatedSection delay={0.2}>
             <div className="flex items-center gap-2 mb-6">
               <GitBranch className="h-5 w-5 text-slate-400" />
-              <h3 className="text-xl font-semibold text-slate-900">More Projects</h3>
+              <h3 className="text-xl font-semibold text-slate-900">{L("More Projects", "مشاريع أخرى")}</h3>
             </div>
             <motion.div 
               variants={staggerContainer}
@@ -2559,11 +2570,11 @@ export default function Portfolio() {
                 <motion.div className="fx-spin3">
                   <RefreshCw className="h-5 w-5 text-emerald-500" />
                 </motion.div>
-                <h3 className="text-xl font-semibold text-slate-900">Latest from GitHub</h3>
+                <h3 className="text-xl font-semibold text-slate-900">{L("Latest from GitHub", "أحدث ما على GitHub")}</h3>
               </div>
               <Badge variant="outline" className="text-emerald-600 border-emerald-200">
                 <div className="w-2 h-2 bg-emerald-500 rounded-full mr-1.5 animate-pulse" />
-                Live Data
+                {L("Live Data", "بيانات حيّة")}
               </Badge>
             </div>
             <GitHubRepos />
@@ -2707,13 +2718,13 @@ export default function Portfolio() {
           <div className="max-w-3xl mx-auto mt-10">
             <div className="flex items-center gap-2 mb-4">
               <Users className="h-5 w-5 text-emerald-500" />
-              <h3 className="text-xl font-semibold text-slate-900">Leadership</h3>
+              <h3 className="text-xl font-semibold text-slate-900">{L("Leadership", "قيادة الفرق")}</h3>
             </div>
             <div className="grid sm:grid-cols-3 gap-3">
               {[
-                { title: 'Team Lead', org: 'DEPI Generative AI project', detail: 'MedAgent, the bilingual clinical triage assistant' },
-                { title: 'Team Lead', org: 'DEPI machine-learning project', detail: 'Healthcare predictive analytics' },
-                { title: 'Team Lead', org: 'University graduation project', detail: 'AI face-recognition attendance system' },
+                { title: L('Team Lead', 'قائد فريق'), org: L('DEPI Generative AI project', 'مشروع DEPI للذكاء الاصطناعي التوليدي'), detail: L('MedAgent, the bilingual clinical triage assistant', 'MedAgent، مساعد الفرز السريري ثنائي اللغة') },
+                { title: L('Team Lead', 'قائد فريق'), org: L('DEPI machine-learning project', 'مشروع DEPI لتعلّم الآلة'), detail: L('Healthcare predictive analytics', 'تحليلات تنبؤية للرعاية الصحية') },
+                { title: L('Team Lead', 'قائد فريق'), org: L('University graduation project', 'مشروع التخرج الجامعي'), detail: L('AI face-recognition attendance system', 'نظام حضور بالتعرف على الوجه') },
               ].map((role, idx) => (
                 <motion.div key={idx} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: idx * 0.1 }}>
                   <Card className="h-full border border-emerald-100/60 bg-white/70 backdrop-blur-sm">
@@ -2767,11 +2778,11 @@ export default function Portfolio() {
                             <Icon className="h-5 w-5 text-emerald-600" />
                           </motion.div>
                           <div className="flex-1">
-                            <h3 className="font-semibold text-slate-900 group-hover:text-emerald-600 transition-colors">
+                            <h3 dir="ltr" className="font-semibold text-slate-900 group-hover:text-emerald-600 transition-colors text-left">
                               {T(cert.title)}
                             </h3>
                             <div className="flex flex-wrap items-center gap-2 mt-1">
-                              <span className="text-sm text-emerald-600 font-medium">{cert.issuer}</span>
+                              <span className="text-sm text-emerald-600 font-medium"><bdi dir="ltr">{cert.issuer}</bdi></span>
                               <span className="text-xs text-slate-400">•</span>
                               <span className="text-xs text-slate-500">{cert.period}</span>
                             </div>
@@ -2784,7 +2795,7 @@ export default function Portfolio() {
                               </div>
                             )}
 
-                            <p className="text-sm text-slate-600 mt-2 line-clamp-2">{T(cert.description)}</p>
+                            <p dir="ltr" className="text-sm text-slate-600 mt-2 line-clamp-2 text-left">{T(cert.description)}</p>
                             
                             {/* Certificate Actions */}
                             {(cert.certificateUrl || cert.verifyUrl) && (
@@ -2838,7 +2849,7 @@ export default function Portfolio() {
                 aria-expanded={showAllCerts}
                 className="border-emerald-300 text-emerald-700 hover:bg-emerald-50"
               >
-                {showAllCerts ? 'Show fewer certifications' : `Show all ${certifications.length} certifications`}
+                {showAllCerts ? L('Show fewer certifications', 'عرض عدد أقل من الشهادات') : L(`Show all ${certifications.length} certifications`, `عرض كل ${certifications.length} شهادة`)}
               </Button>
             </div>
           )}

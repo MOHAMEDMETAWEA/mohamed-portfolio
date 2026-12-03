@@ -139,7 +139,7 @@ export const PROJECTS: ProjectData[] = [
     "category": "Agentic AI",
     "icon": "Utensils",
     "github": "https://github.com/MOHAMEDMETAWEA/Restaurant_n8n_AI_Agent",
-    "image": "https://raw.githubusercontent.com/MOHAMEDMETAWEA/Restaurant_n8n_AI_Agent/main/assets/Screenshot%202026-04-24%20065955.png",
+    "image": "/media/restaurant-n8n-preview.webp",
     "video": "/restaurant_management_system.mp4",
     "caseStudy": {
       "problem": "A restaurant needs one place where customers can ask about the menu and order, and admins can manage orders and see sales.",
@@ -222,14 +222,14 @@ export const PROJECTS: ProjectData[] = [
     "category": "Agentic AI",
     "icon": "Bot",
     "github": "https://github.com/MOHAMEDMETAWEA/My-n8n-Assistant",
-    "image": "/project-ai-assistant.png",
+    "image": "/media/ai-assistant-preview.webp",
     "caseStudy": {
       "problem": "Everyday tasks (calendar, email, search, notes) are spread across many apps and need one command center in the messaging apps people already use.",
       "solution": "A personal assistant on WhatsApp and Telegram that handles calendar, email, search, weather, notes, reminders, social posting, data work and web requests, with voice and image input.",
       "how": "A central orchestrator with a Think Tool breaks each request into steps and routes it to one of 9 specialized sub-agents. Voice is transcribed with Groq Whisper and images are analyzed with Gemini.",
       "status": "Working prototype on n8n. The workflow exports are in the repo, it runs on free-tier APIs, and no usage figures are claimed."},
     "schematic": {
-      "src": "https://raw.githubusercontent.com/MOHAMEDMETAWEA/My-n8n-Assistant/main/assets/n8n_workflow.png",
+      "src": "/media/ai-assistant-workflow.webp",
       "caption": "n8n workflow snapshot from the project repo"
     },
     "slug": "ai-personal-assistant",

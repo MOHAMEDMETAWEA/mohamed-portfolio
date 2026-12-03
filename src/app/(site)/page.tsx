@@ -2234,7 +2234,7 @@ export default function Portfolio() {
 
             <motion.div 
               initial={false}
-              className="hero-photo-wrap order-1 lg:order-2 flex justify-center mb-2 pt-16 sm:mb-0 sm:pt-8"
+              className="hero-photo-wrap order-1 lg:order-2 flex justify-center mb-8 pt-16 sm:mb-0 sm:pt-8"
             >
               <motion.div 
                 className="relative"

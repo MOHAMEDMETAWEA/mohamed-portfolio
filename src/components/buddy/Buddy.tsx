@@ -176,8 +176,8 @@ export function Buddy({ answer }: Props) {
     : "I don't have that in Mohamed's record, and I won't invent it. Try asking about his projects, experience or skills.";
   // Off-portfolio chat gets a fixed line in the visitor's language: no model text reaches the page.
   const chatLine = (q: string) => isAr(q)
-    ? "أنا حمو، مساعد محمد على الموقع، وبجاوب عن شغله ومشاريعه وخبرته. السؤال ده برة اللي أنا متخصص فيه، ومحمد هو اللي يقدر يرد عليه."
-    : "I'm Hamo, Mohamed's assistant on this site, and I answer about his work, projects and experience. That question is outside what I cover, and Mohamed is the one who can answer it.";
+    ? "أنا حمو، مساعد محمد على الموقع. السؤال ده برة اللي بغطيه، ومحمد هو اللي يقدر يرد عليه."
+    : "I'm Hamo, Mohamed's assistant on this site. That one is outside what I cover, and Mohamed is the one who can answer it.";
   const smallTalk = (q: string): string | null => {
     const t = q.toLowerCase().trim();
     const ar = isAr(q);
@@ -580,7 +580,7 @@ export function Buddy({ answer }: Props) {
       if (got) a = got;
     } catch {}
     setThinking(false);
-    const fin = a ?? offline(q);
+    const fin = a ?? (offTopic ? chatLine(q) : offline(q));
     setSpokenText(fin);
     say(fin);
   };

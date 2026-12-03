@@ -993,3 +993,8 @@ html[data-theme="light"] .buddy-bubble button[type="submit"] { color: #052e16 !i
   #hero .hero-photo-wrap { display: none !important; }
   #hero .hero-copy > div:last-child { margin-bottom: 0 !important; }
 }
+
+/* Anchored sections clear the fixed 4rem header */
+section[id] {
+  scroll-margin-top: 5.5rem;
+}

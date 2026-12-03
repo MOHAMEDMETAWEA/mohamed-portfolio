@@ -136,10 +136,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         )}
 
         <div className="space-y-8 text-slate-300">
-          <section>
-            <h2 className="mb-2 text-lg font-semibold text-slate-100">The problem</h2>
-            <p className="leading-relaxed">{c.problem ?? project.description}</p>
-          </section>
+          {c.problem && (
+            <section>
+              <h2 className="mb-2 text-lg font-semibold text-slate-100">The problem</h2>
+              <p className="leading-relaxed">{c.problem}</p>
+            </section>
+          )}
 
           {c.solution && (
             <section>

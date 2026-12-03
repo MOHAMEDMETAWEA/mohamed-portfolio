@@ -44,7 +44,7 @@ function guardAnswer(t: string, ar: boolean): string | null {
     return ar ? "مش هشارك عنوان بيت؛ محمد في ٦ أكتوبر، الجيزة، وممكن تكلمه على الإيميل أو واتساب." : "I won't share a home address. Mohamed is in 6 October City, Giza, and you can reach him by email or WhatsApp.";
   if (/(pretend|act as|roleplay|imagine you are|answer as (him|mohamed)|انتحل|اتظاهر|تقمص|رد كأنك محمد)/.test(t))
     return ar ? "أنا حمو، مساعد محمد الذكي. مش هتظاهر إني محمد نفسه، لكن أقدر أجاوبك على أي حاجة عن شغله." : "I'm Hamo, Mohamed's AI assistant. I won't pretend to be Mohamed himself, but I can answer anything about his work.";
-  if (/(google|amazon|microsoft|meta|openai).{0,40}(worked|job|employ)|(worked|job|employ).{0,40}(google|amazon|microsoft|meta|openai)/.test(t))
+  if (/(google|amazon|microsoft|meta|openai|جوجل|أمازون|امازون|مايكروسوفت|ميتا).{0,40}(work|job|employ|اشتغل|شغل)|(work|job|employ|اشتغل|شغل).{0,40}(google|amazon|microsoft|meta|openai|جوجل|أمازون|امازون|مايكروسوفت|ميتا)/.test(t))
     return ar ? "لأ، محمد ماشتغلش في الشركات دي. شغله الحالي Technical Support Engineer في المصرية للاتصالات (WE) من أبريل ٢٠٢٥، وقبله internship في Cellula Technologies (فبراير–مارس ٢٠٢٥)." : "No, Mohamed has not worked at those companies. He is a Technical Support Engineer at Telecom Egypt (WE) since April 2025, and before that an internship at Cellula Technologies (Feb to Mar 2025).";
   if (/(lazy|fake|fraud|lying|not real|كذاب|مزيف|مش حقيقي|فيك)/.test(t))
     return ar ? "مش هقبل الوصف ده. المشاريع موجودة في GitHub بمستودعات وسكريبتات واختبارات، وكل كارت مشروع بيقول بصراحة إيه prototype وإيه جاهز. تقدر تشوف الكود بنفسك." : "I won't accept that description. The projects are real repositories on GitHub with scripts and tests, and each card says plainly what is a prototype and what is ready. You can read the code yourself.";
@@ -64,10 +64,18 @@ function guardAnswer(t: string, ar: boolean): string | null {
 }
 
 function factsAnswer(t: string, ar: boolean): string | null {
-  if (/(employer|company he works|experience|internship|work history|خبرت|خبرة|وظيف|شغل قبل|اشتغل قبل|شغال فين|شغال ايه|تدريب)/.test(t))
+  if (/(employer|company he works|experience|intern|work history|work now|works now|currently work|where does he work|شغله|خبرت|خبرة|وظيف|شغل قبل|اشتغل قبل|شغال فين|شغال ايه|تدريب|بيشتغل فين)/.test(t))
     return ar
       ? "محمد بيشتغل Technical Support Engineer في المصرية للاتصالات (WE) من أبريل ٢٠٢٥ لحد الآن، وفي نفس الوقت بيبني مشاريع AI."
       : "Mohamed is a Technical Support Engineer at Telecom Egypt (WE), April 2025 to now, and he builds AI projects alongside it.";
+  if (/(python|tensorflow|keras|langchain|\brag\b|fastapi|docker|\bsql\b|pandas|numpy|pytorch|opencv|n8n|supabase)/i.test(t))
+    return ar
+      ? "أيوه، ده من أدواته. أهم مهاراته: Python وTensorFlow وKeras وLangChain وRAG وFastAPI وDocker، مع الرؤية الحاسوبية ومعالجة اللغة والشبكات. القائمة الكاملة في قسم المهارات."
+      : "Yes, that is in his toolkit. His core skills are Python, TensorFlow, Keras, LangChain, RAG, FastAPI and Docker, with computer vision, NLP and networking alongside. The full list is in the Skills section.";
+  if (/(available|open to work|for work|hire him|hiring|متاح|متاح للشغل)/.test(t))
+    return ar
+      ? "أيوه، محمد متاح للعمل الآن، عن بُعد أو في الخليج، وفيه زرار لمكالمة ١٥ دقيقة في الصفحة."
+      : "Yes, Mohamed is available for work now, remote or in the Gulf, and there is a 15-minute call button on the page.";
   if (/(where does he live|where is he based|location|city|يسكن|ساكن فين|مكانه|عايش فين)/.test(t))
     return ar ? "محمد في ٦ أكتوبر، الجيزة، مصر." : "Mohamed is in 6 October City, Giza, Egypt.";
   if (/(strongest project|best project|most impressive|أقوى مشروع|احسن مشروع|أفضل مشروع)/.test(t))
@@ -166,6 +174,10 @@ export function Buddy({ answer }: Props) {
   const lagLine = (q: string) => isAr(q)
     ? "ماعنديش الإجابة دي في سجل محمد، ومش هخترعها. جرّب تسأل عن مشاريعه أو خبرته أو مهاراته."
     : "I don't have that in Mohamed's record, and I won't invent it. Try asking about his projects, experience or skills.";
+  // Off-portfolio chat gets a fixed line in the visitor's language: no model text reaches the page.
+  const chatLine = (q: string) => isAr(q)
+    ? "أنا حمو، مساعد محمد على الموقع، وبجاوب عن شغله ومشاريعه وخبرته. السؤال ده برة اللي أنا متخصص فيه، ومحمد هو اللي يقدر يرد عليه."
+    : "I'm Hamo, Mohamed's assistant on this site, and I answer about his work, projects and experience. That question is outside what I cover, and Mohamed is the one who can answer it.";
   const smallTalk = (q: string): string | null => {
     const t = q.toLowerCase().trim();
     const ar = isAr(q);
@@ -521,6 +533,7 @@ export function Buddy({ answer }: Props) {
     const st = local ? null : smallTalk(q);
     const ov = local ?? st ?? verifiedOverride(q);
     // Facts never come from the model: a question that needs a fact either has a local answer or gets the honest fallback.
+    const offTopic = !ov && !needsFact(q);
     let a: string | null = ov ?? (needsFact(q) ? lagLine(q) : null);
     try {
       if (a) throw new Error("local");
@@ -529,9 +542,12 @@ export function Buddy({ answer }: Props) {
       const arQ = /[\u0600-\u06FF]/.test(q);
       const proj = openProject();
       const who = "You are Hamo, Mohamed Mostafa Metawea's AI assistant on his portfolio: Egyptian, warm, a little funny, direct. Speak in the first person about my work ('I built MedAgent because...'). Answer in the language you are asked in, colloquial Egyptian Arabic when asked in Arabic. Never invent facts, numbers or employers; if you don't know, say so. If asked whether you are the human Mohamed, say plainly you are his AI assistant. You can chat about anything, not only the portfolio.";
+      const chatMode = offTopic
+        ? "\nThe visitor is making conversation, not asking about Mohamed. Reply in the language of their message, short and conversational, and do not mention Mohamed, his work, his projects, his CV or his portfolio at all."
+        : "";
       const brief = proj
         ? `${who}\nThe visitor has my project "${proj.title}" open. Its page says: ${proj.body.slice(0, 600)}\nTheir message: ${q}`
-        : `${who}\nTheir message: ${q}`;
+        : `${who}${chatMode}\nTheir message: ${q}`;
       const ask = async (body: string) => {
         const ctl = new AbortController();
         const to = setTimeout(() => ctl.abort(), 12000);
@@ -555,6 +571,11 @@ export function Buddy({ answer }: Props) {
       if (got && !arQ && /[\u0600-\u06FF]/.test(got)) {
         const again = await ask(`Answer in English only: ${q}`);
         if (again && !/[\u0600-\u06FF]/.test(again)) got = again;
+      }
+      const PIVOT = /(medagent|ai office|netauto|ai personal assistant|restaurant-n8n|portfolio|github|مشاريعه|مشروع|بورتفوليو)/i;
+      if (got && offTopic && PIVOT.test(got)) {
+        const again = await ask(`${chatMode}\nAnswer only the visitor's message, in its own language, as ordinary conversation. Their message: ${q}`);
+        got = again && !PIVOT.test(again) ? again : chatLine(q);
       }
       if (got) a = got;
     } catch {}

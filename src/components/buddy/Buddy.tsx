@@ -527,7 +527,12 @@ export function Buddy({ answer }: Props) {
       if (r0.left < 8) dx = 8 - r0.left;
       else if (r0.right > vw - 8) dx = vw - 8 - r0.right;
       const rect = { l: r0.left + dx, t: r0.top, r: r0.right + dx, b: r0.bottom };
-      let score = 0;
+      // A spot that hangs off the screen is worse than one that covers a line of copy.
+      const vh = window.innerHeight;
+      let outside = 0;
+      if (rect.t < 8) outside += (8 - rect.t) * (rect.r - rect.l);
+      if (rect.b > vh - 8) outside += (rect.b - (vh - 8)) * (rect.r - rect.l);
+      let score = outside * 1e5;
       for (const t of targets) {
         const ox = Math.min(rect.r, t.r) - Math.max(rect.l, t.l);
         const oy = Math.min(rect.b, t.b) - Math.max(rect.t, t.t);
@@ -543,6 +548,15 @@ export function Buddy({ answer }: Props) {
     bubble.style.marginTop = best.cd.mt;
     bubble.style.marginBottom = best.cd.mb;
     bubble.style.transform = best.dx ? `translateX(${Math.round(best.dx)}px)` : "";
+    // Final clamp: if the chosen spot still hangs off the bottom or top, pull it back in.
+    const fin = bubble.getBoundingClientRect();
+    const vh2 = window.innerHeight;
+    let dy = 0;
+    if (fin.bottom > vh2 - 8) dy = vh2 - 8 - fin.bottom;
+    else if (fin.top < 8) dy = 8 - fin.top;
+    const tx = best.dx ? `translateX(${Math.round(best.dx)}px)` : "";
+    if (dy) bubble.style.transform = `translate(${Math.round(best.dx)}px, ${Math.round(dy)}px)`;
+    else bubble.style.transform = tx;
   };
 
   useEffect(() => {

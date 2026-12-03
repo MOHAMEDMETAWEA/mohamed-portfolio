@@ -53,6 +53,14 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
 
   const c = project.caseStudy ?? {}
   const img = heroImage(project)
+  const videoSrc = mediaUrl(project.video)
+  const posterSrc = project.video
+    ? "/media/" +
+      (project.video.startsWith("MEDIA:") ? project.video.slice(6) : project.video.split("/").pop() || "")
+        .replace(/\.[^.]+$/, "") +
+      "-poster.jpg"
+    : undefined
+  const gallery = (project.gallery ?? []).map((g) => mediaUrl(g)).filter(Boolean) as string[]
   const others = PROJECTS.filter((p) => p.slug !== project.slug).slice(0, 3)
 
   return (
@@ -107,6 +115,34 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
             <img src={img} alt={project.shortTitle} className="w-full object-cover" />
             {project.caption && <figcaption className="px-4 py-3 text-xs text-slate-400">{T(project.caption)}</figcaption>}
           </figure>
+        )}
+
+        {videoSrc && (
+          <figure className="mb-8 overflow-hidden rounded-2xl border border-white/10 bg-black">
+            <video
+              src={videoSrc}
+              poster={posterSrc}
+              controls
+              playsInline
+              preload="metadata"
+              className="aspect-video w-full bg-black object-contain"
+            />
+            <figcaption className="px-4 py-3 text-xs text-slate-400">فيديو من المشروع</figcaption>
+          </figure>
+        )}
+
+        {gallery.length > 0 && (
+          <section className="mb-8">
+            <h2 className="mb-3 text-lg font-semibold text-slate-100">صور من المشروع</h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {gallery.map((g) => (
+                <figure key={g} className="overflow-hidden rounded-xl border border-white/10 bg-slate-900">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={g} alt={project.shortTitle} loading="lazy" className="w-full object-cover" />
+                </figure>
+              ))}
+            </div>
+          </section>
         )}
 
         <div className="space-y-8 text-slate-300">

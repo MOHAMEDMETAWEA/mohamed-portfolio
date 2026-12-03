@@ -181,7 +181,7 @@ const experience = {
 // Telecom Egypt (WE) entry, top of the Experience timeline.
 const WE_PERIOD = "Apr 2025 \u2013 Present"
 const weExperience = {
-  title: "Full-time technical role",
+  title: "Technical Support Engineer",
   company: "Telecom Egypt (WE)",
   period: WE_PERIOD,
   responsibilities: [
@@ -707,7 +707,7 @@ const aiResponses: Record<string, string> = {
   "projects": "Mohamed's projects on the site, each with a page that says what it is and how finished it is:\n🍽️ Restaurant n8n AI Agent — working prototype (n8n, Supabase, Telegram)\n🤖 AI Personal Assistant — working prototype, 9 sub-agents\n🏥 MedAgent — clinical triage assistant, DEPI team project, early-stage MVP\n❤️ Heart Disease Predictor — student prototype, about 63% accuracy on a 43-row test set\n🧠 Comment Toxicity — prototype, macro AUC 0.985, macro F1 0.42\n👁️ Face Recognition Attendance — graduation project\nPlus networking (netauto-lab on real FRR routers), computer vision and RAG projects.",
   "restaurant": "The Restaurant n8n AI Agent is a complete management system that handles ordering, order tracking, loyalty points and admin reports using n8n and Supabase. Customers and admins use it through a Telegram bot!",
   "dream ai": "Dream AI Analyses is a project exploring data-driven insights through generative AI applications. It showcases the integration of NLP and Machine Learning for comprehensive data analysis.",
-  "experience": "Mohamed's CV lists one internship: Machine Learning Intern at Cellula Technologies, Feb to Mar 2025, where he deployed 3 ML models as REST APIs using Flask and Docker and worked on predictive maintenance systems. Everything else is the AI projects on this site, which he builds end to end.",
+  "experience": "Mohamed works full time at Telecom Egypt (WE) and builds AI projects alongside it. His CV lists one internship: Machine Learning Intern at Cellula Technologies, Feb to Mar 2025, where he deployed 3 ML models as REST APIs using Flask and Docker and worked on predictive maintenance systems. Everything else is the AI projects on this site, which he builds end to end.",
   "contact": "You can reach Mohamed at:\n📧 mohamedmostafametawea@gmail.com\n📱 +20 105 548 5561\n🔗 LinkedIn: mohamed-mostafa-metawea\n💻 GitHub: MOHAMEDMETAWEA",
   "education": "Mohamed holds a B.Sc. in Communication & Electronics Engineering from October 6 University (2020-2025) with a GPA of 3.44/4.0, specializing in AI & ML.",
   "medagent": "MedAgent is a bilingual (Arabic/English) clinical triage assistant built in the DEPI program as a team project. It uses a ReAct agent with 14 clinical tools, RAG over a curated knowledge base, safety checks, and Prometheus/OpenTelemetry observability. Early-stage MVP; real-clinic pilot not done yet.",
@@ -2234,7 +2234,7 @@ export default function Portfolio() {
 
             <motion.div 
               initial={false}
-              className="hero-photo-wrap order-1 lg:order-2 flex justify-center mb-2 pt-3 sm:mb-0 sm:pt-0"
+              className="hero-photo-wrap order-1 lg:order-2 flex justify-center mb-2 pt-16 sm:mb-0 sm:pt-8"
             >
               <motion.div 
                 className="relative"
@@ -2259,36 +2259,39 @@ export default function Portfolio() {
 
                 {/* Floating Tech Icons */}
                 <motion.div 
-                  className="fx-fa absolute -top-6 -right-6 hidden p-3 bg-white rounded-2xl shadow-lg border border-emerald-100 z-20 sm:block"
+                  className="fx-fa absolute -top-16 -right-3 p-3 bg-white rounded-2xl shadow-lg border border-emerald-100 z-20"
                 >
                   <Brain className="h-6 w-6 text-emerald-500" />
                 </motion.div>
                 <motion.div 
-                  className="fx-fb absolute top-1/2 -left-10 hidden p-2.5 bg-white rounded-2xl shadow-lg border border-teal-100 z-20 sm:block"
+                  className="fx-fb absolute top-1/2 -left-12 p-2.5 bg-white rounded-2xl shadow-lg border border-teal-100 z-20"
                 >
                   <Code className="h-5 w-5 text-teal-500" />
                 </motion.div>
                 <motion.div 
-                  className="fx-fc absolute bottom-10 -right-8 hidden p-2 bg-white rounded-2xl shadow-lg border border-cyan-100 z-20 sm:block"
+                  className="fx-fc absolute top-1/2 -right-12 p-2 bg-white rounded-2xl shadow-lg border border-cyan-100 z-20"
                 >
                   <Sparkles className="h-4 w-4 text-cyan-500" />
                 </motion.div>
                 
-                {/* The two badges sit in a row under the portrait: fully readable, never clipped by the photo. */}
+                {/* The two labels float around the portrait: one above it, one below it, each fully clear of the photo. */}
                 <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.7, duration: 0.5 }}
-                  className="absolute -bottom-8 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap sm:-bottom-9 sm:gap-2"
+                  initial={{ opacity: 0, x: -20, y: -10 }}
+                  animate={{ opacity: 1, x: 0, y: 0 }}
+                  transition={{ delay: 0.8, duration: 0.5 }}
+                  className="absolute -top-12 -left-3 z-20 flex items-center gap-2 whitespace-nowrap rounded-2xl border border-slate-100 bg-white/90 px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xl backdrop-blur-sm"
                 >
-                  <span className="flex items-center gap-1.5 rounded-full border border-slate-100 bg-white/90 px-2.5 py-1 text-[11px] font-medium text-slate-700 shadow-lg backdrop-blur-sm sm:px-3 sm:py-1.5 sm:text-xs">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                    AI · ML · GenAI
-                  </span>
-                  <span className="flex items-center gap-1.5 rounded-full border border-slate-100 bg-white/90 px-2.5 py-1 text-[11px] font-medium text-slate-700 shadow-lg backdrop-blur-sm sm:px-3 sm:py-1.5 sm:text-xs">
-                    <Award className="h-3.5 w-3.5 text-amber-500" />
-                    Data → Models → Software
-                  </span>
+                  <Award className="h-4 w-4 text-amber-500" />
+                  Data → Models → Software
+                </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, x: 20, y: 10 }}
+                  animate={{ opacity: 1, x: 0, y: 0 }}
+                  transition={{ delay: 0.7, duration: 0.5 }}
+                  className="absolute -bottom-12 -right-3 z-20 flex items-center gap-2 whitespace-nowrap rounded-2xl border border-slate-100 bg-white/90 px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xl backdrop-blur-sm"
+                >
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                  AI · ML · GenAI
                 </motion.div>
               </motion.div>
             </motion.div>

@@ -185,8 +185,8 @@ function factsAnswer(t: string, ar: boolean): string | null {
       : "You can reach him at mohamedmostafametawea@gmail.com or WhatsApp +20 105 548 5561, and there is a 15-minute call button on the page.";
   if (/(available|open to work|for work|hire him|hiring|متاح|متاح للشغل)/.test(t))
     return ar
-      ? "أيوه، محمد متاح للعمل الآن، عن بُعد أو في الخليج، وفيه زرار لمكالمة ١٥ دقيقة في الصفحة."
-      : "Yes, Mohamed is available for work now, remote or in the Gulf, and there is a 15-minute call button on the page.";
+      ? "أيوه، محمد متاح للعمل الآن لأدوار AI/ML وبيانات وشبكات في مصر، من المكتب أو هايبرد أو ريموت، ومدة الإشعار 14 يوم. وفيه زرار لمكالمة ١٥ دقيقة في الصفحة."
+      : "Yes, he is available now for AI/ML, data and network engineering roles in Egypt, on site, hybrid or remote, with a 14-day notice period. There is a 15-minute call button on the page.";
   return null;
 }
 

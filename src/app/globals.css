@@ -923,3 +923,26 @@ html[data-theme="light"] .call-btn:hover { background: #ecfdf5; }
 .lang-toggle:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
 html[data-theme="light"] .lang-toggle { color: #475569; }
 html[data-theme="light"] .lang-toggle:hover { background: #f1f5f9; color: #0f172a; }
+
+/* Hamo's bubble reads as attached: a small tail points at his head, and every placement keeps
+   the gap to him inside the 24px cap the brief sets. */
+.buddy-bubble[data-tail]::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: rgba(10, 16, 28, 0.94);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  transform: rotate(45deg);
+}
+.buddy-bubble[data-tail="bottom-left"]::after { left: 20px; bottom: -7px; border-top: none; border-left: none; }
+.buddy-bubble[data-tail="bottom-right"]::after { right: 20px; bottom: -7px; border-top: none; border-left: none; }
+.buddy-bubble[data-tail="top-left"]::after { left: 20px; top: -7px; border-bottom: none; border-right: none; }
+.buddy-bubble[data-tail="top-right"]::after { right: 20px; top: -7px; border-bottom: none; border-right: none; }
+.buddy-bubble[data-tail="left-top"]::after { left: -7px; top: 20px; border-top: none; border-right: none; }
+.buddy-bubble[data-tail="left-bottom"]::after { left: -7px; bottom: 20px; border-top: none; border-right: none; }
+.buddy-bubble[data-tail="right-top"]::after { right: -7px; top: 20px; border-bottom: none; border-left: none; }
+.buddy-bubble[data-tail="right-bottom"]::after { right: -7px; bottom: 20px; border-bottom: none; border-left: none; }
+
+/* No clear strip left beside a full-screen dialog: he shrinks to a tappable edge handle. */
+.buddy-compact .buddy-shell { box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.6), 0 8px 20px rgba(0, 0, 0, 0.45); }

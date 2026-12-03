@@ -226,8 +226,6 @@ export function Buddy({ answer }: Props) {
   const say = useCallback((text: string, hold = 6500) => {
     if (typeTimer.current) clearInterval(typeTimer.current);
     if (hideTimer.current) clearTimeout(hideTimer.current);
-    // A project dialog or the mobile menu is open: stay quiet rather than talk over it.
-    if (dialogOpenRef.current && !openRef.current) return hold;
     setCaption(text);
     setTyped("");
     setTalking(true);
@@ -382,6 +380,18 @@ export function Buddy({ answer }: Props) {
     if (hideTimer.current) clearTimeout(hideTimer.current);
   };
 
+  // What the visitor has open right now. When a project dialog is up, Hamo answers about that
+  // project without being told which one.
+  const openProject = () => {
+    const el = [...document.querySelectorAll<HTMLElement>('[role="dialog"], [aria-modal="true"]')]
+      .find((d) => !rootRef.current?.contains(d));
+    if (!el) return null;
+    const title = (el.querySelector("h1, h2, h3, [data-title]")?.textContent || "").trim().replace(/\s+/g, " ").slice(0, 120);
+    const body = (el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 1600);
+    if (!title && body.length < 40) return null;
+    return { title, body };
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const q = input.trim().slice(0, 300);
@@ -400,7 +410,18 @@ export function Buddy({ answer }: Props) {
       if (ov) throw new Error("local");
       const ctl = new AbortController();
       const to = setTimeout(() => ctl.abort(), 12000);
-      const r = await fetch(HAMO_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: /[\u0600-\u06FF]/.test(q) ? q + " (Reply in Arabic, the same language as the question.)" : q }), signal: ctl.signal });
+      const arQ = /[\u0600-\u06FF]/.test(q);
+      const proj = openProject();
+      const brief = [
+        "You are Hamo, Mohamed Mostafa Metawea's AI assistant on his portfolio site.",
+        "Answer in the first person about the work, the way Mohamed would: 'I built MedAgent because...', 'in AI Office I...'. Never say 'Mohamed built'.",
+        "If the visitor asks outright whether they are talking to the human Mohamed, say plainly that you are Mohamed's AI assistant who knows his work inside out, then carry on in that voice.",
+        "Be strictly honest: no invented numbers, employers or results. If the record does not contain something, say you do not have it.",
+        proj ? `The visitor currently has this project open on the page${proj.title ? `: ${proj.title}` : ""}. Its content: ${proj.body}` : "",
+        arQ ? "Reply in Arabic, the same language as the question." : "",
+        `Question: ${q}`,
+      ].filter(Boolean).join("\n");
+      const r = await fetch(HAMO_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: brief }), signal: ctl.signal });
       clearTimeout(to);
       const d = await r.json();
       if (d && typeof d.answer === "string" && d.answer.trim()) a = d.answer.trim();
@@ -454,7 +475,6 @@ export function Buddy({ answer }: Props) {
     });
     dialogRef.current = dialogs;
     dialogOpenRef.current = dialogs.length > 0;
-    if (dialogOpenRef.current && !openRef.current) setCaption((c) => (c ? null : c));
     const out: { l: number; t: number; r: number; b: number }[] = [];
     document.querySelectorAll<HTMLElement>('a[href], button, [role="button"], input, select, textarea, summary').forEach((el) => {
       if (root && root.contains(el)) return;
@@ -466,6 +486,7 @@ export function Buddy({ answer }: Props) {
       out.push({ l: r.left - 6, t: r.top - 6, r: r.right + 6, b: r.bottom + 6 });
     });
     avoidRef.current = out;
+    solvedRef.current.stale = true;
   };
   const isFree = (x: number, y: number) => {
     const l = x;
@@ -495,78 +516,163 @@ export function Buddy({ answer }: Props) {
     return out;
   };
 
-  // Keep his speech bubble attached to him, inside the viewport, and off other people's text.
-  // Weights: a dialog outranks everything, a control (button, link, field) must stay tappable,
-  // copy is only a preference, and a spot that hangs off the screen is worse than any of them.
-  const anchorBubble = (c: { x: number; y: number }) => {
+  // The bubble is part of the pair. It always sits GAP px from his head (the brief caps this at
+  // 24px), and when nothing clean fits where he stands, the two of them move together to a spot
+  // that does, instead of the bubble flying off to a corner on its own.
+  const GAP = 12;
+  const COMPACT = 46;
+  type Rect = { l: number; t: number; r: number; b: number };
+  const solvedRef = useRef<{ stale: boolean; place: { left: number; top: number; tail: string } | null }>({ stale: true, place: null });
+  const bubbleSizeRef = useRef({ w: 288, h: 96 });
+  const compactRef = useRef(false);
+  const [compact, setCompact] = useState(false);
+
+  const hitRect = (a: Rect, b: Rect) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0;
+  const overlapArea = (a: Rect, b: Rect) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+
+  // Every placement keeps the bubble inside the 24px anchoring cap, above him or beside him.
+  const placementsFor = (p: { x: number; y: number }, bw: number, bh: number, d: number) => [
+    { left: p.x, top: p.y - GAP - bh, tail: "bottom-left" },
+    { left: p.x + d - bw, top: p.y - GAP - bh, tail: "bottom-right" },
+    { left: p.x + d + GAP, top: p.y, tail: "left-top" },
+    { left: p.x + d + GAP, top: p.y + d - bh, tail: "left-bottom" },
+    { left: p.x - GAP - bw, top: p.y, tail: "right-top" },
+    { left: p.x - GAP - bw, top: p.y + d - bh, tail: "right-bottom" },
+    { left: p.x, top: p.y + d + GAP, tail: "top-left" },
+    { left: p.x + d - bw, top: p.y + d + GAP, tail: "top-right" },
+  ];
+
+  const viewport = () => {
+    const vv = window.visualViewport;
+    if (vv) return { vw: Math.round(vv.width), vh: Math.round(vv.height + vv.offsetTop), top: Math.round(vv.offsetTop), left: Math.round(vv.offsetLeft) };
+    return { vw: document.documentElement.clientWidth, vh: window.innerHeight, top: 0, left: 0 };
+  };
+
+  const solvePair = (desired: { x: number; y: number }) => {
+    const { vw, vh, top: vTop } = viewport();
     const root = rootRef.current;
-    if (!root) return;
-    const bubble = root.querySelector<HTMLElement>(".buddy-bubble");
-    if (!bubble) return;
-    const vw = document.documentElement.clientWidth;
-    const vh = window.innerHeight;
-    const targets = [
-      ...dialogRef.current.map((r) => ({ ...r, w: 1e6 })),
-      ...avoidRef.current.map((r) => ({ ...r, w: 1e3 })),
-      ...textRects().map((r) => ({ ...r, w: 1 })),
-    ];
-    const bases = [
-      { left: "0px", right: "auto", top: "auto", bottom: "100%", mt: "12px", mb: "12px" },
-      { left: "auto", right: "0px", top: "auto", bottom: "100%", mt: "12px", mb: "12px" },
-      { left: "0px", right: "auto", top: "100%", bottom: "auto", mt: "12px", mb: "0px" },
-      { left: "auto", right: "0px", top: "100%", bottom: "auto", mt: "12px", mb: "0px" },
-    ];
-    const shifts = [0, -64, -120, -180, 64, 120, 180];
-    let best: { score: number; dx: number; dy: number; cd: typeof bases[number] } | null = null;
-    for (const cd of bases) {
-      for (const dy of shifts) {
-        bubble.style.left = cd.left;
-        bubble.style.right = cd.right;
-        bubble.style.top = cd.top;
-        bubble.style.bottom = cd.bottom;
-        bubble.style.marginTop = cd.mt;
-        bubble.style.marginBottom = cd.mb;
-        bubble.style.transform = dy ? `translateY(${dy}px)` : "";
-        const r0 = bubble.getBoundingClientRect();
-        let dx = 0;
-        if (r0.left < 8) dx = 8 - r0.left;
-        else if (r0.right > vw - 8) dx = vw - 8 - r0.right;
-        const rect = { l: r0.left + dx, t: r0.top, r: r0.right + dx, b: r0.bottom };
-        let outside = 0;
-        if (rect.t < 8) outside += (8 - rect.t) * (rect.r - rect.l);
-        if (rect.b > vh - 8) outside += (rect.b - (vh - 8)) * (rect.r - rect.l);
-        let score = outside * 1e5;
-        for (const t of targets) {
-          const ox = Math.min(rect.r, t.r) - Math.max(rect.l, t.l);
-          const oy = Math.min(rect.b, t.b) - Math.max(rect.t, t.t);
-          if (ox > 0 && oy > 0) score += ox * oy * t.w;
-        }
-        if (!best || score < best.score) best = { score, dx, dy, cd };
+    const bubble = root?.querySelector<HTMLElement>(".buddy-bubble") ?? null;
+    const d = compactRef.current ? COMPACT : DROP;
+    const clampPos = (x: number, y: number) => ({
+      x: Math.max(8, Math.min(vw - d - 8, x)),
+      y: Math.max(vTop + 8, Math.min(vh - d - 8, y)),
+    });
+    const start = clampPos(desired.x, desired.y);
+    if (!bubble) return { pos: start, place: null, compact: false };
+    const { w: bw, h: bh } = bubbleSizeRef.current;
+    const dialogs = dialogRef.current;
+    const controls = [...avoidRef.current];
+    const texts = textRects();
+    const header = document.querySelector("header");
+    if (header && !root?.contains(header)) {
+      const st = window.getComputedStyle(header);
+      if (st.position === "sticky" || st.position === "fixed") {
+        const r = header.getBoundingClientRect();
+        if (r.height > 10) controls.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
       }
     }
-    if (!best) return;
-    bubble.style.left = best.cd.left;
-    bubble.style.right = best.cd.right;
-    bubble.style.top = best.cd.top;
-    bubble.style.bottom = best.cd.bottom;
-    bubble.style.marginTop = best.cd.mt;
-    bubble.style.marginBottom = best.cd.mb;
-    bubble.style.transform = best.dx || best.dy ? `translate(${Math.round(best.dx)}px, ${Math.round(best.dy)}px)` : "";
+    const evaluate = (p: { x: number; y: number }, ignoreDialogs: boolean) => {
+      const hamo: Rect = { l: p.x, t: p.y, r: p.x + d, b: p.y + d };
+      if (!ignoreDialogs) for (const r of dialogs) if (hitRect(hamo, r)) return null;
+      let base = 0;
+      for (const r of controls) if (hitRect(hamo, r)) base += 400;
+      let best: { score: number; rect: Rect; tail: string } | null = null;
+      for (const pl of placementsFor(p, bw, bh, d)) {
+        const rect: Rect = { l: pl.left, t: pl.top, r: pl.left + bw, b: pl.top + bh };
+        if (rect.l < 8 || rect.t < vTop + 8 || rect.r > vw - 8 || rect.b > vh - 8) continue;
+        let blocked = false;
+        if (!ignoreDialogs) for (const r of dialogs) if (hitRect(rect, r)) { blocked = true; break; }
+        if (blocked) continue;
+        let s = base;
+        for (const r of controls) if (hitRect(rect, r)) s += 120;
+        for (const r of texts) s += overlapArea(rect, r);
+        if (!best || s < best.score) best = { score: s, rect, tail: pl.tail };
+      }
+      return best;
+    };
+    const costOf = (score: number, p: { x: number; y: number }) => score + Math.hypot(p.x - start.x, p.y - start.y) * 0.8;
+    const search = (ignoreDialogs: boolean) => {
+      let chosen = evaluate(start, ignoreDialogs);
+      let chosenPos = start;
+      if (!chosen || chosen.score > 0) {
+        const stepX = Math.max(28, Math.round(vw / 12));
+        const stepY = Math.max(28, Math.round(vh / 8));
+        for (let y = vTop + 8; y <= vh - d - 8; y += stepY) {
+          for (let x = 8; x <= vw - d - 8; x += stepX) {
+            const p = { x, y };
+            const e = evaluate(p, ignoreDialogs);
+            if (!e) continue;
+            if (!chosen || costOf(e.score, p) < costOf(chosen.score, chosenPos)) { chosen = e; chosenPos = p; }
+          }
+        }
+      }
+      return chosen ? { pos: chosenPos, place: { left: chosen.rect.l - chosenPos.x, top: chosen.rect.t - chosenPos.y, tail: chosen.tail } } : null;
+    };
+    const clean = search(false);
+    if (clean) return { pos: clean.pos, place: clean.place, compact: false };
+    // A dialog fills the screen: he becomes a small edge handle, but if he has been opened he still
+    // answers, so the panel goes to the least-bad spot rather than not appearing at all.
+    const fallback = openRef.current ? search(true) : null;
+    return { pos: fallback ? fallback.pos : start, place: fallback ? fallback.place : null, compact: true };
   };
 
-  useEffect(() => {
-    anchorBubble(posRef.current);
-  });
-
-  const place = (x: number, y: number) => {
-    const c = clampTo(x, y);
-    posRef.current = c;
+  const applyPair = (x: number, y: number, force = false) => {
     const root = rootRef.current;
     if (!root) return;
+    const probe = root.querySelector<HTMLElement>(".buddy-bubble");
+    if (probe) {
+      const r = probe.getBoundingClientRect();
+      if (r.width > 20 && r.height > 20) bubbleSizeRef.current = { w: Math.round(r.width), h: Math.round(r.height) };
+    }
+    let c = clampTo(x, y);
+    if (force || solvedRef.current.stale || !solvedRef.current.place) {
+      const res = solvePair(c);
+      solvedRef.current = { stale: false, place: res.place };
+      if (res.compact !== compactRef.current) { compactRef.current = res.compact; setCompact(res.compact); }
+      c = clampTo(res.pos.x, res.pos.y);
+    }
+    posRef.current = c;
     root.style.left = `${c.x}px`;
     root.style.top = `${c.y}px`;
-    anchorBubble(c);
+    const bubble = root.querySelector<HTMLElement>(".buddy-bubble");
+    const pl = solvedRef.current.place;
+    if (bubble && pl) {
+      bubble.style.right = "auto";
+      bubble.style.bottom = "auto";
+      bubble.style.margin = "0";
+      bubble.style.left = `${Math.round(pl.left)}px`;
+      bubble.style.top = `${Math.round(pl.top)}px`;
+      bubble.dataset.tail = pl.tail;
+      const vp = viewport();
+      bubble.style.maxHeight = `${Math.max(160, vp.vh - 24)}px`;
+      bubble.style.overflowY = "auto";
+    }
   };
+
+  // A new bubble, a new answer, or a dialog opening all mean the pair has to be solved again.
+  useEffect(() => {
+    solvedRef.current.stale = true;
+    applyPair(posRef.current.x, posRef.current.y);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, caption, welcome]);
+
+  const place = (x: number, y: number) => applyPair(x, y);
+
+  useEffect(() => {
+    const onView = () => { solvedRef.current.stale = true; applyPair(posRef.current.x, posRef.current.y); };
+    const vv = window.visualViewport;
+    vv?.addEventListener("resize", onView);
+    vv?.addEventListener("scroll", onView);
+    window.addEventListener("scroll", onView, { passive: true });
+    window.addEventListener("resize", onView);
+    return () => {
+      vv?.removeEventListener("resize", onView);
+      vv?.removeEventListener("scroll", onView);
+      window.removeEventListener("scroll", onView);
+      window.removeEventListener("resize", onView);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     let saved: { x: number; y: number } | null = null;
@@ -592,7 +698,7 @@ export function Buddy({ answer }: Props) {
 
   // Free drift: an unhurried, never-repeating wander along the lower margins of the page.
   useEffect(() => {
-    if (!ready || pinned || open) return;
+    if (!ready || pinned || open || caption) return;
     let raf = 0;
     const D = DROP;
     const clampX = (x: number) => Math.max(12, Math.min(window.innerWidth - D - 12, x));
@@ -701,7 +807,7 @@ export function Buddy({ answer }: Props) {
       window.removeEventListener("resize", refreshAvoid);
       window.removeEventListener("scroll", refreshAvoid);
     };
-  }, [ready, pinned, open]);
+  }, [ready, pinned, open, caption]);
 
   const onDragStart = (e: React.PointerEvent) => {
     dragRef.current = { sx: e.clientX, sy: e.clientY, ox: posRef.current.x, oy: posRef.current.y, moved: false };
@@ -733,7 +839,7 @@ export function Buddy({ answer }: Props) {
   if (!booted) return null;
 
   return (
-    <div ref={rootRef} className="buddy-root fixed z-[60] transition-opacity duration-300" style={{ left: 24, top: 0, opacity: ready ? 1 : 0, pointerEvents: "none" }}>
+    <div ref={rootRef} className={`buddy-root fixed z-[60] transition-opacity duration-300${compact ? " buddy-compact" : ""}`} style={{ left: 24, top: 0, opacity: ready ? 1 : 0, pointerEvents: "none" }}>
       {welcome && !open && !caption && (
         <div className="buddy-bubble absolute bottom-full left-0 mb-3 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed" style={{ pointerEvents: "auto" }} role="region" aria-label="Meet Hamo">
           <div className="mb-1.5 flex items-start justify-between gap-2">
@@ -806,7 +912,7 @@ export function Buddy({ answer }: Props) {
       </AnimatePresence>
 
       {/* Chrome droplet */}
-      <div className={reduce ? "buddy-fall-wrap" : "buddy-fall-wrap buddy-fall"} style={{ position: "relative", width: DROP, height: DROP }}>
+      <div className={reduce ? "buddy-fall-wrap" : "buddy-fall-wrap buddy-fall"} style={{ position: "relative", width: DROP, height: DROP, transform: compact ? "scale(0.64)" : undefined, transformOrigin: "bottom left" }}>
       <span className="buddy-ripple" aria-hidden="true" />
       <span className="buddy-ripple buddy-ripple2" aria-hidden="true" />
       <motion.div

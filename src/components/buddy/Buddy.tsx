@@ -117,6 +117,10 @@ function factsAnswer(t: string, ar: boolean): string | null {
   const toolkit = ar
     ? "أدواته: Python وTensorFlow وKeras وLangChain وRAG وFastAPI وDocker وMLflow وn8n وAWS وAzure، مع الشبكات (OSPF وVLAN وACL وNAT) والرؤية الحاسوبية ومعالجة اللغة."
     : "His toolkit is Python, TensorFlow, Keras, LangChain, RAG, FastAPI, Docker, MLflow, n8n, AWS and Azure, with networking (OSPF, VLANs, ACLs, NAT), computer vision and NLP.";
+  if (/github|repo|repositor|مستودع|جيت هاب|جيتهاب/i.test(t))
+    return ar
+      ? "جيت هاب بتاعه github.com/MOHAMEDMETAWEA، فيه 41 مستودع عام، منهم MedAgent وDeep Learning Book RAG ومشروع التخرج للتعرف على الوجه."
+      : "His GitHub is github.com/MOHAMEDMETAWEA, with 41 public repositories, including MedAgent, the Deep Learning Book RAG and the face recognition graduation project.";
   if (has("ccna") || has("ccnp"))
     return ar
       ? `مفيش شهادة CCNA على الموقع، ومحمد مش بيدّعي حاجة مش عنده. اللي عنده فعلاً مهارات شبكات مكتوبة في قسم المهارات: OSPF وRIP وEIGRP وVLANs وACLs وNAT وDHCP وSTP وEtherChannel، وnetauto-lab بيشتغل على راوترات FRR حقيقية.`

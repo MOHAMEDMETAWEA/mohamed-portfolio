@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useRef, useCallback } from 'react'
+import githubStatsData from '@/data/github-stats.json'
 import { motion, MotionConfig, useInView, useScroll, useTransform, AnimatePresence, useMotionValue, useSpring } from 'framer-motion'
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -986,48 +987,59 @@ function BackToTop() {
 
 // ─── GitHub Stats Component ──────────────────────────────────────────
 
+const GH_USER = 'MOHAMEDMETAWEA'
+
+type GhRepo = {
+  id: number
+  name: string
+  description: string | null
+  html_url: string
+  stargazers_count: number
+  forks_count: number
+  language: string | null
+  topics: string[]
+  pushed_at: string
+}
+
+// Numbers baked into the build by scripts/fetch-github-stats.mjs. They are the fallback for
+// visitors whose network gets a 403 from api.github.com (60 anonymous calls an hour per IP).
+const BAKED_GH = githubStatsData as { fetchedAt: string; user: { public_repos: number; followers: number }; repos: GhRepo[] }
+
+function summariseGithub(user: { public_repos?: number; followers?: number }, repos: GhRepo[]) {
+  const languageStats: Record<string, number> = {}
+  let totalStars = 0
+  let totalForks = 0
+  repos.forEach((repo) => {
+    if (repo.language) languageStats[repo.language] = (languageStats[repo.language] || 0) + 1
+    totalStars += repo.stargazers_count || 0
+    totalForks += repo.forks_count || 0
+  })
+  const languages = Object.entries(languageStats)
+    .sort(([, a], [, b]) => b - a)
+    .slice(0, 8)
+    .map(([name, count]) => ({ name, count }))
+  return {
+    totalRepos: user.public_repos ?? 0,
+    totalStars,
+    totalForks,
+    followers: user.followers ?? 0,
+    languages,
+  }
+}
+
 function GitHubStats() {
-  const [stats, setStats] = useState<{
-    totalRepos: number
-    totalStars: number
-    totalForks: number
-    followers: number
-    languages: { name: string; count: number }[]
-  } | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [stats, setStats] = useState(() => summariseGithub(BAKED_GH.user, BAKED_GH.repos))
+  const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    const GH_USER = 'MOHAMEDMETAWEA'
+    // Refresh from GitHub when this visitor's network allows it; the baked numbers stand otherwise.
     const headers = { 'Accept': 'application/vnd.github.v3+json' }
     Promise.all([
       fetch(`https://api.github.com/users/${GH_USER}`, { headers }).then(r => r.ok ? r.json() : Promise.reject()),
       fetch(`https://api.github.com/users/${GH_USER}/repos?sort=updated&per_page=100`, { headers }).then(r => r.ok ? r.json() : Promise.reject())
     ])
-      .then(([user, userRepos]) => {
-        const languageStats: Record<string, number> = {}
-        let totalStars = 0
-        let totalForks = 0
-        userRepos.forEach((repo: { language?: string | null; stargazers_count?: number; forks_count?: number }) => {
-          if (repo.language) {
-            languageStats[repo.language] = (languageStats[repo.language] || 0) + 1
-          }
-          totalStars += repo.stargazers_count || 0
-          totalForks += repo.forks_count || 0
-        })
-        const sortedLanguages = Object.entries(languageStats)
-          .sort(([, a], [, b]) => (b as number) - (a as number))
-          .slice(0, 8)
-          .map(([name, count]) => ({ name, count: count as number }))
-        setStats({
-          totalRepos: user.public_repos ?? 0,
-          totalStars,
-          totalForks,
-          followers: user.followers ?? 0,
-          languages: sortedLanguages
-        })
-        setLoading(false)
-      })
-      .catch(() => setLoading(false))
+      .then(([user, userRepos]) => setStats(summariseGithub(user, userRepos)))
+      .catch(() => {})
   }, [])
 
   if (loading) {
@@ -1176,6 +1188,15 @@ function DiagramCard({ steps, compact = false }: { steps: string[]; compact?: bo
 // Short, light clips cut from the big demos so every card can play on hover without a stall.
 // The full recording still opens in the dialog.
 const PREVIEW_CLIP: Record<string, string> = {
+  "ai-office": "/media/previews/ai-office.mp4",
+  "ai-personal-assistant": "/media/previews/ai-personal-assistant.mp4",
+  "face-recognition-attendance": "/media/previews/face-recognition-attendance.mp4",
+  "fashiongan": "/media/previews/fashiongan.mp4",
+  "deep-audio-classification": "/media/previews/deep-audio-classification.mp4",
+  "healthcare-predictive-analytics": "/media/previews/healthcare-predictive-analytics.mp4",
+  "prompt-engineering": "/media/previews/prompt-engineering.mp4",
+  "depi-genai-projects": "/media/previews/depi-genai-projects.mp4",
+  "arabic-ocr-vlm": "/media/previews/arabic-ocr-vlm.mp4",
   "medagent": "/media/previews/medagent.mp4",
   "restaurant-n8n-agent": "/media/previews/restaurant-n8n-agent.mp4",
   "deep-learning-book-rag": "/media/previews/deep-learning-book-rag.mp4",
@@ -1202,7 +1223,8 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
   const hasVideo = Boolean((project as any).video)
   // Every card with a video plays on hover. The four biggest demos use a short cut so the
   // download stays small; the rest play their own file.
-  const canHoverPreview = hasVideo
+  const hasPreviewClip = Boolean(PREVIEW_CLIP[project.slug])
+  const canHoverPreview = hasVideo || hasPreviewClip
   const previewSrc = PREVIEW_CLIP[project.slug] ?? (project as any).video
   const mediaRef = useRef<HTMLDivElement>(null)
   const pointerRef = useRef<{ x: number; y: number } | null>(null)
@@ -1321,14 +1343,28 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
                 </div>
               </>
             ) : (
-              <motion.img 
-                src={project.image || ''} 
-                alt={TT(project)}
-                loading="lazy"
-                className="w-full h-full object-cover"
-                whileHover={{ scale: 1.08 }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
-              />
+              <>
+                <motion.img
+                  src={project.image || ''}
+                  alt={TT(project)}
+                  loading="lazy"
+                  className="w-full h-full object-cover"
+                  whileHover={{ scale: 1.08 }}
+                  transition={{ duration: 0.5, ease: "easeOut" }}
+                />
+                {previewing && hasPreviewClip && (
+                  <video
+                    src={previewSrc}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="none"
+                    aria-label={`${TT(project)} preview`}
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                )}
+              </>
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
           </div>
@@ -1692,51 +1728,43 @@ interface GitHubRepo {
   version: null
 }
 
+function toProjectRepo(repo: GhRepo): GitHubRepo {
+  const topics = repo.topics || []
+  return {
+    id: `gh-${repo.id}`,
+    title: repo.name.replace(/-/g, ' ').replace(/_/g, ' '),
+    description: repo.description || 'No description available',
+    github: repo.html_url,
+    stars: repo.stargazers_count,
+    forks: repo.forks_count,
+    language: repo.language,
+    topics,
+    updatedAt: repo.pushed_at,
+    tech: topics.slice(0, 4).length > 0 ? topics.slice(0, 4) : [repo.language || 'Code'],
+    category: repo.language || 'Project',
+    icon: topics.includes('n8n') ? Workflow : topics.includes('ai') ? Bot : Code,
+    featured: false,
+    image: null,
+    version: null,
+  }
+}
+
+const bakedRepos = () => BAKED_GH.repos.filter((r) => !r.name.startsWith('.')).slice(0, 6).map(toProjectRepo)
+
 function GitHubRepos() {
-  const [repos, setRepos] = useState<GitHubRepo[]>([])
-  const [loading, setLoading] = useState(true)
+  const [repos, setRepos] = useState<GitHubRepo[]>(bakedRepos)
+  const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    const GH_USER = 'MOHAMEDMETAWEA'
+    // Same story as the stats block: the build-time list is what renders when GitHub refuses this visitor.
     fetch(`https://api.github.com/users/${GH_USER}/repos?sort=updated&per_page=30`, {
       headers: { 'Accept': 'application/vnd.github.v3+json' }
     })
       .then(res => res.ok ? res.json() : Promise.reject())
-      .then((repoList: {
-        id: number
-        name: string
-        description: string | null
-        html_url: string
-        stargazers_count: number
-        forks_count: number
-        language: string | null
-        topics: string[]
-        pushed_at: string
-      }[]) => {
-        const transformed = repoList
-          .filter(repo => !repo.name.startsWith('.'))
-          .slice(0, 6)
-          .map((repo) => ({
-            id: `gh-${repo.id}`,
-            title: repo.name.replace(/-/g, ' ').replace(/_/g, ' '),
-            description: repo.description || 'No description available',
-            github: repo.html_url,
-            stars: repo.stargazers_count,
-            forks: repo.forks_count,
-            language: repo.language,
-            topics: repo.topics || [],
-            updatedAt: repo.pushed_at,
-            tech: (repo.topics || []).slice(0, 4).length > 0 ? (repo.topics || []).slice(0, 4) : [repo.language || 'Code'],
-            category: repo.language || 'Project',
-            icon: (repo.topics || []).includes('n8n') ? Workflow : (repo.topics || []).includes('ai') ? Bot : Code,
-            featured: false,
-            image: null,
-            version: null
-          }))
-        setRepos(transformed)
-        setLoading(false)
+      .then((repoList: GhRepo[]) => {
+        setRepos(repoList.filter(repo => !repo.name.startsWith('.')).slice(0, 6).map(toProjectRepo))
       })
-      .catch(() => setLoading(false))
+      .catch(() => {})
   }, [])
 
   if (loading) {

@@ -496,49 +496,53 @@ export function Buddy({ answer }: Props) {
   };
 
   // Keep his speech bubble attached to him, inside the viewport, and off other people's text.
-  // A dialog outranks everything; otherwise pick the candidate that covers the least copy.
+  // Weights: a dialog outranks everything, a control (button, link, field) must stay tappable,
+  // copy is only a preference, and a spot that hangs off the screen is worse than any of them.
   const anchorBubble = (c: { x: number; y: number }) => {
     const root = rootRef.current;
     if (!root) return;
     const bubble = root.querySelector<HTMLElement>(".buddy-bubble");
     if (!bubble) return;
     const vw = document.documentElement.clientWidth;
+    const vh = window.innerHeight;
     const targets = [
       ...dialogRef.current.map((r) => ({ ...r, w: 1e6 })),
+      ...avoidRef.current.map((r) => ({ ...r, w: 1e3 })),
       ...textRects().map((r) => ({ ...r, w: 1 })),
     ];
-    const cands = [
+    const bases = [
       { left: "0px", right: "auto", top: "auto", bottom: "100%", mt: "12px", mb: "12px" },
       { left: "auto", right: "0px", top: "auto", bottom: "100%", mt: "12px", mb: "12px" },
       { left: "0px", right: "auto", top: "100%", bottom: "auto", mt: "12px", mb: "0px" },
       { left: "auto", right: "0px", top: "100%", bottom: "auto", mt: "12px", mb: "0px" },
     ];
-    let best: { score: number; dx: number; cd: typeof cands[number] } | null = null;
-    for (const cd of cands) {
-      bubble.style.left = cd.left;
-      bubble.style.right = cd.right;
-      bubble.style.top = cd.top;
-      bubble.style.bottom = cd.bottom;
-      bubble.style.marginTop = cd.mt;
-      bubble.style.marginBottom = cd.mb;
-      bubble.style.transform = "";
-      const r0 = bubble.getBoundingClientRect();
-      let dx = 0;
-      if (r0.left < 8) dx = 8 - r0.left;
-      else if (r0.right > vw - 8) dx = vw - 8 - r0.right;
-      const rect = { l: r0.left + dx, t: r0.top, r: r0.right + dx, b: r0.bottom };
-      // A spot that hangs off the screen is worse than one that covers a line of copy.
-      const vh = window.innerHeight;
-      let outside = 0;
-      if (rect.t < 8) outside += (8 - rect.t) * (rect.r - rect.l);
-      if (rect.b > vh - 8) outside += (rect.b - (vh - 8)) * (rect.r - rect.l);
-      let score = outside * 1e5;
-      for (const t of targets) {
-        const ox = Math.min(rect.r, t.r) - Math.max(rect.l, t.l);
-        const oy = Math.min(rect.b, t.b) - Math.max(rect.t, t.t);
-        if (ox > 0 && oy > 0) score += ox * oy * t.w;
+    const shifts = [0, -64, -120, -180, 64, 120, 180];
+    let best: { score: number; dx: number; dy: number; cd: typeof bases[number] } | null = null;
+    for (const cd of bases) {
+      for (const dy of shifts) {
+        bubble.style.left = cd.left;
+        bubble.style.right = cd.right;
+        bubble.style.top = cd.top;
+        bubble.style.bottom = cd.bottom;
+        bubble.style.marginTop = cd.mt;
+        bubble.style.marginBottom = cd.mb;
+        bubble.style.transform = dy ? `translateY(${dy}px)` : "";
+        const r0 = bubble.getBoundingClientRect();
+        let dx = 0;
+        if (r0.left < 8) dx = 8 - r0.left;
+        else if (r0.right > vw - 8) dx = vw - 8 - r0.right;
+        const rect = { l: r0.left + dx, t: r0.top, r: r0.right + dx, b: r0.bottom };
+        let outside = 0;
+        if (rect.t < 8) outside += (8 - rect.t) * (rect.r - rect.l);
+        if (rect.b > vh - 8) outside += (rect.b - (vh - 8)) * (rect.r - rect.l);
+        let score = outside * 1e5;
+        for (const t of targets) {
+          const ox = Math.min(rect.r, t.r) - Math.max(rect.l, t.l);
+          const oy = Math.min(rect.b, t.b) - Math.max(rect.t, t.t);
+          if (ox > 0 && oy > 0) score += ox * oy * t.w;
+        }
+        if (!best || score < best.score) best = { score, dx, dy, cd };
       }
-      if (!best || score < best.score) best = { score, dx, cd };
     }
     if (!best) return;
     bubble.style.left = best.cd.left;
@@ -547,16 +551,7 @@ export function Buddy({ answer }: Props) {
     bubble.style.bottom = best.cd.bottom;
     bubble.style.marginTop = best.cd.mt;
     bubble.style.marginBottom = best.cd.mb;
-    bubble.style.transform = best.dx ? `translateX(${Math.round(best.dx)}px)` : "";
-    // Final clamp: if the chosen spot still hangs off the bottom or top, pull it back in.
-    const fin = bubble.getBoundingClientRect();
-    const vh2 = window.innerHeight;
-    let dy = 0;
-    if (fin.bottom > vh2 - 8) dy = vh2 - 8 - fin.bottom;
-    else if (fin.top < 8) dy = 8 - fin.top;
-    const tx = best.dx ? `translateX(${Math.round(best.dx)}px)` : "";
-    if (dy) bubble.style.transform = `translate(${Math.round(best.dx)}px, ${Math.round(dy)}px)`;
-    else bubble.style.transform = tx;
+    bubble.style.transform = best.dx || best.dy ? `translate(${Math.round(best.dx)}px, ${Math.round(best.dy)}px)` : "";
   };
 
   useEffect(() => {

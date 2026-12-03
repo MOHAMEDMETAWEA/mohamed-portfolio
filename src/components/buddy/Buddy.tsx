@@ -924,7 +924,6 @@ export function Buddy({ answer }: Props) {
   }, [ready, pinned, open, caption]);
 
   const onDragStart = (e: React.PointerEvent) => {
-    e.preventDefault();
     const prevSelect = document.body.style.userSelect;
     document.body.style.userSelect = "none";
     dragRef.current = { sx: e.clientX, sy: e.clientY, ox: posRef.current.x, oy: posRef.current.y, moved: false };
@@ -957,7 +956,7 @@ export function Buddy({ answer }: Props) {
   if (!booted) return null;
 
   return (
-    <div ref={rootRef} className={`buddy-root fixed z-[60] transition-opacity duration-300${compact ? " buddy-compact" : ""}`} style={{ left: 24, top: 0, opacity: ready ? 1 : 0, pointerEvents: "none" }}>
+    <div ref={rootRef} className={`buddy-root fixed z-[60] transition-opacity duration-300${compact ? " buddy-compact" : ""}`} style={{ left: 24, top: 0, opacity: ready ? 1 : 0, pointerEvents: "none", userSelect: "none", WebkitUserSelect: "none" }}>
       {welcome && !open && !caption && (
         <div className="buddy-bubble absolute bottom-full left-0 mb-3 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed" style={{ pointerEvents: "auto" }} role="region" aria-label="Meet Hamo">
           <div className="mb-1.5 flex items-start justify-between gap-2">

@@ -325,6 +325,7 @@ export function Buddy({ answer }: Props) {
   const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState(false);
   const [vp, setVp] = useState({ w: 0, h: 0 });
+  const [onAr, setOnAr] = useState(false);
   const phoneRef = useRef(false);
   const [caption, setCaption] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
@@ -818,6 +819,7 @@ export function Buddy({ answer }: Props) {
   ];
 
   useEffect(() => {
+    setOnAr(location.pathname === "/ar" || location.pathname.startsWith("/ar/") || location.pathname === "/ar.html");
     const onSize = () => { phoneRef.current = window.innerWidth < 640 || window.innerHeight < 520; setPhone(phoneRef.current); setVp({ w: window.innerWidth, h: window.innerHeight }); };
     onSize();
     window.addEventListener("resize", onSize);
@@ -1225,7 +1227,11 @@ export function Buddy({ answer }: Props) {
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Ask Hamo | حمو</span>
                 <div className="flex items-center gap-1">
                   {((spokenKey && FAMILY[spokenKey]) || spokenText) && (
-                    <button type="button" onClick={listen} className="rounded-full border border-emerald-400/40 px-2 py-0.5 text-[11px] text-emerald-200 hover:bg-emerald-400/15" aria-label={playing ? "Stop voice" : "Listen to this answer"}>{playing ? "■ Stop" : "▶ Listen"}</button>
+                    <button type="button" onClick={listen} className="rounded-full border border-emerald-400/40 px-2 py-0.5 text-[11px] text-emerald-200 hover:bg-emerald-400/15" aria-label={playing ? (onAr ? "وقف الصوت" : "Stop voice") : (onAr ? "اسمع الإجابة" : "Listen to this answer")}>
+                      {playing ? (onAr ? "■" : "■ Stop") : (onAr ? (
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /></svg>
+                      ) : "▶ Listen")}
+                    </button>
                   )}
                   <button type="button" onClick={() => { stopAudio(); setOpen(false); }} className="rounded px-1.5 text-slate-300 hover:text-white" aria-label="Close">×</button>
                 </div>
@@ -1253,13 +1259,13 @@ export function Buddy({ answer }: Props) {
                   <input
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    placeholder="Ask me anything about Mohamed"
+                    placeholder={onAr ? "اسألني عن محمد" : "Ask me anything about Mohamed"}
                     aria-label="Ask a question"
                     className="min-w-0 flex-1 rounded-lg border border-slate-600 bg-slate-900/80 px-2.5 py-1.5 text-[12px] text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
                   />
                   <button type="submit" className="rounded-lg bg-emerald-500 px-3 py-1.5 text-[12px] font-semibold text-slate-900 hover:bg-emerald-400">Ask</button>
                 </form>
-                <p className="mt-2 text-[10px] text-slate-500">Hamo answers only from Mohamed&apos;s CV, GitHub, LinkedIn and portfolio. If it does not know, it says so.</p>
+                <p className="mt-2 text-[10px] text-slate-500">{onAr ? "حمو بيجاوب من الـCV والـGitHub والـLinkedIn والـportfolio بس. ولو ميعرفش، بيقول ميعرفش." : "Hamo answers only from Mohamed's CV, GitHub, LinkedIn and portfolio. If it does not know, it says so."}</p>
               </>
             )}
           </motion.div>

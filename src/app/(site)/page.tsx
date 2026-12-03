@@ -1564,7 +1564,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
                   )}
                   {(project as any).video3 && (project as any).video && (
                     <li>
-                      <a className="underline" href={(project as any).video} target="_blank" rel="noreferrer">First demo recording</a>
+                      <a className="underline" href={(project as any).video} target="_blank" rel="noreferrer">{T('First demo recording')}</a>
                     </li>
                   )}
                 </ul>
@@ -1585,12 +1585,12 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
             {hasVideo && project.image && (
               <div>
                 <img src={project.image} alt={`${T(project.title)} screenshot`} loading="lazy" decoding="async" className="w-full max-h-80 object-contain rounded-xl border border-slate-200" />
-                <p className="text-xs text-slate-500 mt-1">Screenshot from the project repo</p>
+                <p className="text-xs text-slate-500 mt-1">{T('Screenshot from the project repo')}</p>
               </div>
             )}
             {cs ? (
               <div className="space-y-3 text-slate-600 text-sm leading-relaxed">
-                {([['The problem', cs.problem], ['What it does', cs.solution], ['How it works', cs.how], ['My role', cs.role], ['Status', cs.status]] as [string, string | undefined][]).filter(([, v]) => v).map(([k, v]) => (
+                {([[T('The problem'), cs.problem], [T('What it does'), cs.solution], [T('How it works'), cs.how], [T('My role'), cs.role], [T('Status'), cs.status]] as [string, string | undefined][]).filter(([, v]) => v).map(([k, v]) => (
                   <div key={k}><h4 className="font-semibold text-slate-900">{k}</h4><p>{v}</p></div>
                 ))}
               </div>
@@ -1601,7 +1601,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
             )}
             
             <div>
-              <h4 className="font-medium text-slate-900 mb-2">Technologies Used</h4>
+              <h4 className="font-medium text-slate-900 mb-2">{T('Technologies Used')}</h4>
               <div className="flex flex-wrap gap-2">
                 {project.tech.map((tech) => (
                   <Badge key={tech} className="bg-emerald-100 text-emerald-700 hover:bg-emerald-200">
@@ -1615,7 +1615,7 @@ function ProjectCard({ project, isFeatured = false }: { project: typeof projects
               <Button asChild className="flex-1 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700">
                 <a href={hasDedicatedRepo ? project.github : personalInfo.github} target="_blank" rel="noopener noreferrer">
                   <Github className="h-4 w-4 mr-2" />
-                  {hasDedicatedRepo ? 'View Code on GitHub' : 'View GitHub Profile'}
+                  {hasDedicatedRepo ? T('View Code on GitHub') : T('View GitHub Profile')}
                   <ExternalLink className="h-3 w-3 ml-2" />
                 </a>
               </Button>

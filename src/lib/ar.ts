@@ -3,6 +3,17 @@
 // in English (CV, portfolio, LinkedIn, product and tool names, API, model, dataset) stay
 // English on purpose.
 export const AR: Record<string, string> = {
+  "First demo recording": "أول تسجيل للديمو",
+  "Screenshot from the project repo": "سكرين شوت من مستودع المشروع",
+  "The problem": "المشكلة",
+  "What it does": "بيعمل إيه",
+  "How it works": "بيشتغل إزاي",
+  "My role": "دوري في المشروع",
+  "Status": "الوضع الحالي",
+  "Technologies Used": "التقنيات المستخدمة",
+  "View Code on GitHub": "شوف الكود على GitHub",
+  "View GitHub Profile": "شوف بروفايل GitHub",
+
   "B.Sc. Communication & Electronics Engineering": "بكالوريوس هندسة الاتصالات والإلكترونيات",
   "October 6 University": "جامعة ٦ أكتوبر",
   "Specialized in AI & Machine Learning applications": "تخصص في تطبيقات الذكاء الاصطناعي وتعلّم الآلة",

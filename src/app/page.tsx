@@ -1897,11 +1897,23 @@ export default function Portfolio() {
     // still measuring the document, which cancels the scroll and leaves the page
     // where it was. Close, let layout settle, then scroll with the fixed header offset.
     setIsMenuOpen(false)
-    window.setTimeout(() => {
+    const headerOffset = () => {
       const header = document.querySelector('header nav') as HTMLElement | null
-      const headerHeight = header?.getBoundingClientRect().height ?? 64
-      const top = element.getBoundingClientRect().top + window.scrollY - headerHeight - 8
-      window.scrollTo({ top: Math.max(top, 0), behavior: 'smooth' })
+      return header?.getBoundingClientRect().height ?? 64
+    }
+    window.setTimeout(() => {
+      const el = document.getElementById(sectionId)
+      if (!el) return
+      const top = Math.max(el.getBoundingClientRect().top + window.scrollY - headerOffset() - 8, 0)
+      window.scrollTo({ top, behavior: 'smooth' })
+      // A smooth scroll is cancelled when lazy media shifts the layout mid-flight.
+      // Land on the section anyway instead of leaving the tap doing nothing.
+      window.setTimeout(() => {
+        const again = document.getElementById(sectionId)
+        if (!again) return
+        const target = Math.max(again.getBoundingClientRect().top + window.scrollY - headerOffset() - 8, 0)
+        if (Math.abs(window.scrollY - target) > 48) window.scrollTo({ top: target, behavior: 'auto' })
+      }, 700)
     }, 0)
   }
 

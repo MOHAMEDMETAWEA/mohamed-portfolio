@@ -78,13 +78,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
   const c = cs(project)
   const img = heroImage(project)
-  const videoSrc = mediaUrl(project.video)
-  const posterSrc = project.video
+  const videoSrc = mediaUrl((project as any).video3 ?? project.video)
+  const posterSrc = (project as any).video3Poster ?? (project.video
     ? "/media/" +
       (project.video.startsWith("MEDIA:") ? project.video.slice(6) : project.video.split("/").pop() || "")
         .replace(/\.[^.]+$/, "") +
       "-poster.jpg"
-    : undefined
+    : undefined)
   // One visual per distinct asset. Images are compared with an 8x8 average hash stored in
   // src/lib/media-hashes.json, so a gallery shot that repeats the hero or the video poster is dropped,
   // and a hero still that repeats the poster is not rendered at all.
@@ -173,7 +173,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               preload="metadata"
               className="aspect-video w-full bg-black object-contain"
             />
-            <figcaption className="px-4 py-3 text-xs text-slate-400">Demo video from the project</figcaption>
+            <figcaption className="px-4 py-3 text-xs text-slate-400">{(project as any).video3Caption ?? "Demo video from the project"}</figcaption>
           </figure>
         )}
 

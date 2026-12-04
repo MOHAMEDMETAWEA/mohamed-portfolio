@@ -1511,7 +1511,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
 
       {/* Project Modal */}
       <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); if (!open) { setPlaying(false); window.setTimeout(() => detailsRef.current?.focus(), 0) } }}>
-        <DialogContent className="project-panel max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="project-panel max-w-2xl max-h-[90vh] overflow-y-auto overflow-x-hidden [&>*]:min-w-0">
           <DialogHeader>
             <div className="flex items-start gap-4">
               <div className="p-3 bg-emerald-100 rounded-xl">

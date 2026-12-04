@@ -998,3 +998,5 @@ html[data-theme="light"] .buddy-bubble button[type="submit"] { color: #052e16 !i
 section[id] {
   scroll-margin-top: 5.5rem;
 }
+/* While a project dialog is up, Hamo (when not opened) steps out of the way so he never sits on the dialog text. */
+body:has(.project-panel) .buddy-root[data-open="false"] { opacity: 0 !important; }

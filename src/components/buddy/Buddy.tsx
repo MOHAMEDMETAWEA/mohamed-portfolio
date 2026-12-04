@@ -191,8 +191,6 @@ function factsAnswer(t: string, ar: boolean): string | null {
   return null;
 }
 
-const FACT_CUES = /(aws|azure|cloudflare|docker|fastapi|mlflow|n8n|python|tensorflow|keras|langchain|langgraph|\brag\b|prometheus|opencv|yolo|ospf|vlan|acl|dhcp|\bnat\b|\bstp\b|ccna|ccnp|sql|pandas|numpy|sklearn|scikit|jupyter|gradio|streamlit|supabase|telegram|hikvision|cctv|kubernetes|java|javascript|typescript|certificat|شهاد|يعرف|بيعرف|بتعرف|مهار|أدوات|ادوات|mohamed|mostafa|metawea|hamo|\bhe\b|\bhis\b|\bhim\b|portfolio|\bcv\b|resume|project|\bwork\b|\bjob\b|career|experience|intern|employ|company|salary|available|hire|skills?|technolog|python|tensorflow|keras|langchain|\brag\b|fastapi|docker|educat|degree|universit|\bgpa\b|graduat|study|location|\blive\b|based|\bcity\b|egypt|giza|languages?|contact|email|whatsapp|phone|محمد|مصطفى|مطاوع|حمو|شغله|شغل|خبر|وظيف|مشروع|مشاريع|سيرة|جامعة|كلية|دراس|تخرج|مهار|لغات|عربي|انجليزي|إنجليزي|تواصل|ايميل|إيميل|رقم|واتساب|مكان|ساكن|عايش|راتب|متاح|بتاعه)/i;
-const needsFact = (q: string) => FACT_CUES.test(q);
 
 const ARABIZI: [RegExp, string][] = [
   [/\b(etkharrag|atkharrag|tkharrag|t5arrag|kharrag|kharagt)\b/g, "تخرج"],
@@ -360,9 +358,6 @@ export function Buddy({ answer, context }: Props) {
     ? "السؤال ده مش موجود في سجل محمد، ومش هخمّن. ابعتله على mohamedmostafametawea@gmail.com وهو يرد عليك بنفسه."
     : "That one is not in his record, so I will not guess at it. Email mohamedmostafametawea@gmail.com and he will answer it himself.";
   // Off-portfolio chat gets a fixed line in the visitor's language: no model text reaches the page.
-  const chatLine = (q: string) => isAr(q)
-    ? "أنا حمو، مساعد محمد على الموقع. السؤال ده برة اللي بغطيه، ومحمد هو اللي يقدر يرد عليه."
-    : "I'm Hamo, Mohamed's assistant on this site. That one is outside what I cover, and Mohamed is the one who can answer it.";
   const smallTalk = (q: string): string | null => {
     const t = q.toLowerCase().trim();
     const ar = isAr(q);
@@ -754,26 +749,21 @@ export function Buddy({ answer, context }: Props) {
     if (hideTimer.current) clearTimeout(hideTimer.current);
     setThinking(true);
     setTyped("…");
-    // Before any model call: the safety guard and small talk. Facts are the worker's job, so its
-    // verified answers are what a visitor sees; the keyword router is only the offline fallback.
+    // Before any model call: the safety guard and small talk. Everything else, including what counts
+    // as on-topic, belongs to the worker; the keyword router is only the offline fallback.
     const guarded = guard(q);
     const st = guarded ? null : smallTalk(q);
     const ov = guarded ?? st;
-    const ql = arabizi(q);
-    const offTopic = !ov && !needsFact(ql);
     let a: string | null = ov ?? null;
     try {
       if (a) throw new Error("local");
       const arQ = /[\u0600-\u06FF]/.test(q);
       const proj = openProject() ?? (context ? { title: context.title, body: context.body } : null);
-      // The worker owns Hamo's voice, his rules and every fact about Mohamed. The widget sends only
-      // what the worker cannot know: the page the visitor has open and their message.
-      const chatMode = offTopic
-        ? "The visitor is making conversation, not asking about Mohamed. Keep it short and do not bring up his work, his projects or his CV."
-        : "";
+      // The worker owns Hamo's voice, his rules, the on-topic gate and every fact about Mohamed. The
+      // widget sends only what the worker cannot know: the page the visitor has open and their message.
       const brief = proj
-        ? `The visitor has the project "${proj.title}" open. Its page says: ${proj.body.slice(0, 600)}\n\n${chatMode ? `${chatMode}\n\n` : ""}Their message: ${q}`
-        : `${chatMode ? `${chatMode}\n\n` : ""}Their message: ${q}`;
+        ? `The visitor has the project "${proj.title}" open. Its page says: ${proj.body.slice(0, 600)}\n\nTheir message: ${q}`
+        : q;
       const ask = async (body: string) => {
         const ctl = new AbortController();
         const to = setTimeout(() => ctl.abort(), 12000);
@@ -798,15 +788,10 @@ export function Buddy({ answer, context }: Props) {
         const again = await ask(`Answer in English only: ${q}`);
         if (again && !/[\u0600-\u06FF]/.test(again)) got = again;
       }
-      const PIVOT = /(medagent|ai office|netauto|ai personal assistant|restaurant-n8n|portfolio|github|مشاريعه|مشروع|بورتفوليو)/i;
-      if (got && offTopic && PIVOT.test(got)) {
-        const again = await ask(`${chatMode}\nAnswer only the visitor's message, in its own language, as ordinary conversation. Their message: ${q}`);
-        got = again && !PIVOT.test(again) ? again : chatLine(q);
-      }
       if (got) a = got;
     } catch {}
     setThinking(false);
-    let fin = a ?? (needsFact(ql) ? lagLine(q) : offTopic ? chatLine(q) : offline(q));
+    let fin = a ?? offline(q);
     // Last gate before anything is shown: an Arabic question never gets an English answer, whatever the worker returned.
     if (/[\u0600-\u06FF]/.test(q) && !/[\u0600-\u06FF]/.test(fin)) {
       fin = "أنا حمو، مساعد محمد على الموقع. أقدر أجاوبك عن مشاريعه أو خبرته أو مهاراته، ولو السؤال برة السجل بقول ماعنديش الإجابة.";

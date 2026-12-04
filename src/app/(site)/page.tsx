@@ -1323,7 +1323,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
             {hasVideo ? (
               <>
                 <img
-                  src={project.image || posterFor((project as any).video)}
+                  src={(project as any).cardImage || project.image || posterFor((project as any).video)}
                   alt={`${TT(project)} preview`}
                   loading="lazy"
                   decoding="async"
@@ -1594,7 +1594,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
                 {(project as any).video3Caption && (
                   <p className="text-xs text-slate-500 mt-1">{T((project as any).video3Caption)}</p>
                 )}
-                {(project as any).video3 && (
+                {(project as any).video3 && (project as any).cuts && (
                   <p className="text-xs text-slate-500 mt-1">
                     {T('Same session in other cuts:')}{' '}
                     <button
@@ -1629,12 +1629,18 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
               </div>
             )}
 
-            {((project as any).video2 || ((project as any).video3 && (project as any).video)) && (
+            {((project as any).video2 || (project as any).videoPrev || ((project as any).video3 && (project as any).video)) && (
               <details className="rounded-lg border border-slate-200 p-3">
                 <summary className="text-sm font-medium text-slate-700 cursor-pointer">
-                  {T('Earlier recordings')} ({(project as any).video2 && (project as any).video3 ? T('v1.6 and the first demo') : T('the first demo')})
+                  {T('Earlier recordings')} ({(project as any).videoPrev ? T('v1.7, v1.6 and the first demo') : (project as any).video2 && (project as any).video3 ? T('v1.6 and the first demo') : T('the first demo')})
                 </summary>
                 <ul className="mt-2 space-y-2 text-xs text-slate-600">
+                  {(project as any).videoPrev && (
+                    <li>
+                      <a className="underline" href={(project as any).videoPrev} target="_blank" rel="noreferrer">{T('Real-model session (v1.7)')}</a>
+                      <p className="text-slate-500 mt-1">{T((project as any).videoPrevCaption)}</p>
+                    </li>
+                  )}
                   {(project as any).video2 && (
                     <li>
                       <a className="underline" href={(project as any).video2} target="_blank" rel="noreferrer">{T('Real-model session (v1.6)')}</a>

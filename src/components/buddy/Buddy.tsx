@@ -1458,7 +1458,7 @@ export function Buddy({ answer, context }: Props) {
   if (!booted) return null;
 
   return (
-    <div ref={rootRef} onPointerEnter={maybeWelcome} data-phone={String(phone)} data-open={String(open)} className={`buddy-root fixed z-[60] transition-opacity duration-300${compact ? " buddy-compact" : ""}`} style={{
+    <div ref={rootRef} onPointerEnter={maybeWelcome} data-phone={String(phone)} className={`buddy-root fixed z-[60] transition-opacity duration-300${compact ? " buddy-compact" : ""}`} style={{
         left: phone && open ? 0 : posRef.current.x,
         top: phone && open ? 0 : posRef.current.y,
         width: phone && open ? "100vw" : undefined,

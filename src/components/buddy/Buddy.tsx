@@ -305,6 +305,10 @@ const SECTION_LINES_AR: Record<string, string> = {
   certifications: "IBM AI Engineering وDeep Learning Specialization وAWS AI Practitioner وغيرها.",
   contact: "عايز تتكلم مع محمد؟ اللينكات هنا.",
 };
+// The line Hamo says on landing, before anyone has asked anything: a full introduction, not just his name.
+const LANDING_EN = "I'm Hamo, Mohamed's AI assistant. Ask me anything about his experience and projects.";
+const LANDING_AR = "أنا حمو، مساعد محمد الذكي. اسألني أي حاجة عن خبرته ومشاريعه";
+
 const onArabicPage = () => {
   try { const p = window.location.pathname; return p === "/ar" || p.startsWith("/ar/"); } catch { return false; }
 };
@@ -575,10 +579,10 @@ export function Buddy({ answer, context }: Props) {
     hideTimer.current = setTimeout(() => setCaption(null), ms);
   }, []);
 
-  // Droplet landing: caption "I'm Hamo" with the splash, voice on first gesture (autoplay is tried first).
+  // Droplet landing: the full introduction with the splash, voice on first gesture (autoplay is tried first).
   useEffect(() => {
     if (!booted) return;
-    const t = setTimeout(() => { if (!openRef.current) { const h = say(onArabicPage() ? "أنا حمو" : "I'm Hamo", 3000); hideLater(h > 3000 ? 3000 : h); } }, reduce ? 300 : 1250);
+    const t = setTimeout(() => { if (!openRef.current) { const h = say(onArabicPage() ? LANDING_AR : LANDING_EN, 6500); hideLater(h > 6500 ? 6500 : h); } }, reduce ? 300 : 1250);
     let done = false;
     try { if (sessionStorage.getItem("hamo-hi")) done = true; } catch { /* ignore */ }
     let armed = false;

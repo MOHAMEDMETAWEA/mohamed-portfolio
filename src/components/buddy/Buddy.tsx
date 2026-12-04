@@ -162,8 +162,8 @@ function factsAnswer(t: string, ar: boolean): string | null {
     return ar ? "محمد في ٦ أكتوبر، الجيزة، مصر." : "Mohamed is in 6 October City, Giza, Egypt.";
   if (/(strongest project|best project|most impressive|أقوى مشروع|احسن مشروع|أفضل مشروع)/.test(t))
     return ar
-      ? "أقوى مشروع عنده AI Office: نظام وكلاء متعدد فيه 43 مهارة و172 اختبار آلي، وبعض مهاراته معروضة للبيع على Agensi. بعده netauto-lab على راوترات FRR محاكاة (namespaces على جهاز واحد)."
-      : "His strongest project is AI Office: a multi-agent office with 43 skills and 172 automated tests, with some skill playbooks listed for sale on Agensi. After that, netauto-lab on emulated FRR routers (namespaces on one machine).";
+      ? "أقوى مشروع عنده AI Office: نظام وكلاء متعدد فيه 43 مهارة و176 اختبار آلي، وبعض مهاراته معروضة للبيع على Agensi. بعده netauto-lab على راوترات FRR محاكاة (namespaces على جهاز واحد)."
+      : "His strongest project is AI Office: a multi-agent office with 43 skills and 176 automated tests, with some skill playbooks listed for sale on Agensi. After that, netauto-lab on emulated FRR routers (namespaces on one machine).";
   if (/(who is mohamed|who's mohamed|about mohamed|about him|مين محمد|من هو محمد|محمد مين|عرفني بيه)/.test(t))
     return ar
       ? "محمد مصطفى مطاوع مهندس ذكاء اصطناعي من الجيزة، بكالوريوس هندسة اتصالات وإلكترونيات من جامعة ٦ أكتوبر (GPA 3.44). بيبني تطبيقات AI عملية، وسيرته الذاتية فيها تدريب واحد في Cellula Technologies (فبراير–مارس ٢٠٢٥)."
@@ -366,14 +366,14 @@ export function Buddy({ answer, context }: Props) {
             "MedAgent: ReAct agent واحد بـ14 أداة إكلينيكية، فرز عربي وإنجليزي، ومبني على قاعدة معرفة مع فحص red flags.",
             "عنده نظام حضور بالتعرف على الوجه من مشروع التخرج بتقدير A، مع فحص liveness.",
             "وفي الداتا: classifier لسمية التعليقات بـmacro AUC 0.985، وبروتوتايب لخطر الشريان التاجي بدقة حوالي 63%.",
-            "AI Office v1.8: 43 مهارة و172 اختبار آلي، بروتوتايب شغال فعلاً.",
+            "AI Office v2.0: 43 مهارة و176 اختبار آلي، بروتوتايب شغال فعلاً.",
           ]
         : [
             "Then there is netauto-lab: network automation on 3 emulated FRR routers (namespaces on one machine), templates and diff first, then OSPF and BGP checks.",
             "MedAgent: one ReAct agent with 14 clinical tools, bilingual triage, grounded in a knowledge base with red-flag checks.",
             "He built a face recognition attendance system for his graduation project, grade A, with liveness detection.",
             "On the data side: a comment toxicity classifier at macro AUC 0.985, and a heart disease prototype at about 63%.",
-            "AI Office v1.8: 43 bundled skills and 172 automated tests, a working prototype.",
+            "AI Office v2.0: 43 bundled skills and 176 automated tests, a working prototype.",
           ];
       const line = pool[elseTurn % pool.length];
       elseTurn += 1;

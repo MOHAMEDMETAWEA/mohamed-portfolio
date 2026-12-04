@@ -34,6 +34,8 @@ export type ProjectData = {
   video3Label?: string
   video3Poster?: string
   video3Caption?: string
+  videoV18?: string
+  videoV18Caption?: string
   video2Caption?: string
   gallery?: string[]
   caption?: string
@@ -71,11 +73,13 @@ export const PROJECTS: ProjectData[] = [
     "image": null,
     "video": "MEDIA:ai-office-demo.mp4",
     "video2": "MEDIA:ai-office-real-v16.mp4",
-    "cardImage": "/media/ai-office-v18-thumb.jpg",
-    "video3": "/ai-office-v18.mp4",
-    "video3Label": "Newest demo run (v1.8, mock AI)",
-    "video3Poster": "/media/ai-office-v18-thumb.jpg",
-    "video3Caption": "Demo run, mock AI (v1.8, 2m22s, silent): the redesigned night-office UI with its side menu, driven by scripted mock AI. No real model is called in this recording, and the video says Mock on screen.",
+    "cardImage": "/media/ai-office-v20-thumb.jpg",
+    "video3": "/ai-office-v20.mp4",
+    "video3Label": "Newest demo run (v2.0, mock AI)",
+    "video3Poster": "/media/ai-office-v20-thumb.jpg",
+    "video3Caption": "Demo run, mock AI (v2.0, 2m52s, silent): the new realistic office (a glass manager's office, open floor, meeting room and pantry), the Ctrl+K command palette and the Timeline tab, on desktop and phone. Driven by scripted mock AI. No real model is called in this recording, and the video says Mock on screen.",
+    "videoV18": "/ai-office-v18.mp4",
+    "videoV18Caption": "Demo run, mock AI (v1.8, 2m22s, silent): the redesigned night-office UI with its side menu. The video says Mock on screen.",
     "videoPrev": "/ai-office-v17-16x9.mp4",
     "videoPrevCaption": "Session (v1.7, 3m19s): a real OpenRouter free-model call inside the app. The model loads the llm-cost-optimizer skill, runs its bundled cost_model.py through the app's script runner, and reports the numbers the script returned ($1,920/month baseline, $288 saved by trimming input 40%). At that point the office had 39 skills, 158 automated tests, and trigger testing of the 8 new skill descriptions (80/80 should-load prompts, 0/80 wrong loads, 35/40 vague). The scripts were tested on small fixtures; the public Render demo runs in scripted mock mode.",
     "video2Caption": "Second video (v1.6): a real OpenRouter free-model session on local demo data. It is edited, captioned, silent and played at 2x (about 3m47s). Free-tier models vary from run to run: in this take the meeting created 2 follow-up tasks although told not to, one participant reply was cut off, and a revision was not shorter. Quality % comes from structure checks, the model cost is assumed $0, and the mailbox and calendar are local demo data. The public Render demo runs in scripted mock mode.",
@@ -94,7 +98,7 @@ export const PROJECTS: ProjectData[] = [
     "slug": "ai-office",
     "titleAr": "AI Office — فريق موظفي ذكاء اصطناعي في مكتب افتراضي مباشر",
     "shortTitle": "AI Office",
-    "result": "43 bundled skills and 172 automated tests inside one office; 36 skill playbooks listed on Agensi."
+    "result": "43 bundled skills and 176 automated tests inside one office; 36 skill playbooks listed on Agensi."
   },
   {
     "id": 21,

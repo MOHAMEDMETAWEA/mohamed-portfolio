@@ -1629,12 +1629,18 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
               </div>
             )}
 
-            {((project as any).video2 || (project as any).videoPrev || ((project as any).video3 && (project as any).video)) && (
+            {((project as any).video2 || (project as any).videoPrev || (project as any).videoV18 || ((project as any).video3 && (project as any).video)) && (
               <details className="rounded-lg border border-slate-200 p-3">
                 <summary className="text-sm font-medium text-slate-700 cursor-pointer">
-                  {T('Earlier recordings')} ({(project as any).videoPrev ? T('v1.7, v1.6 and the first demo') : (project as any).video2 && (project as any).video3 ? T('v1.6 and the first demo') : T('the first demo')})
+                  {T('Earlier recordings')} ({(project as any).videoV18 ? T('v1.8, v1.7, v1.6 and the first demo') : (project as any).videoPrev ? T('v1.7, v1.6 and the first demo') : (project as any).video2 && (project as any).video3 ? T('v1.6 and the first demo') : T('the first demo')})
                 </summary>
                 <ul className="mt-2 space-y-2 text-xs text-slate-600">
+                  {(project as any).videoV18 && (
+                    <li>
+                      <a className="underline" href={(project as any).videoV18} target="_blank" rel="noreferrer">{T('Demo run (v1.8, mock AI)')}</a>
+                      <p className="text-slate-500 mt-1">{T((project as any).videoV18Caption)}</p>
+                    </li>
+                  )}
                   {(project as any).videoPrev && (
                     <li>
                       <a className="underline" href={(project as any).videoPrev} target="_blank" rel="noreferrer">{T('Real-model session (v1.7)')}</a>

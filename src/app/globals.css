@@ -481,7 +481,7 @@ html[data-theme="light"] .resume-btn { background-color: #ffffff; color: #047857
 body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 h1, h2, h3 { text-wrap: balance; letter-spacing: -0.02em; }
 p, li { text-wrap: pretty; }
-main section[id]:not(#hero):not(#about) { padding-block: clamp(3.5rem, 8vw, 6rem); }
+main section[id] { padding-block: clamp(3.5rem, 8vw, 6rem); }
 a, button { transition: color .25s ease, background-color .25s ease, border-color .25s ease, box-shadow .25s ease, opacity .25s ease; }
 body { transition: background-color .4s ease, color .4s ease; }
 

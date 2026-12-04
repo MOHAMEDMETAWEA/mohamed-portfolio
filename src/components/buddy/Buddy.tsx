@@ -961,7 +961,8 @@ export function Buddy({ answer, context }: Props) {
     });
     // Small print that is not a paragraph: tag chips, labels, timestamps, captions made of spans.
     document.querySelectorAll<HTMLElement>("main span").forEach((el) => {
-      if (el.children.length > 0) return;
+      // A badge is an icon plus a word: children that are only icons still make it small print.
+      if (Array.from(el.children).some((c) => c.tagName.toLowerCase() !== "svg")) return;
       const txt = (el.textContent || "").trim();
       if (txt.length < 2) return;
       mark(el);

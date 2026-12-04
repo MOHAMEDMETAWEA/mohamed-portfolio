@@ -2180,7 +2180,7 @@ export default function Portfolio() {
     <main id="main-content">
 
       {/* ═══════════════════════════ HERO SECTION ═══════════════════════════ */}
-      <section id="hero" className="min-h-screen lg:min-h-[74vh] flex items-center justify-center pt-16 pb-12 lg:pb-8 px-4 relative overflow-hidden">
+      <section id="hero" className="min-h-screen flex items-center justify-center pt-16 pb-20 px-4 relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none z-0">
           <motion.div 
             className="absolute -inset-[100px] opacity-50"
@@ -2379,10 +2379,10 @@ export default function Portfolio() {
       </section>
 
       {/* ═══════════════════════════ ABOUT SECTION ═══════════════════════════ */}
-      <section id="about" className="pt-10 pb-20 px-4 relative scroll-mt-20">
+      <section id="about" className="py-20 px-4 relative scroll-mt-20">
         <div className="max-w-7xl mx-auto">
           <AnimatedSection className="text-center mb-12">
-            <Badge variant="outline" className="mb-2 border-emerald-200 text-emerald-700 bg-emerald-50/50">
+            <Badge variant="outline" className="mb-4 border-emerald-200 text-emerald-700 bg-emerald-50/50">
               {L('About Me', 'نبذة عني')}
             </Badge>
             <KineticHeading className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4" lead={L('Engineering the Future of', 'هندسة مستقبل')} accent={L('Intelligent Systems', 'الأنظمة الذكية')} accentClassName="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent" />

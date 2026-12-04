@@ -887,6 +887,15 @@ export function Buddy({ answer, context }: Props) {
       out.push({ l: r.left - 6, t: r.top - 6, r: r.right + 6, b: r.bottom + 6 });
     });
     avoidRef.current = out;
+    // A fixed bar at the top of the page is off limits everywhere, the gentle drift included, not only
+    // where he is first placed.
+    document.querySelectorAll<HTMLElement>("header, header > *, nav").forEach((el) => {
+      if (root && root.contains(el)) return;
+      const st = window.getComputedStyle(el);
+      if (st.position !== "sticky" && st.position !== "fixed") return;
+      const r = el.getBoundingClientRect();
+      if (r.height > 10 && r.top < vh * 0.25) out.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+    });
     try { textRef.current = textRects(); } catch { textRef.current = []; }
     (window as any).__hamoDbg = { texts: textRef.current.length, controls: avoidRef.current.length, textsInView: textRef.current.filter((r) => r.b < window.innerHeight && r.t > 0).length };
     solvedRef.current.stale = true;

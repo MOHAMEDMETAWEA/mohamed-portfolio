@@ -967,6 +967,13 @@ export function Buddy({ answer, context }: Props) {
       if (txt.length < 2) return;
       mark(el);
     });
+    // The floating icon chips around the hero portrait are decoration, but he must not sit on them either.
+    document.querySelectorAll<HTMLElement>("main .fx-fa, main .fx-fb, main .fx-fc").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 10 || r.height < 10) return;
+      if (r.right < 0 || r.left > vw || r.bottom < 0 || r.top > vh) return;
+      out.push({ l: r.left - 12, t: r.top - 12, r: r.right + 12, b: r.bottom + 12 });
+    });
     return out;
   };
 
@@ -1042,14 +1049,15 @@ export function Buddy({ answer, context }: Props) {
       const r = el.getBoundingClientRect();
       if (r.width > 20 && r.height > 10) texts.push({ l: r.left, t: r.top, r: r.right, b: r.bottom }, { l: r.left, t: r.top, r: r.right, b: r.bottom });
     });
-    const header = document.querySelector("header");
-    if (header && !root?.contains(header)) {
-      const st = window.getComputedStyle(header);
-      if (st.position === "sticky" || st.position === "fixed") {
-        const r = header.getBoundingClientRect();
-        if (r.height > 10) controls.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
-      }
-    }
+    // The site header is a fixed bar inside a plain <header>, so check the header and its children:
+    // the whole bar is off limits (on /ar the menu button sits at the left edge, under his usual spot).
+    document.querySelectorAll<HTMLElement>("header, header > *, nav").forEach((el) => {
+      if (root?.contains(el)) return;
+      const st = window.getComputedStyle(el);
+      if (st.position !== "sticky" && st.position !== "fixed") return;
+      const r = el.getBoundingClientRect();
+      if (r.height > 10 && r.top < vh * 0.25) controls.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+    });
     const evaluate = (p: { x: number; y: number }, ignoreDialogs: boolean) => {
       const hamo: Rect = { l: p.x, t: p.y, r: p.x + d, b: p.y + d };
       if (!ignoreDialogs) for (const r of dialogs) if (hitRect(hamo, r)) return null;

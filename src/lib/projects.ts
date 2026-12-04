@@ -88,14 +88,14 @@ export const PROJECTS: ProjectData[] = [
     "slug": "ai-office",
     "titleAr": "AI Office — فريق موظفي ذكاء اصطناعي في مكتب افتراضي مباشر",
     "shortTitle": "AI Office",
-    "result": "158 automated tests and 39 skills inside one office; 36 skill playbooks live on Agensi."
+    "result": "39 bundled skills and 158 automated tests inside one office; 36 skill playbooks listed on Agensi."
   },
   {
     "id": 21,
-    "title": "netauto-lab: Network Automation Platform on Real FRR Routers",
+    "title": "netauto-lab: Network Automation Platform on Emulated FRR Routers",
     "featured": true,
     "isNew": true,
-    "description": "A network automation platform in Python, tested against 3 real FRRouting (FRR 10.4.5) routers running OSPF and iBGP, not mocks. It renders configs from Jinja2 templates, pushes only the difference, detects drift, audits compliance, keeps change history with rollback, and validates OSPF and BGP after each change. Includes a REST API and dashboard (FastAPI), Prometheus metrics and a CI workflow. Automated tests include integration tests against the live routers.",
+    "description": "A network automation platform in Python, tested against 3 emulated FRRouting (FRR 10.4.5) routers (real FRR software in Linux namespaces on one machine) running OSPF and iBGP, not mocks. It renders configs from Jinja2 templates, pushes only the difference, detects drift, audits compliance, keeps change history with rollback, and validates OSPF and BGP after each change. Includes a REST API and dashboard (FastAPI), Prometheus metrics and a CI workflow. Automated tests include integration tests against the live routers.",
     "tech": [
       "Python",
       "FastAPI",
@@ -123,7 +123,7 @@ export const PROJECTS: ProjectData[] = [
     "slug": "netauto-lab",
     "titleAr": "netauto-lab: منصة أتمتة شبكات على موجهات FRR حقيقية",
     "shortTitle": "netauto-lab",
-    "result": "3 real FRR routers under OSPF and iBGP; every change diffed, validated and rollback-ready before it touches the network."
+    "result": "3 emulated FRR routers under OSPF and iBGP; every change diffed, validated and rollback-ready before it touches the network."
   },
   {
     "id": 18,
@@ -216,7 +216,7 @@ export const PROJECTS: ProjectData[] = [
     "title": "AI Personal Assistant — Multi-Agent System",
     "featured": true,
     "isNew": true,
-    "description": "Multi-agent AI system built in n8n with central Orchestrator routing tasks across 9 specialized sub-agents (Calendar, Email, Search, Weather, Notes, Reminders, Social Media, Data Analysis, Web Automation). Supports voice (Groq Whisper) and image (Gemini) input through WhatsApp and Telegram. Integrates Google Calendar, Gmail and Sheets via OAuth2 and runs on free-tier APIs. A personal project built as a working prototype; the n8n workflow exports are in the repo and no usage figures are claimed. The monthly saving is an estimate of about $75 a month, against $0 now.",
+    "description": "Multi-agent AI system built in n8n with central Orchestrator routing tasks across 9 specialized sub-agents (Calendar, Email, Search, Weather, Notes, Reminders, Social Media, Data Analysis, Web Automation). Supports voice (Groq Whisper) and image (Gemini) input through WhatsApp and Telegram. Integrates Google Calendar, Gmail and Sheets via OAuth2 and runs on free-tier APIs. A personal project built as a working prototype; the n8n workflow exports are in the repo and no usage figures are claimed.",
     "tech": [
       "n8n",
       "OpenRouter",
@@ -241,7 +241,7 @@ export const PROJECTS: ProjectData[] = [
     "slug": "ai-personal-assistant",
     "titleAr": "مساعد شخصي بالذكاء الاصطناعي — نظام متعدد الوكلاء",
     "shortTitle": "AI Personal Assistant",
-    "result": "9 specialist agents behind one chat command; an estimated $75 a month of separate tooling replaced."
+    "result": "9 specialist agents behind one chat command, on free-tier APIs."
   },
   {
     "id": 3,
@@ -269,7 +269,7 @@ export const PROJECTS: ProjectData[] = [
     "slug": "face-recognition-attendance",
     "titleAr": "نظام حضور بالتعرف على الوجه",
     "shortTitle": "Face Recognition Attendance",
-    "result": "Webcam attendance with a liveness check, so a photo cannot mark someone present, and date-wise logs in an admin dashboard."
+    "result": "Webcam attendance prototype with an open-source liveness check and date-wise logs in an admin dashboard. No accuracy evaluation."
   },
   {
     "id": 4,

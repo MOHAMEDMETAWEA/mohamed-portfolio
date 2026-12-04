@@ -1120,6 +1120,21 @@ export function Buddy({ answer, context }: Props) {
     const root = rootRef.current;
     if (!root) return;
     if (phoneRef.current) {
+      // A project dialog is up: he stays visible (the visitor can still ask about that project) but
+      // parks in the strip the dialog leaves at the bottom edge, never on its words.
+      if (dialogOpenRef.current && !openRef.current) {
+        const vw2 = window.innerWidth;
+        const vh2 = window.innerHeight;
+        const dd = COMPACT;
+        const low = dialogRef.current.reduce((m, r) => Math.max(m, r.b), 0);
+        const py = low > 0 && low + 2 <= vh2 - dd - 6 ? low + 2 : vh2 - dd - 6;
+        const px = 8;
+        posRef.current = { x: px, y: py };
+        root.style.left = `${px}px`;
+        root.style.top = `${py}px`;
+        if (!compactRef.current) { compactRef.current = true; setCompact(true); }
+        return;
+      }
       // On a phone he stays wherever he is - where the gentle motion took him, or where the visitor
       // dragged him - clamped inside the viewport.
       const d = DROP;

@@ -764,27 +764,31 @@ export function Buddy({ answer, context }: Props) {
       const brief = proj
         ? `The visitor has the project "${proj.title}" open. Its page says: ${proj.body.slice(0, 600)}\n\nTheir message: ${q}`
         : q;
+      // A capped worker (429, quota, or the Workers AI daily allocation) cannot answer a retry, so it
+      // gets one attempt. Retries stay for empty answers and refusals, where a second try can land.
+      let capped = false;
       const ask = async (body: string) => {
         const ctl = new AbortController();
         const to = setTimeout(() => ctl.abort(), 12000);
         try {
           const r = await fetch(HAMO_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: arQ ? `${body}\n(Reply in Arabic, in the same language as the question.)` : body, history: turnsRef.current.slice(-6) }), signal: ctl.signal });
           const d = await r.json();
+          if (r.status === 429 || (d && d.fallback && /capped|429|4006|allocation|quota|global/i.test(String(d.reason || "")))) capped = true;
           return d && typeof d.answer === "string" ? d.answer.trim() : "";
         } catch { return ""; } finally { clearTimeout(to); }
       };
       let got = await ask(brief);
-      for (let attempt = 0; attempt < 2 && (!got || /i (can ?not|can't|cannot) (comply|help with that)|i'm sorry, but i can/i.test(got)); attempt++) {
+      for (let attempt = 0; attempt < 2 && !capped && (!got || /i (can ?not|can't|cannot) (comply|help with that)|i'm sorry, but i can/i.test(got)); attempt++) {
         await new Promise((r) => setTimeout(r, 900));
         got = await ask(proj ? `About the project "${proj.title}": ${q}` : q);
       }
-      if (got && arQ && !/[\u0600-\u06FF]/.test(got)) {
+      if (got && !capped && arQ && !/[\u0600-\u06FF]/.test(got)) {
         const again = await ask(`أجب بالعربية فقط على هذا السؤال:\n${q}`);
         got = again && /[\u0600-\u06FF]/.test(again)
           ? again
           : "أنا حمو، مساعد محمد على الموقع. أقدر أجاوبك عن مشاريعه أو خبرته أو مهاراته، ولو السؤال برة السجل بقول ماعنديش الإجابة.";
       }
-      if (got && !arQ && /[\u0600-\u06FF]/.test(got)) {
+      if (got && !capped && !arQ && /[\u0600-\u06FF]/.test(got)) {
         const again = await ask(`Answer in English only: ${q}`);
         if (again && !/[\u0600-\u06FF]/.test(again)) got = again;
       }

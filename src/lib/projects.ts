@@ -127,7 +127,7 @@ export const PROJECTS: ProjectData[] = [
       "status": "Working prototype. Tested on emulated FRR routers and, read-only, on a public Cisco IOS XE router. Not tested: pushing configuration to a real Cisco device, more than 3 routers, other vendors. Grafana and docker-compose were not run. The demo video is a labeled replay of captured output."
     },
     "slug": "netauto-lab",
-    "titleAr": "netauto-lab: منصة أتمتة شبكات على موجهات FRR حقيقية",
+    "titleAr": "netauto-lab: منصة أتمتة شبكات على موجهات FRR محاكاة",
     "shortTitle": "netauto-lab",
     "result": "3 emulated FRR routers under OSPF and iBGP; every change diffed, validated and rollback-ready before it touches the network."
   },

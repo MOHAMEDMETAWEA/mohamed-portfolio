@@ -92,7 +92,7 @@ function factsAnswer(t: string, ar: boolean): string | null {
     ["yolo", "object detection experiments"],
     ["transformers", "NLP work"],
     ["nlp", "text classification and Arabic NLP"],
-    ["ospf", "routing, practised on real FRR routers in netauto-lab"],
+    ["ospf", "routing, practised on emulated FRR routers (namespaces on one machine) in netauto-lab"],
     ["vlan", "switching, VLANs and trunking"],
     ["acl", "network access control lists"],
     ["nat", "NAT and DHCP configuration"],
@@ -124,8 +124,8 @@ function factsAnswer(t: string, ar: boolean): string | null {
       : "His GitHub is github.com/MOHAMEDMETAWEA, with 41 public repositories, including MedAgent, the Deep Learning Book RAG and the face recognition graduation project.";
   if (has("ccna") || has("ccnp"))
     return ar
-      ? `مفيش شهادة CCNA على الموقع، ومحمد مش بيدّعي حاجة مش عنده. اللي عنده فعلاً مهارات شبكات مكتوبة في قسم المهارات: OSPF وRIP وEIGRP وVLANs وACLs وNAT وDHCP وSTP وEtherChannel، وnetauto-lab بيشتغل على راوترات FRR حقيقية.`
-      : "There is no CCNA certificate on the site and he does not claim one. What he does have is networking skills listed in the Skills section: OSPF, RIP, EIGRP, VLANs, ACLs, NAT, DHCP, STP and EtherChannel, practised on real FRR routers in netauto-lab.";
+      ? `مفيش شهادة CCNA على الموقع، ومحمد مش بيدّعي حاجة مش عنده. اللي عنده فعلاً مهارات شبكات مكتوبة في قسم المهارات: OSPF وRIP وEIGRP وVLANs وACLs وNAT وDHCP وSTP وEtherChannel، وnetauto-lab بيشتغل على راوترات FRR محاكاة (namespaces على جهاز واحد).`
+      : "There is no CCNA certificate on the site and he does not claim one. What he does have is networking skills listed in the Skills section: OSPF, RIP, EIGRP, VLANs, ACLs, NAT, DHCP, STP and EtherChannel, practised on emulated FRR routers (namespaces on one machine) in netauto-lab.";
   const notHeld = NOT_HELD.find(has);
   if (notHeld)
     return ar
@@ -162,8 +162,8 @@ function factsAnswer(t: string, ar: boolean): string | null {
     return ar ? "محمد في ٦ أكتوبر، الجيزة، مصر." : "Mohamed is in 6 October City, Giza, Egypt.";
   if (/(strongest project|best project|most impressive|أقوى مشروع|احسن مشروع|أفضل مشروع)/.test(t))
     return ar
-      ? "أقوى مشروع عنده AI Office: نظام وكلاء متعدد فيه 43 مهارة و172 اختبار آلي، وبعض مهاراته معروضة للبيع على Agensi. بعده netauto-lab على راوترات FRR حقيقية."
-      : "His strongest project is AI Office: a multi-agent office with 43 skills and 172 automated tests, with some skill playbooks listed for sale on Agensi. After that, netauto-lab on real FRR routers.";
+      ? "أقوى مشروع عنده AI Office: نظام وكلاء متعدد فيه 43 مهارة و172 اختبار آلي، وبعض مهاراته معروضة للبيع على Agensi. بعده netauto-lab على راوترات FRR محاكاة (namespaces على جهاز واحد)."
+      : "His strongest project is AI Office: a multi-agent office with 43 skills and 172 automated tests, with some skill playbooks listed for sale on Agensi. After that, netauto-lab on emulated FRR routers (namespaces on one machine).";
   if (/(who is mohamed|who's mohamed|about mohamed|about him|مين محمد|من هو محمد|محمد مين|عرفني بيه)/.test(t))
     return ar
       ? "محمد مصطفى مطاوع مهندس ذكاء اصطناعي من الجيزة، بكالوريوس هندسة اتصالات وإلكترونيات من جامعة ٦ أكتوبر (GPA 3.44). بيبني تطبيقات AI عملية، وسيرته الذاتية فيها تدريب واحد في Cellula Technologies (فبراير–مارس ٢٠٢٥)."
@@ -362,14 +362,14 @@ export function Buddy({ answer, context }: Props) {
       // Rotate through the pool instead of picking at random, so two asks in a row never repeat a line.
       const pool = ar
         ? [
-            "فيه netauto-lab: أتمتة شبكات على 3 راوترات FRR حقيقية، templates وdiff وdry run، وبعدها تحقق من OSPF وBGP.",
+            "فيه netauto-lab: أتمتة شبكات على 3 راوترات FRR محاكاة (namespaces على جهاز واحد)، templates وdiff وdry run، وبعدها تحقق من OSPF وBGP.",
             "MedAgent: ReAct agent واحد بـ14 أداة إكلينيكية، فرز عربي وإنجليزي، ومبني على قاعدة معرفة مع فحص red flags.",
             "عنده نظام حضور بالتعرف على الوجه من مشروع التخرج بتقدير A، مع فحص liveness.",
             "وفي الداتا: classifier لسمية التعليقات بـmacro AUC 0.985، وبروتوتايب لخطر الشريان التاجي بدقة حوالي 63%.",
             "AI Office v1.8: 43 مهارة و172 اختبار آلي، بروتوتايب شغال فعلاً.",
           ]
         : [
-            "Then there is netauto-lab: network automation on 3 real FRR routers, templates and diff first, then OSPF and BGP checks.",
+            "Then there is netauto-lab: network automation on 3 emulated FRR routers (namespaces on one machine), templates and diff first, then OSPF and BGP checks.",
             "MedAgent: one ReAct agent with 14 clinical tools, bilingual triage, grounded in a knowledge base with red-flag checks.",
             "He built a face recognition attendance system for his graduation project, grade A, with liveness detection.",
             "On the data side: a comment toxicity classifier at macro AUC 0.985, and a heart disease prototype at about 63%.",

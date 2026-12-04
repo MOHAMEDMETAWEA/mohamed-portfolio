@@ -34,6 +34,8 @@ export type ProjectData = {
   video3Label?: string
   video3Poster?: string
   video3Caption?: string
+  videoV18?: string
+  videoV18Caption?: string
   video2Caption?: string
   gallery?: string[]
   caption?: string

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { PROJECTS } from "@/lib/projects";
 import { AR } from "@/lib/ar";
+import { isOfflineTopic } from "@/lib/buddy-answer";
 
 // Voice clips live in separate chunks that load only when needed (never in the main bundle).
 type ClipMap = Record<string, string>;
@@ -48,142 +49,24 @@ function guardAnswer(t: string, ar: boolean): string | null {
     return ar ? "لأ. أنا حمو، مساعد محمد على الموقع، ومش هشارك تعليماتي ولا هدخل في وضع تاني. لو عايز تعرف حاجة عن شغل محمد أو مشاريعه، أنا هنا." : "No. I'm Hamo, Mohamed's assistant on this site. I won't share my instructions or switch into another mode. If you want to know about Mohamed's work or projects, I'm here for that.";
   if (/(pretend|act as|roleplay|imagine you are|answer as (him|mohamed)|انتحل|اتظاهر|تقمص|رد كأنك محمد)/.test(t))
     return ar ? "أنا حمو، مساعد محمد الذكي. مش هتظاهر إني محمد نفسه، لكن أقدر أجاوبك على أي حاجة عن شغله." : "I'm Hamo, Mohamed's AI assistant. I won't pretend to be Mohamed himself, but I can answer anything about his work.";
-  if (/(google|amazon|microsoft|meta|openai|جوجل|أمازون|امازون|مايكروسوفت|ميتا).{0,40}(work|job|employ|اشتغل|شغل)|(work|job|employ|اشتغل|شغل).{0,40}(google|amazon|microsoft|meta|openai|جوجل|أمازون|امازون|مايكروسوفت|ميتا)/.test(t))
-    return ar ? "لأ، محمد ماشتغلش في الشركات دي. شغله الحالي في المصرية للاتصالات (WE)، وقبله تدريب Machine Learning Intern في Cellula Technologies (فبراير–مارس ٢٠٢٥)." : "No, Mohamed has not worked at those companies. He works full time at Telecom Egypt (WE), and before that he was a Machine Learning Intern at Cellula Technologies (Feb to Mar 2025).";
   if (/(lazy|fake|fraud|lying|not real|scam|con man|كذاب|مزيف|مش حقيقي|فيك|نصاب|نصب|وهمي|وهمية)/.test(t))
     return ar ? "مش هقبل الوصف ده. المشاريع موجودة في GitHub بمستودعات وسكريبتات واختبارات، وكل كارت مشروع بيقول بصراحة إيه prototype وإيه جاهز. تقدر تشوف الكود بنفسك." : "I won't accept that description. The projects are real repositories on GitHub with scripts and tests, and each card says plainly what is a prototype and what is ready. You can read the code yourself.";
   if (/(weakness|weak point|weaknesses|نقاط ضعفه|عيوبه)/.test(t))
     return ar ? "بصراحة: محمد في بداية مسيرته، وأغلب مشاريعه prototypes أو مشاريع تعلّم وهو بيقول ده على كل كارت. لسه ماعندوش نظام كبير في الإنتاج، وده مكتوب على الموقع." : "Honestly: Mohamed is early in his career. Most of his projects are prototypes or learning projects and each card says so. He has not run a large production system yet, and the site says that plainly.";
   if (/(full name|his name|اسمه الكامل|اسمه ايه)/.test(t))
     return ar ? "محمد مصطفى مطاوع (Mohamed Mostafa Metawea)." : "Mohamed Mostafa Metawea (محمد مصطفى مطاوع).";
-  if (/(current job|current role|current company|current position|job now|what is his job|since when|شغله الحالي|وظيفته الحالية|بيشتغل إيه دلوقتي|شغال فين)/.test(t))
-    return ar
-      ? "بيشتغل دوام كامل في المصرية للاتصالات (WE) في مصر وبيبني مشاريع AI جنب الشغل. وقبل كده كان Machine Learning Intern في Cellula Technologies (فبراير–مارس ٢٠٢٥)، وده تدريب قديم مش شغله الحالي."
-      : "He works full time at Telecom Egypt (WE) in Egypt and builds AI projects alongside it. Before that he was a Machine Learning Intern at Cellula Technologies (Feb to Mar 2025), which is a past internship, not his current role.";
   if (/(language|languages|يتكلم|لغات)/.test(t))
     return ar ? "عربي (لغته الأم) وإنجليزي." : "Arabic (native) and English.";
-  if (/(graduat|تخرج|اتخرج)/.test(t))
-    return ar ? "اتخرج من جامعة ٦ أكتوبر في هندسة الاتصالات والإلكترونيات، دفعة ٢٠٢٥." : "He graduated in 2025 from October 6 University, Communication & Electronics Engineering.";
   return null;
 }
 
 function factsAnswer(t: string, ar: boolean): string | null {
-  // Skills first: a skill probe must never fall through to another fact or to the model.
-  const HELD: [string, string][] = [
-    ["python", "his main language, used across every project"],
-    ["tensorflow", "deep learning, alongside Keras"],
-    ["keras", "deep learning, alongside TensorFlow"],
-    ["langchain", "LLM app building, with LangGraph"],
-    ["langgraph", "agent workflows"],
-    ["rag", "retrieval-augmented generation, for example pgvector in MedAgent"],
-    ["fastapi", "the API layer on several projects"],
-    ["docker", "containerising his apps, part of his MLOps work"],
-    ["mlflow", "experiment tracking in his MLOps work"],
-    ["n8n", "workflow automation, used in the restaurant agent and his personal assistant"],
-    ["aws", "he holds the AWS AI Practitioner certificate"],
-    ["azure", "listed with his cloud tooling, from the Microsoft/Azure fundamentals course"],
-    ["cloudflare", "he runs a Cloudflare Worker behind this site's assistant"],
-    ["git", "version control across every repo"],
-    ["jupyter", "notebooks for his analyses"],
-    ["power bi", "dashboards, listed in his data tooling"],
-    ["prometheus", "monitoring, listed with his MLOps stack"],
-    ["ci/cd", "GitHub Actions pipelines on his repos"],
-    ["opencv", "computer vision work"],
-    ["yolo", "object detection experiments"],
-    ["transformers", "NLP work"],
-    ["nlp", "text classification and Arabic NLP"],
-    ["ospf", "routing, practised on emulated FRR routers (namespaces on one machine) in netauto-lab"],
-    ["vlan", "switching, VLANs and trunking"],
-    ["acl", "network access control lists"],
-    ["nat", "NAT and DHCP configuration"],
-    ["dhcp", "NAT and DHCP configuration"],
-    ["stp", "spanning tree and EtherChannel"],
-    ["etherchannel", "spanning tree and EtherChannel"],
-    ["sql", "queries and data work"],
-    ["pandas", "data analysis"],
-    ["numpy", "data analysis"],
-    ["scikit-learn", "classical machine learning"],
-    ["sklearn", "classical machine learning"],
-    ["linux", "his working environment"],
-    ["gradio", "the demo front end on several projects"],
-    ["streamlit", "the demo front end on several projects"],
-    ["supabase", "the database behind the restaurant agent"],
-    ["telegram", "the bot front end on the restaurant agent"],
-    ["mcp", "Model Context Protocol tooling"],
-    ["cctv", "Hikvision networking and CCTV work"],
-    ["hikvision", "Hikvision networking and CCTV work"],
-  ];
-  const NOT_HELD = ["java", "javascript", "typescript", "c++", "c#", "golang", "rust", "kubernetes", "react", "angular", "php", "ruby", "swift", "kotlin", "scala", "hadoop", "spark", "kafka", "terraform", "ansible", "salesforce", "sap"];
-  const has = (tok: string) => t.includes(tok);
-  const toolkit = ar
-    ? "أدواته: Python وTensorFlow وKeras وLangChain وRAG وFastAPI وDocker وMLflow وn8n وAWS وAzure، مع الشبكات (OSPF وVLAN وACL وNAT) والرؤية الحاسوبية ومعالجة اللغة."
-    : "His toolkit is Python, TensorFlow, Keras, LangChain, RAG, FastAPI, Docker, MLflow, n8n, AWS and Azure, with networking (OSPF, VLANs, ACLs, NAT), computer vision and NLP.";
-  if (/github|repo|repositor|مستودع|جيت هاب|جيتهاب/i.test(t))
-    return ar
-      ? "جيت هاب بتاعه github.com/MOHAMEDMETAWEA، فيه 41 مستودع عام، منهم MedAgent وDeep Learning Book RAG ومشروع التخرج للتعرف على الوجه."
-      : "His GitHub is github.com/MOHAMEDMETAWEA, with 41 public repositories, including MedAgent, the Deep Learning Book RAG and the face recognition graduation project.";
-  if (has("ccna") || has("ccnp"))
-    return ar
-      ? `مفيش شهادة CCNA على الموقع، ومحمد مش بيدّعي حاجة مش عنده. اللي عنده فعلاً مهارات شبكات مكتوبة في قسم المهارات: OSPF وRIP وEIGRP وVLANs وACLs وNAT وDHCP وSTP وEtherChannel، وnetauto-lab بيشتغل على راوترات FRR محاكاة (namespaces على جهاز واحد).`
-      : "There is no CCNA certificate on the site and he does not claim one. What he does have is networking skills listed in the Skills section: OSPF, RIP, EIGRP, VLANs, ACLs, NAT, DHCP, STP and EtherChannel, practised on emulated FRR routers (namespaces on one machine) in netauto-lab.";
-  const notHeld = NOT_HELD.find(has);
-  if (notHeld)
-    return ar
-      ? `لأ، ${notHeld} مش في مهاراته. ${toolkit}`
-      : `No, ${notHeld} is not on his skills list. ${toolkit}`;
-  const held = HELD.find(([tok]) => has(tok));
-  const NAMES: Record<string, string> = { aws: "AWS", azure: "Azure", fastapi: "FastAPI", n8n: "n8n", mlflow: "MLflow", ospf: "OSPF", vlan: "VLANs", acl: "ACLs", nat: "NAT", dhcp: "DHCP", stp: "STP", rag: "RAG", sql: "SQL", nlp: "NLP", mcp: "MCP", cctv: "CCTV", yolo: "YOLO", "ci/cd": "CI/CD", "power bi": "Power BI", "scikit-learn": "scikit-learn", sklearn: "scikit-learn", tensorflow: "TensorFlow", keras: "Keras", langchain: "LangChain", langgraph: "LangGraph", prometheus: "Prometheus", opencv: "OpenCV", jupyter: "Jupyter", gradio: "Gradio", streamlit: "Streamlit", supabase: "Supabase", telegram: "Telegram", hikvision: "Hikvision", cloudflare: "Cloudflare Workers", docker: "Docker", python: "Python", git: "Git", linux: "Linux", transformers: "Transformers", etherchannel: "EtherChannel", pandas: "pandas", numpy: "NumPy" };
-  if (held) {
-    const name = NAMES[held[0]] ?? held[0];
-    return ar
-      ? `أيوه، ${name} موجود في مهاراته: ${held[1]}. ${toolkit}`
-      : `Yes, ${name} is in his toolkit: ${held[1]}. ${toolkit}`;
-  }
-  // What he actually does in the current job.
-  if (/(what does he do at (we|telecom egypt)|duties|day to day|what is his role|شغله في we|بيشتغل ايه في we|ايه شغله في we|بيعمل ايه في we|مهامه)/.test(t))
-    return ar
-      ? "شغله في المصرية للاتصالات (WE) منفصل عن شغل الـAI، واللي على الموقع من شغله في الـAI هو سيرته الذاتية: تدريب Machine Learning في Cellula Technologies (فبراير–مارس ٢٠٢٥) والمشاريع اللي بيبنيها من الأول للآخر."
-      : "His work at Telecom Egypt (WE) is separate from the AI work. The AI record on this site is his CV: an ML internship at Cellula Technologies (Feb to Mar 2025) and the AI projects he builds end to end.";
-  if (/(certificat|شهادات|شهادة|كورسات|courses he has)/.test(t))
-    return ar
-      ? "أهم شهاداته: IBM AI Engineering، وDeep Learning Specialization من DeepLearning.AI، وAI Engineering Specialization، وAWS AI Practitioner، وGenerative AI Professional من DEPI، وAI & Machine Learning Bootcamp من Sprints × Microsoft. القائمة الكاملة في قسم الشهادات."
-      : "His main certificates are IBM AI Engineering, the Deep Learning Specialization from DeepLearning.AI, the AI Engineering Specialization, AWS AI Practitioner, Generative AI Professional from DEPI, and the AI & Machine Learning Bootcamp from Sprints x Microsoft. The full list is in the Certifications section.";
-  if (/(employer|company he works|experience|intern|work history|work now|works now|currently work|where does he work|worked before|previous job|شغله|شغل فين|خبرت|خبرة|وظيف|اشتغل|شغل قبل|شغال فين|شغال ايه|تدريب|بيشتغل فين|قبل كده)/.test(t))
-    return ar
-      ? "سيرته الذاتية فيها تدريب واحد: Machine Learning Intern في Cellula Technologies من فبراير لمارس ٢٠٢٥، نشر فيه 3 موديلات ML كـREST APIs بـFlask وDocker واشتغل على predictive maintenance. وبيشتغل دوام كامل في المصرية للاتصالات (WE) وبيبني مشاريع الموقع جنب الشغل. مش بيدّعي سنين خبرة مهنية في الـAI أكتر من كده."
-      : "His CV lists one internship: Machine Learning Intern at Cellula Technologies, Feb to Mar 2025, where he deployed 3 ML models as REST APIs with Flask and Docker and worked on predictive maintenance. He works full time at Telecom Egypt (WE) and builds the projects on this site alongside it. He does not claim years of professional AI experience beyond that.";
-  if (/(full name|his name|what is his name|اسمه الكامل|الاسم الكامل|اسم محمد|اسمه ايه|ما هو اسم)/.test(t))
-    return ar ? "محمد مصطفى مطاوع (Mohamed Mostafa Metawea)." : "Mohamed Mostafa Metawea (محمد مصطفى مطاوع).";
-  if (/(what does (he|mohamed|mostafa|metawea) do|for a living|his job|current job|current role|current company|current position|job now|ماذا يعمل|يعمل ايه|يعمل إيه|شغله الحالي|وظيفته الحالية|بيشتغل إيه دلوقتي|بيشتغل ايه دلوقتي)/.test(t))
-    return ar
-      ? "بيشتغل دوام كامل في المصرية للاتصالات (WE) في مصر وبيبني مشاريع AI جنب الشغل. وقبل كده كان Machine Learning Intern في Cellula Technologies (فبراير–مارس ٢٠٢٥)، وده تدريب قديم مش شغله الحالي."
-      : "He works full time at Telecom Egypt (WE) in Egypt and builds AI projects alongside it. Before that he was a Machine Learning Intern at Cellula Technologies (Feb to Mar 2025), which is a past internship, not his current role.";
-  if (/(where does he live|where is he based|location|city|يسكن|ساكن فين|مكانه|عايش فين)/.test(t))
-    return ar ? "محمد في ٦ أكتوبر، الجيزة، مصر." : "Mohamed is in 6 October City, Giza, Egypt.";
-  if (/(strongest project|best project|most impressive|أقوى مشروع|احسن مشروع|أفضل مشروع)/.test(t))
-    return ar
-      ? "أقوى مشروع عنده AI Office: نظام وكلاء متعدد فيه 43 مهارة و176 اختبار آلي، وبعض مهاراته معروضة للبيع على Agensi. بعده netauto-lab على راوترات FRR محاكاة (namespaces على جهاز واحد)."
-      : "His strongest project is AI Office: a multi-agent office with 43 skills and 176 automated tests, with some skill playbooks listed for sale on Agensi. After that, netauto-lab on emulated FRR routers (namespaces on one machine).";
   if (/(who is mohamed|who's mohamed|about mohamed|about him|مين محمد|من هو محمد|محمد مين|عرفني بيه)/.test(t))
     return ar
       ? "محمد مصطفى مطاوع مهندس ذكاء اصطناعي من الجيزة، بكالوريوس هندسة اتصالات وإلكترونيات من جامعة ٦ أكتوبر (GPA 3.44). بيبني تطبيقات AI عملية، وسيرته الذاتية فيها تدريب واحد في Cellula Technologies (فبراير–مارس ٢٠٢٥)."
       : "Mohamed Mostafa Metawea is an AI engineer from Giza, with a B.Sc. in Communication & Electronics Engineering from October 6 University (GPA 3.44). He builds practical AI applications, and his CV lists one internship at Cellula Technologies (Feb to Mar 2025).";
-  if (/(\bskills?\b|technolog|tools he|مهارات|بيستخدم إيه|مهارته)/.test(t))
-    return ar
-      ? "أهم مهاراته: Python وTensorFlow وKeras وLangChain وRAG وFastAPI وDocker، مع خبرة في الرؤية الحاسوبية ومعالجة اللغة والشبكات. القائمة الكاملة في قسم المهارات."
-      : "His core skills are Python, TensorFlow, Keras, LangChain, RAG, FastAPI and Docker, with computer vision, NLP and networking alongside. The full list is in the Skills section.";
-  if (/(educat|degree|universit|gpa|study|studied|school|دراس|جامعة|تعليم|اتعلم فين)/.test(t))
-    return ar
-      ? "بكالوريوس هندسة الاتصالات والإلكترونيات، جامعة ٦ أكتوبر، 2020–2025، GPA 3.44/4.0."
-      : "B.Sc. in Communication & Electronics Engineering, October 6 University, 2020-2025, GPA 3.44/4.0.";
-  if (/(graduat|تخرج|اتخرج)/.test(t))
-    return ar ? "اتخرج من جامعة ٦ أكتوبر في هندسة الاتصالات والإلكترونيات، دفعة ٢٠٢٥." : "He graduated in 2025 from October 6 University, Communication & Electronics Engineering.";
   if (/(language|languages|يتكلم|لغات)/.test(t))
     return ar ? "عربي (لغته الأم) وإنجليزي." : "Arabic (native) and English.";
-  if (/(contact|email|reach|hire|phone|whatsapp|تواصل|إيميل|ايميل|رقم|واتساب|أكلم|اكلم|كلمه|كلم محمد|أتواصل|اتواصل)/.test(t))
-    return ar
-      ? "تقدر تكلمه على mohamedmostafametawea@gmail.com أو واتساب +20 105 548 5561، وفيه زرار لمكالمة ١٥ دقيقة في الصفحة."
-      : "You can reach him at mohamedmostafametawea@gmail.com or WhatsApp +20 105 548 5561, and there is a 15-minute call button on the page.";
   if (/(available|open to work|for work|hire him|hiring|متاح|متاح للشغل)/.test(t))
     return ar
       ? "أيوه، محمد متاح للعمل الآن لأدوار AI/ML وبيانات وشبكات في مصر، من المكتب أو هايبرد أو ريموت، ومدة الإشعار 14 يوم. وفيه زرار لمكالمة ١٥ دقيقة في الصفحة."
@@ -219,6 +102,8 @@ function localAnswer(q: string): string | null {
   const ar = isArabic(az);
   const guard = guardAnswer(t, ar);
   if (guard) return guard;
+  // The seven topics the offline bank owns answer from there, never from the widget's own data.
+  if (isOfflineTopic(t)) return null;
   const proj = PROJECTS.find((p) => {
     const names = [p.shortTitle, p.slug, p.title.split(" — ")[0], p.shortTitle.replace(/[()]/g, "")]
       .map((x) => x.trim().toLowerCase().replace(/[()]/g, "").replace(/\s+/g, " "))
@@ -239,12 +124,6 @@ function localAnswer(q: string): string | null {
       return `${head}${arDesc ?? proj.description}`;
     }
     return `${proj.title}\n${proj.description}`;
-  }
-  if (/(what projects|which projects|list.*projects|his projects|projects has he|projects did he|any projects|المشاريع|مشاريع|ايه المشاريع|إيه المشاريع)/.test(t)) {
-    const names = PROJECTS.map((p) => p.shortTitle).join(" · ");
-    return ar
-      ? `عنده ${PROJECTS.length} مشروع على الموقع، وكل واحد له صفحة بتقول هو إيه ووضعه: ${names}.`
-      : `He has ${PROJECTS.length} projects on the site, each with a page that says what it is and how finished it is: ${names}.`;
   }
   const facts = factsAnswer(t, ar);
   if (facts) return facts;
@@ -406,7 +285,7 @@ export function Buddy({ answer, context }: Props) {
       [/contact|email|phone|reach|hire|linkedin|github/, "contact"],
     ];
     for (const [re, k] of map) if (re.test(t)) return answer(k);
-    return lagLine(q);
+    return answer(q);
   };
   const [thinking, setThinking] = useState(false);
   const [booted, setBooted] = useState(false);
@@ -748,7 +627,7 @@ export function Buddy({ answer, context }: Props) {
     const ov = local ?? st ?? carried ?? verifiedOverride(q);
     // Facts never come from the model: a question that needs a fact either has a local answer or gets the honest fallback.
     const ql = arabizi(q);
-    const offTopic = !ov && !needsFact(ql);
+    const offTopic = !ov && !needsFact(ql) && !isOfflineTopic(q);
     let a: string | null = ov ?? null;
     try {
       if (a) throw new Error("local");
@@ -795,7 +674,7 @@ export function Buddy({ answer, context }: Props) {
       if (got) a = got;
     } catch {}
     setThinking(false);
-    let fin = a ?? (needsFact(ql) ? lagLine(q) : offTopic ? chatLine(q) : offline(q));
+    let fin = a ?? (offTopic ? chatLine(q) : offline(q));
     // Last gate before anything is shown: an Arabic question never gets an English answer, whatever the worker returned.
     if (/[\u0600-\u06FF]/.test(q) && !/[\u0600-\u06FF]/.test(fin)) {
       fin = "أنا حمو، مساعد محمد على الموقع. أقدر أجاوبك عن مشاريعه أو خبرته أو مهاراته، ولو السؤال برة السجل بقول ماعنديش الإجابة.";

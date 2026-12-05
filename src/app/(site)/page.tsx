@@ -1430,7 +1430,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
           </div>
           
           <div className="flex items-center justify-between">
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+            <motion.div tabIndex={-1} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               {hasVideo ? (
                 <Button 
                   variant="default" 
@@ -1858,7 +1858,7 @@ function GitHubRepos() {
                   </span>
                 )}
               </div>
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+              <motion.div tabIndex={-1} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                 <Button variant="ghost" size="sm" className="h-7 text-xs" asChild>
                   <a href={repo.github} target="_blank" rel="noopener noreferrer">
                     <Github className="h-3 w-3 mr-1" />
@@ -2077,7 +2077,7 @@ export default function Portfolio() {
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between h-16">
-              <motion.div 
+              <motion.div tabIndex={-1} 
                 className="flex items-center gap-3 cursor-pointer"
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.98 }}
@@ -2467,7 +2467,7 @@ export default function Portfolio() {
                   <Github className="h-6 w-6 text-white" />
                   <h3 className="text-xl font-bold text-white">{L("GitHub Activity", "نشاط GitHub")}</h3>
                 </div>
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                <motion.div tabIndex={-1} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                   <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white hover:bg-white/10" asChild>
                     <a href={P.github} target="_blank" rel="noopener noreferrer">
                       <ExternalLink className="h-4 w-4 mr-1" />
@@ -2876,7 +2876,7 @@ export default function Portfolio() {
                             {(cert.certificateUrl || cert.verifyUrl) && (
                               <div className="flex items-center gap-2 mt-3 pt-3 border-t border-slate-100">
                                 {cert.certificateUrl && (
-                                  <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                                  <motion.div tabIndex={-1} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                                     <Button 
                                       variant="outline" 
                                       size="sm" 
@@ -2891,7 +2891,7 @@ export default function Portfolio() {
                                   </motion.div>
                                 )}
                                 {cert.verifyUrl && (
-                                  <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                                  <motion.div tabIndex={-1} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                                     <Button 
                                       variant="ghost" 
                                       size="sm" 
@@ -2990,7 +2990,7 @@ export default function Portfolio() {
           </motion.div>
 
           <AnimatedSection className="flex flex-wrap justify-center gap-4">
-            <motion.div 
+            <motion.div tabIndex={-1} 
               whileHover={{ scale: 1.06, boxShadow: "0 8px 30px rgba(16,185,129,0.35)" }} 
               whileTap={{ scale: 0.97 }}
             >
@@ -3001,7 +3001,7 @@ export default function Portfolio() {
                 </a>
               </Button>
             </motion.div>
-            <motion.div 
+            <motion.div tabIndex={-1} 
               whileHover={{ scale: 1.06, boxShadow: "0 8px 30px rgba(16,185,129,0.35)" }} 
               whileTap={{ scale: 0.97 }}
             >
@@ -3012,7 +3012,7 @@ export default function Portfolio() {
                 </a>
               </Button>
             </motion.div>
-            <motion.div 
+            <motion.div tabIndex={-1} 
               whileHover={{ scale: 1.06, boxShadow: "0 8px 20px rgba(255,255,255,0.1)" }} 
               whileTap={{ scale: 0.97 }}
             >
@@ -3052,7 +3052,7 @@ export default function Portfolio() {
                 { href: P.whatsapp, icon: MessageSquare, label: "WhatsApp" },
                 { href: `mailto:${P.email}`, icon: Mail, label: "Email Mohamed" }
               ].map(({ href, icon: Icon, label }, idx) => (
-                <motion.div key={idx} whileHover={{ scale: 1.15, y: -3 }} whileTap={{ scale: 0.9 }}>
+                <motion.div tabIndex={-1} key={idx} whileHover={{ scale: 1.15, y: -3 }} whileTap={{ scale: 0.9 }}>
                   <Button variant="ghost" size="icon" aria-label={label} className="hover:bg-slate-800 hover:text-emerald-400" asChild>
                     <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}>
                       <Icon className="h-5 w-5 text-slate-400" />

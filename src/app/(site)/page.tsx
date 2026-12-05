@@ -249,7 +249,7 @@ const skills = {
     icon: Cpu
   },
   "Generative AI & LLMs": { 
-    skills: ["LangChain", "LangGraph", "OpenAI API", "GPT-4o", "RAG", "AI Agents", "Prompt Engineering", "Fine-tuning (LoRA, PEFT)", "Embeddings", "Multimodal AI", "Vector Databases", "MCP"],
+    skills: ["LangChain", "LangGraph (coursework)", "OpenAI API", "RAG", "AI Agents", "Prompt Engineering", "Fine-tuning (LoRA, PEFT)", "Embeddings", "Multimodal AI", "Vector Databases", "MCP"],
     icon: Sparkles
   },
   "Computer Vision": { 
@@ -299,7 +299,7 @@ const certifications = [
     title: "IBM AI Engineering Professional Certificate",
     issuer: "IBM / Coursera",
     period: "May 2026",
-    description: "Rigorous 14-course professional certificate covering machine learning, deep learning, neural networks, generative AI, LLMs, transformers, and AI agents with hands-on model deployment.",
+    description: "Rigorous 13-course professional certificate covering machine learning, deep learning, neural networks, generative AI, LLMs, transformers, and AI agents with hands-on model deployment.",
     icon: Award,
     certificateUrl: "/cert-ibm-ai-engineering-pro.pdf",
     verifyUrl: "https://coursera.org/verify/professional-cert/MW0S92MWY4XF"
@@ -2506,10 +2506,10 @@ export default function Portfolio() {
                 icon: Bot,
                 title: L("Agentic Systems", "أنظمة الوكلاء"),
                 subtitle: L("Multi-Agent Orchestrations", "تنسيق بين وكلاء متعددين"),
-                desc: L("LangChain, LangGraph, n8n workflows, Model Context Protocol (MCP), and autonomous tool execution.",
-                        "سير عمل بـLangChain وLangGraph وn8n، وبروتوكول سياق النموذج (MCP)، وتنفيذ أدوات مستقل."),
+                desc: L("LangChain, n8n workflows, Model Context Protocol (MCP) and autonomous tool execution; LangGraph from coursework.",
+                        "سير عمل بـLangChain وn8n، وبروتوكول سياق النموذج (MCP)، وتنفيذ أدوات مستقل، وLangGraph من الكورسات."),
                 gradient: "from-emerald-500/20 to-teal-500/20",
-                badge: "LangGraph · MCP"
+                badge: "n8n · MCP"
               },
               {
                 icon: Sparkles,

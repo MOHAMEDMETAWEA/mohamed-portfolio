@@ -413,7 +413,7 @@ export function Buddy({ answer, context }: Props) {
       [/contact|email|phone|reach|hire|linkedin|github/, "contact"],
     ];
     for (const [re, k] of map) if (re.test(t)) return answer(k);
-    return lagLine(q);
+    return answer(q);
   };
   const [thinking, setThinking] = useState(false);
   const [booted, setBooted] = useState(false);

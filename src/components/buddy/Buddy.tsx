@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { PROJECTS } from "@/lib/projects";
 import { AR } from "@/lib/ar";
+import { EDUCATION_RE, EDUCATION_ASK_RE } from "@/lib/buddy-education";
 
 // Voice clips live in separate chunks that load only when needed (never in the main bundle).
 type ClipMap = Record<string, string>;
@@ -172,7 +173,7 @@ function factsAnswer(t: string, ar: boolean): string | null {
     return ar
       ? "أهم مهاراته: Python وTensorFlow وKeras وLangChain وRAG وFastAPI وDocker، مع خبرة في الرؤية الحاسوبية ومعالجة اللغة والشبكات. القائمة الكاملة في قسم المهارات."
       : "His core skills are Python, TensorFlow, Keras, LangChain, RAG, FastAPI and Docker, with computer vision, NLP and networking alongside. The full list is in the Skills section.";
-  if (/(educat|degree|universit|gpa|study|studied|school|دراس|جامعة|تعليم|اتعلم فين)/.test(t))
+  if (EDUCATION_RE.test(t))
     return ar
       ? "بكالوريوس هندسة الاتصالات والإلكترونيات، جامعة ٦ أكتوبر، 2020–2025، GPA 3.44/4.0."
       : "B.Sc. in Communication & Electronics Engineering, October 6 University, 2020-2025, GPA 3.44/4.0.";
@@ -753,7 +754,10 @@ export function Buddy({ answer, context }: Props) {
     // as on-topic, belongs to the worker; the keyword router is only the offline fallback.
     const guarded = guard(q);
     const st = guarded ? null : smallTalk(q);
-    const ov = guarded ?? st;
+    // "Where did he study?" in Arabic ("فين درس؟") is answered here, from the audited education fact, so the
+    // worker never gets the chance to read "درس" as "lesson".
+    const eduQ = guarded || st ? null : (EDUCATION_ASK_RE.test(arabizi(q).toLowerCase().replace(/[\u061F?!.،]/g, " ").replace(/\s+/g, " ").trim()) ? localAnswer(q) : null);
+    const ov = guarded ?? st ?? eduQ;
     let a: string | null = ov ?? null;
     try {
       if (a) throw new Error("local");
@@ -1618,4 +1622,4 @@ export function Buddy({ answer, context }: Props) {
       </div>
     </div>
   );
-}
+      }

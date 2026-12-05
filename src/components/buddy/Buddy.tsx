@@ -967,6 +967,10 @@ export function Buddy({ answer, context }: Props) {
       if (r.width < 80 || r.height < 60) return;
       mark(el);
     });
+    // Buttons and links are page controls (Code on GitHub, Book a call, CV download): never cover them.
+    document.querySelectorAll<HTMLElement>("main a[href], main button, main [role='button']").forEach((el) => {
+      mark(el);
+    });
     // Copy set in a plain div rather than a paragraph: the hero role line is one, and he must not sit on it.
     document.querySelectorAll<HTMLElement>("main div").forEach((el) => {
       if (el.children.length > 0) return;

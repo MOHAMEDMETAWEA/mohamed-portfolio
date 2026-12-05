@@ -63,7 +63,7 @@ function guardAnswer(t: string, ar: boolean): string | null {
   if (/(language|languages|يتكلم|لغات)/.test(t))
     return ar ? "عربي (لغته الأم) وإنجليزي." : "Arabic (native) and English.";
   if (/(graduat|تخرج|اتخرج)/.test(t))
-    return ar ? "اتخرج من جامعة ٦ أكتوبر في هندسة الاتصالات والإلكترونيات، دفعة ٢٠٢٥." : "He graduated in 2025 from October 6 University, Communication & Electronics Engineering.";
+    return ar ? "اتخرج في يونيو 2025 من جامعة ٦ أكتوبر في الجيزة، بكالوريوس هندسة اتصالات وإلكترونيات، من 2020 لـ2025، ومعدله 3.44 من 4.0. ومشروع تخرجه كان نظام حضور بالتعرف على الوجه بالذكاء الاصطناعي، أخد فيه تقدير A وهو اللي قاد الفريق." : "He graduated in June 2025 from October 6 University, Giza, with a B.Sc. in Communication and Electronics Engineering, 2020 to 2025. His GPA was 3.44 out of 4.0, and his graduation project, an AI-based face-recognition attendance system, earned a grade A with him leading the team.";
   return null;
 }
 
@@ -174,10 +174,10 @@ function factsAnswer(t: string, ar: boolean): string | null {
       : "His core skills are Python, TensorFlow, Keras, LangChain, RAG, FastAPI and Docker, with computer vision, NLP and networking alongside. The full list is in the Skills section.";
   if (/(educat|degree|universit|gpa|study|studied|school|دراس|جامعة|تعليم|اتعلم فين)/.test(t))
     return ar
-      ? "بكالوريوس هندسة الاتصالات والإلكترونيات، جامعة ٦ أكتوبر، 2020–2025، GPA 3.44/4.0."
-      : "B.Sc. in Communication & Electronics Engineering, October 6 University, 2020-2025, GPA 3.44/4.0.";
+      ? "بكالوريوس هندسة اتصالات وإلكترونيات من جامعة ٦ أكتوبر في الجيزة، من 2020 لـ2025، ومعدله 3.44 من 4.0. مشروع تخرجه كان نظام حضور بالتعرف على الوجه بالذكاء الاصطناعي، تقدير A، وهو اللي قاد الفريق."
+      : "B.Sc. in Communication and Electronics Engineering from October 6 University, Giza, 2020 to 2025, GPA 3.44 out of 4.0. His graduation project was an AI-based face-recognition attendance system, grade A, and he led the team.";
   if (/(graduat|تخرج|اتخرج)/.test(t))
-    return ar ? "اتخرج من جامعة ٦ أكتوبر في هندسة الاتصالات والإلكترونيات، دفعة ٢٠٢٥." : "He graduated in 2025 from October 6 University, Communication & Electronics Engineering.";
+    return ar ? "اتخرج في يونيو 2025 من جامعة ٦ أكتوبر في الجيزة، بكالوريوس هندسة اتصالات وإلكترونيات، من 2020 لـ2025، ومعدله 3.44 من 4.0. ومشروع تخرجه كان نظام حضور بالتعرف على الوجه بالذكاء الاصطناعي، أخد فيه تقدير A وهو اللي قاد الفريق." : "He graduated in June 2025 from October 6 University, Giza, with a B.Sc. in Communication and Electronics Engineering, 2020 to 2025. His GPA was 3.44 out of 4.0, and his graduation project, an AI-based face-recognition attendance system, earned a grade A with him leading the team.";
   if (/(language|languages|يتكلم|لغات)/.test(t))
     return ar ? "عربي (لغته الأم) وإنجليزي." : "Arabic (native) and English.";
   if (/(contact|email|reach|hire|phone|whatsapp|تواصل|إيميل|ايميل|رقم|واتساب|أكلم|اكلم|كلمه|كلم محمد|أتواصل|اتواصل)/.test(t))
@@ -1615,3 +1615,4 @@ export function Buddy({ answer, context }: Props) {
     </div>
   );
 }
+

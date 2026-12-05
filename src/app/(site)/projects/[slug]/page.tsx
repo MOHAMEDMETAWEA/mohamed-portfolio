@@ -247,6 +247,20 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               Code on GitHub
             </a>
           )}
+          {(project as any).demoLink && (
+            <div className="flex flex-col gap-1">
+              <a
+                href={(project as any).demoLink.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
+              >
+                {(project as any).demoLink.label}
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+              <span className="text-xs text-slate-400">{(project as any).demoLink.note}</span>
+            </div>
+          )}
           {project.extraLink && (
             <a
               href={project.extraLink.url}

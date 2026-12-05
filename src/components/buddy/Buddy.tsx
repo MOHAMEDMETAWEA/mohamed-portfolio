@@ -406,7 +406,7 @@ export function Buddy({ answer, context }: Props) {
       [/contact|email|phone|reach|hire|linkedin|github/, "contact"],
     ];
     for (const [re, k] of map) if (re.test(t)) return answer(k);
-    return lagLine(q);
+    return answer(q);
   };
   const [thinking, setThinking] = useState(false);
   const [booted, setBooted] = useState(false);
@@ -795,7 +795,7 @@ export function Buddy({ answer, context }: Props) {
       if (got) a = got;
     } catch {}
     setThinking(false);
-    let fin = a ?? (needsFact(ql) ? lagLine(q) : offTopic ? chatLine(q) : offline(q));
+    let fin = a ?? (offTopic ? chatLine(q) : offline(q));
     // Last gate before anything is shown: an Arabic question never gets an English answer, whatever the worker returned.
     if (/[\u0600-\u06FF]/.test(q) && !/[\u0600-\u06FF]/.test(fin)) {
       fin = "أنا حمو، مساعد محمد على الموقع. أقدر أجاوبك عن مشاريعه أو خبرته أو مهاراته، ولو السؤال برة السجل بقول ماعنديش الإجابة.";

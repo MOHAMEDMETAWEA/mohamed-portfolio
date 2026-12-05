@@ -42,12 +42,12 @@ const UNAVAILABLE = {
 // The seven topics this file owns, in match order.
 const TOPICS: [RegExp, keyof typeof OFFLINE][] = [
   [/medagent|triage|ميد\s?اجنت|فرز/, "medagent"],
-  [/skill|stack|technolog|tools|framework|python|tensorflow|مهار|تقني/, "skills"],
-  [/certif|certificate|course|coursera|ibm|شهاد|كورس/, "certifications"],
+  [/skill|stack|technolog|tools|framework|python|tensorflow|مهار|تقني|أدوات|ادوات|يعرف|بتعرف/, "skills"],
+  [/certif|certificate|course|coursera|ibm|شهاد|كورس|دورات/, "certifications"],
   [/educat|degree|universit|study|gpa|graduat|جامع|كلية|دراس|تخرج|تقدير|اتعلم|تعلم|درس/, "education"],
-  [/contact|email|e-mail|reach|hire|linkedin|github|ايميل|إيميل|تواصل|اميل/, "contact"],
+  [/contact|email|e-mail|reach|hire|linkedin|github|ايميل|إيميل|تواصل|اميل|أكلم|اكلم|كلمني|كلمه|اتصل|رقم|واتساب/, "contact"],
   [/project|portfolio|built|build|مشروع|مشاريع/, "projects"],
-  [/job|work|employ|experience|current|company|وظيف|شغل|خبر|بتشتغل/, "job"],
+  [/job|work|employ|experience|current|company|وظيف|شغل|بيشتغل|اشتغل|شغال|خبر|بتشتغل|انترن/, "job"],
 ];
 
 // True when the question is one of the seven, so the widget never calls it off-topic while the

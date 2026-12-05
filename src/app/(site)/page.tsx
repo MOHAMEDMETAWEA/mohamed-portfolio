@@ -53,6 +53,7 @@ function MagneticButton({ children, className = "" }: { children: React.ReactNod
   const { ref, x, y, handleMouseLeave } = useMagnetic();
   return (
     <motion.div
+      tabIndex={-1}
       ref={ref}
       onMouseLeave={handleMouseLeave}
       style={{ x, y }}
@@ -2034,7 +2035,7 @@ export default function Portfolio() {
   return (
     <MotionConfig reducedMotion="user">
     <FxEnhancer />
-    <div dir={ar ? "rtl" : "ltr"} className={`min-h-screen bg-[#090d14] overflow-x-hidden${ar ? " ar-mode " + arabicFont.className : ""}`}>
+    <div dir={ar ? "rtl" : "ltr"} className={`home-page min-h-screen bg-[#090d14] overflow-x-hidden${ar ? " ar-mode " + arabicFont.className : ""}`}>
       {/* Advanced Animation Layer */}
       
       {/* Scroll Progress */}

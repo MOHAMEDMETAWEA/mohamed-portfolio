@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { PROJECTS } from "@/lib/projects";
 import { AR } from "@/lib/ar";
+import { EDUCATION_RE } from "@/lib/buddy-education";
 
 // Voice clips live in separate chunks that load only when needed (never in the main bundle).
 type ClipMap = Record<string, string>;
@@ -172,7 +173,7 @@ function factsAnswer(t: string, ar: boolean): string | null {
     return ar
       ? "أهم مهاراته: Python وTensorFlow وKeras وLangChain وRAG وFastAPI وDocker، مع خبرة في الرؤية الحاسوبية ومعالجة اللغة والشبكات. القائمة الكاملة في قسم المهارات."
       : "His core skills are Python, TensorFlow, Keras, LangChain, RAG, FastAPI and Docker, with computer vision, NLP and networking alongside. The full list is in the Skills section.";
-  if (/(educat|degree|universit|gpa|study|studied|school|دراس|جامعة|تعليم|اتعلم فين)/.test(t))
+  if (EDUCATION_RE.test(t))
     return ar
       ? "بكالوريوس هندسة الاتصالات والإلكترونيات، جامعة ٦ أكتوبر، 2020–2025، GPA 3.44/4.0."
       : "B.Sc. in Communication & Electronics Engineering, October 6 University, 2020-2025, GPA 3.44/4.0.";
@@ -1618,4 +1619,4 @@ export function Buddy({ answer, context }: Props) {
       </div>
     </div>
   );
-}
+  }

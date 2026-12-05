@@ -198,7 +198,7 @@ const ARABIZI: [RegExp, string][] = [
   [/\b(wein|fein|fen|wen)\b/g, "فين"],
   [/\b(shoghl|shughl|sh8l|shoglo|shoghlo|shoghel)\b/g, "شغل"],
   [/\b(khabra|5ebra|khebra|khabrt)\b/g, "خبرة"],
-  [/\b(gam3a|gam3aa|game3a|gam3aa|university)\b/g, "جامعة"],
+  [/\b(gam3a|gam3aa|game3a|gam3aat)\b/g, "جامعة"],
   [/\b(seera|sira|seerah)\b/g, "سيرة"],
   [/\b(et3allem|et3alem|daras|dres|darast)\b/g, "دراس"],
   [/\b(mohamed|mohammed|m7amed|mohamad)\b/g, "محمد"],
@@ -1615,4 +1615,5 @@ export function Buddy({ answer, context }: Props) {
     </div>
   );
 }
+
 

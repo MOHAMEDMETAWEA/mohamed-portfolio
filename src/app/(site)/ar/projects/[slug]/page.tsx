@@ -87,7 +87,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
     <div dir="rtl" lang="ar" className="proj-page min-h-screen bg-[#090d14]">
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#090d14]">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4">
-          <Link href="/ar" className="inline-flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-emerald-400">
+          <Link href="/ar" className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-emerald-400">
             <ArrowLeft className="h-4 w-4 rotate-180" />
             محمد مصطفى مطاوع
           </Link>
@@ -95,7 +95,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
             href={BOOK_CALL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3 py-1.5 text-sm font-semibold text-slate-950 hover:bg-emerald-300"
+            className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3 py-1.5 text-sm font-semibold text-slate-950 hover:bg-emerald-300"
           >
             <Calendar className="h-4 w-4" />
             احجز مكالمة 15 دقيقة
@@ -215,15 +215,29 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
               href={project.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10"
+              className="min-h-[44px] inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10"
             >
               <Github className="h-4 w-4" />
               الكود على GitHub
             </a>
           )}
+          {(project as any).demoLink && (
+            <div className="flex flex-col gap-1">
+              <a
+                href={(project as any).demoLink.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
+              >
+                عرض مباشر (ذكاء اصطناعي مبرمج مسبقاً)
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+              <span className="text-xs text-slate-400">الاستضافة مجانية: أول تحميل قد يستغرق حوالي دقيقة.</span>
+            </div>
+          )}
           <Link
             href="/ar"
-            className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10"
+            className="min-h-[44px] inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10"
           >
             رجوع للبورتفوليو
           </Link>
@@ -236,7 +250,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
               <Link
                 key={p.slug}
                 href={`/ar/projects/${p.slug}`}
-                className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-300 hover:bg-white/10"
+                className="min-h-[44px] inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-300 hover:bg-white/10"
               >
                 {p.shortTitle}
                 <ArrowUpRight className="h-3.5 w-3.5" />

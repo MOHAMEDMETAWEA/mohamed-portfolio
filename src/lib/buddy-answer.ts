@@ -13,8 +13,8 @@ const OFFLINE = {
     ar: "هو شغال دلوقتي ومفتوح لأدوار جديدة في مصر، من المكتب أو هايبرد أو ريموت، ولو الموضوع سفر اسأله بالإيميل. وقبل كده كان Machine Learning Intern في Cellula Technologies (فبراير–مارس ٢٠٢٥)، ومشاريع الـAI اللي على الموقع ده شغله هو من الأول للآخر.",
   },
   certifications: {
-    en: "42 certifications on his site, including IBM AI Engineering, the Deep Learning Specialization, the AI Engineering Specialization, AWS AI Practitioner, Generative AI Professional from DEPI, and the AI & Machine Learning Bootcamp from Sprints x Microsoft. The full list is in the Certifications section.",
-    ar: "42 شهادة على الموقع، منها IBM AI Engineering وDeep Learning Specialization وAI Engineering Specialization وAWS AI Practitioner وGenerative AI Professional من DEPI وAI & Machine Learning Bootcamp من Sprints × Microsoft. القائمة الكاملة في قسم الشهادات.",
+    en: "42 certifications on his site, including IBM AI Engineering, the Deep Learning Specialization, the AI Engineering Specialization, AWS AI Practitioner, Generative AI Professional from DEPI, and the AI & Machine Learning Bootcamp from Sprints x Microsoft. Cisco's CCNA curriculum is finished and the exam is pending, so there is no CCNA certificate. The full list is in the Certifications section.",
+    ar: "42 شهادة على الموقع، منها IBM AI Engineering وDeep Learning Specialization وAI Engineering Specialization وAWS AI Practitioner وGenerative AI Professional من DEPI وAI & Machine Learning Bootcamp من Sprints × Microsoft. ومنهج CCNA من Cisco خلصه والامتحان لسه معلّق، فمفيش شهادة CCNA. القائمة الكاملة في قسم الشهادات.",
   },
   projects: {
     en: "Every project has a page on this site saying what it is and how finished it is. The strongest three: AI Office, a virtual office of AI employees with a large automated test suite (public demo in scripted mock mode); MedAgent, bilingual clinical triage, a DEPI team project he led; netauto-lab, network automation on emulated routers. They are all in the Projects section.",

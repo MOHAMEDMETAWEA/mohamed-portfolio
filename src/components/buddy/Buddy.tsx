@@ -642,33 +642,43 @@ export function Buddy({ answer, context }: Props) {
       const brief = proj
         ? `${who}\nThe visitor has my project "${proj.title}" open. Its page says: ${proj.body.slice(0, 600)}\nTheir message: ${q}`
         : `${who}${chatMode}\nTheir message: ${q}`;
+      // A fallback:true answer is the worker saying it cannot answer, not an answer. That is a wall
+      // (daily cap, no key, upstream), and it will not clear between two retries, so stop there and let
+      // the offline bank answer instead. The retries below are for transient network errors only.
       const ask = async (body: string) => {
         const ctl = new AbortController();
         const to = setTimeout(() => ctl.abort(), 12000);
         try {
           const r = await fetch(HAMO_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: arQ ? `${body}\n(Reply in Arabic, in the same language as the question.)` : body }), signal: ctl.signal });
           const d = await r.json();
-          return d && typeof d.answer === "string" ? d.answer.trim() : "";
-        } catch { return ""; } finally { clearTimeout(to); }
+          const text = d && typeof d.answer === "string" ? d.answer.trim() : "";
+          return { text, walled: !!(d && d.fallback) };
+        } catch { return { text: "", walled: false }; } finally { clearTimeout(to); }
       };
-      let got = await ask(brief);
-      for (let attempt = 0; attempt < 2 && (!got || /i (can ?not|can't|cannot) (comply|help with that)|i'm sorry, but i can/i.test(got)); attempt++) {
+      let first = await ask(brief);
+      let got = first.text;
+      let walled = first.walled;
+      for (let attempt = 0; attempt < 2 && !walled && (!got || /i (can ?not|can't|cannot) (comply|help with that)|i'm sorry, but i can/i.test(got)); attempt++) {
         await new Promise((r) => setTimeout(r, 900));
-        got = await ask(proj ? `About my project "${proj.title}": ${q}` : q);
+        const again = await ask(proj ? `About my project "${proj.title}": ${q}` : q);
+        got = again.text;
+        walled = again.walled;
       }
+      // The worker is walled, so its line is discarded: the bank below answers in the visitor's language.
+      if (walled) got = "";
       if (got && arQ && !/[\u0600-\u06FF]/.test(got)) {
-        const again = await ask(`أجب بالعربية فقط على هذا السؤال:\n${q}`);
+        const again = (await ask(`أجب بالعربية فقط على هذا السؤال:\n${q}`)).text;
         got = again && /[\u0600-\u06FF]/.test(again)
           ? again
           : "أنا حمو، مساعد محمد على الموقع. أقدر أجاوبك عن مشاريعه أو خبرته أو مهاراته، ولو السؤال برة السجل بقول ماعنديش الإجابة.";
       }
       if (got && !arQ && /[\u0600-\u06FF]/.test(got)) {
-        const again = await ask(`Answer in English only: ${q}`);
+        const again = (await ask(`Answer in English only: ${q}`)).text;
         if (again && !/[\u0600-\u06FF]/.test(again)) got = again;
       }
       const PIVOT = /(medagent|ai office|netauto|ai personal assistant|restaurant-n8n|portfolio|github|مشاريعه|مشروع|بورتفوليو)/i;
       if (got && offTopic && PIVOT.test(got)) {
-        const again = await ask(`${chatMode}\nAnswer only the visitor's message, in its own language, as ordinary conversation. Their message: ${q}`);
+        const again = (await ask(`${chatMode}\nAnswer only the visitor's message, in its own language, as ordinary conversation. Their message: ${q}`)).text;
         got = again && !PIVOT.test(again) ? again : chatLine(q);
       }
       if (got) a = got;

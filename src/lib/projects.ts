@@ -27,6 +27,7 @@ export type ProjectData = {
   icon: string
   github?: string
   extraLink?: { label: string; url: string }
+  demoLink?: { label: string; url: string; note: string }
   image?: string | null
   video?: string
   video2?: string
@@ -66,6 +67,11 @@ export const PROJECTS: ProjectData[] = [
     "category": "Agentic AI",
     "icon": "Bot",
     "github": "https://github.com/MOHAMEDMETAWEA/ai-office",
+    "demoLink": {
+      "label": "Live demo (scripted mock AI)",
+      "url": "https://ai-office-zi0k.onrender.com/",
+      "note": "Free hosting: the first load can take about a minute to wake up."
+    },
     "extraLink": {
       "label": "AI Office skills on Agensi",
       "url": "https://agensi.io/creators/mohamed-mostafa-metawea"

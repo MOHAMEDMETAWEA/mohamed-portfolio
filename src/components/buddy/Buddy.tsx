@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { PROJECTS } from "@/lib/projects";
 import { AR } from "@/lib/ar";
+import { isOfflineTopic } from "@/lib/buddy-answer";
 
 // Voice clips live in separate chunks that load only when needed (never in the main bundle).
 type ClipMap = Record<string, string>;
@@ -101,6 +102,8 @@ function localAnswer(q: string): string | null {
   const ar = isArabic(az);
   const guard = guardAnswer(t, ar);
   if (guard) return guard;
+  // The seven topics the offline bank owns answer from there, never from the widget's own data.
+  if (isOfflineTopic(t)) return null;
   const proj = PROJECTS.find((p) => {
     const names = [p.shortTitle, p.slug, p.title.split(" — ")[0], p.shortTitle.replace(/[()]/g, "")]
       .map((x) => x.trim().toLowerCase().replace(/[()]/g, "").replace(/\s+/g, " "))
@@ -624,7 +627,7 @@ export function Buddy({ answer, context }: Props) {
     const ov = local ?? st ?? carried ?? verifiedOverride(q);
     // Facts never come from the model: a question that needs a fact either has a local answer or gets the honest fallback.
     const ql = arabizi(q);
-    const offTopic = !ov && !needsFact(ql);
+    const offTopic = !ov && !needsFact(ql) && !isOfflineTopic(q);
     let a: string | null = ov ?? null;
     try {
       if (a) throw new Error("local");

@@ -39,16 +39,27 @@ const UNAVAILABLE = {
   ar: "الشات مش شغال دلوقتي، فمش هقدر أجاوبك على السؤال ده. ابعت لمحمد على mohamedmostafametawea@gmail.com وهو هيرد عليك بنفسه.",
 };
 
+// The seven topics this file owns, in match order.
+const TOPICS: [RegExp, keyof typeof OFFLINE][] = [
+  [/medagent|triage|ميد\s?اجنت|فرز/, "medagent"],
+  [/skill|stack|technolog|tools|framework|python|tensorflow|مهار|تقني/, "skills"],
+  [/certif|certificate|course|coursera|ibm|شهاد|كورس/, "certifications"],
+  [/educat|degree|universit|study|gpa|graduat|جامع|كلية|دراس|تخرج|تقدير|اتعلم|تعلم|درس/, "education"],
+  [/contact|email|e-mail|reach|hire|linkedin|github|ايميل|إيميل|تواصل|اميل/, "contact"],
+  [/project|portfolio|built|build|مشروع|مشاريع/, "projects"],
+  [/job|work|employ|experience|current|company|وظيف|شغل|خبر|بتشتغل/, "job"],
+];
+
+// True when the question is one of the seven, so the widget never calls it off-topic while the
+// worker is unreachable. Same patterns, one owner.
+export function isOfflineTopic(input: string): boolean {
+  const t = input.toLowerCase();
+  return TOPICS.some(([re]) => re.test(t));
+}
+
 export function buddyFallbackAnswer(input: string): string {
   const ar = /[\u0600-\u06FF]/.test(input);
   const t = input.toLowerCase();
-  const pick = (k: keyof typeof OFFLINE) => (ar ? OFFLINE[k].ar : OFFLINE[k].en);
-  if (/medagent|triage|ميد\s?اجنت|فرز/.test(t)) return pick("medagent");
-  if (/skill|stack|technolog|tools|framework|python|tensorflow|مهار|تقني/.test(t)) return pick("skills");
-  if (/certif|certificate|course|coursera|ibm|شهاد|كورس/.test(t)) return pick("certifications");
-  if (/educat|degree|universit|study|gpa|graduat|جامع|كلية|دراس|تخرج|تقدير|اتعلم|تعلم|درس/.test(t)) return pick("education");
-  if (/contact|email|e-mail|reach|hire|linkedin|github|ايميل|إيميل|تواصل|اميل/.test(t)) return pick("contact");
-  if (/project|portfolio|built|build|مشروع|مشاريع/.test(t)) return pick("projects");
-  if (/job|work|employ|experience|current|company|وظيف|شغل|خبر|بتشتغل/.test(t)) return pick("job");
+  for (const [re, key] of TOPICS) if (re.test(t)) return ar ? OFFLINE[key].ar : OFFLINE[key].en;
   return ar ? UNAVAILABLE.ar : UNAVAILABLE.en;
 }

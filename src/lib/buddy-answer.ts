@@ -1,33 +1,52 @@
-// The site's own pre-written answers, used by Hamo as the offline fallback and on his chips.
-export const aiResponses: Record<string, string> = {
-  "hello": "Hello! 👋 I'm Mohamed's AI Assistant. I can help you learn about his skills, projects, and experience. What would you like to know?",
-  "hi": "Hi there! 👋 I'm Mohamed's AI Personal Assistant demo. Ask me about his projects, skills, or experience!",
-  "skills": "Mohamed's top skills include:\n• Python, TensorFlow, Keras\n• LangChain, LangGraph, RAG (pgvector), AI Agents\n• GPT-4o and other LLM APIs\n• Computer Vision (OpenCV, CNNs, YOLO)\n• NLP (Transformers, text classification)\n• MLOps (Docker, FastAPI, MLflow)\n• n8n Workflow Automation",
-  "projects": "Mohamed's projects on the site, each with a page that says what it is and how finished it is:\n🍽️ Restaurant n8n AI Agent — working prototype (n8n, Supabase, Telegram)\n🤖 AI Personal Assistant — working prototype, 9 sub-agents\n🏥 MedAgent — clinical triage assistant, DEPI team project, early-stage MVP\n❤️ Heart Disease Predictor — student prototype, about 63% accuracy on a 43-row test set\n🧠 Comment Toxicity — prototype, macro AUC 0.985, macro F1 0.42\n👁️ Face Recognition Attendance — graduation project\nPlus networking (netauto-lab on emulated FRR routers, namespaces on one machine), computer vision and RAG projects.",
-  "restaurant": "The Restaurant n8n AI Agent is a complete management system that handles ordering, order tracking, loyalty points and admin reports using n8n and Supabase. Customers and admins use it through a Telegram bot!",
-  "dream ai": "Dream AI Analyses is a project exploring data-driven insights through generative AI applications. It showcases the integration of NLP and Machine Learning for comprehensive data analysis.",
-  "experience": "Mohamed works full time at Telecom Egypt (WE) and builds AI projects alongside it. His CV lists one internship: Machine Learning Intern at Cellula Technologies, Feb to Mar 2025, where he deployed 3 ML models as REST APIs using Flask and Docker and worked on predictive maintenance systems. Everything else is the AI projects on this site, which he builds end to end.",
-  "contact": "You can reach Mohamed at:\n📧 mohamedmostafametawea@gmail.com\n📱 +20 105 548 5561\n🔗 LinkedIn: mohamed-mostafa-metawea\n💻 GitHub: MOHAMEDMETAWEA",
-  "education": "Mohamed holds a B.Sc. in Communication & Electronics Engineering from October 6 University (2020-2025) with a GPA of 3.44/4.0, specializing in AI & ML.",
-  "medagent": "MedAgent is a bilingual (Arabic/English) clinical triage assistant built in the DEPI program as a team project. It uses a ReAct agent with 14 clinical tools, RAG over a curated knowledge base, safety checks, and Prometheus/OpenTelemetry observability. Early-stage MVP; real-clinic pilot not done yet.",
-  "assistant": "The AI Personal Assistant is a multi-agent system with a central Orchestrator routing tasks across 9 sub-agents: Calendar, Email, Search, Weather, Notes, Reminders, Social Media, Data Analysis, and Web Automation. It supports WhatsApp & Telegram with voice/image processing! Working prototype.",
-  "certifications": "Mohamed's certifications include:\n🎓 IBM AI Engineering Professional Certificate\n🎓 Deep Learning Specialization (DeepLearning.AI)\n🎓 AI Engineering Specialization (Scrimba/Coursera)\n🎓 ML Specialization (Stanford/DeepLearning.AI)\n🎓 AWS AI Practitioner\n🎓 Generative AI Professional (DEPI)\n🎓 Machine Learning for Data Analysis (NTI, 97%)\n🎓 AI & Machine Learning Bootcamp (Sprints × Microsoft)\n🎓 12 IBM Generative AI & Deep Learning courses\nAnd many more!",
-}
+// Hamo's offline answers. Short, accurate, and only what his site and his repos back.
+// Anything not covered here gets the unavailable line. Never answer a fact from this file
+// unless it is one of the seven below.
+const OFFLINE = {
+  skills: {
+    en: "His stack, backed by the projects on this site: Python, scikit-learn, TensorFlow and Keras, PyTorch, OpenCV, FastAPI, Flask, Docker, n8n, PostgreSQL with pgvector, LangChain, OpenAI-compatible APIs, LoRA/PEFT fine-tuning, MLflow, Prometheus, GitHub Actions and Jupyter, plus the networking and FRR automation work. The full list is in the Skills section.",
+    ar: "مهاراته اللي مشاريعه على الموقع بتثبتها: Python وscikit-learn وTensorFlow وKeras وPyTorch وOpenCV وFastAPI وFlask وDocker وn8n وPostgreSQL مع pgvector وLangChain وواجهات متوافقة مع OpenAI وضبط دقيق بـLoRA/PEFT وMLflow وPrometheus وGitHub Actions وJupyter، ومعاها شغل الشبكات وأتمتة FRR. القائمة الكاملة في قسم المهارات.",
+  },
+  job: {
+    en: "He is currently employed and open to new roles in Egypt, on-site, hybrid or remote; for relocation, ask him by email. Before this he was a Machine Learning Intern at Cellula Technologies (Feb to Mar 2025), and the AI projects on this site are his own work, end to end.",
+    ar: "هو شغال دلوقتي ومفتوح لأدوار جديدة في مصر، من المكتب أو هايبرد أو ريموت، ولو الموضوع سفر اسأله بالإيميل. وقبل كده كان Machine Learning Intern في Cellula Technologies (فبراير–مارس ٢٠٢٥)، ومشاريع الـAI اللي على الموقع ده شغله هو من الأول للآخر.",
+  },
+  certifications: {
+    en: "42 certifications on his site, including IBM AI Engineering, the Deep Learning Specialization, the AI Engineering Specialization, AWS AI Practitioner, Generative AI Professional from DEPI, and the AI & Machine Learning Bootcamp from Sprints x Microsoft. The full list is in the Certifications section.",
+    ar: "42 شهادة على الموقع، منها IBM AI Engineering وDeep Learning Specialization وAI Engineering Specialization وAWS AI Practitioner وGenerative AI Professional من DEPI وAI & Machine Learning Bootcamp من Sprints × Microsoft. القائمة الكاملة في قسم الشهادات.",
+  },
+  projects: {
+    en: "Every project has a page on this site saying what it is and how finished it is. The strongest three: AI Office, a virtual office of AI employees with a large automated test suite (public demo in scripted mock mode); MedAgent, bilingual clinical triage, a DEPI team project he led; netauto-lab, network automation on emulated routers. They are all in the Projects section.",
+    ar: "كل مشروع له صفحة على الموقع بتقول هو إيه ووصل لفين. أقواهم تلاتة: AI Office، مكتب افتراضي لموظفين AI وفيه مجموعة اختبارات آلية كبيرة (الديمو العام شغال بوضع mock)؛ MedAgent، فرز إكلينيكي عربي وإنجليزي ومشروع فريق في DEPI وهو اللي قاده؛ netauto-lab، أتمتة شبكات على راوترات محاكاة. كلهم في قسم المشاريع.",
+  },
+  education: {
+    en: "B.Sc. in Communication and Electronics Engineering, October 6 University, 2020 to June 2025, GPA 3.44/4.0. His graduation project was a face-recognition attendance system with liveness detection, grade A, and he led the team.",
+    ar: "بكالوريوس هندسة الاتصالات والإلكترونيات، جامعة 6 أكتوبر، من 2020 لين يونيو 2025، بتقدير GPA 3.44/4.0. مشروع التخرج كان نظام حضور بالتعرف على الوجه مع فحص حيوية، وتقديره A، وهو اللي قاد الفريق.",
+  },
+  contact: {
+    en: "Email him at mohamedmostafametawea@gmail.com, or use the Contact section on this page for WhatsApp and the 15-minute call button.",
+    ar: "ابعته إيميل على mohamedmostafametawea@gmail.com، أو استخدم قسم التواصل في الصفحة لو عايز واتساب أو زرار مكالمة 15 دقيقة.",
+  },
+  medagent: {
+    en: "MedAgent is a bilingual Arabic/English clinical triage assistant: one ReAct agent with a set of clinical tools, retrieval over a curated knowledge base, and red-flag checks. It was a DEPI team project he led; it is an MVP with no clinical sign-off and no accuracy number.",
+    ar: "MedAgent مساعد فرز إكلينيكي بالعربي والإنجليزي: ReAct agent واحد ومجموعة أدوات إكلينيكية، واسترجاع من قاعدة معرفة منسقة، وفحوصات red flags. كان مشروع فريق في DEPI وهو اللي قاده، وهو MVP من غير اعتماد إكلينيكي ومن غير رقم دقة.",
+  },
+};
+
+const UNAVAILABLE = {
+  en: "The chat is unavailable right now, so I can't answer this one. Email Mohamed at mohamedmostafametawea@gmail.com and he'll reply himself.",
+  ar: "الشات مش شغال دلوقتي، فمش هقدر أجاوبك على السؤال ده. ابعت لمحمد على mohamedmostafametawea@gmail.com وهو هيرد عليك بنفسه.",
+};
 
 export function buddyFallbackAnswer(input: string): string {
-  const lower = input.toLowerCase().trim()
-  
-  for (const [key, response] of Object.entries(aiResponses)) {
-    if (lower.includes(key)) return response
-  }
-  
-  if (lower.includes("who") || lower.includes("about")) {
-    return "Mohamed is an AI Engineer specializing in Generative AI & Agentic Systems. He builds intelligent multi-agent systems, computer vision solutions, and NLP applications. Ask me about his 'skills', 'projects', or 'experience'!"
-  }
-  
-  if (lower.includes("hire") || lower.includes("work") || lower.includes("job")) {
-    return "Mohamed is actively looking for opportunities in AI Engineering! He's open to roles in Generative AI, Agentic Systems, MLOps, and AI Research. Reach out via email at mohamedmostafametawea@gmail.com 🚀"
-  }
-  
-  return "I can tell you about Mohamed's skills, projects, experience, education, certifications, or contact info. Try asking about any of these! 💡"
+  const ar = /[\u0600-\u06FF]/.test(input);
+  const t = input.toLowerCase();
+  const pick = (k: keyof typeof OFFLINE) => (ar ? OFFLINE[k].ar : OFFLINE[k].en);
+  if (/medagent|triage|ميد\s?اجنت|فرز/.test(t)) return pick("medagent");
+  if (/skill|stack|technolog|tools|framework|python|tensorflow|مهار|تقني/.test(t)) return pick("skills");
+  if (/certif|certificate|course|coursera|ibm|شهاد|كورس/.test(t)) return pick("certifications");
+  if (/educat|degree|universit|study|gpa|graduat|جامع|كلية|دراس|تخرج|تقدير|اتعلم|تعلم|درس/.test(t)) return pick("education");
+  if (/contact|email|e-mail|reach|hire|linkedin|github|ايميل|إيميل|تواصل|اميل/.test(t)) return pick("contact");
+  if (/project|portfolio|built|build|مشروع|مشاريع/.test(t)) return pick("projects");
+  if (/job|work|employ|experience|current|company|وظيف|شغل|خبر|بتشتغل/.test(t)) return pick("job");
+  return ar ? UNAVAILABLE.ar : UNAVAILABLE.en;
 }

@@ -34,8 +34,8 @@ type Props = {
 };
 
 
-// Answers that come from the site's own data, so a question about Mohamed or a project is
-// never answered with a self-introduction. The AI is only used for everything else.
+// The keyword router below (guardAnswer, factsAnswer, localAnswer) is now the offline fallback only:
+// the worker owns every factual answer, so the two can never disagree on the live site.
 const isArabic = (q: string) => /[\u0600-\u06FF]/.test(q);
 
 
@@ -191,8 +191,6 @@ function factsAnswer(t: string, ar: boolean): string | null {
   return null;
 }
 
-const FACT_CUES = /(aws|azure|cloudflare|docker|fastapi|mlflow|n8n|python|tensorflow|keras|langchain|langgraph|\brag\b|prometheus|opencv|yolo|ospf|vlan|acl|dhcp|\bnat\b|\bstp\b|ccna|ccnp|sql|pandas|numpy|sklearn|scikit|jupyter|gradio|streamlit|supabase|telegram|hikvision|cctv|kubernetes|java|javascript|typescript|certificat|شهاد|يعرف|بيعرف|بتعرف|مهار|أدوات|ادوات|mohamed|mostafa|metawea|hamo|\bhe\b|\bhis\b|\bhim\b|portfolio|\bcv\b|resume|project|\bwork\b|\bjob\b|career|experience|intern|employ|company|salary|available|hire|skills?|technolog|python|tensorflow|keras|langchain|\brag\b|fastapi|docker|educat|degree|universit|\bgpa\b|graduat|study|location|\blive\b|based|\bcity\b|egypt|giza|languages?|contact|email|whatsapp|phone|محمد|مصطفى|مطاوع|حمو|شغله|شغل|خبر|وظيف|مشروع|مشاريع|سيرة|جامعة|كلية|دراس|تخرج|مهار|لغات|عربي|انجليزي|إنجليزي|تواصل|ايميل|إيميل|رقم|واتساب|مكان|ساكن|عايش|راتب|متاح|بتاعه)/i;
-const needsFact = (q: string) => FACT_CUES.test(q);
 
 const ARABIZI: [RegExp, string][] = [
   [/\b(etkharrag|atkharrag|tkharrag|t5arrag|kharrag|kharagt)\b/g, "تخرج"],
@@ -213,12 +211,19 @@ function arabizi(q: string): string {
   return out;
 }
 
+// The safety guard on its own: refusals and the facts that must never be wrong run before any model
+// call, whether or not the keyword router is used.
+function guard(q: string): string | null {
+  const az = arabizi(q);
+  return guardAnswer(az.toLowerCase().replace(/[\u061F?!.،]/g, " ").replace(/\s+/g, " ").trim(), isArabic(az));
+}
+
 function localAnswer(q: string): string | null {
   const az = arabizi(q);
   const t = az.toLowerCase().replace(/[\u061F?!.،]/g, " ").replace(/\s+/g, " ").trim();
   const ar = isArabic(az);
-  const guard = guardAnswer(t, ar);
-  if (guard) return guard;
+  const guarded = guardAnswer(t, ar);
+  if (guarded) return guarded;
   const proj = PROJECTS.find((p) => {
     const names = [p.shortTitle, p.slug, p.title.split(" — ")[0], p.shortTitle.replace(/[()]/g, "")]
       .map((x) => x.trim().toLowerCase().replace(/[()]/g, "").replace(/\s+/g, " "))
@@ -341,7 +346,10 @@ function verifiedOverride(q: string): string | null {
 
 let elseTurn = 0;
 const DROP = 72;
-const HAMO_API = "https://hamo-api.mohamedmostafametawea.workers.dev";
+// The worker this widget talks to. Production keeps the default; a preview build overrides it with
+// NEXT_PUBLIC_HAMO_API (next.config.ts derives that from VERCEL_ENV=preview), so a branch preview can
+// never send its traffic to the production worker.
+const HAMO_API = process.env.NEXT_PUBLIC_HAMO_API || "https://hamo-api.mohamedmostafametawea.workers.dev";
 
 export function Buddy({ answer, context }: Props) {
   // Warm lines in the language he was spoken to, for small talk and for the moments the AI is unreachable.
@@ -350,9 +358,6 @@ export function Buddy({ answer, context }: Props) {
     ? "السؤال ده مش موجود في سجل محمد، ومش هخمّن. ابعتله على mohamedmostafametawea@gmail.com وهو يرد عليك بنفسه."
     : "That one is not in his record, so I will not guess at it. Email mohamedmostafametawea@gmail.com and he will answer it himself.";
   // Off-portfolio chat gets a fixed line in the visitor's language: no model text reaches the page.
-  const chatLine = (q: string) => isAr(q)
-    ? "أنا حمو، مساعد محمد على الموقع. السؤال ده برة اللي بغطيه، ومحمد هو اللي يقدر يرد عليه."
-    : "I'm Hamo, Mohamed's assistant on this site. That one is outside what I cover, and Mohamed is the one who can answer it.";
   const smallTalk = (q: string): string | null => {
     const t = q.toLowerCase().trim();
     const ar = isAr(q);
@@ -396,6 +401,8 @@ export function Buddy({ answer, context }: Props) {
     return null;
   };
   const offline = (q: string) => {
+    const fixed = verifiedOverride(q);
+    if (fixed) return fixed;
     const loc = localAnswer(q);
     if (loc) return loc;
     const t = q.toLowerCase();
@@ -406,7 +413,7 @@ export function Buddy({ answer, context }: Props) {
       [/contact|email|phone|reach|hire|linkedin|github/, "contact"],
     ];
     for (const [re, k] of map) if (re.test(t)) return answer(k);
-    return lagLine(q);
+    return answer(q);
   };
   const [thinking, setThinking] = useState(false);
   const [booted, setBooted] = useState(false);
@@ -700,7 +707,9 @@ export function Buddy({ answer, context }: Props) {
   }, [booted, say, hideLater]);
 
   const openRef = useRef(open);
-  const lastFactRef = useRef("");
+  // The last few turns, sent with each message so a follow-up ("and what about netauto-lab?") reaches
+  // the worker with the conversation it belongs to.
+  const turnsRef = useRef<{ role: "user" | "assistant"; content: string }[]>([]);
   openRef.current = open;
 
   const ask = (label: string, q: string, aq?: string) => {
@@ -740,66 +749,59 @@ export function Buddy({ answer, context }: Props) {
     if (hideTimer.current) clearTimeout(hideTimer.current);
     setThinking(true);
     setTyped("…");
-    const local = localAnswer(q);
-    const st = local ? null : smallTalk(q);
-    const followUp = /^(and\b|also\b|what about|how about|then\b|and what|وكمان|وماذا|و\s)/i.test(q.trim());
-    const carried = !local && !st && followUp && lastFactRef.current ? lastFactRef.current : null;
-    if (local) lastFactRef.current = local;
-    const ov = local ?? st ?? carried ?? verifiedOverride(q);
-    // Facts never come from the model: a question that needs a fact either has a local answer or gets the honest fallback.
-    const ql = arabizi(q);
-    const offTopic = !ov && !needsFact(ql);
+    // Before any model call: the safety guard and small talk. Everything else, including what counts
+    // as on-topic, belongs to the worker; the keyword router is only the offline fallback.
+    const guarded = guard(q);
+    const st = guarded ? null : smallTalk(q);
+    const ov = guarded ?? st;
     let a: string | null = ov ?? null;
     try {
       if (a) throw new Error("local");
-      const ctl = new AbortController();
-      const to = setTimeout(() => ctl.abort(), 12000);
       const arQ = /[\u0600-\u06FF]/.test(q);
       const proj = openProject() ?? (context ? { title: context.title, body: context.body } : null);
-      const who = "You are Hamo, Mohamed Mostafa Metawea's AI assistant on his portfolio: Egyptian, warm, a little funny, direct. Speak in the first person about my work ('I built MedAgent because...'). Answer in the language you are asked in, colloquial Egyptian Arabic when asked in Arabic. Never invent facts, numbers or employers; if you don't know, say so. If asked whether you are the human Mohamed, say plainly you are his AI assistant. You can chat about anything, not only the portfolio.";
-      const chatMode = offTopic
-        ? "\nThe visitor is making conversation, not asking about Mohamed. Reply in the language of their message, short and conversational, and do not mention Mohamed, his work, his projects, his CV or his portfolio at all."
-        : "";
+      // The worker owns Hamo's voice, his rules, the on-topic gate and every fact about Mohamed. The
+      // widget sends only what the worker cannot know: the page the visitor has open and their message.
       const brief = proj
-        ? `${who}\nThe visitor has my project "${proj.title}" open. Its page says: ${proj.body.slice(0, 600)}\nTheir message: ${q}`
-        : `${who}${chatMode}\nTheir message: ${q}`;
+        ? `The visitor has the project "${proj.title}" open. Its page says: ${proj.body.slice(0, 600)}\n\nTheir message: ${q}`
+        : q;
+      // A capped worker (429, quota, or the Workers AI daily allocation) cannot answer a retry, so it
+      // gets one attempt. Retries stay for empty answers and refusals, where a second try can land.
+      let capped = false;
       const ask = async (body: string) => {
         const ctl = new AbortController();
         const to = setTimeout(() => ctl.abort(), 12000);
         try {
-          const r = await fetch(HAMO_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: arQ ? `${body}\n(Reply in Arabic, in the same language as the question.)` : body }), signal: ctl.signal });
+          const r = await fetch(HAMO_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: arQ ? `${body}\n(Reply in Arabic, in the same language as the question.)` : body, history: turnsRef.current.slice(-6) }), signal: ctl.signal });
           const d = await r.json();
+          if (r.status === 429 || (d && d.fallback && /capped|429|4006|allocation|quota|global/i.test(String(d.reason || "")))) capped = true;
           return d && typeof d.answer === "string" ? d.answer.trim() : "";
         } catch { return ""; } finally { clearTimeout(to); }
       };
       let got = await ask(brief);
-      for (let attempt = 0; attempt < 2 && (!got || /i (can ?not|can't|cannot) (comply|help with that)|i'm sorry, but i can/i.test(got)); attempt++) {
+      for (let attempt = 0; attempt < 2 && !capped && (!got || /i (can ?not|can't|cannot) (comply|help with that)|i'm sorry, but i can/i.test(got)); attempt++) {
         await new Promise((r) => setTimeout(r, 900));
-        got = await ask(proj ? `About my project "${proj.title}": ${q}` : q);
+        got = await ask(proj ? `About the project "${proj.title}": ${q}` : q);
       }
-      if (got && arQ && !/[\u0600-\u06FF]/.test(got)) {
+      if (got && !capped && arQ && !/[\u0600-\u06FF]/.test(got)) {
         const again = await ask(`أجب بالعربية فقط على هذا السؤال:\n${q}`);
         got = again && /[\u0600-\u06FF]/.test(again)
           ? again
           : "أنا حمو، مساعد محمد على الموقع. أقدر أجاوبك عن مشاريعه أو خبرته أو مهاراته، ولو السؤال برة السجل بقول ماعنديش الإجابة.";
       }
-      if (got && !arQ && /[\u0600-\u06FF]/.test(got)) {
+      if (got && !capped && !arQ && /[\u0600-\u06FF]/.test(got)) {
         const again = await ask(`Answer in English only: ${q}`);
         if (again && !/[\u0600-\u06FF]/.test(again)) got = again;
-      }
-      const PIVOT = /(medagent|ai office|netauto|ai personal assistant|restaurant-n8n|portfolio|github|مشاريعه|مشروع|بورتفوليو)/i;
-      if (got && offTopic && PIVOT.test(got)) {
-        const again = await ask(`${chatMode}\nAnswer only the visitor's message, in its own language, as ordinary conversation. Their message: ${q}`);
-        got = again && !PIVOT.test(again) ? again : chatLine(q);
       }
       if (got) a = got;
     } catch {}
     setThinking(false);
-    let fin = a ?? (needsFact(ql) ? lagLine(q) : offTopic ? chatLine(q) : offline(q));
+    let fin = a ?? offline(q);
     // Last gate before anything is shown: an Arabic question never gets an English answer, whatever the worker returned.
     if (/[\u0600-\u06FF]/.test(q) && !/[\u0600-\u06FF]/.test(fin)) {
       fin = "أنا حمو، مساعد محمد على الموقع. أقدر أجاوبك عن مشاريعه أو خبرته أو مهاراته، ولو السؤال برة السجل بقول ماعنديش الإجابة.";
     }
+    // Remember the turn, so the next message carries this conversation to the worker.
+    turnsRef.current = [...turnsRef.current, { role: "user" as const, content: q }, { role: "assistant" as const, content: fin }].slice(-6);
     setSpokenText(fin);
     say(fin);
   };

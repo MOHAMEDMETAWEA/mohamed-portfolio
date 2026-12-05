@@ -111,7 +111,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     <div className="proj-page min-h-screen bg-[#090d14]">
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#090d14]">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4">
-          <Link href="/" className="inline-flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-emerald-400">
+          <Link href="/" className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-emerald-400">
             <ArrowLeft className="h-4 w-4" />
             Mohamed Mostafa Metawea
           </Link>
@@ -120,7 +120,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               href={BOOK_CALL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3 py-1.5 text-sm font-semibold text-slate-950 hover:bg-emerald-300"
+              className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3 py-1.5 text-sm font-semibold text-slate-950 hover:bg-emerald-300"
             >
               <Calendar className="h-4 w-4" />
               Book a 15-minute call
@@ -241,7 +241,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               href={project.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10"
+              className="min-h-[44px] inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10"
             >
               <Github className="h-4 w-4" />
               Code on GitHub
@@ -253,7 +253,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 href={(project as any).demoLink.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
+                className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
               >
                 {(project as any).demoLink.label}
                 <ArrowUpRight className="h-4 w-4" />
@@ -266,7 +266,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               href={project.extraLink.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10"
+              className="min-h-[44px] inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10"
             >
               {project.extraLink.label}
               <ArrowUpRight className="h-4 w-4" />
@@ -274,7 +274,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           )}
           <Link
             href="/#projects"
-            className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10"
+            className="min-h-[44px] inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10"
           >
             All projects
           </Link>
@@ -296,19 +296,19 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 href={BOOK_CALL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg bg-emerald-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-300"
+                className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-emerald-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-300"
               >
                 <Calendar className="h-4 w-4" />
                 Book a 15-minute call
               </a>
               <a
                 href="mailto:mohamedmostafametawea@gmail.com"
-                className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10"
+                className="min-h-[44px] inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10"
               >
                 <Mail className="h-4 w-4" />
                 Email
               </a>
-              <CvDownload className="inline-flex items-center rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10" />
+              <CvDownload className="min-h-[44px] inline-flex items-center rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10" />
             </div>
           </div>
         </div>

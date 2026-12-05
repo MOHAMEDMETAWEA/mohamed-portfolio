@@ -653,7 +653,7 @@ const certifications = [
   {
     title: "IBM Data Science Professional Certificate",
     issuer: "DEPI / Ministry of Communications & IT",
-    period: "Nov 2024 - May 2025",
+    period: "Oct 2024 - Jun 2025",
     description: "Government-sponsored data scientist track through the Digital Egypt Pioneers Initiative (DEPI), covering data analysis, machine learning, and data engineering through hands-on projects and real-world case studies.",
     icon: TrendingUp,
     certificateUrl: "/cert-ibm-data-science-professional.png",

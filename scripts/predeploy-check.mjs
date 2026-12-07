@@ -169,7 +169,7 @@ if (!factsLine) {
   }
   const gpa = /export const GPA = "([^"]+)"/.exec(generated);
   if (gpa && !factsText.includes(gpa[1])) failures.push("FACTS_TEXT does not carry the GPA");
-  if (!/import \{ FACTS_TEXT \} from "@\/lib\/hamo-facts.generated"/.test(buddyWidget)) {
+  if (!/import \{[^}]*\bFACTS_TEXT\b[^}]*\} from "@\/lib\/hamo-facts.generated"/.test(buddyWidget)) {
     failures.push("Buddy.tsx does not import FACTS_TEXT, so the worker never receives the generated facts");
   }
   // The job, its dates and the notice period are facts the assistant answers: they must be

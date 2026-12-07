@@ -45,6 +45,14 @@ export type ProjectData = {
   videoPrev?: string
   videoPrevCaption?: string
   caseStudy?: CaseStudy
+  facts?: ProjectFacts
+}
+
+export type ProjectFacts = {
+  tests?: number
+  skills?: number
+  demoLength?: string
+  demoMode?: string
 }
 
 export const PROJECTS: ProjectData[] = [
@@ -78,6 +86,7 @@ export const PROJECTS: ProjectData[] = [
     },
     "image": null,
     "video": "MEDIA:ai-office-demo-v2.mp4",
+    "facts": { "tests": 195, "skills": 43, "demoLength": "1m24s", "demoMode": "scripted mock AI" },
     "video2": "MEDIA:ai-office-real-v16.mp4",
     "cardImage": "/media/ai-office-v20-thumb.jpg",
                 "video3Caption": "Demo run on the live site, mock AI (1m24s, silent, real screen capture): the office with all nine employees, a goal given to the General Manager and split into tasks, the task board with the finished deliverables, and a meeting where the team reports. Driven by scripted mock AI. No real model is called in this recording, and the video says Mock on screen.",

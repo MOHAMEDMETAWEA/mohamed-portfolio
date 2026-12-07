@@ -1,6 +1,15 @@
+import { PROJECTS } from "./projects"
+
 // Hamo's offline answers. Short, accurate, and only what his site and his repos back.
 // Anything not covered here gets the unavailable line. Never answer a fact from this file
 // unless it is one of the seven below.
+// Numbers Hamo says out loud come from the project data the pages render, so a
+// changed fact cannot leave a stale number in his answers.
+const AI_OFFICE_FACTS = PROJECTS.find((p) => p.slug === "ai-office")?.facts ?? {}
+const TESTS = AI_OFFICE_FACTS.tests ?? 0
+const DEMO_MODE = AI_OFFICE_FACTS.demoMode ?? ""
+const DEMO_LENGTH = AI_OFFICE_FACTS.demoLength ?? ""
+
 const OFFLINE = {
   skills: {
     en: "His stack, backed by the projects on this site: Python, scikit-learn, TensorFlow and Keras, PyTorch, OpenCV, FastAPI, Flask, Docker, n8n, PostgreSQL with pgvector, LangChain, OpenAI-compatible APIs, LoRA/PEFT fine-tuning, MLflow, Prometheus, GitHub Actions and Jupyter, plus the networking and FRR automation work. The full list is in the Skills section.",
@@ -15,8 +24,8 @@ const OFFLINE = {
     ar: "42 شهادة على الموقع، منها IBM AI Engineering وDeep Learning Specialization وAI Engineering Specialization وAWS AI Practitioner وGenerative AI Professional من DEPI وAI & Machine Learning Bootcamp من Sprints × Microsoft. القائمة الكاملة في قسم الشهادات.",
   },
   projects: {
-    en: "Every project has a page on this site saying what it is and how finished it is. The strongest three: AI Office, a virtual office of AI employees with a large automated test suite (public demo in scripted mock mode); MedAgent, bilingual clinical triage, a DEPI team project he led; netauto-lab, network automation on emulated routers. They are all in the Projects section.",
-    ar: "كل مشروع له صفحة على الموقع بتقول هو إيه ووصل لفين. أقواهم تلاتة: AI Office، مكتب افتراضي لموظفين AI وفيه مجموعة اختبارات آلية كبيرة (الديمو العام شغال بوضع mock)؛ MedAgent، فرز إكلينيكي عربي وإنجليزي ومشروع فريق في DEPI وهو اللي قاده؛ netauto-lab، أتمتة شبكات على راوترات محاكاة. كلهم في قسم المشاريع.",
+    en: `Every project has a page on this site saying what it is and how finished it is. The strongest three: AI Office, a virtual office of AI employees with ${TESTS} automated tests (public demo runs ${DEMO_MODE}, ${DEMO_LENGTH} long); MedAgent, bilingual clinical triage, a DEPI team project he led; netauto-lab, network automation on emulated routers. They are all in the Projects section.`,
+    ar: `كل مشروع له صفحة على الموقع بتقول هو إيه ووصل لفين. أقواهم تلاتة: AI Office، مكتب افتراضي لموظفين AI وفيه ${TESTS} اختبار آلي (الديمو العام شغال بوضع ${DEMO_MODE} وطوله ${DEMO_LENGTH})؛ MedAgent، فرز إكلينيكي عربي وإنجليزي ومشروع فريق في DEPI وهو اللي قاده؛ netauto-lab، أتمتة شبكات على راوترات محاكاة. كلهم في قسم المشاريع.`,
   },
   education: {
     en: "B.Sc. in Communication and Electronics Engineering, October 6 University, 2020 to June 2025, GPA 3.44/4.0. His graduation project was a face-recognition attendance system with liveness detection, grade A, and he led the team.",

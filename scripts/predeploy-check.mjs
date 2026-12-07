@@ -110,6 +110,21 @@ if (fs.existsSync(chunksDir)) {
   }
 }
 
+// 5. Hamo's spoken numbers must come from src/lib/projects.ts, not a hand copy.
+const projectsSrc = fs.readFileSync(path.join(root, "src/lib/projects.ts"), "utf8");
+const buddySrc = fs.readFileSync(path.join(root, "src/lib/buddy-answer.ts"), "utf8");
+const factBlocks = [...projectsSrc.matchAll(/"facts":\s*\{([^}]*)\}/g)];
+if (!factBlocks.length) failures.push("src/lib/projects.ts has no \"facts\" block, so Hamo has no generated numbers to speak");
+for (const block of factBlocks) {
+  const tests = /"tests":\s*(\d+)/.exec(block[1]);
+  if (!tests) continue;
+  const n = tests[1];
+  if (!buddySrc.includes("AI_OFFICE_FACTS")) failures.push("buddy-answer.ts must read AI Office facts from projects.ts, not type them");
+  if (new RegExp(`(?<![\\d.])${n}(?![\\d.])`).test(buddySrc)) failures.push(`buddy-answer.ts hardcodes ${n}; read it from projects.ts facts instead`);
+  if (!projectsSrc.includes(`${n} automated tests`)) failures.push(`projects.ts prose and facts disagree: facts say ${n} tests, the page text does not`);
+  notes.push(`Hamo speaks ${n} tests, generated from src/lib/projects.ts`);
+}
+
 console.log("predeploy-check:");
 for (const n of notes) console.log(`  · ${n}`);
 if (failures.length) {

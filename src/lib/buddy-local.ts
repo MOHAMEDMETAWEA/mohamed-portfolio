@@ -5,8 +5,8 @@
 const norm = (q: string) =>
   q.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[\u061F?!.,،:;"“”]/g, " ").replace(/\s+/g, " ").trim();
 const isAr = (q: string) => /[\u0600-\u06FF]/.test(q);
-const EMAIL = "mohamedmostafametawea@gmail.com";
-import { TESTS, SKILL_PLAYBOOKS, DEMO_LENGTH, DEMO_MODE, CERT_COUNT, GPA, UNIVERSITY, EDU_START, EDU_END, CALL_MINUTES, EXP_START, EXP_END, EXP_YEAR } from "./hamo-facts.generated"
+const EMAIL = CONTACT_EMAIL;
+import { TESTS, SKILL_PLAYBOOKS, DEMO_LENGTH, DEMO_MODE, CERT_COUNT, GPA, UNIVERSITY, EDU_START, EDU_END, CALL_MINUTES, EXP_START, EXP_END, EXP_YEAR, ROLE_TITLE, ROLE_COMPANY, ROLE_PERIOD, CONTACT_EMAIL, PROJECT_LINES } from "./hamo-facts.generated"
 
 type Rule = { re: RegExp; en: string; ar: string };
 
@@ -83,6 +83,23 @@ const RULES: Rule[] = [
     re: /(where (does|is) he (work|working)|who does he work for|where do(es)? (he|mohamed) work|his (current )?(employer|workplace)|(بيشتغل|بتشتغل|شغال|بيعمل) (فين|دلوقتي|حاليا|حالياً)|مكان شغله|شغال فين)/,
     en: `He works full time at Telecom Egypt (WE) in Egypt and builds AI projects alongside it. Before that he was a Machine Learning Intern at Cellula Technologies (${EXP_START} to ${EXP_END} ${EXP_YEAR}), which is a past internship, not his current role.`,
     ar: "بيشتغل دوام كامل في المصرية للاتصالات (WE) في مصر وبيبني مشاريع AI جنب الشغل. وقبل كده كان Machine Learning Intern في Cellula Technologies (فبراير–مارس ٢٠٢٥)، وده تدريب قديم مش شغله الحالي.",
+  },
+  // The four questions every visitor starts with: who he is, what he builds, and how to reach him.
+  // Answered here, before any model call, from the same generated facts the page renders.
+  {
+    re: /(who is (he|mohamed|this guy)|tell me about (him|mohamed)|مين محمد|من هو محمد|عرفني بمحمد|حكيني عنه)/,
+    en: `He is Mohamed Mostafa Metawea, ${ROLE_TITLE} at ${ROLE_COMPANY} (${ROLE_PERIOD}) and based in Egypt, with ${PROJECT_LINES.length} AI projects on the site. Before this he was a Machine Learning Intern at Cellula Technologies (${EXP_START} to ${EXP_END} ${EXP_YEAR}), and he graduated from ${UNIVERSITY} in ${EDU_END} with a ${GPA} GPA.`,
+    ar: `محمد مصطفى متاوع، ${ROLE_TITLE} في ${ROLE_COMPANY} (${ROLE_PERIOD}) ومقيم في مصر، وعنده ${PROJECT_LINES.length} مشروع AI على الموقع. قبل كده كان Machine Learning Intern في Cellula Technologies (${EXP_START} إلى ${EXP_END} ${EXP_YEAR})، واتخرج من ${UNIVERSITY} سنة ${EDU_END} بمعدل ${GPA}.`,
+  },
+  {
+    re: /((what|which) projects|his projects|list (the |his )?projects|tell me about (his )?projects|مشاريعه|المشاريع|ايه المشاريع|إيه المشاريع)/,
+    en: `${PROJECT_LINES.length} projects are on the site, each with its own page: ${PROJECT_LINES.slice(0, 6).map((l) => l.split(":")[0]).join(", ")}, and the rest. The Projects section lists them all.`,
+    ar: `${PROJECT_LINES.length} مشروع على الموقع، كل واحد ليه صفحة: ${PROJECT_LINES.slice(0, 6).map((l) => l.split(":")[0]).join("، ")}، وغيرهم. قسم Projects فيه القائمة كلها.`,
+  },
+  {
+    re: /(how (do|can) i (contact|reach|get in touch)|his email|email him|contact (him|info)|ايميله|إيميله|ازاي اتواصل|إزاي أتواصل|التواصل)/,
+    en: `His email is ${EMAIL}, and the Contact section on the site has his LinkedIn, GitHub and the ${CALL_MINUTES}-minute call button.`,
+    ar: `إيميله ${EMAIL}، وقسم Contact على الموقع فيه LinkedIn وGitHub وزرار مكالمة ${CALL_MINUTES} دقيقة.`,
   },
   // LinkedIn, asked on its own.
   {

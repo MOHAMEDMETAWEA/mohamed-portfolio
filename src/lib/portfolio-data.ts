@@ -26,3 +26,26 @@ export const experience = {
     "Containerized and deployed 3 ML models as REST APIs using Flask and Docker, enabling real-time inference and consistent deployment environments"
   ]
 }
+
+// The current role. The Experience timeline and Hamo's facts both read it here, so a
+// change to the job or its dates reaches the page and the assistant in one edit.
+export const currentRole = {
+  title: "Technical Support Engineer",
+  company: "Telecom Egypt (WE)",
+  period: "Apr 2026 \u2013 Present",
+  responsibilities: [
+    "Technical support for customers on telecom services: diagnosing connectivity and service problems and following each case through until it is resolved",
+    "Supports customers over live chat and phone, keeping each case documented until it is closed"
+  ]
+}
+
+// How much notice he needs before starting. Hamo answers this, so it lives with the facts.
+export const NOTICE_PERIOD = "two weeks"
+
+// The contact details the page renders and Hamo gives out.
+export const contact = {
+  email: "mohamedmostafametawea@gmail.com",
+  linkedin: "https://www.linkedin.com/in/mohamed-mostafa-metawea",
+  github: "https://github.com/MOHAMEDMETAWEA",
+  location: "Egypt"
+}

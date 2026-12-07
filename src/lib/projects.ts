@@ -619,6 +619,23 @@ export const PROJECTS: ProjectData[] = [
     "titleAr": "استخراج النص العربي بنماذج لغوية بصرية مضبوطة",
     "shortTitle": "Arabic OCR (VLM)",
     "result": "Reproduced the open-source fine-tune for Arabic document OCR, with checkpoints, scripts and evaluation notebooks; no results claimed."
+  },
+  {
+    "id": 22,
+    "title": "tryon studio: Virtual Try-On with Open Weights",
+    "shortTitle": "tryon studio",
+    "titleAr": "استوديو القياس الافتراضي",
+    "slug": "tryon-studio",
+    "isNew": true,
+    "description": "A virtual try-on service: a person photo and a garment photo in, the person wearing that garment out. Open weights only, with a CPU baseline engine for machines without a GPU and a FASHN VTON v1.5 engine for GPU hosts.",
+    "result": "Working prototype: the CPU baseline runs anywhere, the GPU engine gives the sharper result.",
+    "tech": ["Python", "Computer Vision", "Diffusion", "FASHN VTON"],
+    "category": "Computer Vision",
+    "icon": "Eye",
+    "github": "https://github.com/MOHAMEDMETAWEA/tryon-studio",
+    "caseStudy": {
+      "status": "Working prototype. Open weights only: a CPU baseline engine plus a FASHN VTON v1.5 engine for GPU."
+    }
   }
 ]
 
@@ -629,6 +646,7 @@ export const projectsByRecency = [...PROJECTS].sort((a, b) => b.id - a.id)
 
 // Honest one-line status for every project, so no page leaves the reader guessing how finished it is.
 const PROJECT_STATUS: Record<string, string> = {
+  "tryon-studio": "Working prototype. Open weights only: a CPU baseline engine plus a FASHN VTON v1.5 engine for GPU.",
   "restaurant-n8n-agent": "Working prototype. It runs on n8n with Supabase and a Telegram bot; the workflows are the deliverable and no usage figures are claimed.",
   "dream-ai-analyses": "Learning project. Exploratory analyses with generative AI, no production deployment.",
   "ai-personal-assistant": "Working prototype on n8n. The workflow exports are in the repo, it runs on free-tier APIs, and no usage figures are claimed.",
@@ -650,6 +668,7 @@ const PROJECT_STATUS: Record<string, string> = {
 
 for (const p of PROJECTS) {
   if (!p.caseStudy?.status && PROJECT_STATUS[p.slug]) {
-    p.caseStudy = { ...(p.caseStudy ?? {}), status: PROJECT_STATUS[p.slug] }
+    p.caseStudy = { ...(p.caseStudy ?? {}), status: PROJECT_STATUS[p.slug
+] }
   }
 }

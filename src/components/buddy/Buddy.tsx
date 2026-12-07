@@ -1,12 +1,24 @@
 "use client";
 
-import { FACTS_TEXT } from "@/lib/hamo-facts.generated"
+import { FACTS_TEXT, PROJECT_LINES, REPO_LINES, REPO_STAMP } from "@/lib/hamo-facts.generated"
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { PROJECTS } from "@/lib/projects";
 import { AR } from "@/lib/ar";
 import { EDUCATION_RE, EDUCATION_ASK_RE } from "@/lib/buddy-education";
 import { buddyLocalAnswer } from "@/lib/buddy-local";
+
+
+// The visitor names a project, or the page has one open: send that project's generated line with
+// the question, so a project added to projects.ts is answered without touching the worker.
+const projectLinesFor = (q: string, openTitle?: string | null) => {
+  const norm = (v: string) => v.toLowerCase().replace(/[^a-z0-9\u0600-\u06FF ]+/g, " ").replace(/\s+/g, " ").trim();
+  const asked = norm(q + " " + (openTitle ?? ""));
+  const words = (line: string) => norm(line.split(":")[0]).split(" ").filter((w) => w.length >= 4);
+  const hits = [...PROJECT_LINES, ...REPO_LINES].filter((line) => words(line).some((w) => asked.includes(w)));
+  const uniq = [...new Set(hits)].slice(0, 3);
+  return uniq.length ? `\n\nProjects on the site, as of the last build (${REPO_STAMP}):\n${uniq.join("\n")}` : "";
+};
 
 // Voice clips live in separate chunks that load only when needed (never in the main bundle).
 type ClipMap = Record<string, string>;
@@ -776,7 +788,7 @@ export function Buddy({ answer, context }: Props) {
       const ask = async (bodyRaw: string) => {
         // The worker gets the same generated facts the page renders, so a model answer cannot drift
         // from the numbers on the site.
-        const body = `${bodyRaw}\n\n[${FACTS_TEXT}]`;
+        const body = `${bodyRaw}\n\n[${FACTS_TEXT}${projectLinesFor(bodyRaw, proj?.title)}]`;
         const ctl = new AbortController();
         const to = setTimeout(() => ctl.abort(), 12000);
         try {

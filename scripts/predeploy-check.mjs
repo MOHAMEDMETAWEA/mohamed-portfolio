@@ -172,6 +172,24 @@ if (!factsLine) {
   if (!/import \{ FACTS_TEXT \} from "@\/lib\/hamo-facts.generated"/.test(buddyWidget)) {
     failures.push("Buddy.tsx does not import FACTS_TEXT, so the worker never receives the generated facts");
   }
+  // The job, its dates and the notice period are facts the assistant answers: they must be
+  // generated from portfolio-data.ts and carried to the worker, never typed into the widget.
+  for (const [re, label] of [
+    [/export const ROLE_COMPANY = "([^"]+)"/, "current employer"],
+    [/export const NOTICE_PERIOD = "([^"]+)"/, "notice period"],
+    [/export const ROLE_PERIOD = "([^"]+)"/, "current role dates"],
+  ]) {
+    const m = re.exec(generated);
+    if (!m) failures.push(`generated facts are missing the ${label}; run scripts/gen-hamo-facts.mjs`);
+    else if (!factsText.includes(m[1])) failures.push(`FACTS_TEXT does not carry the ${label} (${m[1]}), so the worker cannot answer it`);
+  }
+  const pageSrc = fs.readFileSync(path.join(root, "src/app/(site)/page.tsx"), "utf8");
+  if (/company: "Telecom Egypt/.test(pageSrc)) {
+    failures.push("page.tsx types its own Telecom Egypt entry; read currentRole from portfolio-data.ts instead");
+  }
+  if (!/const weExperience = currentRole/.test(pageSrc)) {
+    failures.push("page.tsx does not read the current role from portfolio-data.ts");
+  }
   notes.push("the worker prompt carries the same generated facts (FACTS_TEXT)");
 }
 

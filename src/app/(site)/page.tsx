@@ -22,7 +22,7 @@ import {
 } from 'lucide-react'
 import { PROJECTS } from "@/lib/projects"
 import { certifications } from "@/lib/certifications"
-import { education, experience, CALL_LABEL, CALL_TEXT } from "@/lib/portfolio-data"
+import { education, experience, CALL_LABEL, CALL_TEXT , currentRole } from "@/lib/portfolio-data"
 import { buddyFallbackAnswer as getAIResponse } from "@/lib/buddy-answer"
 import { usePathname } from "next/navigation"
 import { Noto_Sans_Arabic } from "next/font/google"
@@ -162,17 +162,9 @@ const personalInfo = {
 
 
 
-// Telecom Egypt (WE) entry, top of the Experience timeline.
-const WE_PERIOD = "2026 \u2013 Present"
-const weExperience = {
-  title: "Technical Support Engineer",
-  company: "Telecom Egypt (WE)",
-  period: WE_PERIOD,
-  responsibilities: [
-    "Technical support for customers on telecom services: diagnosing connectivity and service problems and following each case through until it is resolved",
-    "Supports customers over live chat and phone, keeping each case documented until it is closed"
-  ]
-}
+// The current role comes from portfolio-data.ts so the timeline, the Arabic page and
+// Hamo's facts all read one entry.
+const weExperience = currentRole
 
 const arabicFont = Noto_Sans_Arabic({ subsets: ["arabic"], display: "swap" })
 

@@ -26,6 +26,10 @@ const OFFLINE = {
     en: `${CERT_COUNT} certifications on his site, including IBM AI Engineering, the Deep Learning Specialization, the AI Engineering Specialization, AWS AI Practitioner, Generative AI Professional from DEPI, and the AI & Machine Learning Bootcamp from Sprints x Microsoft. The full list is in the Certifications section.`,
     ar: `${CERT_COUNT} شهادة على الموقع، منها IBM AI Engineering وDeep Learning Specialization وAI Engineering Specialization وAWS AI Practitioner وGenerative AI Professional من DEPI وAI & Machine Learning Bootcamp من Sprints × Microsoft. القائمة الكاملة في قسم الشهادات.`,
   },
+  tests: {
+    en: `AI Office has ${TESTS} automated tests, and the public demo runs in ${DEMO_MODE} mode.`,
+    ar: `AI Office فيه ${TESTS} اختبار آلي، والديمو العام شغال بوضع ${DEMO_MODE}.`,
+  },
   video: {
     en: `The demo on the live site runs ${DEMO_LENGTH} and was recorded on the real site in ${DEMO_MODE} mode: no real model call happens in the recording, and the video says Mock on screen. It is silent, captioned, and shows the office, a goal split into tasks and a meeting.`,
     ar: `الديمو على الموقع طوله ${DEMO_LENGTH} واتسجل على الموقع الحقيقي بوضع ${DEMO_MODE}: مفيش نداء موديل حقيقي في التسجيل، والفيديو مكتوب عليه Mock. الفيديو صامت ومترجم، وبيلف على المكتب وتقسيم هدف لمهام واجتماع.`,
@@ -61,9 +65,10 @@ export function buddyFallbackAnswer(input: string): string {
   if (/skill|stack|technolog|tools|framework|python|tensorflow|مهار|تقني/.test(t)) return pick("skills");
   if (/certif|certificate|course|coursera|ibm|شهاد|كورس/.test(t)) return pick("certifications");
   if (/educat|degree|universit|study|gpa|graduat|جامع|كلية|دراس|تخرج|تقدير|اتعلم|تعلم|درس/.test(t)) return pick("education");
-  if (/contact|email|e-mail|reach|hire|linkedin|github|ايميل|إيميل|تواصل|اميل/.test(t)) return pick("contact");
+  if (/contact|email|e-mail|reach|hire|linkedin|github|book|call|ايميل|إيميل|تواصل|اميل|مكالمة|احجز/.test(t)) return pick("contact");
+  if (/\btests?\b|اختبار|تست/.test(t)) return pick("tests");
   if (/video|demo|recording|فيديو|ديمو|تسجيل/.test(t)) return pick("video");
   if (/project|portfolio|built|build|مشروع|مشاريع/.test(t)) return pick("projects");
-  if (/job|work|employ|experience|current|company|وظيف|شغل|خبر|بتشتغل/.test(t)) return pick("job");
+  if (/job|work|employ|experience|current|company|intern|وظيف|شغل|خبر|بتشتغل/.test(t)) return pick("job");
   return ar ? UNAVAILABLE.ar : UNAVAILABLE.en;
 }

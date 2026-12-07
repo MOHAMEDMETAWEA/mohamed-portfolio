@@ -43,6 +43,9 @@ export const currentRole = {
 export const NOTICE_PERIOD = "two weeks"
 export const NOTICE_PERIOD_AR = "أسبوعين"
 
+// Year only, never the day or month: the page and Hamo say the year and the age.
+export const BIRTH_YEAR = 2002
+
 // The contact details the page renders and Hamo gives out.
 export const contact = {
   email: "mohamedmostafametawea@gmail.com",

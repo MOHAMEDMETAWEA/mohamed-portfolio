@@ -36,6 +36,9 @@ const sectionsFor = (q: string, openTitle?: string | null) => {
     const picked = [...CERT_LINES.filter(hit), ...SKILL_LINES.filter(hit)];
     const namedLines = picked.length ? `\n\nThe site's entries for this question (answer from these, and do not say you lack them): ${picked.join("; ")}. If an entry is not there, the site does not list it.` : "";
     if (namedLines) return `${namedLines}${projectLines}`;
+    // Nothing matched the name: send both full lists so the answer can be that the site
+    // does not list it, instead of "I do not have that information".
+    return `${SKILLS_TEXT}${CERTS_TEXT}${projectLines}`;
   }
   const wantsSkills = /skills?|stack|technolog|tools?|مهارات|تقنيات/i.test(asked);
   const wantsCerts = /certificat|certificate|\bcerts?\b|شهاد|كورس|course/i.test(asked);

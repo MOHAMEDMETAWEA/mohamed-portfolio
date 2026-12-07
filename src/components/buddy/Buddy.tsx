@@ -1,6 +1,6 @@
 "use client";
 
-import { FACTS_TEXT, PROJECT_LINES, REPO_LINES, REPO_STAMP } from "@/lib/hamo-facts.generated"
+import { FACTS_TEXT, PROJECT_LINES, REPO_LINES, REPO_STAMP, ROLE_TITLE, ROLE_COMPANY, ROLE_PERIOD } from "@/lib/hamo-facts.generated"
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { PROJECTS } from "@/lib/projects";
@@ -417,6 +417,12 @@ export function Buddy({ answer, context }: Props) {
     return null;
   };
   const offline = (q: string) => {
+    // The dates of the current job come from the same data the page renders, so an answer
+    // offline or under quota cannot contradict the Experience card.
+    if (/(when did (he|mohamed) (start|join)|since when|start date|how long has he been (at|working)|امتى بدأ|إمتى بدأ|من امتى|من إمتى|بقاله قد ايه)/i.test(q))
+      return /[\u0600-\u06FF]/.test(q)
+        ? `محمد بيشتغل ${ROLE_TITLE} في ${ROLE_COMPANY} من ${ROLE_PERIOD}.`
+        : `Mohamed is ${ROLE_TITLE} at ${ROLE_COMPANY}, ${ROLE_PERIOD}.`;
     const fixed = verifiedOverride(q);
     if (fixed) return fixed;
     const loc = localAnswer(q);

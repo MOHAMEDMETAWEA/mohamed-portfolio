@@ -25,7 +25,7 @@ export const AR: Record<string, string> = {
   "Containerized and deployed 3 ML models as REST APIs using Flask and Docker, enabling real-time inference and consistent deployment environments": "حزمت ٣ موديلات تعلّم آلة ونشرتها كـREST APIs باستخدام Flask وDocker، لتشغيل الاستدلال في الوقت الحقيقي وبيئات نشر ثابتة",
   "Technical Support Engineer": "مهندس دعم فني",
   "Telecom Egypt (WE)": "المصرية للاتصالات (WE)",
-  "Apr 2025 – Present": "أبريل ٢٠٢٥ – الآن",
+  "2026 – Present": "٢٠٢٦ – الآن",
   "Technical support for customers on telecom services: diagnosing connectivity and service problems and following each case through until it is resolved": "دعم فني لعملاء خدمات الاتصالات: تشخيص مشاكل الاتصال والخدمة ومتابعة كل حالة لحد ما تتحل",
   "Supports customers over live chat and phone, keeping each case documented until it is closed": "دعم العملاء عبر الشات والهاتف، مع توثيق كل حالة لحد إغلاقها",
   "Programming & APIs": "البرمجة وواجهات البرمجة",

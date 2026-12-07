@@ -4,6 +4,7 @@ import { FACTS_TEXT, PROJECT_LINES, REPO_LINES, REPO_STAMP } from "@/lib/hamo-fa
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { PROJECTS } from "@/lib/projects";
+import { NOTICE_PERIOD, NOTICE_PERIOD_AR } from "@/lib/portfolio-data";
 import { AR } from "@/lib/ar";
 import { EDUCATION_RE, EDUCATION_ASK_RE } from "@/lib/buddy-education";
 import { buddyLocalAnswer } from "@/lib/buddy-local";
@@ -201,8 +202,8 @@ function factsAnswer(t: string, ar: boolean): string | null {
       : "You can reach him at mohamedmostafametawea@gmail.com or WhatsApp +20 105 548 5561, and there is a 15-minute call button on the page.";
   if (/(available|open to work|for work|hire him|hiring|متاح|متاح للشغل)/.test(t))
     return ar
-      ? "أيوه، محمد متاح للعمل الآن لأدوار AI/ML وبيانات وشبكات في مصر، من المكتب أو هايبرد أو ريموت، ومدة الإشعار 14 يوم. وفيه زرار لمكالمة ١٥ دقيقة في الصفحة."
-      : "Yes, he is available now for AI/ML, data and network engineering roles in Egypt, on site, hybrid or remote, with a 14-day notice period. There is a 15-minute call button on the page.";
+      ? `أيوه، محمد متاح للعمل الآن لأدوار AI/ML وبيانات وشبكات في مصر، من المكتب أو هايبرد أو ريموت، ومدة الإشعار ${NOTICE_PERIOD_AR}. وفيه زرار لمكالمة ١٥ دقيقة في الصفحة.`
+      : `Yes, he is available now for AI/ML, data and network engineering roles in Egypt, on site, hybrid or remote, with a ${NOTICE_PERIOD} notice period. There is a 15-minute call button on the page.`;
   return null;
 }
 

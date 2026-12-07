@@ -41,6 +41,7 @@ export const currentRole = {
 
 // How much notice he needs before starting. Hamo answers this, so it lives with the facts.
 export const NOTICE_PERIOD = "two weeks"
+export const NOTICE_PERIOD_AR = "أسبوعين"
 
 // The contact details the page renders and Hamo gives out.
 export const contact = {

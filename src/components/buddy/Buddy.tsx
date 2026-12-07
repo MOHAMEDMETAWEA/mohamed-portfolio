@@ -1,6 +1,6 @@
 "use client";
 
-import { FACTS_TEXT, PROJECT_LINES, REPO_LINES, REPO_STAMP, ROLE_TITLE, ROLE_COMPANY, ROLE_PERIOD } from "@/lib/hamo-facts.generated"
+import { FACTS_TEXT, PROJECT_INDEX_TEXT, SKILLS_TEXT, CERTS_TEXT, LEADERSHIP_TEXT, PROJECT_LINES, REPO_LINES, REPO_STAMP, ROLE_TITLE, ROLE_COMPANY, ROLE_PERIOD } from "@/lib/hamo-facts.generated"
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { PROJECTS } from "@/lib/projects";
@@ -19,6 +19,19 @@ const projectLinesFor = (q: string, openTitle?: string | null) => {
   const hits = [...PROJECT_LINES, ...REPO_LINES].filter((line) => words(line).some((w) => asked.includes(w)));
   const uniq = [...new Set(hits)].slice(0, 3);
   return uniq.length ? `\n\nProjects on the site, as of the last build (${REPO_STAMP}):\n${uniq.join("\n")}` : "";
+};
+
+// Only the sections a question needs travel with it: the base block is small enough that a
+// visitor can ask five things in a row without the worker's free-tier limits cutting them off.
+const sectionsFor = (q: string, openTitle?: string | null) => {
+  const asked = (q + " " + (openTitle ?? "")).toLowerCase();
+  const projectLines = projectLinesFor(q, openTitle);
+  const named = /nti|ccna|hikvision|hcs|aws|ibm|coursera|deeplearning|sprints|microsoft|azure|tensorflow/i.test(asked);
+  const wantsSkills = named || /skills?|stack|technolog|tools?|مهارات|تقنيات/i.test(asked);
+  const wantsCerts = named || /certificat|certificate|\bcerts?\b|شهاد|كورس|course/i.test(asked);
+  const wantsLead = /leadership|team lead|قائد|قيادة/i.test(asked);
+  const wantsIndex = !projectLines && /projects?\b|built|portfolio|مشاريع|مشروع/i.test(asked);
+  return `${wantsIndex ? PROJECT_INDEX_TEXT : ""}${wantsSkills ? SKILLS_TEXT : ""}${wantsCerts ? CERTS_TEXT : ""}${wantsLead ? LEADERSHIP_TEXT : ""}${projectLines}`;
 };
 
 // Voice clips live in separate chunks that load only when needed (never in the main bundle).
@@ -795,7 +808,7 @@ export function Buddy({ answer, context }: Props) {
       const ask = async (bodyRaw: string) => {
         // The worker gets the same generated facts the page renders, so a model answer cannot drift
         // from the numbers on the site.
-        const body = `${bodyRaw}\n\n[${FACTS_TEXT}${projectLinesFor(bodyRaw, proj?.title)}]`;
+        const body = `${bodyRaw}\n\n[${FACTS_TEXT}${sectionsFor(bodyRaw, proj?.title)}]`;
         const ctl = new AbortController();
         const to = setTimeout(() => ctl.abort(), 12000);
         try {

@@ -34,7 +34,7 @@ const sectionsFor = (q: string, openTitle?: string | null) => {
     const toks = (asked.match(/[a-z0-9.]+/g) ?? []).filter((w) => w.length >= 3 && !stop.has(w));
     const hit = (line: string) => toks.some((w) => line.toLowerCase().includes(w));
     const picked = [...CERT_LINES.filter(hit), ...SKILL_LINES.filter(hit)];
-    const namedLines = picked.length ? `\n\nThe site's entries that match: ${picked.join("; ")}. If an entry is not there, the site does not list it.` : "";
+    const namedLines = picked.length ? `\n\nThe site's entries for this question (answer from these, and do not say you lack them): ${picked.join("; ")}. If an entry is not there, the site does not list it.` : "";
     if (namedLines) return `${namedLines}${projectLines}`;
   }
   const wantsSkills = /skills?|stack|technolog|tools?|مهارات|تقنيات/i.test(asked);

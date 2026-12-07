@@ -1,6 +1,6 @@
 "use client";
 
-import { FACTS_TEXT, PROJECT_INDEX_TEXT, SKILLS_TEXT, CERTS_TEXT, LEADERSHIP_TEXT, PROJECT_LINES, REPO_LINES, REPO_STAMP, ROLE_TITLE, ROLE_COMPANY, ROLE_PERIOD } from "@/lib/hamo-facts.generated"
+import { FACTS_TEXT, PROJECT_INDEX_TEXT, SKILLS_TEXT, CERTS_TEXT, LEADERSHIP_TEXT, SKILL_LINES, CERT_LINES, PROJECT_LINES, REPO_LINES, REPO_STAMP, ROLE_TITLE, ROLE_COMPANY, ROLE_PERIOD } from "@/lib/hamo-facts.generated"
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { PROJECTS } from "@/lib/projects";
@@ -27,8 +27,18 @@ const sectionsFor = (q: string, openTitle?: string | null) => {
   const asked = (q + " " + (openTitle ?? "")).toLowerCase();
   const projectLines = projectLinesFor(q, openTitle);
   const named = /nti|ccna|hikvision|hcs|aws|ibm|coursera|deeplearning|sprints|microsoft|azure|tensorflow/i.test(asked);
-  const wantsSkills = named || /skills?|stack|technolog|tools?|مهارات|تقنيات/i.test(asked);
-  const wantsCerts = named || /certificat|certificate|\bcerts?\b|شهاد|كورس|course/i.test(asked);
+  if (named) {
+    // A question that names a certificate or a tool gets just the entries that mention it:
+    // a short list the model can answer from, instead of two long ones it skims.
+    const stop = new Set(["does", "have", "his", "the", "and", "for", "with", "that", "are", "any", "from", "she", "him", "you", "what", "which", "certifications", "certification", "certificate", "skills", "skill", "certs", "cert"]);
+    const toks = (asked.match(/[a-z0-9.]+/g) ?? []).filter((w) => w.length >= 3 && !stop.has(w));
+    const hit = (line: string) => toks.some((w) => line.toLowerCase().includes(w));
+    const picked = [...CERT_LINES.filter(hit), ...SKILL_LINES.filter(hit)];
+    const namedLines = picked.length ? `\n\nThe site's entries that match: ${picked.join("; ")}. If an entry is not there, the site does not list it.` : "";
+    if (namedLines) return `${namedLines}${projectLines}`;
+  }
+  const wantsSkills = /skills?|stack|technolog|tools?|مهارات|تقنيات/i.test(asked);
+  const wantsCerts = /certificat|certificate|\bcerts?\b|شهاد|كورس|course/i.test(asked);
   const wantsLead = /leadership|team lead|قائد|قيادة/i.test(asked);
   const wantsIndex = !projectLines && /projects?\b|built|portfolio|مشاريع|مشروع/i.test(asked);
   return `${wantsIndex ? PROJECT_INDEX_TEXT : ""}${wantsSkills ? SKILLS_TEXT : ""}${wantsCerts ? CERTS_TEXT : ""}${wantsLead ? LEADERSHIP_TEXT : ""}${projectLines}`;

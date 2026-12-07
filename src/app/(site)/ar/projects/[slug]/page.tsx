@@ -147,7 +147,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
               preload="metadata"
               className="aspect-video w-full bg-black object-contain"
             />
-            <figcaption className="px-4 py-3 text-xs text-slate-400">فيديو من المشروع</figcaption>
+            <figcaption className="px-4 py-3 text-xs text-slate-400">{T((project as any).video3Caption ?? "فيديو من المشروع")}</figcaption>
           </figure>
         )}
 

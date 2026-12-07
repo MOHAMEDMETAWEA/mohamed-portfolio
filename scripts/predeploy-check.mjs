@@ -130,14 +130,14 @@ for (const block of factBlocks) {
 // changed fact can never leave an old number in his mouth.
 const offlineBody = buddySrc.slice(buddySrc.indexOf("const OFFLINE = {"), buddySrc.indexOf("const UNAVAILABLE"));
 const spokenText = offlineBody.replace(/\$\{[^}]*\}/g, " ");
-const spokenDigits = [...new Set(spokenText.match(/[0-9]+(?:\.[0-9]+)?/g) ?? [])];
+const spokenDigits = [...new Set(spokenText.match(/(?<![A-Za-z0-9])[0-9]+(?:\.[0-9]+)?(?![A-Za-z0-9])/g) ?? [])];
 // Numbers that still live in the answer text because they have no data module
 // yet. Each one is a TODO: give it a source and delete it from this list.
-const SPOKEN_NUMBER_TODO = ["42", "3.44", "4.0", "2020", "2025", "6", "15", "8"];
+const SPOKEN_NUMBER_TODO = [];
 for (const d of spokenDigits) {
   if (!SPOKEN_NUMBER_TODO.includes(d)) failures.push(`buddy-answer.ts speaks the number "${d}" typed by hand; read it from projects.ts (or the matching data module) instead`);
 }
-if (spokenDigits.length) notes.push(`Hamo numbers still typed by hand (no data module yet): ${spokenDigits.join(", ")}`);
+if (!spokenDigits.length) notes.push("every number Hamo says comes from src/lib (projects, certifications, portfolio-data)");
 
 console.log("predeploy-check:");
 for (const n of notes) console.log(`  · ${n}`);

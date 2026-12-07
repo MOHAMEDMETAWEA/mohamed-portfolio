@@ -1,5 +1,6 @@
 "use client";
 
+import { FACTS_TEXT } from "@/lib/hamo-facts.generated"
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { PROJECTS } from "@/lib/projects";
@@ -772,7 +773,10 @@ export function Buddy({ answer, context }: Props) {
       // A capped worker (429, quota, or the Workers AI daily allocation) cannot answer a retry, so it
       // gets one attempt. Retries stay for empty answers and refusals, where a second try can land.
       let capped = false;
-      const ask = async (body: string) => {
+      const ask = async (bodyRaw: string) => {
+        // The worker gets the same generated facts the page renders, so a model answer cannot drift
+        // from the numbers on the site.
+        const body = `${bodyRaw}\n\n[${FACTS_TEXT}]`;
         const ctl = new AbortController();
         const to = setTimeout(() => ctl.abort(), 12000);
         try {

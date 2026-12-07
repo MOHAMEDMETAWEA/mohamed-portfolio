@@ -128,16 +128,52 @@ for (const block of factBlocks) {
 // 6. No number in what Hamo says may be typed by hand. Every digit in his
 // answers has to come from a ${...} interpolation of project/site data, so a
 // changed fact can never leave an old number in his mouth.
-const offlineBody = buddySrc.slice(buddySrc.indexOf("const OFFLINE = {"), buddySrc.indexOf("const UNAVAILABLE"));
-const spokenText = offlineBody.replace(/\$\{[^}]*\}/g, " ");
-const spokenDigits = [...new Set(spokenText.match(/(?<![A-Za-z0-9])[0-9]+(?:\.[0-9]+)?(?![A-Za-z0-9])/g) ?? [])];
-// Numbers that still live in the answer text because they have no data module
-// yet. Each one is a TODO: give it a source and delete it from this list.
+const speakFiles = [
+  ["src/lib/buddy-answer.ts", buddySrc],
+  ["src/lib/buddy-local.ts", fs.readFileSync(path.join(root, "src/lib/buddy-local.ts"), "utf8")],
+];
 const SPOKEN_NUMBER_TODO = [];
-for (const d of spokenDigits) {
-  if (!SPOKEN_NUMBER_TODO.includes(d)) failures.push(`buddy-answer.ts speaks the number "${d}" typed by hand; read it from projects.ts (or the matching data module) instead`);
+for (const [file, text] of speakFiles) {
+  const answers = text
+    .split("\n")
+    .filter((l) => /^\s+(en|ar):\s/.test(l))
+    .join("\n")
+    .replace(/\$\{[^}]*\}/g, " ");
+  const digits = [...new Set(answers.match(/(?<![A-Za-z0-9])[0-9]+(?:\.[0-9]+)?(?![A-Za-z0-9])/g) ?? [])];
+  for (const d of digits) {
+    if (!SPOKEN_NUMBER_TODO.includes(d)) failures.push(`${file} speaks the number "${d}" typed by hand; read it from the generated facts instead`);
+  }
 }
-if (!spokenDigits.length) notes.push("every number Hamo says comes from src/lib (projects, certifications, portfolio-data)");
+if (!failures.some((f) => /typed by hand/.test(f))) {
+  notes.push("every number Hamo says comes from src/lib (projects, certifications, portfolio-data)");
+}
+
+// 7. The worker gets the same generated facts, so a model answer cannot quote an old number.
+const generated = fs.readFileSync(path.join(root, "src/lib/hamo-facts.generated.ts"), "utf8");
+const buddyWidget = fs.readFileSync(path.join(root, "src/components/buddy/Buddy.tsx"), "utf8");
+const factsLine = /export const FACTS_TEXT = (".*")$/m.exec(generated);
+if (!factsLine) {
+  failures.push("src/lib/hamo-facts.generated.ts has no FACTS_TEXT; run scripts/gen-hamo-facts.mjs");
+} else {
+  const factsText = JSON.parse(factsLine[1]);
+  const must = [
+    [/export const CERT_COUNT = (\d+)/, "certifications"],
+    [/export const TESTS = (\d+)/, "automated tests"],
+    [/export const SKILL_PLAYBOOKS = (\d+)/, "skill playbooks"],
+    [/export const CALL_MINUTES = (\d+)/, "intro call"],
+  ];
+  for (const [re, label] of must) {
+    const m = re.exec(generated);
+    if (!m) failures.push(`generated facts are missing the ${label} value`);
+    else if (!factsText.includes(m[1])) failures.push(`FACTS_TEXT does not carry the ${label} value (${m[1]}), so the worker could invent one`);
+  }
+  const gpa = /export const GPA = "([^"]+)"/.exec(generated);
+  if (gpa && !factsText.includes(gpa[1])) failures.push("FACTS_TEXT does not carry the GPA");
+  if (!/import \{ FACTS_TEXT \} from "@\/lib\/hamo-facts.generated"/.test(buddyWidget)) {
+    failures.push("Buddy.tsx does not import FACTS_TEXT, so the worker never receives the generated facts");
+  }
+  notes.push("the worker prompt carries the same generated facts (FACTS_TEXT)");
+}
 
 console.log("predeploy-check:");
 for (const n of notes) console.log(`  · ${n}`);

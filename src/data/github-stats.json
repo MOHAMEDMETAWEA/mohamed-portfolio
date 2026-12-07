@@ -1,10 +1,22 @@
 {
-  "fetchedAt": "2026-12-04T12:48:26.653Z",
+  "fetchedAt": "2026-12-07T10:18:34.881Z",
   "user": {
-    "public_repos": 43,
+    "public_repos": 44,
     "followers": 6
   },
   "repos": [
+    {
+      "id": 1485051007,
+      "name": "tryon-studio",
+      "description": "Virtual try-on with open weights only: a person photo and a garment photo in, the person wearing that garment out. CPU baseline engine plus a FASHN VTON v1.5 engine for GPU.",
+      "html_url": "https://github.com/MOHAMEDMETAWEA/tryon-studio",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "language": "Python",
+      "topics": [],
+      "pushed_at": "2026-12-07T09:12:24Z",
+      "fork": false
+    },
     {
       "id": 1477837691,
       "name": "netauto-lab",
@@ -26,7 +38,7 @@
       "forks_count": 0,
       "language": "Python",
       "topics": [],
-      "pushed_at": "2026-12-04T12:35:38Z",
+      "pushed_at": "2026-12-07T09:11:57Z",
       "fork": false
     },
     {
@@ -43,7 +55,7 @@
         "typescript",
         "vercel"
       ],
-      "pushed_at": "2026-12-04T12:15:37Z",
+      "pushed_at": "2026-12-07T10:17:18Z",
       "fork": false
     },
     {
@@ -202,7 +214,7 @@
       "forks_count": 0,
       "language": null,
       "topics": [],
-      "pushed_at": "2026-12-04T12:13:44Z",
+      "pushed_at": "2026-12-07T05:26:19Z",
       "fork": false
     },
     {

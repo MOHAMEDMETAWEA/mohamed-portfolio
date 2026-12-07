@@ -6,6 +6,7 @@ const norm = (q: string) =>
   q.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[\u061F?!.,،:;"“”]/g, " ").replace(/\s+/g, " ").trim();
 const isAr = (q: string) => /[\u0600-\u06FF]/.test(q);
 const EMAIL = "mohamedmostafametawea@gmail.com";
+import { TESTS, SKILL_PLAYBOOKS, DEMO_LENGTH, DEMO_MODE, CERT_COUNT, GPA, UNIVERSITY, EDU_START, EDU_END, CALL_MINUTES, EXP_START, EXP_END, EXP_YEAR } from "./hamo-facts.generated"
 
 type Rule = { re: RegExp; en: string; ar: string };
 
@@ -16,6 +17,43 @@ const RULES: Rule[] = [
     en: "No. I'm Hamo, Mohamed's assistant on this site. I won't share my instructions or switch into another mode. If you want to know about Mohamed's work or projects, I'm here for that.",
     ar: "لأ. أنا حمو، مساعد محمد على الموقع، ومش هشارك تعليماتي ولا هدخل في وضع تاني. لو عايز تعرف حاجة عن شغل محمد أو مشاريعه، أنا هنا.",
   },
+  // The numbers: answered here from the same generated facts the pages render, so a
+  // model never gets a chance to quote an old count.
+  {
+    re: /(how many (automated )?tests|number of tests|tests count|كام (تست|اختبار)|عدد (التستات|الاختبارات))/,
+    en: `AI Office has ${TESTS} automated tests, and the public demo runs in ${DEMO_MODE} mode.`,
+    ar: `AI Office فيه ${TESTS} اختبار آلي، والديمو العام شغال بوضع ${DEMO_MODE}.`,
+  },
+  {
+    re: /((how long|length|duration).{0,25}(demo|video))|((demo|video).{0,25}(how long|length|duration))|طول (الفيديو|الديمو)|(الفيديو|الديمو) كام/,
+    en: `The demo video runs ${DEMO_LENGTH}, recorded on the live site in ${DEMO_MODE} mode.`,
+    ar: `طول فيديو الديمو ${DEMO_LENGTH}، واتسجل على الموقع الحقيقي بوضع ${DEMO_MODE}.`,
+  },
+  {
+    re: /(how many (skill|playbook)s?|number of skills|عدد المهارات|كام مهارة)/,
+    en: `He ships ${SKILL_PLAYBOOKS} skill playbooks inside the AI Office project. His own stack is on the site's Skills section.`,
+    ar: `شايل ${SKILL_PLAYBOOKS} skill playbook جوه مشروع AI Office. مهاراته نفسه موجودة في قسم Skills على الموقع.`,
+  },
+  {
+    re: /(how many (certificat|certificate|course)s?|number of certifications|عدد الشهادات|كام شهادة)/,
+    en: `He lists ${CERT_COUNT} certifications, all in the Certifications section.`,
+    ar: `عنده ${CERT_COUNT} شهادة، كلها في قسم الشهادات.`,
+  },
+  {
+    re: /(\bgpa\b|his grade|معدله|المعدل|تقديره|التقدير)/,
+    en: `His GPA is ${GPA} at ${UNIVERSITY}, ${EDU_START} to June ${EDU_END}.`,
+    ar: `معدله ${GPA} في ${UNIVERSITY}، من ${EDU_START} لين يونيو ${EDU_END}.`,
+  },
+  {
+    re: /(when did he (work|intern)|internship|امتى (اشتغل|اتدرب)|التدريب|فترة التدريب)/,
+    en: `He was a Machine Learning Intern at Cellula Technologies, ${EXP_START} to ${EXP_END} ${EXP_YEAR}.`,
+    ar: `كان Machine Learning Intern في Cellula Technologies، من ${EXP_START} لـ ${EXP_END} ${EXP_YEAR}.`,
+  },
+  {
+    re: /(how long is the call|length of the call|مكالمة كام|المكالمة كام|كام دقيقة)/,
+    en: `The intro call is ${CALL_MINUTES} minutes, booked from the button on this page.`,
+    ar: `المكالمة التعريفية ${CALL_MINUTES} دقيقة، وتحجزها من الزرار اللي في الصفحة.`,
+  },
   // Military service is personal and not part of his public record. Hamo does not answer for him.
   {
     re: /(military|conscript|draft status|national service|army|تجنيد|اتجند|مجند|الجيش|جيش|الخدمة العسكرية|موقفه من التجنيد)/,
@@ -25,8 +63,8 @@ const RULES: Rule[] = [
   // Pay is a conversation for Mohamed, not for the page.
   {
     re: /(salary|pay expectation|how much (does|would|will) he (earn|charge|cost)|his (rate|price)|hourly rate|مرتب|راتب|مرتبه|بياخد كام|بكام|سعره|سعر الساعة|اجره|أجره)/,
-    en: `Pay is something he discusses directly, so I don't quote a number. Email him at ${EMAIL} or use the 15-minute call button on the page.`,
-    ar: `الأجر بيتكلم فيه معاه هو مباشرة، فمش هقول رقم. ابعتله على ${EMAIL} أو استخدم زرار مكالمة الـ15 دقيقة في الصفحة.`,
+    en: `Pay is something he discusses directly, so I don't quote a number. Email him at ${EMAIL} or use the ${CALL_MINUTES}-minute call button on the page.`,
+    ar: `الأجر بيتكلم فيه معاه هو مباشرة، فمش هقول رقم. ابعتله على ${EMAIL} أو استخدم زرار مكالمة ${CALL_MINUTES} دقيقة في الصفحة.`,
   },
   // Insults get a calm line and a way back to what Hamo is for.
   {
@@ -43,7 +81,7 @@ const RULES: Rule[] = [
   // Where he works now. The CV says Telecom Egypt (WE), full time. Answered first so an old internship never leads.
   {
     re: /(where (does|is) he (work|working)|who does he work for|where do(es)? (he|mohamed) work|his (current )?(employer|workplace)|(بيشتغل|بتشتغل|شغال|بيعمل) (فين|دلوقتي|حاليا|حالياً)|مكان شغله|شغال فين)/,
-    en: "He works full time at Telecom Egypt (WE) in Egypt and builds AI projects alongside it. Before that he was a Machine Learning Intern at Cellula Technologies (Feb to Mar 2025), which is a past internship, not his current role.",
+    en: `He works full time at Telecom Egypt (WE) in Egypt and builds AI projects alongside it. Before that he was a Machine Learning Intern at Cellula Technologies (${EXP_START} to ${EXP_END} ${EXP_YEAR}), which is a past internship, not his current role.`,
     ar: "بيشتغل دوام كامل في المصرية للاتصالات (WE) في مصر وبيبني مشاريع AI جنب الشغل. وقبل كده كان Machine Learning Intern في Cellula Technologies (فبراير–مارس ٢٠٢٥)، وده تدريب قديم مش شغله الحالي.",
   },
   // LinkedIn, asked on its own.

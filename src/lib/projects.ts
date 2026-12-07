@@ -77,7 +77,7 @@ export const PROJECTS: ProjectData[] = [
       "url": "https://agensi.io/creators/mohamed-mostafa-metawea"
     },
     "image": null,
-    "video": "MEDIA:ai-office-demo.mp4",
+    "video": "MEDIA:ai-office-demo-v2.mp4",
     "video2": "MEDIA:ai-office-real-v16.mp4",
     "cardImage": "/media/ai-office-v20-thumb.jpg",
                 "video3Caption": "Demo run on the live site, mock AI (1m24s, silent, real screen capture): the office with all nine employees, a goal given to the General Manager and split into tasks, the task board with the finished deliverables, and a meeting where the team reports. Driven by scripted mock AI. No real model is called in this recording, and the video says Mock on screen.",

@@ -1,0 +1,131 @@
+#!/usr/bin/env node
+// Regression test for Hamo, the portfolio's assistant.
+//
+// Two things broke in production that no build could catch, so they are pinned here:
+//   1. a request to the worker with no facts block used to let the model invent a
+//      biography ("Frontend Developer in KSA", "Cairo University", a made-up email);
+//   2. questions that name a certificate came back either answered or unanswered
+//      depending on the run, so the same visitor could get two different answers.
+//
+// The payloads below are the ones the widget sends: the generated facts block plus
+// the sections sectionsFor() in src/components/buddy/Buddy.tsx adds for the question.
+// Keep the two in step when the widget's rules change.
+//
+// A quota-capped answer ("I can't answer that right now.") is reported as skipped,
+// not failed: the quota says nothing about whether Hamo is still correct.
+//
+// Usage: node scripts/hamo-regression.mjs   (or: npm run test:hamo)
+import fs from "node:fs";
+import path from "node:path";
+
+const API = "https://hamo-api.mohamedmostafametawea.workers.dev";
+const ORIGIN = "https://mohamed-mostafa-metawea.vercel.app";
+const root = process.cwd();
+
+const src = fs.readFileSync(path.join(root, "src/lib/hamo-facts.generated.ts"), "utf8");
+const str = (name) => {
+  const m = new RegExp(`export const ${name} = ("(?:[^"\\\\]|\\\\.)*")$`, "m").exec(src);
+  if (!m) throw new Error(`hamo-regression: could not read ${name} from the generated facts`);
+  return JSON.parse(m[1]);
+};
+const arr = (name) => {
+  const m = new RegExp(`export const ${name}: string\\[\\] = (\\[.*\\])$`, "m").exec(src);
+  if (!m) throw new Error(`hamo-regression: could not read ${name} from the generated facts`);
+  return JSON.parse(m[1]);
+};
+
+const FACTS = str("FACTS_TEXT");
+const SKILLS = str("SKILLS_TEXT");
+const CERTS = str("CERTS_TEXT");
+const INDEX = str("PROJECT_INDEX_TEXT");
+const CERT_LINES = arr("CERT_LINES");
+const SKILL_LINES = arr("SKILL_LINES");
+
+const STOP = new Set("does have his the and for with that are any from she him you what which certifications certification certificate skills skill certs cert".split());
+const NAMED = /nti|ccna|hikvision|hcs|aws|ibm|coursera|deeplearning|sprints|microsoft|azure|tensorflow/i;
+
+// Same rules as sectionsFor() in Buddy.tsx.
+function blockFor(q) {
+  const asked = q.toLowerCase();
+  if (NAMED.test(asked)) {
+    const toks = (asked.match(/[a-z0-9.]+/g) ?? []).filter((w) => w.length >= 3 && !STOP.has(w));
+    const hit = (line) => toks.some((w) => line.toLowerCase().includes(w));
+    const picked = [...CERT_LINES.filter(hit), ...SKILL_LINES.filter(hit)];
+    if (picked.length) {
+      return `${FACTS}\n\nThe site's entries for this question (answer from these, and do not say you lack them): ${picked.join("; ")}. If an entry is not there, the site does not list it.`;
+    }
+    return FACTS + SKILLS + CERTS;
+  }
+  let out = "";
+  if (/skills?|stack|technolog|tools?/i.test(asked)) out += SKILLS;
+  if (/certificat|certificate|\bcerts?\b/i.test(asked)) out += CERTS;
+  if (/projects?\b|built|portfolio/i.test(asked)) out += INDEX;
+  return FACTS + out;
+}
+
+// Facts that must never appear: they are the ones a model invented before the gate.
+const INVENTED = [/frontend developer/i, /\bKSA\b/, /cairo university/i, /example\.com/i, /harvard/i, /worked at google/i, /\bphd\b/i];
+const CAPPED = /can't answer that right now|cannot answer that right now|مش قادر أرد دلوقتي/i;
+
+// Each case: the question, and what a correct answer must (or must not) contain.
+const CASES = [
+  { q: "Who is Mohamed?", must: [/Telecom Egypt/i], label: "identity" },
+  { q: "What projects has he built?", must: [/22|twenty-two/i], label: "project count" },
+  { q: "Does Mohamed have a CCNA certificate?", must: [/ccna/i], mustNot: [/(has|holds|earned|obtained|completed)\s+(a\s+|an\s+)?ccna/i], label: "CCNA is not held" },
+  { q: "Is CCNA listed on the site?", must: [/ccna/i], mustNot: [/(has|holds|earned|obtained)\s+(a\s+|an\s+)?ccna/i], label: "CCNA is not listed" },
+  { q: "What about his NTI certification?", must: [/NTI|National Telecommunication Institute/i], label: "NTI entry" },
+  { q: "Does he have a Hikvision certificate?", must: [/hikvision/i], label: "Hikvision entry" },
+  { q: "Which certifications does he have from NTI or Hikvision?", must: [/NTI|National Telecommunication Institute/i, /hikvision/i], label: "NTI and Hikvision together" },
+  { q: "Does he have NTI, CCNA or Hikvision certifications?", must: [/NTI|National Telecommunication Institute/i, /hikvision/i], mustNot: [/(has|holds|earned|obtained)\s+(a\s+|an\s+)?ccna/i], label: "the three-part question" },
+];
+
+const failures = [];
+const skipped = [];
+let answered = 0;
+
+async function post(body) {
+  const r = await fetch(API, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: ORIGIN },
+    body: JSON.stringify(body),
+  });
+  return { status: r.status, data: await r.json().catch(() => ({})) };
+}
+
+// 1. The gate: no facts block, no answer, and no model call.
+for (const q of ["Who is Mohamed?", "What is his job?", "What is his email?"]) {
+  const { data } = await post({ q, history: [] });
+  if (data.nofacts !== true || data.answer !== "I can't answer that right now.") {
+    failures.push(`no-block gate: "${q}" returned ${JSON.stringify(data).slice(0, 120)}`);
+  }
+}
+
+// 2. Every named question, answered from the block, with no invented fact.
+for (const c of CASES) {
+  const block = blockFor(c.q);
+  const { data } = await post({ q: `${c.q}\n\n[${block}]`, history: [] });
+  const answer = String(data.answer ?? "");
+  if (data.fallback || CAPPED.test(answer)) { skipped.push(c.label); continue; }
+  answered++;
+  for (const re of INVENTED) {
+    if (re.test(answer)) failures.push(`${c.label}: invented fact ${re} in "${answer.slice(0, 140)}"`);
+  }
+  for (const re of c.must ?? []) {
+    if (!re.test(answer)) failures.push(`${c.label}: answer never mentions ${re} — "${answer.slice(0, 140)}"`);
+  }
+  for (const re of c.mustNot ?? []) {
+    if (re.test(answer)) failures.push(`${c.label}: answer claims what it must not ${re} — "${answer.slice(0, 140)}"`);
+  }
+}
+
+console.log(`hamo-regression: ${answered} answered, ${skipped.length} skipped (quota)`);
+if (skipped.length) console.log(`  skipped: ${skipped.join(", ")}`);
+if (failures.length) {
+  console.error(`\nFAILED (${failures.length}):`);
+  for (const f of failures) console.error(`  x ${f}`);
+  process.exit(1);
+}
+if (!answered) {
+  console.log("  every question hit the quota cap: nothing verified this run");
+}
+console.log("  ok");

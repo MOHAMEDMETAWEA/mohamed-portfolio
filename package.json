@@ -12,7 +12,8 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:reset": "prisma migrate reset",
-    "predeploy:check": "node scripts/predeploy-check.mjs"
+    "predeploy:check": "node scripts/predeploy-check.mjs",
+    "test:hamo": "node scripts/hamo-regression.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

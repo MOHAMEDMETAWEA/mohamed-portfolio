@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     title: "Projects — Mohamed Mostafa Metawea",
     description: "AI agents, network automation, RAG, computer vision and machine learning projects, each with its own page.",
     url: `${SITE}/projects`,
-    images: [{ url: `${SITE}/og/portfolio.png`, width: 1200, height: 630, alt: "Mohamed Mostafa Metawea projects" }],
+    images: [{ url: `${SITE}/og/portfolio-hero.png`, width: 1200, height: 630, alt: "Mohamed Mostafa Metawea projects" }],
   },
 }
 

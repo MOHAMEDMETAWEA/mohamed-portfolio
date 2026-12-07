@@ -42,13 +42,13 @@ export const metadata: Metadata = {
     url: "https://mohamed-mostafa-metawea.vercel.app",
     siteName: "Mohamed Metawea Portfolio",
     type: "website",
-    images: [{ url: "/og/portfolio.png", width: 1200, height: 630, type: "image/png", alt: "Mohamed Mostafa Metawea — AI Engineer" }],
+    images: [{ url: "/og/portfolio-hero.png", width: 1200, height: 630, type: "image/png", alt: "Mohamed Mostafa Metawea — AI Engineer" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Mohamed Mostafa Metawea | AI Engineer",
     description: "AI Engineer specializing in Generative AI & Agentic Systems",
-    images: ["/og/portfolio.png"],
+    images: ["/og/portfolio-hero.png"],
   },
 };
 

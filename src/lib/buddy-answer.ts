@@ -14,8 +14,8 @@ const PROJECT_COUNT = PROJECTS.length
 
 const OFFLINE = {
   skills: {
-    en: "His stack, backed by the projects on this site: Python, scikit-learn, TensorFlow and Keras, PyTorch, OpenCV, FastAPI, Flask, Docker, n8n, PostgreSQL with pgvector, LangChain, OpenAI-compatible APIs, LoRA/PEFT fine-tuning, MLflow, Prometheus, GitHub Actions and Jupyter, plus the networking and FRR automation work. The full list is in the Skills section.",
-    ar: "مهاراته اللي مشاريعه على الموقع بتثبتها: Python وscikit-learn وTensorFlow وKeras وPyTorch وOpenCV وFastAPI وFlask وDocker وn8n وPostgreSQL مع pgvector وLangChain وواجهات متوافقة مع OpenAI وضبط دقيق بـLoRA/PEFT وMLflow وPrometheus وGitHub Actions وJupyter، ومعاها شغل الشبكات وأتمتة FRR. القائمة الكاملة في قسم المهارات.",
+    en: `His stack, backed by the projects on this site: Python, scikit-learn, TensorFlow and Keras, PyTorch, OpenCV, FastAPI, Flask, Docker, n8n, PostgreSQL with pgvector, LangChain, OpenAI-compatible APIs, LoRA/PEFT fine-tuning, MLflow, Prometheus, GitHub Actions and Jupyter, plus the networking and FRR automation work. The full list is in the Skills section. He also ships ${SKILLS} skill playbooks inside the AI Office project.`,
+    ar: `مهاراته اللي مشاريعه على الموقع بتثبتها: Python وscikit-learn وTensorFlow وKeras وPyTorch وOpenCV وFastAPI وFlask وDocker وn8n وPostgreSQL مع pgvector وLangChain وواجهات متوافقة مع OpenAI وضبط دقيق بـLoRA/PEFT وMLflow وPrometheus وGitHub Actions وJupyter، ومعاها شغل الشبكات وأتمتة FRR. القائمة الكاملة في قسم المهارات. وكمان شايل ${SKILLS} skill playbook جوه مشروع AI Office.`,
   },
   job: {
     en: "He is currently employed and open to new roles in Egypt, on-site, hybrid or remote; for relocation, ask him by email. Before this he was a Machine Learning Intern at Cellula Technologies (Feb to Mar 2025), and the AI projects on this site are his own work, end to end.",

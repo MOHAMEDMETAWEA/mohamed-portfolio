@@ -9,6 +9,8 @@ const AI_OFFICE_FACTS = PROJECTS.find((p) => p.slug === "ai-office")?.facts ?? {
 const TESTS = AI_OFFICE_FACTS.tests ?? 0
 const DEMO_MODE = AI_OFFICE_FACTS.demoMode ?? ""
 const DEMO_LENGTH = AI_OFFICE_FACTS.demoLength ?? ""
+const SKILLS = AI_OFFICE_FACTS.skills ?? 0
+const PROJECT_COUNT = PROJECTS.length
 
 const OFFLINE = {
   skills: {
@@ -23,9 +25,13 @@ const OFFLINE = {
     en: "42 certifications on his site, including IBM AI Engineering, the Deep Learning Specialization, the AI Engineering Specialization, AWS AI Practitioner, Generative AI Professional from DEPI, and the AI & Machine Learning Bootcamp from Sprints x Microsoft. The full list is in the Certifications section.",
     ar: "42 شهادة على الموقع، منها IBM AI Engineering وDeep Learning Specialization وAI Engineering Specialization وAWS AI Practitioner وGenerative AI Professional من DEPI وAI & Machine Learning Bootcamp من Sprints × Microsoft. القائمة الكاملة في قسم الشهادات.",
   },
+  video: {
+    en: `The demo on the live site runs ${DEMO_LENGTH} and was recorded on the real site in ${DEMO_MODE} mode: no real model call happens in the recording, and the video says Mock on screen. It is silent, captioned, and shows the office, a goal split into tasks and a meeting.`,
+    ar: `الديمو على الموقع طوله ${DEMO_LENGTH} واتسجل على الموقع الحقيقي بوضع ${DEMO_MODE}: مفيش نداء موديل حقيقي في التسجيل، والفيديو مكتوب عليه Mock. الفيديو صامت ومترجم، وبيلف على المكتب وتقسيم هدف لمهام واجتماع.`,
+  },
   projects: {
-    en: `Every project has a page on this site saying what it is and how finished it is. The strongest three: AI Office, a virtual office of AI employees with ${TESTS} automated tests (public demo runs ${DEMO_MODE}, ${DEMO_LENGTH} long); MedAgent, bilingual clinical triage, a DEPI team project he led; netauto-lab, network automation on emulated routers. They are all in the Projects section.`,
-    ar: `كل مشروع له صفحة على الموقع بتقول هو إيه ووصل لفين. أقواهم تلاتة: AI Office، مكتب افتراضي لموظفين AI وفيه ${TESTS} اختبار آلي (الديمو العام شغال بوضع ${DEMO_MODE} وطوله ${DEMO_LENGTH})؛ MedAgent، فرز إكلينيكي عربي وإنجليزي ومشروع فريق في DEPI وهو اللي قاده؛ netauto-lab، أتمتة شبكات على راوترات محاكاة. كلهم في قسم المشاريع.`,
+    en: `All ${PROJECT_COUNT} projects have a page on this site saying what it is and how finished it is. The strongest three: AI Office, a virtual office of AI employees with ${TESTS} automated tests (public demo runs ${DEMO_MODE}, ${DEMO_LENGTH} long); MedAgent, bilingual clinical triage, a DEPI team project he led; netauto-lab, network automation on emulated routers. They are all in the Projects section.`,
+    ar: `كل المشاريع (${PROJECT_COUNT}) ليها صفحة على الموقع بتقول هو إيه ووصل لفين. أقواهم تلاتة: AI Office، مكتب افتراضي لموظفين AI وفيه ${TESTS} اختبار آلي (الديمو العام شغال بوضع ${DEMO_MODE} وطوله ${DEMO_LENGTH})؛ MedAgent، فرز إكلينيكي عربي وإنجليزي ومشروع فريق في DEPI وهو اللي قاده؛ netauto-lab، أتمتة شبكات على راوترات محاكاة. كلهم في قسم المشاريع.`,
   },
   education: {
     en: "B.Sc. in Communication and Electronics Engineering, October 6 University, 2020 to June 2025, GPA 3.44/4.0. His graduation project was a face-recognition attendance system with liveness detection, grade A, and he led the team.",
@@ -55,6 +61,7 @@ export function buddyFallbackAnswer(input: string): string {
   if (/certif|certificate|course|coursera|ibm|شهاد|كورس/.test(t)) return pick("certifications");
   if (/educat|degree|universit|study|gpa|graduat|جامع|كلية|دراس|تخرج|تقدير|اتعلم|تعلم|درس/.test(t)) return pick("education");
   if (/contact|email|e-mail|reach|hire|linkedin|github|ايميل|إيميل|تواصل|اميل/.test(t)) return pick("contact");
+  if (/video|demo|recording|فيديو|ديمو|تسجيل/.test(t)) return pick("video");
   if (/project|portfolio|built|build|مشروع|مشاريع/.test(t)) return pick("projects");
   if (/job|work|employ|experience|current|company|وظيف|شغل|خبر|بتشتغل/.test(t)) return pick("job");
   return ar ? UNAVAILABLE.ar : UNAVAILABLE.en;

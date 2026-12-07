@@ -774,6 +774,7 @@ export function Buddy({ answer, context }: Props) {
     const eduQ = guarded || st ? null : (EDUCATION_ASK_RE.test(arabizi(q).toLowerCase().replace(/[\u061F?!.،]/g, " ").replace(/\s+/g, " ").trim()) ? localAnswer(q) : null);
     const ov = guarded ?? st ?? eduQ;
     let a: string | null = ov ?? null;
+    let capped = false;
     try {
       if (a) throw new Error("local");
       const arQ = /[\u0600-\u06FF]/.test(q);
@@ -785,7 +786,6 @@ export function Buddy({ answer, context }: Props) {
         : q;
       // A capped worker (429, quota, or the Workers AI daily allocation) cannot answer a retry, so it
       // gets one attempt. Retries stay for empty answers and refusals, where a second try can land.
-      let capped = false;
       const ask = async (bodyRaw: string) => {
         // The worker gets the same generated facts the page renders, so a model answer cannot drift
         // from the numbers on the site.
@@ -817,7 +817,10 @@ export function Buddy({ answer, context }: Props) {
       if (got) a = got;
     } catch {}
     setThinking(false);
-    let fin = a ?? offline(q);
+    // A capped worker (quota wall) cannot answer, so the visitor gets the site's own facts
+    // instead of an apology; the worker's honest message is only the last resort.
+    const localAns = capped ? offline(q) : null;
+    let fin = localAns || a || offline(q);
     // Last gate before anything is shown: an Arabic question never gets an English answer, whatever the worker returned.
     if (/[\u0600-\u06FF]/.test(q) && !/[\u0600-\u06FF]/.test(fin)) {
       fin = "أنا حمو، مساعد محمد على الموقع. أقدر أجاوبك عن مشاريعه أو خبرته أو مهاراته، ولو السؤال برة السجل بقول ماعنديش الإجابة.";

@@ -94,7 +94,7 @@ export const PROJECTS: ProjectData[] = [
       "MEDIA:ai-office-2.jpg",
       "MEDIA:ai-office-3.jpg"
     ],
-    "caption": "Screenshots from the demo recording: a finished goal with the GM's report, chatting with an employee, and a meeting.",
+    "caption": "Screenshot from a recorded session: a finished goal with the GM's report.",
     "caseStudy": {
       "problem": "One AI chat does not behave like a team. It is hard to give work to several specialists, see who is doing what, and keep a human in control of risky actions.",
       "solution": "The CEO gives a goal. The General Manager splits it into tasks, employees work in waves (research, then making, then review), and each deliverable opens as a formatted document with its quality checks and token use. Hiring, sending email and calendar changes are only requested by agents and happen only when the CEO clicks Approve.",
@@ -104,7 +104,7 @@ export const PROJECTS: ProjectData[] = [
     "slug": "ai-office",
     "titleAr": "AI Office — فريق موظفي ذكاء اصطناعي في مكتب افتراضي مباشر",
     "shortTitle": "AI Office",
-    "result": "43 bundled skills and 195 automated tests inside one office; 36 skill playbooks listed on Agensi."
+    "result": "Give one goal to an AI General Manager. He splits it across AI employees with their own skills, reviews the work and reports back in a live virtual office. 43 bundled skills, 195 automated tests."
   },
   {
     "id": 21,

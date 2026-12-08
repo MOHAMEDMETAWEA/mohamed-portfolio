@@ -15,6 +15,16 @@ export type CaseStudy = {
 
 export type Render = { src: string; alt: string; label: string; note: string }
 
+export type Benchmark = {
+  machine: string
+  steps: string
+  seconds: string
+  source: string
+  url?: string
+}
+
+export type DocLink = { label: string; url: string }
+
 export type ProjectData = {
   id: number
   title: string
@@ -50,6 +60,9 @@ export type ProjectData = {
   caseStudy?: CaseStudy
   renders?: Render[]
   rendersIntro?: string
+  benchmarks?: Benchmark[]
+  benchmarksIntro?: string
+  docLinks?: DocLink[]
   facts?: ProjectFacts
 }
 
@@ -650,7 +663,22 @@ export const PROJECTS: ProjectData[] = [
     {"src": "/media/tryon-dress.png", "alt": "a generated person wearing a black satin slip dress", "label": "Black satin slip dress, flat-lay input", "note": "one-pieces. FASHN v1.5, free Colab T4, wall clock. Measured 445.8 s for 576x768, 30 steps."},
     {"src": "/media/tryon-woman-tee.png", "alt": "a generated woman wearing a navy t-shirt", "label": "Navy t-shirt on a generated woman", "note": "tops. FASHN v1.5, free Colab T4, wall clock. Measured 434.6 s for 576x768, 30 steps."}
     ],
-    "rendersIntro": "Ten renders from the quality engine (FASHN VTON v1.5), one image each, with the measured time under it. Every person and garment is AI-generated; none is a real customer or model. The times come from two different machines, so they are not comparable: the first eight ran on a shared free ZeroGPU (RTX Pro 6000) and include queue time, the last two (dress and woman t-shirt) ran on a free Colab T4. The T4 needs several minutes per image, the ZeroGPU about ten to thirty seconds.",
+    "rendersIntro": "Ten renders from the quality engine (FASHN VTON v1.5), one image each, with the measured time under it. Every person and garment is AI-generated; none is a real customer or model. The times come from two different machines and are not comparable: eight ran on a shared free ZeroGPU Space, whose hardware the Hub API reports as zero-a10g, and include queue time; the last two (dress and woman t-shirt) ran on a free Colab T4, where one image takes about seven minutes. For four of the eight, that session's log line was not kept, so the time is the one recorded with the file at render time; docs/render-provenance-20261208.md states, row by row, which evidence each number rests on.",
+    "benchmarksIntro": "The same engine, measured on every machine it has run on. A number appears here only when a file holds it, and the file is linked in the last column. Nothing on this page was measured on the site's own host: it has no GPU.",
+    "benchmarks": [
+      {"machine": "4 vCPU, 16 GB, no GPU (GitHub runner)", "steps": "8", "seconds": "737.6-756.2 s per image", "source": "docs/benchmarks.md, CI run 47564354141", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/benchmarks.md"},
+      {"machine": "Free Colab Tesla T4, 15 GB", "steps": "30", "seconds": "434.6-499.4 s per image, 15.6-16.3 s per step", "source": "docs/t4-remaining-pairs-20261207.md", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/t4-remaining-pairs-20261207.md"},
+      {"machine": "Shared free ZeroGPU Space (zero-a10g), queue included", "steps": "30", "seconds": "10.6-27.8 s per image", "source": "docs/fashn-space-run.log", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/fashn-space-run.log"},
+      {"machine": "CPU baseline engine (composite), 1 vCPU", "steps": "n/a", "seconds": "0.5-0.6 s per image", "source": "docs/benchmarks.md", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/benchmarks.md"}
+    ],
+    "docLinks": [
+      {"label": "docs/quality-path-runbook.md: how to run the quality path, with every measured number next to the file it came from", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/quality-path-runbook.md"},
+      {"label": "docs/render-provenance-20261208.md: where each of the ten renders came from, row by row", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/render-provenance-20261208.md"},
+      {"label": "docs/sweep-real-photos-20261208.md: 252 cells on real photographs, 190 pass on the mechanical check, 36 unverified, 14 fail, 12 error", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/sweep-real-photos-20261208.md"},
+      {"label": "docs/hard-cases-20261208.md: the cases that break it (two people, layered clothes, same colour, on-model garment)", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/hard-cases-20261208.md"},
+      {"label": "docs/live-measured.md: the live preview, measured at 6.6 frames per second", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/live-measured.md"},
+      {"label": "docs/space-deploy.md: the ZeroGPU Space package, written and ready to publish", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/space-deploy.md"}
+    ],
     "demoLink": {
       "label": "Live demo (composite only)",
       "url": "https://tryon-studio-q9g3.onrender.com",

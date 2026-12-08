@@ -662,7 +662,7 @@ export const PROJECTS: ProjectData[] = [
       "how": "The model is not mine. FASHN VTON v1.5 (Apache-2.0 on its model page, commercial use not yet confirmed) and the DWPose pose models are open weights I download and run; I did not train or modify them. My part is the engine interface, the whole composite engine (garment cut-out, torso estimate, perspective warp, blend, colour matching, face paste-back), an analyze, plan, act, verify, retry loop with mechanical checks, a FastAPI service and CLI, a consent gate, and the measurement scripts. The repository has 124 automated tests with CI green on main.",
       "limits": "Caps, scarves, shoes and bags are not supported: the pipeline only has slots for tops, bottoms and one-pieces. Live camera try-on is not built: one diffusion step took 13 to 16 seconds on a free T4, so a live feed needs different hardware and a different kind of model. The free ZeroGPU quota allows only about 5 images a day for the whole site, so the quality engine is not available as a public live demo. Output is 576x768, below product-page resolution. Pattern registration drifts on complex checks, and colour drifts on white, black and camel garments. The composite baseline, tested on 252 real-photo cells, passed its own mechanical check on 190, was unverified on 36, failed on 14 and errored on 12 (white garment on white background is refused); that check is not a realism judgement.",
       "status": "Working prototype. Open weights only, nothing spent. The composite baseline runs publicly. The FASHN engine was run on shared and free GPUs to produce the ten renders. A screen-recording video is not on this page yet."
-    },
+    }
   }
 ]
 

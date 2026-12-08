@@ -170,6 +170,61 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
           </section>
         )}
 
+        {project.benchmarks && project.benchmarks.length > 0 && (
+          <section className="mb-8">
+            <h2 className="mb-2 text-lg font-semibold text-slate-100">قياسات على كل جهاز</h2>
+            <p className="mb-4 text-sm leading-relaxed text-slate-400">
+              نفس المحرّك، متقاس على كل جهاز اشتغل عليه. مفيش رقم هنا إلا وله ملف، والملف متحطّ في العمود الأخير.
+              ومفيش حاجة هنا اتقاست على سيرفر الموقع نفسه: مفيش عليه GPU.
+            </p>
+            <div className="overflow-x-auto rounded-xl border border-white/10">
+              <table className="w-full min-w-[36rem] border-collapse text-right text-xs">
+                <thead className="bg-white/5 text-slate-300">
+                  <tr>
+                    <th className="px-3 py-2 font-medium">الجهاز</th>
+                    <th className="px-3 py-2 font-medium">خطوات</th>
+                    <th className="px-3 py-2 font-medium">القياس</th>
+                    <th className="px-3 py-2 font-medium">مكان الرقم</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {project.benchmarks.map((b) => (
+                    <tr key={b.machine} className="border-t border-white/10 text-slate-400">
+                      <td dir="ltr" className="px-3 py-2 text-left text-slate-200">{b.machine}</td>
+                      <td dir="ltr" className="px-3 py-2 text-left">{b.steps}</td>
+                      <td dir="ltr" className="px-3 py-2 text-left">{b.seconds}</td>
+                      <td dir="ltr" className="px-3 py-2 text-left">
+                        {b.url ? (
+                          <a href={b.url} target="_blank" rel="noreferrer" className="text-emerald-300 underline decoration-emerald-300/40 underline-offset-2">
+                            {b.source}
+                          </a>
+                        ) : (
+                          b.source
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {project.docLinks && project.docLinks.length > 0 && (
+          <section className="mb-8">
+            <h2 className="mb-3 text-lg font-semibold text-slate-100">المستندات اللي ورا الأرقام دي</h2>
+            <ul className="space-y-2 text-sm">
+              {project.docLinks.map((d) => (
+                <li key={d.url} className="text-slate-400">
+                  <a href={d.url} target="_blank" rel="noreferrer" className="text-emerald-300 underline decoration-emerald-300/40 underline-offset-2">
+                    {d.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {gallery.length > 0 && (
           <section className="mb-8">
             <h2 className="mb-3 text-lg font-semibold text-slate-100">صور من المشروع</h2>

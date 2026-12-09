@@ -651,6 +651,9 @@ export const PROJECTS: ProjectData[] = [
     "category": "Computer Vision",
     "icon": "Eye",
     "github": "https://github.com/MOHAMEDMETAWEA/tryon-studio",
+    "video": "MEDIA:1-tryon-demo-v3.mp4",
+    "video3Poster": "/media/2-tryon-demo-v3-poster.jpg",
+    "video3Caption": "A screen recording of the running app, 40 seconds, cut with the renders the quality engine produced. In this order: eight real renders (six on ZeroGPU, two on a free T4) with the measured seconds under each one, the interface itself, the live preview (a composite, and the page says so in the frame), then the cost of one render on a free T4. No stock footage, no slides.",
         "renders": [
     {"src": "/media/tryon-blazer.png", "alt": "a generated person wearing a camel blazer", "label": "Camel blazer, flat-lay input, standard body", "note": "outerwear. FASHN v1.5, shared ZeroGPU, queue included. Measured 23.2 s for 576x768, 30 steps."},
     {"src": "/media/tryon-tee.png", "alt": "a generated person wearing a navy t-shirt", "label": "Navy t-shirt, flat-lay input, standard body", "note": "tops. FASHN v1.5, shared ZeroGPU, queue included. Measured 27.1 s for 576x768, 30 steps."},
@@ -672,7 +675,8 @@ export const PROJECTS: ProjectData[] = [
       {"machine": "CPU baseline engine (composite), 1 vCPU", "steps": "n/a", "seconds": "0.5-0.6 s per image", "source": "docs/benchmarks.md", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/benchmarks.md"}
     ],
     "docLinks": [
-      {"label": "docs/quality-path-runbook.md: how to run the quality path, with every measured number next to the file it came from", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/quality-path-runbook.md"},
+      {"label": "notebooks/fashn_colab.ipynb, downloadable here: the free-Colab T4 path, cell by cell, with the measured cost and output size written in the notebook itself. It has not yet been run end to end as written, so the numbers on this page come from the earlier T4 runs recorded in docs/t4-size-measurement-20261208.md", "url": "/files/tryon-fashn-colab.ipynb"},
+            {"label": "docs/quality-path-runbook.md: how to run the quality path, with every measured number next to the file it came from", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/quality-path-runbook.md"},
       {"label": "docs/render-provenance-20261208.md: where each of the ten renders came from, row by row", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/render-provenance-20261208.md"},
       {"label": "docs/sweep-real-photos-20261208.md: 252 cells on real photographs, 190 pass on the mechanical check, 36 unverified, 14 fail, 12 error", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/sweep-real-photos-20261208.md"},
       {"label": "docs/hard-cases-20261208.md: the cases that break it (two people, layered clothes, same colour, on-model garment)", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/hard-cases-20261208.md"},
@@ -682,14 +686,14 @@ export const PROJECTS: ProjectData[] = [
     "demoLink": {
       "label": "Live demo (composite only)",
       "url": "https://tryon-studio-q9g3.onrender.com",
-      "note": "The live demo runs only the CPU composite baseline: the garment is warped onto a torso estimate and pasted, and every result says so on it. It takes about 30 to 40 seconds on the free instance (one run measured 37.7 s). The FASHN engine is not available there; its output is the ten renders on this page."
+      "note": "The live demo runs only the CPU composite baseline: the garment is warped onto a torso estimate and pasted, and every result says so on it. It took about 43 seconds on the free instance (one run on 9 Dec 2026: 42.9 s of engine time, 84.5 s wall clock on a cold request; one run, not a distribution; docs/demo-latency-20261209.md). The FASHN engine is not available there; its output is the ten renders on this page."
     },
     "caseStudy": {
       "problem": "Most virtual try-on needs a hosted AI API or a paid GPU. The goal was to see how far open weights alone get, on free hardware, and to be exact about which part is real try-on and which is not.",
       "solution": "A service where a person photo and a garment photo go in and an image of that person wearing the garment comes out, with two engines behind one interface. The CPU composite engine runs anywhere in about half a second on a normal core, but it is a geometric warp and paste, not a generated photograph, and it is labelled a baseline everywhere. The FASHN VTON v1.5 engine is a diffusion transformer that needs a GPU and produces the photoreal results shown above.",
       "how": "The model is not mine. FASHN VTON v1.5 (Apache-2.0 on its model page, commercial use not yet confirmed) and the DWPose pose models are open weights I download and run; I did not train or modify them. My part is the engine interface, the whole composite engine (garment cut-out, torso estimate, perspective warp, blend, colour matching, face paste-back), an analyze, plan, act, verify, retry loop with mechanical checks, a FastAPI service and CLI, a consent gate, and the measurement scripts. The repository has 124 automated tests with CI green on main.",
       "limits": "Caps, scarves, shoes and bags are not supported: the pipeline only has slots for tops, bottoms and one-pieces. Live camera try-on is not built: one diffusion step took 13 to 16 seconds on a free T4, so a live feed needs different hardware and a different kind of model. The free ZeroGPU quota allows only about 5 images a day for the whole site, so the quality engine is not available as a public live demo. Output is 576x768, below product-page resolution. Pattern registration drifts on complex checks, and colour drifts on white, black and camel garments. The composite baseline, tested on 252 real-photo cells, passed its own mechanical check on 190, was unverified on 36, failed on 14 and errored on 12 (white garment on white background is refused); that check is not a realism judgement.",
-      "status": "Working prototype. Open weights only, nothing spent. The composite baseline runs publicly. The FASHN engine was run on shared and free GPUs to produce the ten renders. A screen-recording video is not on this page yet."
+      "status": "Working prototype. Open weights only, nothing spent. The composite baseline runs publicly. The FASHN engine was run on shared and free GPUs to produce the ten renders. The video on this page is a screen recording of the app itself, cut with those renders; the live preview it shows is a composite, and the page says so in the frame."
     }
   }
 ]

@@ -667,7 +667,7 @@ export const PROJECTS: ProjectData[] = [
     "video3Poster": "/media/2-tryon-demo-v3-poster.jpg",
     "video3Caption": "A screen recording of the running app, 40 seconds, cut with the renders the quality engine produced. In this order: eight real renders (six on ZeroGPU, two on a free T4) with the measured seconds under each one, the interface itself, the live preview (a composite, and the page says so in the frame), then the cost of one render on a free T4. No stock footage, no slides.",
     "pair": {
-      "input": "/media/1-tryon-pair-input.jpg",
+      "input": "https://raw.githubusercontent.com/MOHAMEDMETAWEA/tryon-studio/main/examples/person_generated.png",
       "output": "/media/tryon-tee.png",
       "inputLabel": "The photo that went in",
       "outputLabel": "What came out",

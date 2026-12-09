@@ -651,7 +651,8 @@ export const PROJECTS: ProjectData[] = [
     "category": "Computer Vision",
     "icon": "Eye",
     "github": "https://github.com/MOHAMEDMETAWEA/tryon-studio",
-    "video": "MEDIA:tryon-demo-v3.mp4",
+    "video": "MEDIA:1-tryon-demo-v3.mp4",
+    "video3Poster": "/media/2-tryon-demo-v3-poster.jpg",
     "video3Caption": "A screen recording of the running app, 40 seconds, cut with the renders the quality engine produced. In this order: eight real renders (six on ZeroGPU, two on a free T4) with the measured seconds under each one, the interface itself, the live preview (a composite, and the page says so in the frame), then the cost of one render on a free T4. No stock footage, no slides.",
         "renders": [
     {"src": "/media/tryon-blazer.png", "alt": "a generated person wearing a camel blazer", "label": "Camel blazer, flat-lay input, standard body", "note": "outerwear. FASHN v1.5, shared ZeroGPU, queue included. Measured 23.2 s for 576x768, 30 steps."},

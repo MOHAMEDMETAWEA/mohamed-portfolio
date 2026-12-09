@@ -51,6 +51,24 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
   const { slug } = await params
   const project = projectBySlug(slug)
   if (!project) notFound()
+  // The TryOn page is not fully translated yet. Until it is, send readers to the English one
+  // rather than show a page that is half Arabic and half English. A static export cannot answer
+  // with a server redirect, so the page itself does the hop and keeps a link for anyone without JS.
+  if (slug === "tryon-studio") {
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-24 text-center" dir="rtl">
+        <p className="text-sm leading-relaxed text-slate-300">
+          الصفحة العربي للمشروع ده لسه بتتكمل. بنحوّلك على النسخة الإنجليزي.
+        </p>
+        <p className="mt-4">
+          <a href="/projects/tryon-studio" className="text-emerald-300 underline decoration-emerald-300/40 underline-offset-2">
+            TryOn Studio (English)
+          </a>
+        </p>
+        <script dangerouslySetInnerHTML={{ __html: "location.replace('/projects/tryon-studio')" }} />
+      </main>
+    )
+  }
 
   const c = project.caseStudy ?? {}
   const img = heroImage(project)

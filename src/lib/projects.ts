@@ -60,10 +60,12 @@ export type ProjectData = {
   videoPrevCaption?: string
   caseStudy?: CaseStudy
   pair?: {
-    input: string
-    output: string
-    inputLabel: string
-    outputLabel: string
+    photo: string
+    garment: string
+    result: string
+    photoLabel: string
+    garmentLabel: string
+    resultLabel: string
     latency: string
     latencyNote: string
     caption: string
@@ -667,10 +669,12 @@ export const PROJECTS: ProjectData[] = [
     "video3Poster": "/media/2-tryon-demo-v3-poster.jpg",
     "video3Caption": "A screen recording of the running app, 40 seconds, cut with the renders the quality engine produced. In this order: eight real renders (six on ZeroGPU, two on a free T4) with the measured seconds under each one, the interface itself, the live preview (a composite, and the page says so in the frame), then the cost of one render on a free T4. No stock footage, no slides.",
     "pair": {
-      "input": "https://raw.githubusercontent.com/MOHAMEDMETAWEA/tryon-studio/main/examples/person_generated.png",
-      "output": "/media/tryon-tee.png",
-      "inputLabel": "The photo that went in",
-      "outputLabel": "What came out",
+      "photo": "https://raw.githubusercontent.com/MOHAMEDMETAWEA/tryon-studio/main/examples/person_generated.png",
+      "garment": "https://raw.githubusercontent.com/MOHAMEDMETAWEA/tryon-studio/main/examples/garment_flatlay_generated.png",
+      "result": "/media/tryon-tee.png",
+      "photoLabel": "The photo",
+      "garmentLabel": "The garment",
+      "resultLabel": "The result",
       "latency": "27.1 s",
       "latencyNote": "576x768, 30 steps, on a shared free ZeroGPU, queue included",
       "caption": "FASHN VTON v1.5, open weights, the same person and the same pose on both sides. The person and the garment are AI-generated test images, not a real customer; the garment went in as a flat-lay product shot."

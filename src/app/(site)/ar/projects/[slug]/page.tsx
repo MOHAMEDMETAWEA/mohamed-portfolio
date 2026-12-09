@@ -129,6 +129,33 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
           ))}
         </div>
 
+        {(project as any).pair && (() => {
+          const pair = (project as any).pair;
+          const strip = [
+            { src: pair.photo, label: "الصورة" },
+            { src: pair.garment, label: "القطعة" },
+            { src: pair.result, label: "النتيجة" },
+          ];
+          return (
+            <section className="mb-8">
+              <h2 className="mb-3 text-lg font-semibold text-slate-100">النتيجة</h2>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+                {strip.map((item) => (
+                  <figure key={item.label} className="overflow-hidden rounded-xl border border-white/10 bg-slate-900">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={item.src} alt={item.label} className="aspect-[3/4] w-full object-cover" />
+                    <figcaption className="px-3 py-2 text-xs text-slate-400">{item.label}</figcaption>
+                  </figure>
+                ))}
+              </div>
+              <p className="mt-3 text-sm text-slate-300" dir="ltr">
+                {pair.latency} <span className="text-xs text-slate-500">{pair.latencyNote}</span>
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-500" dir="ltr">{pair.caption}</p>
+            </section>
+          );
+        })()}
+
         {showHero && img && (
           <figure className="mb-8 overflow-hidden rounded-2xl border border-white/10 bg-slate-900">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -224,32 +251,6 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
             </ul>
           </section>
         )}
-        {(project as any).pair && (() => {
-          const pair = (project as any).pair;
-          const strip = [
-            { src: pair.photo, label: "الصورة" },
-            { src: pair.garment, label: "القطعة" },
-            { src: pair.result, label: "النتيجة" },
-          ];
-          return (
-            <section className="mb-8">
-              <h2 className="mb-3 text-lg font-semibold text-slate-100">النتيجة</h2>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-                {strip.map((item) => (
-                  <figure key={item.label} className="overflow-hidden rounded-xl border border-white/10 bg-slate-900">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={item.src} alt={item.label} className="aspect-[3/4] w-full object-cover" />
-                    <figcaption className="px-3 py-2 text-xs text-slate-400">{item.label}</figcaption>
-                  </figure>
-                ))}
-              </div>
-              <p className="mt-3 text-sm text-slate-300" dir="ltr">
-                {pair.latency} <span className="text-xs text-slate-500">{pair.latencyNote}</span>
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500" dir="ltr">{pair.caption}</p>
-            </section>
-          );
-        })()}
 
         {c.solution && (
           <section className="mb-8">

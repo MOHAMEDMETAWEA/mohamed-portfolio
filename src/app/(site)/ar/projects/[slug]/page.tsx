@@ -141,9 +141,11 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
               <h2 className="mb-3 text-lg font-semibold text-slate-100">النتيجة</h2>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
                 {strip.map((item) => (
-                  <figure key={item.label} className="overflow-hidden rounded-xl border border-white/10 bg-slate-900">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={item.src} alt={item.label} className="aspect-[3/4] w-full object-cover" />
+                  <figure key={item.label} className="flex flex-col overflow-hidden rounded-xl border border-white/10 bg-slate-900">
+                    <div className="aspect-[3/4] w-full bg-white">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.src} alt={item.label} className="h-full w-full object-contain" />
+                    </div>
                     <figcaption className="px-3 py-2 text-xs text-slate-400">{item.label}</figcaption>
                   </figure>
                 ))}

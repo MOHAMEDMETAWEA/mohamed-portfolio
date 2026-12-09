@@ -11,6 +11,7 @@ export type CaseStudy = {
   status?: string
   role?: string
   limits?: string
+  compositeCheck?: string
 }
 
 export type Render = { src: string; alt: string; label: string; note: string }
@@ -58,6 +59,17 @@ export type ProjectData = {
   videoPrev?: string
   videoPrevCaption?: string
   caseStudy?: CaseStudy
+  pair?: {
+    input: string
+    output: string
+    inputLabel: string
+    outputLabel: string
+    latency: string
+    latencyNote: string
+    caption: string
+  }
+  productionNeeds?: { need: string; fix: string }[]
+  productionNote?: string
   renders?: Render[]
   rendersIntro?: string
   benchmarks?: Benchmark[]
@@ -654,6 +666,23 @@ export const PROJECTS: ProjectData[] = [
     "video": "MEDIA:1-tryon-demo-v3.mp4",
     "video3Poster": "/media/2-tryon-demo-v3-poster.jpg",
     "video3Caption": "A screen recording of the running app, 40 seconds, cut with the renders the quality engine produced. In this order: eight real renders (six on ZeroGPU, two on a free T4) with the measured seconds under each one, the interface itself, the live preview (a composite, and the page says so in the frame), then the cost of one render on a free T4. No stock footage, no slides.",
+    "pair": {
+      "input": "/media/1-tryon-pair-input.jpg",
+      "output": "/media/tryon-tee.png",
+      "inputLabel": "The photo that went in",
+      "outputLabel": "What came out",
+      "latency": "27.1 s",
+      "latencyNote": "576x768, 30 steps, on a shared free ZeroGPU, queue included",
+      "caption": "FASHN VTON v1.5, open weights, the same person and the same pose on both sides. The person and the garment are AI-generated test images, not a real customer; the garment went in as a flat-lay product shot."
+    },
+    "productionNeeds": [
+      {"need": "Output is 576x768, below product-page resolution, and a free Colab T4 takes 434.6-499.4 s per image (15.6-16.3 s per step at 30 steps).", "fix": "A rented GPU, an L4 or A10, at a larger size: seconds per image, and the step count is the dial."},
+      {"need": "The free ZeroGPU quota allows about 5 images a day for the whole site.", "fix": "A paid GPU endpoint, or a dedicated Space, removes the queue and the daily cap."},
+      {"need": "No live camera: one diffusion step took 13 to 16 seconds on a free T4.", "fix": "A smaller model plus real GPU capacity. Not a configuration change."},
+      {"need": "Caps, scarves, shoes and bags are not supported: the pipeline has slots for tops, bottoms and one-pieces only.", "fix": "Extend the parser and the slot map; the composite engine has no slot for them either."},
+      {"need": "Colour drifts on white, black and camel garments, and pattern registration drifts on complex checks.", "fix": "A per-garment colour-correction pass and a post-render check; the pipeline already has the hooks."}
+    ],
+    "productionNote": "Licence: FASHN VTON v1.5 is Apache-2.0 on its model page, and commercial use is not confirmed. That has to be settled with FASHN before a commercial launch.",
         "renders": [
     {"src": "/media/tryon-blazer.png", "alt": "a generated person wearing a camel blazer", "label": "Camel blazer, flat-lay input, standard body", "note": "outerwear. FASHN v1.5, shared ZeroGPU, queue included. Measured 23.2 s for 576x768, 30 steps."},
     {"src": "/media/tryon-tee.png", "alt": "a generated person wearing a navy t-shirt", "label": "Navy t-shirt, flat-lay input, standard body", "note": "tops. FASHN v1.5, shared ZeroGPU, queue included. Measured 27.1 s for 576x768, 30 steps."},
@@ -692,7 +721,7 @@ export const PROJECTS: ProjectData[] = [
       "problem": "Most virtual try-on needs a hosted AI API or a paid GPU. The goal was to see how far open weights alone get, on free hardware, and to be exact about which part is real try-on and which is not.",
       "solution": "A service where a person photo and a garment photo go in and an image of that person wearing the garment comes out, with two engines behind one interface. The CPU composite engine runs anywhere in about half a second on a normal core, but it is a geometric warp and paste, not a generated photograph, and it is labelled a baseline everywhere. The FASHN VTON v1.5 engine is a diffusion transformer that needs a GPU and produces the photoreal results shown above.",
       "how": "The model is not mine. FASHN VTON v1.5 (Apache-2.0 on its model page, commercial use not yet confirmed) and the DWPose pose models are open weights I download and run; I did not train or modify them. My part is the engine interface, the whole composite engine (garment cut-out, torso estimate, perspective warp, blend, colour matching, face paste-back), an analyze, plan, act, verify, retry loop with mechanical checks, a FastAPI service and CLI, a consent gate, and the measurement scripts. The repository has 124 automated tests with CI green on main.",
-      "limits": "Caps, scarves, shoes and bags are not supported: the pipeline only has slots for tops, bottoms and one-pieces. Live camera try-on is not built: one diffusion step took 13 to 16 seconds on a free T4, so a live feed needs different hardware and a different kind of model. The free ZeroGPU quota allows only about 5 images a day for the whole site, so the quality engine is not available as a public live demo. Output is 576x768, below product-page resolution. Pattern registration drifts on complex checks, and colour drifts on white, black and camel garments. The composite baseline, tested on 252 real-photo cells, passed its own mechanical check on 190, was unverified on 36, failed on 14 and errored on 12 (white garment on white background is refused); that check is not a realism judgement.",
+      "compositeCheck": "The composite baseline, tested on 252 real-photo cells, passed its own mechanical check on 190, was unverified on 36, failed on 14 and errored on 12 (white garment on white background is refused); that check is not a realism judgement.",
       "status": "Working prototype. Open weights only, nothing spent. The composite baseline runs publicly. The FASHN engine was run on shared and free GPUs to produce the ten renders. The video on this page is a screen recording of the app itself, cut with those renders; the live preview it shows is a composite, and the page says so in the frame."
     }
   }

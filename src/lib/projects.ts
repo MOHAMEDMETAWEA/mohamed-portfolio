@@ -660,7 +660,7 @@ export const PROJECTS: ProjectData[] = [
     "slug": "tryon-studio",
     "isNew": true,
     "description": "A virtual try-on service: a person photo and a garment photo in, the person wearing that garment out. Open weights only, with a CPU baseline engine for machines without a GPU and a FASHN VTON v1.5 engine for GPU hosts.",
-    "result": "Working prototype. Two engines: a CPU composite baseline (a warp and paste, labelled as such) and FASHN VTON v1.5 on GPU for the photoreal renders.",
+    "result": "Working prototype: the composite engine warps and pastes the garment, so edges and fit are not modelled, and FASHN VTON v1.5 is the diffusion engine that renders real garments.",
     "tech": ["Python", "Computer Vision", "Diffusion", "FASHN VTON"],
     "category": "Computer Vision",
     "icon": "Eye",

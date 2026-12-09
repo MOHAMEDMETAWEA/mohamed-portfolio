@@ -225,6 +225,76 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
           </section>
         )}
 
+        {(project as any).pair && (() => {
+          const pair = (project as any).pair;
+          return (
+            <section className="mb-8">
+              <h2 className="mb-3 text-lg font-semibold text-slate-100">النتيجة</h2>
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                <figure className="overflow-hidden rounded-xl border border-white/10 bg-slate-900">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={pair.input} alt={pair.inputLabel} className="w-full object-cover" />
+                  <figcaption className="px-3 py-2 text-xs text-slate-400">الصورة اللي دخلت</figcaption>
+                </figure>
+                <figure className="overflow-hidden rounded-xl border border-white/10 bg-slate-900">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={pair.output} alt={pair.outputLabel} className="w-full object-cover" />
+                  <figcaption className="px-3 py-2 text-xs text-slate-400">اللي خرج</figcaption>
+                </figure>
+              </div>
+              <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="text-2xl font-semibold text-emerald-300">{pair.latency}</span>
+                <span className="text-xs text-slate-400" dir="ltr">{pair.latencyNote}</span>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-slate-500" dir="ltr">{pair.caption}</p>
+            </section>
+          );
+        })()}
+
+        {c.solution && (
+          <section className="mb-8">
+            <h2 className="mb-2 text-lg font-semibold text-slate-100">ما بنيته</h2>
+            <p className="leading-relaxed text-slate-300">{T(c.solution)}</p>
+          </section>
+        )}
+
+        {c.how && (
+          <section className="mb-8">
+            <h2 className="mb-2 text-lg font-semibold text-slate-100">كيف يعمل</h2>
+            <p className="leading-relaxed text-slate-300">{T(c.how)}</p>
+          </section>
+        )}
+
+        {(project as any).productionNeeds && (
+          <section className="mb-8">
+            <h2 className="mb-3 text-lg font-semibold text-slate-100">ما تحتاجه نسخة إنتاج</h2>
+            <div className="overflow-x-auto rounded-xl border border-white/10">
+              <table className="w-full border-collapse text-right text-xs">
+                <thead className="bg-white/5 text-slate-300">
+                  <tr>
+                    <th className="px-3 py-2 font-medium">اليوم</th>
+                    <th className="px-3 py-2 font-medium">ما يحلها</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(project as any).productionNeeds.map((n: { need: string; fix: string }) => (
+                    <tr key={n.need} className="border-t border-white/10 align-top text-slate-400">
+                      <td className="px-3 py-2" dir="ltr">{n.need}</td>
+                      <td className="px-3 py-2 text-slate-300" dir="ltr">{n.fix}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {(project as any).productionNote && (
+              <p className="mt-3 text-xs leading-relaxed text-slate-500" dir="ltr">{(project as any).productionNote}</p>
+            )}
+            {c.compositeCheck && (
+              <p className="mt-2 text-xs leading-relaxed text-slate-500" dir="ltr">{c.compositeCheck}</p>
+            )}
+          </section>
+        )}
+
         {gallery.length > 0 && (
           <section className="mb-8">
             <h2 className="mb-3 text-lg font-semibold text-slate-100">صور من المشروع</h2>
@@ -247,20 +317,6 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
             </section>
           )}
 
-          {c.solution && (
-            <section>
-              <h2 className="mb-2 text-lg font-semibold text-slate-100">ما بنيته</h2>
-              <CollapsibleText text={T(c.solution)} lines={6} collapseAt={300} />
-            </section>
-          )}
-
-          {c.how && (
-            <section>
-              <h2 className="mb-2 text-lg font-semibold text-slate-100">كيف يعمل</h2>
-              <CollapsibleText text={T(c.how)} lines={6} collapseAt={300} />
-            </section>
-          )}
-
           {!c.solution && (
             <section>
               <h2 className="mb-2 text-lg font-semibold text-slate-100">ما يفعله</h2>
@@ -272,13 +328,6 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
             <section>
               <h2 className="mb-2 text-lg font-semibold text-slate-100">دوري في المشروع</h2>
               <p className="leading-relaxed">{T(c.role)}</p>
-            </section>
-          )}
-
-          {c.limits && (
-            <section>
-              <h2 className="mb-2 text-lg font-semibold text-slate-100">Limits</h2>
-              <p className="leading-relaxed text-slate-400">{c.limits}</p>
             </section>
           )}
 

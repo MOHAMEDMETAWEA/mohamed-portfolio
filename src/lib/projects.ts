@@ -10,7 +10,20 @@ export type CaseStudy = {
   how?: string
   status?: string
   role?: string
+  limits?: string
 }
+
+export type Render = { src: string; alt: string; label: string; note: string }
+
+export type Benchmark = {
+  machine: string
+  steps: string
+  seconds: string
+  source: string
+  url?: string
+}
+
+export type DocLink = { label: string; url: string }
 
 export type ProjectData = {
   id: number
@@ -45,6 +58,11 @@ export type ProjectData = {
   videoPrev?: string
   videoPrevCaption?: string
   caseStudy?: CaseStudy
+  renders?: Render[]
+  rendersIntro?: string
+  benchmarks?: Benchmark[]
+  benchmarksIntro?: string
+  docLinks?: DocLink[]
   facts?: ProjectFacts
 }
 
@@ -622,19 +640,60 @@ export const PROJECTS: ProjectData[] = [
   },
   {
     "id": 22,
-    "title": "tryon studio: Virtual Try-On with Open Weights",
-    "shortTitle": "tryon studio",
+    "title": "TryOn Studio: Virtual Try-On with Open Weights",
+    "shortTitle": "TryOn Studio",
     "titleAr": "استوديو القياس الافتراضي",
     "slug": "tryon-studio",
     "isNew": true,
     "description": "A virtual try-on service: a person photo and a garment photo in, the person wearing that garment out. Open weights only, with a CPU baseline engine for machines without a GPU and a FASHN VTON v1.5 engine for GPU hosts.",
-    "result": "Working prototype: the CPU baseline runs anywhere, the GPU engine gives the sharper result.",
+    "result": "Working prototype. Two engines: a CPU composite baseline (a warp and paste, labelled as such) and FASHN VTON v1.5 on GPU for the photoreal renders.",
     "tech": ["Python", "Computer Vision", "Diffusion", "FASHN VTON"],
     "category": "Computer Vision",
     "icon": "Eye",
     "github": "https://github.com/MOHAMEDMETAWEA/tryon-studio",
+    "video": "MEDIA:1-tryon-demo-v3.mp4",
+    "video3Poster": "/media/2-tryon-demo-v3-poster.jpg",
+    "video3Caption": "A screen recording of the running app, 40 seconds, cut with the renders the quality engine produced. In this order: eight real renders (six on ZeroGPU, two on a free T4) with the measured seconds under each one, the interface itself, the live preview (a composite, and the page says so in the frame), then the cost of one render on a free T4. No stock footage, no slides.",
+        "renders": [
+    {"src": "/media/tryon-blazer.png", "alt": "a generated person wearing a camel blazer", "label": "Camel blazer, flat-lay input, standard body", "note": "outerwear. FASHN v1.5, shared ZeroGPU, queue included. Measured 23.2 s for 576x768, 30 steps."},
+    {"src": "/media/tryon-tee.png", "alt": "a generated person wearing a navy t-shirt", "label": "Navy t-shirt, flat-lay input, standard body", "note": "tops. FASHN v1.5, shared ZeroGPU, queue included. Measured 27.1 s for 576x768, 30 steps."},
+    {"src": "/media/tryon-jeans.png", "alt": "a generated person wearing charcoal jeans", "label": "Charcoal jeans, flat-lay input, standard body", "note": "bottoms. FASHN v1.5, shared ZeroGPU, queue included. Measured 10.8 s for 576x768, 30 steps."},
+    {"src": "/media/tryon-formal-shirt.png", "alt": "a generated person wearing a white formal shirt", "label": "White formal shirt, flat-lay input, standard body", "note": "tops. FASHN v1.5, shared ZeroGPU, queue included. Measured 11.9 s for 576x768, 30 steps."},
+    {"src": "/media/tryon-sweatshirt.png", "alt": "a generated person wearing an olive sweatshirt", "label": "Olive sweatshirt, garment photographed on a model", "note": "tops. FASHN v1.5, shared ZeroGPU, queue included. Measured 10.6 s for 576x768, 30 steps."},
+    {"src": "/media/tryon-checked-shirt.png", "alt": "a generated person wearing a blue gingham shirt", "label": "Blue gingham shirt, flat-lay input", "note": "tops. FASHN v1.5, shared ZeroGPU, queue included. Measured 26.6 s for 576x768, 30 steps."},
+    {"src": "/media/tryon-heavyset-blazer.png", "alt": "a generated heavyset man wearing a camel blazer", "label": "Camel blazer, heavyset body", "note": "outerwear. FASHN v1.5, shared ZeroGPU, queue included. Measured 10.7 s for 576x768, 30 steps."},
+    {"src": "/media/tryon-heavyset-tee.png", "alt": "a generated heavyset man wearing a navy t-shirt", "label": "Navy t-shirt, heavyset body", "note": "tops. FASHN v1.5, shared ZeroGPU, queue included. Measured 27.8 s for 576x768, 30 steps."},
+    {"src": "/media/tryon-dress.png", "alt": "a generated person wearing a black satin slip dress", "label": "Black satin slip dress, flat-lay input", "note": "one-pieces. FASHN v1.5, free Colab T4, wall clock. Measured 445.8 s for 576x768, 30 steps."},
+    {"src": "/media/tryon-woman-tee.png", "alt": "a generated woman wearing a navy t-shirt", "label": "Navy t-shirt on a generated woman", "note": "tops. FASHN v1.5, free Colab T4, wall clock. Measured 434.6 s for 576x768, 30 steps."}
+    ],
+    "rendersIntro": "Ten renders from the quality engine (FASHN VTON v1.5), one image each, with the measured time under it. Every person and garment is AI-generated; none is a real customer or model. The times come from two different machines and are not comparable: eight ran on a shared free ZeroGPU Space, whose hardware the Hub API reports as zero-a10g, and include queue time; the last two (dress and woman t-shirt) ran on a free Colab T4, where one image takes about seven minutes. For four of the eight, that session's log line was not kept, so the time is the one recorded with the file at render time; docs/render-provenance-20261208.md states, row by row, which evidence each number rests on.",
+    "benchmarksIntro": "The same engine, measured on every machine it has run on. A number appears here only when a file holds it, and the file is linked in the last column. Nothing on this page was measured on the site's own host: it has no GPU.",
+    "benchmarks": [
+      {"machine": "4 vCPU, 16 GB, no GPU (GitHub runner)", "steps": "8", "seconds": "737.6-756.2 s per image", "source": "docs/benchmarks.md, CI run 47564354141", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/benchmarks.md"},
+      {"machine": "Free Colab Tesla T4, 15 GB", "steps": "30", "seconds": "434.6-499.4 s per image, 15.6-16.3 s per step", "source": "docs/t4-remaining-pairs-20261207.md", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/t4-remaining-pairs-20261207.md"},
+      {"machine": "Shared free ZeroGPU Space (zero-a10g), queue included", "steps": "30", "seconds": "10.6-27.8 s per image", "source": "docs/fashn-space-run.log", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/fashn-space-run.log"},
+      {"machine": "CPU baseline engine (composite), 1 vCPU", "steps": "n/a", "seconds": "0.5-0.6 s per image", "source": "docs/benchmarks.md", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/benchmarks.md"}
+    ],
+    "docLinks": [
+      {"label": "notebooks/fashn_colab.ipynb, downloadable here: the free-Colab T4 path, cell by cell, with the measured cost and output size written in the notebook itself. It has not yet been run end to end as written, so the numbers on this page come from the earlier T4 runs recorded in docs/t4-size-measurement-20261208.md", "url": "/files/tryon-fashn-colab.ipynb"},
+            {"label": "docs/quality-path-runbook.md: how to run the quality path, with every measured number next to the file it came from", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/quality-path-runbook.md"},
+      {"label": "docs/render-provenance-20261208.md: where each of the ten renders came from, row by row", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/render-provenance-20261208.md"},
+      {"label": "docs/sweep-real-photos-20261208.md: 252 cells on real photographs, 190 pass on the mechanical check, 36 unverified, 14 fail, 12 error", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/sweep-real-photos-20261208.md"},
+      {"label": "docs/hard-cases-20261208.md: the cases that break it (two people, layered clothes, same colour, on-model garment)", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/hard-cases-20261208.md"},
+      {"label": "docs/live-measured.md: the live preview, measured at 6.6 frames per second", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/live-measured.md"},
+      {"label": "docs/space-deploy.md: the ZeroGPU Space package, written and ready to publish", "url": "https://github.com/MOHAMEDMETAWEA/tryon-studio/blob/main/docs/space-deploy.md"}
+    ],
+    "demoLink": {
+      "label": "Live demo (composite only)",
+      "url": "https://tryon-studio-q9g3.onrender.com",
+      "note": "The live demo runs only the CPU composite baseline: the garment is warped onto a torso estimate and pasted, and every result says so on it. It took about 43 seconds on the free instance (one run on 9 Dec 2026: 42.9 s of engine time, 84.5 s wall clock on a cold request; one run, not a distribution; docs/demo-latency-20261209.md). The FASHN engine is not available there; its output is the ten renders on this page."
+    },
     "caseStudy": {
-      "status": "Working prototype. Open weights only: a CPU baseline engine plus a FASHN VTON v1.5 engine for GPU."
+      "problem": "Most virtual try-on needs a hosted AI API or a paid GPU. The goal was to see how far open weights alone get, on free hardware, and to be exact about which part is real try-on and which is not.",
+      "solution": "A service where a person photo and a garment photo go in and an image of that person wearing the garment comes out, with two engines behind one interface. The CPU composite engine runs anywhere in about half a second on a normal core, but it is a geometric warp and paste, not a generated photograph, and it is labelled a baseline everywhere. The FASHN VTON v1.5 engine is a diffusion transformer that needs a GPU and produces the photoreal results shown above.",
+      "how": "The model is not mine. FASHN VTON v1.5 (Apache-2.0 on its model page, commercial use not yet confirmed) and the DWPose pose models are open weights I download and run; I did not train or modify them. My part is the engine interface, the whole composite engine (garment cut-out, torso estimate, perspective warp, blend, colour matching, face paste-back), an analyze, plan, act, verify, retry loop with mechanical checks, a FastAPI service and CLI, a consent gate, and the measurement scripts. The repository has 124 automated tests with CI green on main.",
+      "limits": "Caps, scarves, shoes and bags are not supported: the pipeline only has slots for tops, bottoms and one-pieces. Live camera try-on is not built: one diffusion step took 13 to 16 seconds on a free T4, so a live feed needs different hardware and a different kind of model. The free ZeroGPU quota allows only about 5 images a day for the whole site, so the quality engine is not available as a public live demo. Output is 576x768, below product-page resolution. Pattern registration drifts on complex checks, and colour drifts on white, black and camel garments. The composite baseline, tested on 252 real-photo cells, passed its own mechanical check on 190, was unverified on 36, failed on 14 and errored on 12 (white garment on white background is refused); that check is not a realism judgement.",
+      "status": "Working prototype. Open weights only, nothing spent. The composite baseline runs publicly. The FASHN engine was run on shared and free GPUs to produce the ten renders. The video on this page is a screen recording of the app itself, cut with those renders; the live preview it shows is a composite, and the page says so in the frame."
     }
   }
 ]

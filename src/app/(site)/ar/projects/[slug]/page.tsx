@@ -151,6 +151,80 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
           </figure>
         )}
 
+        {project.renders && project.renders.length > 0 && (
+          <section className="mb-8">
+            <h2 className="mb-2 text-lg font-semibold text-slate-100">Renders from the quality engine</h2>
+            {project.rendersIntro && <p className="mb-4 text-sm leading-relaxed text-slate-400">{project.rendersIntro}</p>}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {project.renders.map((r) => (
+                <figure key={r.src} className="overflow-hidden rounded-xl border border-white/10 bg-slate-900">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={r.src} alt={r.alt} width={576} height={768} loading="lazy" className="w-full object-cover" />
+                  <figcaption className="px-3 py-2 text-xs text-slate-400">
+                    <span className="block font-medium text-slate-200">{r.label}</span>
+                    {r.note}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {project.benchmarks && project.benchmarks.length > 0 && (
+          <section className="mb-8">
+            <h2 className="mb-2 text-lg font-semibold text-slate-100">قياسات على كل جهاز</h2>
+            <p className="mb-4 text-sm leading-relaxed text-slate-400">
+              نفس المحرّك، متقاس على كل جهاز اشتغل عليه. مفيش رقم هنا إلا وله ملف، والملف متحطّ في العمود الأخير.
+              ومفيش حاجة هنا اتقاست على سيرفر الموقع نفسه: مفيش عليه GPU.
+            </p>
+            <div className="overflow-x-auto rounded-xl border border-white/10">
+              <table className="w-full min-w-[36rem] border-collapse text-right text-xs">
+                <thead className="bg-white/5 text-slate-300">
+                  <tr>
+                    <th className="px-3 py-2 font-medium">الجهاز</th>
+                    <th className="px-3 py-2 font-medium">خطوات</th>
+                    <th className="px-3 py-2 font-medium">القياس</th>
+                    <th className="px-3 py-2 font-medium">مكان الرقم</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {project.benchmarks.map((b) => (
+                    <tr key={b.machine} className="border-t border-white/10 text-slate-400">
+                      <td dir="ltr" className="px-3 py-2 text-left text-slate-200">{b.machine}</td>
+                      <td dir="ltr" className="px-3 py-2 text-left">{b.steps}</td>
+                      <td dir="ltr" className="px-3 py-2 text-left">{b.seconds}</td>
+                      <td dir="ltr" className="px-3 py-2 text-left">
+                        {b.url ? (
+                          <a href={b.url} target="_blank" rel="noreferrer" className="text-emerald-300 underline decoration-emerald-300/40 underline-offset-2">
+                            {b.source}
+                          </a>
+                        ) : (
+                          b.source
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {project.docLinks && project.docLinks.length > 0 && (
+          <section className="mb-8">
+            <h2 className="mb-3 text-lg font-semibold text-slate-100">المستندات اللي ورا الأرقام دي</h2>
+            <ul className="space-y-2 text-sm">
+              {project.docLinks.map((d) => (
+                <li key={d.url} className="text-slate-400">
+                  <a href={d.url} target="_blank" rel="noreferrer" className="text-emerald-300 underline decoration-emerald-300/40 underline-offset-2">
+                    {d.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {gallery.length > 0 && (
           <section className="mb-8">
             <h2 className="mb-3 text-lg font-semibold text-slate-100">صور من المشروع</h2>
@@ -198,6 +272,13 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
             <section>
               <h2 className="mb-2 text-lg font-semibold text-slate-100">دوري في المشروع</h2>
               <p className="leading-relaxed">{T(c.role)}</p>
+            </section>
+          )}
+
+          {c.limits && (
+            <section>
+              <h2 className="mb-2 text-lg font-semibold text-slate-100">Limits</h2>
+              <p className="leading-relaxed text-slate-400">{c.limits}</p>
             </section>
           )}
 

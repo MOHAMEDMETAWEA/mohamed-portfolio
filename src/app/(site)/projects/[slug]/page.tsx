@@ -177,6 +177,77 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </figure>
         )}
 
+        {project.renders && project.renders.length > 0 && (
+          <section className="mb-8">
+            <h2 className="mb-2 text-lg font-semibold text-slate-100">Renders from the quality engine</h2>
+            {project.rendersIntro && <p className="mb-4 text-sm leading-relaxed text-slate-400">{project.rendersIntro}</p>}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {project.renders.map((r) => (
+                <figure key={r.src} className="overflow-hidden rounded-xl border border-white/10 bg-slate-900">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={r.src} alt={r.alt} width={576} height={768} loading="lazy" className="w-full object-cover" />
+                  <figcaption className="px-3 py-2 text-xs text-slate-400">
+                    <span className="block font-medium text-slate-200">{r.label}</span>
+                    {r.note}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {project.benchmarks && project.benchmarks.length > 0 && (
+          <section className="mb-8">
+            <h2 className="mb-2 text-lg font-semibold text-slate-100">Measured on each machine</h2>
+            {project.benchmarksIntro && <p className="mb-4 text-sm leading-relaxed text-slate-400">{project.benchmarksIntro}</p>}
+            <div className="overflow-x-auto rounded-xl border border-white/10">
+              <table className="w-full min-w-[36rem] border-collapse text-left text-xs">
+                <thead className="bg-white/5 text-slate-300">
+                  <tr>
+                    <th className="px-3 py-2 font-medium">Machine</th>
+                    <th className="px-3 py-2 font-medium">Steps</th>
+                    <th className="px-3 py-2 font-medium">Measured</th>
+                    <th className="px-3 py-2 font-medium">Where the number is recorded</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {project.benchmarks.map((b) => (
+                    <tr key={b.machine} className="border-t border-white/10 text-slate-400">
+                      <td className="px-3 py-2 text-slate-200">{b.machine}</td>
+                      <td className="px-3 py-2">{b.steps}</td>
+                      <td className="px-3 py-2">{b.seconds}</td>
+                      <td className="px-3 py-2">
+                        {b.url ? (
+                          <a href={b.url} target="_blank" rel="noreferrer" className="text-emerald-300 underline decoration-emerald-300/40 underline-offset-2">
+                            {b.source}
+                          </a>
+                        ) : (
+                          b.source
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
+        {project.docLinks && project.docLinks.length > 0 && (
+          <section className="mb-8">
+            <h2 className="mb-3 text-lg font-semibold text-slate-100">The documents behind these numbers</h2>
+            <ul className="space-y-2 text-sm">
+              {project.docLinks.map((d) => (
+                <li key={d.url} className="text-slate-400">
+                  <a href={d.url} target="_blank" rel="noreferrer" className="text-emerald-300 underline decoration-emerald-300/40 underline-offset-2">
+                    {d.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {gallery.length > 0 && (
           <section className="mb-8">
             <h2 className="mb-3 text-lg font-semibold text-slate-100">Screenshots</h2>
@@ -224,6 +295,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <section>
               <h2 className="mb-2 text-lg font-semibold text-slate-100">My role</h2>
               <p className="leading-relaxed">{c.role}</p>
+            </section>
+          )}
+
+          {c.limits && (
+            <section>
+              <h2 className="mb-2 text-lg font-semibold text-slate-100">Limits</h2>
+              <p className="leading-relaxed text-slate-400">{c.limits}</p>
             </section>
           )}
 

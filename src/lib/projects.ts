@@ -629,14 +629,14 @@ export const PROJECTS: ProjectData[] = [
     "titleAr": "استوديو القياس الافتراضي",
     "slug": "tryon-studio",
     "isNew": true,
-    "description": "A virtual try-on service: a person photo and a garment photo in, the person wearing that garment out. Open weights only, with a CPU baseline engine for machines without a GPU and a FASHN VTON v1.5 engine for GPU hosts.",
-    "result": "Working prototype: the CPU baseline runs anywhere, the GPU engine gives the sharper result.",
-    "tech": ["Python", "Computer Vision", "Diffusion", "FASHN VTON"],
+    "description": "A virtual try-on service: a person photo and a garment photo in, the person wearing that garment out. Open weights only, with a CPU baseline engine for machines without a GPU and IDM-VTON on a shared GPU for the real render.",
+    "result": "Working prototype: four real renders, measured at 28.9 to 40.3 seconds of engine time. Upper body only, measured rather than chosen: trousers and a dress came back as the wrong garment.",
+    "tech": ["Python", "Computer Vision", "Diffusion", "IDM-VTON"],
     "category": "Computer Vision",
     "icon": "Eye",
 
     "caseStudy": {
-      "status": "Working prototype. Open weights only: a CPU baseline engine plus a FASHN VTON v1.5 engine for GPU."
+      "status": "Working prototype. Open weights only: a CPU baseline engine plus IDM-VTON on a shared GPU. Four real renders, measured engine times 28.9 to 40.3 seconds. Upper body only, measured rather than chosen: trousers came back as a jacket and a dress as a camisole. The model also keeps the original hem unless the person photo is cropped at the waist. A screen recording is coming."
     }
   }
 ]
@@ -648,7 +648,7 @@ export const projectsByRecency = [...PROJECTS].sort((a, b) => b.id - a.id)
 
 // Honest one-line status for every project, so no page leaves the reader guessing how finished it is.
 const PROJECT_STATUS: Record<string, string> = {
-  "tryon-studio": "Working prototype. Open weights only: a CPU baseline engine plus a FASHN VTON v1.5 engine for GPU.",
+  "tryon-studio": "Working prototype. Open weights only: a CPU baseline engine plus IDM-VTON on a shared GPU. Four real renders, measured engine times 28.9 to 40.3 seconds. Upper body only, measured rather than chosen: trousers came back as a jacket and a dress as a camisole. The model also keeps the original hem unless the person photo is cropped at the waist. A screen recording is coming.",
   "restaurant-n8n-agent": "Working prototype. It runs on n8n with Supabase and a Telegram bot; the workflows are the deliverable and no usage figures are claimed.",
   "dream-ai-analyses": "Learning project. Exploratory analyses with generative AI, no production deployment.",
   "ai-personal-assistant": "Working prototype on n8n. The workflow exports are in the repo, it runs on free-tier APIs, and no usage figures are claimed.",

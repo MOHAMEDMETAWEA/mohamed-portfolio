@@ -218,9 +218,11 @@ export const PROJECTS: ProjectData[] = [
     ],
     "category": "Agentic AI",
     "icon": "Bot",
-    "github": "https://github.com/MOHAMEDMETAWEA/MedAgent",
     "image": null,
-    "video": "/Med-Agent-Test.mp4",
+    "video": "/media/medagent-demo-temp.mp4",
+    "gallery": ["/media/medagent-patient-answer.jpg", "/media/medagent-doctor-inbox.jpg"],
+    "video3Caption": "Temporary demo (2:31, silent; real recording of the app). Shows an Arabic patient question, a response after 51.9 seconds, and handoff to the doctor's inbox. The opening card explains the recording harness made the question text bubble render jumbled; the closing card states that this cut does not show the paid tier and that one slower 132-second run returned an apology. The card page intentionally keeps the video and screenshots together.",
+    "github": "",
     "caseStudy": {
       "problem": "Arabic-speaking patients need to triage symptoms in plain language and know how serious it is, instead of getting a generic 'see a doctor' answer.",
       "solution": "Bilingual (Arabic and English) assistant that gives a severity level (Emergency, Urgent or Routine), the most likely possibilities in hedged language, what to do now and when to escalate, and can hand a structured clinical summary to a doctor.",

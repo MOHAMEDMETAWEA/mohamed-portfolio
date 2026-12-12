@@ -100,7 +100,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const showHero = Boolean(img) && !(videoSrc && near(img, posterSrc));
   // A project with a video shows the video and nothing else: the video is the demo, the gallery
   // is only for projects that have no video to show.
-  const gallery = project.video
+  const gallery = project.video && !(project as any).video3Caption
     ? []
     : ((project.gallery ?? []).map((g) => mediaUrl(g)).filter(Boolean) as string[]).filter(
         (g) => !near(g, img) && !near(g, posterSrc)

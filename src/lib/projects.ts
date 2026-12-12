@@ -74,7 +74,7 @@ export const PROJECTS: ProjectData[] = [
     ],
     "category": "Agentic AI",
     "icon": "Bot",
-    "github": "https://github.com/MOHAMEDMETAWEA/ai-office",
+
     "demoLink": {
       "label": "Live demo (scripted mock AI)",
       "url": "https://ai-office-zi0k.onrender.com/",
@@ -634,7 +634,7 @@ export const PROJECTS: ProjectData[] = [
     "tech": ["Python", "Computer Vision", "Diffusion", "FASHN VTON"],
     "category": "Computer Vision",
     "icon": "Eye",
-    "github": "https://github.com/MOHAMEDMETAWEA/tryon-studio",
+
     "caseStudy": {
       "status": "Working prototype. Open weights only: a CPU baseline engine plus a FASHN VTON v1.5 engine for GPU."
     }

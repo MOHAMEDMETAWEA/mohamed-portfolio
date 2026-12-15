@@ -720,7 +720,7 @@ export const PROJECTS: ProjectData[] = [
     "demoLink": {
       "label": "Live demo",
       "url": "https://tryon-studio-q9g3.onrender.com",
-      "note": "The first load can take up to a minute while the free host wakes the service. The demo offers two methods and defaults to IDM-VTON, open weights on a shared free GPU: measured on 15 Dec 2026, one navy tee came back in 49.81 s of engine time at 768x1024, 55.2 s end to end on a warm instance. The second method is the CPU composite baseline, which took 4.9 s of engine time in the same session, 19.7 s end to end, all five mechanical checks ok. The shared GPU runs on a daily free quota, and when it is spent the demo answers with a failure message that blames the photos: that is a bug in the service, not in your photos. The FASHN engine behind the ten renders on this page is not offered there."
+      "note": "The first load can take up to a minute while the free host wakes the service. The demo offers two methods and defaults to IDM-VTON, open weights on a shared free GPU: measured on 15 Dec 2026, one navy tee came back in 49.81 s of engine time at 768x1024, 55.2 s end to end on a warm instance. The second method is the CPU composite baseline, which took 4.9 s of engine time in the same session, 19.7 s end to end, all five mechanical checks ok. The shared GPU runs on a daily free quota, and when it is spent the demo shows a real sample render made earlier and says your own photos were not processed. The FASHN engine behind the ten renders on this page is not offered there."
     },
 
     "caseStudy": {

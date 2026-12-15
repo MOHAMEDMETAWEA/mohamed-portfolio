@@ -1,30 +1,13 @@
-"use client"
-
 import { Download } from "lucide-react"
-import { track } from "@/lib/analytics"
 
-// Downloads the CV that ships with the site (same file the home page serves).
+// Downloads the CV that ships with the site (same bytes the home page serves).
+// A plain link on purpose: no JavaScript, so it opens in a new tab and can be
+// right-click saved, and it still works when scripts do not run.
 export function CvDownload({ className = "", label = "Download Resume" }: { className?: string; label?: string }) {
   return (
-    <button
-      type="button"
-      className={className}
-      onClick={() => {
-        // The anchor is built from an inlined data URI, so no navigation happens:
-        // the download is only visible if it is reported from this handler.
-        track("cv_download", { path: window.location.pathname })
-        import("@/lib/cvData").then((m) => {
-          const a = document.createElement("a")
-          a.href = m.CV
-          a.download = "Mohamed_Mostafa_Metawea_CV.pdf"
-          document.body.appendChild(a)
-          a.click()
-          a.remove()
-        })
-      }}
-    >
+    <a href="/api/cv" download="Mohamed_Mostafa_Metawea_CV.pdf" className={className}>
       <Download className="mr-2 h-4 w-4" />
       {label}
-    </button>
+    </a>
   )
 }

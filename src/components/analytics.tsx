@@ -2,7 +2,7 @@
 
 import { useEffect } from "react"
 import { usePathname } from "next/navigation"
-import { track } from "@/lib/analytics"
+import { flushPending, track } from "@/lib/analytics"
 
 // PostHog project token. Public by design: it can only send events to the project.
 const POSTHOG_TOKEN = "phc_zfbD2WaMA5h3SZm32jQ2CtzmGLwki9yLXhJaWXgVrpPv"
@@ -31,7 +31,10 @@ export function Analytics() {
     script.src = POSTHOG_SDK
     script.async = true
     script.crossOrigin = "anonymous"
-    script.onload = () => window.posthog?.init?.(POSTHOG_TOKEN, POSTHOG_CONFIG)
+    script.onload = () => {
+      window.posthog?.init?.(POSTHOG_TOKEN, POSTHOG_CONFIG)
+      flushPending()
+    }
     document.head.appendChild(script)
   }, [])
 

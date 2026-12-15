@@ -71,6 +71,26 @@ for (const lib of mediaLibs) {
 }
 notes.push(`media files in public/media/: ${mediaFiles.size}`);
 
+// 2b. Every file the source links to under /files/ or /media/ must be in public/.
+// The page shipped eleven 404s because they pointed at a private repository;
+// these are local paths now, and a local path that is not there is the same
+// broken image with nothing to catch it at build time.
+const publicDir = path.join(root, "public");
+const linkRe = /["'`](\/(?:files|media)\/[A-Za-z0-9._\/-]+)["'`]/g;
+const sourceFiles = walk(path.join(root, "src")).filter((f) => /\.(ts|tsx|js|jsx)$/.test(f));
+const linked = new Set();
+for (const file of sourceFiles) {
+  const text = fs.readFileSync(file, "utf8");
+  let m;
+  while ((m = linkRe.exec(text))) linked.add(m[1]);
+}
+for (const target of linked) {
+  if (!fs.existsSync(path.join(publicDir, target))) {
+    failures.push(`${target} is linked from the source and is not in public/${target.replace(/^\//, "")}.`);
+  }
+}
+notes.push(`local file links checked: ${linked.size}`);
+
 // 3. Every project that plays a video needs a poster (otherwise the card is an empty box).
 const pagePath = path.join(root, "src", "app", "page.tsx");
 if (fs.existsSync(pagePath)) {

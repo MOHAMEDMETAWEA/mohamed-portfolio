@@ -111,8 +111,19 @@ function check(c, answer) {
   for (const re of c.must ?? []) {
     if (!re.test(answer)) bad.push(`${c.label}: answer never mentions ${re} — "${answer.slice(0, 140)}"`);
   }
+  // A denial ("I do not have information that he holds a CCNA") contains the words of the claim
+  // it denies, so mustNot is tested only against sentences that carry no negation. Every sentence
+  // skipped this way is printed with its case, so a denial can never quietly hide a real claim.
+  const NEGATED = /\b(not|no|never|cannot|can't|don't|doesn't|isn't|hasn't)\b/i;
+  const sentences = answer.split(/(?<=[.!?])\s+/);
+  for (const sent of sentences) {
+    if (NEGATED.test(sent)) {
+      console.log(`  mustNot skipped a negated sentence [${c.label}]: "${sent.trim().slice(0, 300)}"`);
+    }
+  }
+  const affirmed = sentences.filter((sent) => !NEGATED.test(sent)).join(" ");
   for (const re of c.mustNot ?? []) {
-    if (re.test(answer)) bad.push(`${c.label}: answer claims what it must not ${re} — "${answer.slice(0, 140)}"`);
+    if (re.test(affirmed)) bad.push(`${c.label}: answer claims what it must not ${re} — "${answer.slice(0, 140)}"`);
   }
   return bad;
 }

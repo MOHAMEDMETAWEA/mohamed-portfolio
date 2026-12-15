@@ -4,8 +4,6 @@ import { CV } from "@/lib/cvData"
 // button is a plain link: openable in a new tab, right-click savable, and visible to
 // anything without JavaScript. The bytes are the same payload the button used to hand
 // the browser as a data URL, so what a visitor downloads does not change.
-export const dynamic = "force-static"
-
 export async function GET() {
   const base64 = CV.includes(",") ? CV.slice(CV.indexOf(",") + 1) : CV
   const bytes = Uint8Array.from(Buffer.from(base64, "base64"))

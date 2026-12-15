@@ -715,7 +715,7 @@ export const PROJECTS: ProjectData[] = [
     "demoLink": {
       "label": "Live demo (composite only)",
       "url": "https://tryon-studio-q9g3.onrender.com",
-      "note": "The live demo runs only the CPU composite baseline: the garment is warped onto a torso estimate and pasted, and every result says so on it. It took about 43 seconds on the free instance (one run on 9 Dec 2026: 42.9 s of engine time, 84.5 s wall clock on a cold request; one run, not a distribution; docs/demo-latency-20261209.md). The FASHN engine is not available there; its output is the ten renders on this page."
+      "note": "The first load can take up to a minute while the free host wakes the service. The live demo runs only the CPU composite baseline: the garment is warped onto a torso estimate and pasted, and every result says so on it. It took about 43 seconds on the free instance (one run on 9 Dec 2026: 42.9 s of engine time, 84.5 s wall clock on a cold request; one run, not a distribution; docs/demo-latency-20261209.md). The FASHN engine is not available there; its output is the ten renders on this page."
     },
     "caseStudy": {
       "problem": "Most virtual try-on needs a hosted AI API or a paid GPU. The goal was to see how far open weights alone get, on free hardware, and to be exact about which part is real try-on and which is not.",

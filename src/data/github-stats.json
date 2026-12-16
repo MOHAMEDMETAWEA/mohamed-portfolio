@@ -8,7 +8,7 @@
     {
       "id": 1485051007,
       "name": "tryon-studio",
-      "description": "Virtual try-on with open weights only: a person photo and a garment photo in, the person wearing that garment out. CPU baseline engine plus a FASHN VTON v1.5 engine for GPU.",
+      "description": "Open-weights virtual try-on: a person photo and a garment photo in, the person wearing that garment out. Renders on FASHN VTON v1.5 or IDM-VTON on a GPU, with a CPU composite baseline that runs anywhere.",
       "html_url": "https://github.com/MOHAMEDMETAWEA/tryon-studio",
       "stargazers_count": 0,
       "forks_count": 0,

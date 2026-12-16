@@ -661,9 +661,9 @@ export const PROJECTS: ProjectData[] = [
     "titleAr": "استوديو القياس الافتراضي",
     "slug": "tryon-studio",
     "isNew": true,
-    "description": "A virtual try-on service: a person photo and a garment photo in, the person wearing that garment out. Open weights only, with a CPU baseline engine for machines without a GPU and a FASHN VTON v1.5 engine for GPU hosts.",
-    "result": "Working prototype: the composite engine warps and pastes the garment, so edges and fit are not modelled, and FASHN VTON v1.5 is the diffusion engine that renders real garments.",
-    "tech": ["Python", "Computer Vision", "Diffusion", "FASHN VTON"],
+    "description": "A virtual try-on service: a person photo and a garment photo in, the person wearing that garment out. Open weights only, with a CPU baseline engine for machines without a GPU, FASHN VTON v1.5 for the published renders, and IDM-VTON on a shared free GPU in the live demo.",
+    "result": "Working prototype: the composite engine warps and pastes the garment, so edges and fit are not modelled. FASHN VTON v1.5 produced the ten renders on this page, 10.6 to 27.8 s each on a shared free GPU; the live demo runs IDM-VTON instead, measured at 49.81 s of engine time for one 768x1024 render.",
+    "tech": ["Python", "Computer Vision", "Diffusion", "FASHN VTON", "IDM-VTON"],
     "category": "Computer Vision",
     "icon": "Eye",
     "video": "MEDIA:1-tryon-demo-v3.mp4",
@@ -740,7 +740,7 @@ export const projectsByRecency = [...PROJECTS].sort((a, b) => b.id - a.id)
 
 // Honest one-line status for every project, so no page leaves the reader guessing how finished it is.
 const PROJECT_STATUS: Record<string, string> = {
-  "tryon-studio": "Working prototype. Open weights only: a CPU baseline engine plus a FASHN VTON v1.5 engine for GPU.",
+  "tryon-studio": "Working prototype. Open weights only: a CPU baseline engine plus FASHN VTON v1.5 for the published renders and IDM-VTON in the live demo.",
   "restaurant-n8n-agent": "Working prototype. It runs on n8n with Supabase and a Telegram bot; the workflows are the deliverable and no usage figures are claimed.",
   "dream-ai-analyses": "Learning project. Exploratory analyses with generative AI, no production deployment.",
   "ai-personal-assistant": "Working prototype on n8n. The workflow exports are in the repo, it runs on free-tier APIs, and no usage figures are claimed.",

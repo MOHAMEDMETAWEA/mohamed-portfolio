@@ -662,7 +662,7 @@ export const PROJECTS: ProjectData[] = [
     "slug": "tryon-studio",
     "isNew": true,
     "description": "A virtual try-on service: a person photo and a garment photo in, the person wearing that garment out. Open weights only, with a CPU baseline engine for machines without a GPU, FASHN VTON v1.5 for the published renders, and IDM-VTON on a shared free GPU in the live demo.",
-    "result": "Working prototype: the composite engine warps and pastes the garment, so edges and fit are not modelled. FASHN VTON v1.5 produced the ten renders on this page, 10.6 to 27.8 s each on a shared free GPU; the live demo runs IDM-VTON instead, measured at 49.81 s of engine time for one 768x1024 render.",
+    "result": "Working prototype: the composite engine warps and pastes the garment, so edges and fit are not modelled. Eight of the ten renders on this page came from FASHN VTON v1.5 on a shared free ZeroGPU at 10.6 to 27.8 s each, queue included, and two from a free Colab T4 at about seven minutes each. The live demo runs IDM-VTON instead, measured at 49.81 s of engine time for one 768x1024 render.",
     "tech": ["Python", "Computer Vision", "Diffusion", "FASHN VTON", "IDM-VTON"],
     "category": "Computer Vision",
     "icon": "Eye",

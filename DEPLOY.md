@@ -25,5 +25,4 @@ If a deploy looks wrong:
 1. Vercel dashboard → project → Deployments → open the last good deployment →
    Promote to Production. (`vercel rollback` does the same from the CLI.)
 2. The domain switches back in seconds; no rebuild needed.
-3. Then fix forward on a branch, check the preview URL, and only then promote.
-<!-- merge-proof 2026-12-19: trivial line, reverted in the next commit -->
+3. Then fix forward on a branch, check the preview URL, and only then promote

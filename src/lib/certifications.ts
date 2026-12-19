@@ -243,6 +243,15 @@ export const certifications = [
     certificateUrl: "/Coursera-VTHCGLVU4BQP.pdf",
     verifyUrl: "https://coursera.org/verify/VTHCGLVU4BQP"
   },
+  {
+    title: "Supervised Machine Learning: Regression and Classification",
+    issuer: "DeepLearning.AI / Stanford",
+    period: "Sep 2025",
+    description: "Foundational machine learning course covering linear and logistic regression, gradient descent, regularization and classification, the first course of the Machine Learning Specialization.",
+    icon: TrendingUp,
+    certificateUrl: "/Coursera-4GPL13ELTY4Q.pdf",
+    verifyUrl: "https://coursera.org/verify/4GPL13ELTY4Q"
+  },
 
   // ═══════ Scrimba AI Engineering Specialization Courses ═══════
   {

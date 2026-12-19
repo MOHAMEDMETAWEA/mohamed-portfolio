@@ -189,7 +189,7 @@ export const PROJECTS: ProjectData[] = [
     "featured": true,
     "isNew": true,
     "description": "A virtual try-on service: a person photo and a garment photo in, the person wearing that garment out. Open weights only, with a CPU baseline engine for machines without a GPU and a FASHN VTON v1.5 engine for GPU hosts.",
-    "result": "Working prototype: the composite engine warps and pastes the garment, so edges and fit are not modelled, and FASHN VTON v1.5 is the diffusion engine that renders real garments.",
+    "result": "Working prototype: the composite engine is a geometric composite - the garment is warped and pasted on, so edges and fit are not modelled - and FASHN VTON v1.5 is the diffusion engine that renders real garments. The live render route is closed while a landmark-placement fix is verified.",
     "tech": ["Python", "Computer Vision", "Diffusion", "FASHN VTON"],
     "category": "Computer Vision",
     "icon": "Eye",

@@ -821,7 +821,14 @@ export function Buddy({ answer, context }: Props) {
       const ask = async (bodyRaw: string) => {
         // The worker gets the same generated facts the page renders, so a model answer cannot drift
         // from the numbers on the site.
-        const body = `${bodyRaw}\n\n[${FACTS_TEXT}${sectionsFor(bodyRaw, proj?.title)}]`;
+        // The four rules Mohamed restated on 19 December: answer the question asked, name the projects
+        // first when the question is about what he is building, write short lines instead of one run-on
+        // sentence, and offer the email instead of pasting it. They live here, with the site, so a change
+        // to them ships with the site and needs no hand edit in the worker.
+        const style = arQ
+          ? "\n(أجب في جمل قصيرة، فكرة واحدة في كل سطر. ابدأ بالرد على السؤال نفسه. لو السؤال عن المشاريع أو عن اللي محمد بيشتغل عليه دلوقتي، أول جملة تسمّي المشاريع من قائمة المشاريع، ويفضّل AI Office و MedAgent و tryon studio، وما تذكرش وظيفته أو شركته أو تدريبه أو شهادته في الرد. ما تبعتش الإيميل إلا لو السؤال عن طريقة التواصل.)"
+          : "\n(Answer in short sentences, one idea per line. Answer the question asked first. If the question is about his projects or what he is working on now, the first sentence names the projects from the project index, preferring AI Office, MedAgent and tryon studio, and do not mention his job, employer, internship or degree in that answer. Do not give the email unless the question is about how to reach him.)";
+        const body = `${bodyRaw}\n\n[${FACTS_TEXT}${sectionsFor(bodyRaw, proj?.title)}]${style}`;
         const ctl = new AbortController();
         const to = setTimeout(() => ctl.abort(), 12000);
         try {

@@ -2194,7 +2194,7 @@ export default function Portfolio() {
               viewport={{ once: true, margin: "-50px" }}
               className="grid md:grid-cols-2 gap-6"
             >
-              {[19, 21, 1, 18, 2, 3].map((id) => projects.find(p => p.id === id)!).map((project) => (
+              {[19, 1, 22, 21, 2, 3].map((id) => projects.find(p => p.id === id)!).map((project) => (
                 <ProjectCard key={project.id} project={project} isFeatured ar={ar} />
               ))}
             </motion.div>

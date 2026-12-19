@@ -186,6 +186,7 @@ export const PROJECTS: ProjectData[] = [
     "shortTitle": "TryOn Studio",
     "titleAr": "استوديو القياس الافتراضي",
     "slug": "tryon-studio",
+    "featured": true,
     "isNew": true,
     "description": "A virtual try-on service: a person photo and a garment photo in, the person wearing that garment out. Open weights only, with a CPU baseline engine for machines without a GPU and a FASHN VTON v1.5 engine for GPU hosts.",
     "result": "Working prototype: the composite engine warps and pastes the garment, so edges and fit are not modelled, and FASHN VTON v1.5 is the diffusion engine that renders real garments.",
@@ -405,7 +406,7 @@ export const PROJECTS: ProjectData[] = [
   {
     "id": 18,
     "title": "Restaurant n8n AI Agent",
-    "featured": true,
+    "featured": false,
     "isNew": true,
     "description": "Restaurant management assistant built with n8n, Supabase and LangChain. Customers and admins use it through a Telegram bot: menu questions answered with RAG over the menu PDFs, ordering with order-status tracking, loyalty points and promo codes, and an admin panel with daily sales reports.",
     "tech": [

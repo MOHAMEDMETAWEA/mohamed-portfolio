@@ -33,7 +33,7 @@ export const certifications = [
   {
     title: "AI Engineering Specialization",
     issuer: "Scrimba / Coursera",
-    period: "Mar 2025",
+    period: "Mar 2026",
     description: "9-course specialization covering the OpenAI suite, LangChain, RAG, vector databases, AI agents, and the Model Context Protocol (MCP).",
     icon: Bot,
     certificateUrl: "/Coursera-KA9W2QX9ME4U.pdf",

@@ -62,7 +62,7 @@ export const certifications = [
   {
     title: "Neural Networks and Deep Learning",
     issuer: "DeepLearning.AI / Coursera",
-    period: "2025",
+    period: "May 2026",
     description: "Foundational deep learning course covering neural network architecture, forward and backpropagation, and vectorized implementation from scratch.",
     icon: Cpu,
     certificateUrl: "/Coursera-CTGWDS950MKC.pdf",
@@ -71,7 +71,7 @@ export const certifications = [
   {
     title: "Improving Deep Neural Networks: Hyperparameter Tuning, Regularization & Optimization",
     issuer: "DeepLearning.AI / Coursera",
-    period: "2025",
+    period: "May 2026",
     description: "Advanced techniques for tuning, regularizing, and optimizing deep neural networks, including initialization, batch normalization, and Adam optimization.",
     icon: Gauge,
     certificateUrl: "/Coursera-Z7KTIV7G08FZ.pdf",
@@ -80,7 +80,7 @@ export const certifications = [
   {
     title: "Structuring Machine Learning Projects",
     issuer: "DeepLearning.AI / Coursera",
-    period: "2025",
+    period: "May 2026",
     description: "Strategic course on building production ML systems - train/dev/test splits, error analysis, data distribution mismatch, and end-to-end learning workflows.",
     icon: Workflow,
     certificateUrl: "/Coursera-S5DD3AFNRB3L.pdf",
@@ -89,7 +89,7 @@ export const certifications = [
   {
     title: "Convolutional Neural Networks",
     issuer: "DeepLearning.AI / Coursera",
-    period: "2025",
+    period: "June 2026",
     description: "Hands-on CNN course covering visual recognition, residual networks, object detection, face recognition, and neural style transfer for computer vision.",
     icon: Eye,
     certificateUrl: "/Coursera-YUJETL39JUMZ.pdf",
@@ -98,7 +98,7 @@ export const certifications = [
   {
     title: "Sequence Models",
     issuer: "DeepLearning.AI / Coursera",
-    period: "2025",
+    period: "June 2026",
     description: "Deep learning for sequential data - RNNs, GRUs, LSTMs, attention mechanisms, and the Transformer architecture that powers modern LLMs.",
     icon: Layers,
     certificateUrl: "/Coursera-HHEB3VS9FIJC.pdf",
@@ -248,7 +248,7 @@ export const certifications = [
   {
     title: "Learn AI Agents",
     issuer: "Scrimba / Coursera",
-    period: "Mar 2025",
+    period: "Mar 2026",
     description: "Comprehensive course on designing and building autonomous AI agents with modern frameworks, tool use, and multi-step reasoning.",
     icon: Bot,
     certificateUrl: "/Coursera-9LXRFGOHE9Y8.pdf",
@@ -257,7 +257,7 @@ export const certifications = [
   {
     title: "Build AI Apps with LangChain.js",
     issuer: "Scrimba / Coursera",
-    period: "Mar 2025",
+    period: "Mar 2026",
     description: "Practical course on building production AI applications using the LangChain.js framework for chaining LLMs, tools, and memory.",
     icon: Code,
     certificateUrl: "/Coursera-GQ84048LIJG7.pdf",
@@ -266,7 +266,7 @@ export const certifications = [
   {
     title: "Learn OpenAI's Assistant API",
     issuer: "Scrimba / Coursera",
-    period: "Mar 2025",
+    period: "Mar 2026",
     description: "Hands-on training with OpenAI's Assistant API for building intelligent conversational agents with function calling and code execution.",
     icon: MessageSquare,
     certificateUrl: "/Coursera-RWD0Q1ORABUQ.pdf",
@@ -275,7 +275,7 @@ export const certifications = [
   {
     title: "Intro to DALL.E and GPT Vision",
     issuer: "Scrimba / Coursera",
-    period: "Mar 2025",
+    period: "Mar 2026",
     description: "Course covering DALL.E image generation and GPT Vision for building multimodal AI applications that understand images and text.",
     icon: Eye,
     certificateUrl: "/Coursera-9CJFM7RPO753.pdf",
@@ -284,7 +284,7 @@ export const certifications = [
   {
     title: "Intro to Model Context Protocol (MCP)",
     issuer: "Scrimba / Coursera",
-    period: "Mar 2025",
+    period: "Mar 2026",
     description: "Introduction to the Model Context Protocol for securely connecting AI models with external tools, data sources, and services.",
     icon: Cpu,
     certificateUrl: "/Coursera-AXMGLBYIMYJF.pdf",
@@ -293,7 +293,7 @@ export const certifications = [
   {
     title: "RAG with Embeddings & Vector Databases",
     issuer: "Scrimba / Coursera",
-    period: "Mar 2025",
+    period: "Mar 2026",
     description: "Comprehensive course on Retrieval-Augmented Generation, embeddings, and vector databases for building accurate, knowledge-grounded AI.",
     icon: Database,
     certificateUrl: "/Coursera-D6ZYH0HP6SM3.pdf",
@@ -302,7 +302,7 @@ export const certifications = [
   {
     title: "Intro to AI Engineering",
     issuer: "Scrimba / Coursera",
-    period: "Mar 2025",
+    period: "Mar 2026",
     description: "Foundational course introducing AI engineering concepts, the modern toolchain, and best practices for building AI-powered applications.",
     icon: Rocket,
     certificateUrl: "/Coursera-29TTEDKUJRP1.pdf",
@@ -311,7 +311,7 @@ export const certifications = [
   {
     title: "Open-source AI Models",
     issuer: "Scrimba / Coursera",
-    period: "Mar 2025",
+    period: "Mar 2026",
     description: "Course covering open-source AI models - selection, deployment, and integration into production applications as cost-effective alternatives.",
     icon: Code,
     certificateUrl: "/Coursera-AWWBPIHIVH5S.pdf",
@@ -320,7 +320,7 @@ export const certifications = [
   {
     title: "Deploy AI Apps with Cloudflare",
     issuer: "Scrimba / Coursera",
-    period: "Mar 2025",
+    period: "Mar 2026",
     description: "Practical course on deploying AI applications using Cloudflare's edge computing platform and serverless functions for low-latency inference.",
     icon: Cloud,
     certificateUrl: "/Coursera-PTC1WJO0Y35E.pdf",
@@ -329,7 +329,7 @@ export const certifications = [
   {
     title: "AI Workflow: Business Priorities & Data Ingestion",
     issuer: "IBM / Coursera",
-    period: "Mar 2025",
+    period: "Mar 2026",
     description: "Enterprise-focused course on AI workflows, business alignment, and data ingestion strategies for delivering impactful AI projects.",
     icon: Workflow,
     certificateUrl: "/Coursera-7EZ36W89PBT4.pdf",

@@ -17,7 +17,7 @@ const MAX_DATA_URI = 20 * 1024;
 // voice clips play on tap, the CV is generated on click). They still count
 // toward page weight once opened, so keep them small, but they do not block
 // the first paint.
-const LAZY_DATA_URI_ALLOWLIST = [/clips-[a-z]+\.ts$/, /cvData\.ts$/];
+const LAZY_DATA_URI_ALLOWLIST = [/clips-[a-z]+\.ts$/, /cvData\.ts$/, /cvDataNetwork\.ts$/];
 const MAX_FIRST_LOAD_JS = 600 * 1024; // raw bytes of the initial chunk group
 const root = process.cwd();
 const failures = [];

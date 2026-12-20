@@ -1864,6 +1864,19 @@ export default function Portfolio() {
                   </Button>
                 </MagneticButton>
                 <MagneticButton>
+                  <Button 
+                    variant="outline" 
+                    size="lg"
+                    className="resume-btn border-emerald-200 text-emerald-700 hover:bg-emerald-50 bg-white/50 backdrop-blur-sm"
+                    asChild
+                  >
+                    <a href="/api/cv-network" download="Mohamed_Mostafa_Network_CV.pdf">
+                      <Download className="mr-2 h-5 w-5" />
+                      {L('Network CV', 'حمّل سيرة الشبكات')}
+                    </a>
+                  </Button>
+                </MagneticButton>
+                <MagneticButton>
                   <Button
                     size="lg"
                     variant="outline"

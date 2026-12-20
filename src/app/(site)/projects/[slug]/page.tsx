@@ -438,6 +438,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 Email
               </a>
               <CvDownload className="min-h-[44px] inline-flex items-center rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10" />
+              <CvDownload
+                track="network"
+                className="min-h-[44px] inline-flex items-center rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10"
+              />
             </div>
           </div>
         </div>

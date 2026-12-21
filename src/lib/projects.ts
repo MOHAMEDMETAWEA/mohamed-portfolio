@@ -49,6 +49,7 @@ export type ProjectData = {
   video3Label?: string
   video3Poster?: string
   video3Caption?: string
+  vertical?: boolean
   videoV18?: string
   videoV18Caption?: string
   video2Caption?: string
@@ -764,7 +765,43 @@ const PROJECT_STATUS: Record<string, string> = {
 
 for (const p of PROJECTS) {
   if (!p.caseStudy?.status && PROJECT_STATUS[p.slug]) {
-    p.caseStudy = { ...(p.caseStudy ?? {}), status: PROJECT_STATUS[p.slug
+    p.caseStudy = { ...(p.caseStudy ?? {}), status: PROJECT_STATUS[p.slug,
+  {
+    "id": 23,
+    "title": "VideoTranscriber — a YouTube link, a whole playlist or a folder, into one timestamped transcript that also reads the screen",
+    "featured": true,
+    "isNew": true,
+    "description": "Point it at a YouTube video, an entire playlist, a folder of local videos or audio-only files. It captures the speech, reads the text that only appears on screen by sampling frames through Tesseract (English and Arabic), and merges both into one document in timestamp order. Every video in the output says where its words came from: the channel's own captions, YouTube auto-captions, or local faster-whisper transcription.",
+    "tech": [
+      "Python",
+      "Faster-Whisper",
+      "Tesseract OCR",
+      "yt-dlp",
+      "FFmpeg",
+      "CUDA",
+      "Arabic"
+    ],
+    "category": "NLP",
+    "icon": "FileText",
+    "github": "https://github.com/MOHAMEDMETAWEA/VideoTranscriber",
+    "video": "/videotranscriber-short-9x16.mp4",
+    "vertical": true,
+    "video3Caption": "37-second tour (silent, Arabic text on screen): the three steps - paste a YouTube link, transcription plus on-screen reading, then a transcript ready to search and export - and the export formats at the end.",
+    "extraLink": {
+      "label": "Full 2m20s demo (16:9, silent)",
+      "url": "/videotranscriber-demo-16x9.mp4"
+    },
+    "caseStudy": {
+      "problem": "A lecture or a course lives on YouTube, usually as a playlist, and the useful information is split in two. The words are in the audio, and the definitions, code, formulas and diagrams are only ever on screen. Downloading the captions loses the second half, and plain transcription ignores captions that already exist and were written by the channel.",
+      "solution": "Give it one link, a whole playlist, a folder of local files, or audio-only files. For every video the speech is taken caption-first - the channel's own captions when they exist, then YouTube auto-captions, then local faster-whisper transcription when there are none - while frames are sampled and read with Tesseract in English and Arabic. Both streams land in one document in timestamp order, and each video in the output states which source its words came from, with anything built on machine-made captions marked as such.",
+      "how": "Chunked audio processing with overlapping windows and duplicate-segment merging, so long videos stay inside a bounded memory budget and sentences are not cut at chunk boundaries. Per-chunk checkpoints mean an interrupted run resumes at the chunk it stopped on instead of starting over. Conservative voice-activity detection, retries with backoff, and per-video caching of downloads and captions, so re-running a playlist only fetches what is missing. Output is TXT, SRT, VTT, JSON and a consolidated Master Transcript.",
+      "status": "Working, version 2.0, 79 automated tests. Runs locally on Windows, Linux or macOS, on an NVIDIA GPU or on CPU. It does not summarise or shorten anything, and it does not guess: a line it cannot read is marked unintelligible rather than invented. Reading the screen needs Tesseract installed with the Arabic data; without it the speech path still works."
+    },
+    "slug": "videotranscriber",
+    "titleAr": "VideoTranscriber — من لينك يوتيوب أو قائمة تشغيل كاملة إلى نص مفرّغ بتوقيتاته مع نص الشاشة",
+    "shortTitle": "VideoTranscriber",
+    "result": "One YouTube link, a whole playlist or a folder of files in, one document out: every spoken line with its timestamp plus the text that was on screen, on the same timeline, with each video saying whether its words came from captions or from local transcription."
+  }
 ] }
   }
 }

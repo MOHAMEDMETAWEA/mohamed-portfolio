@@ -4,7 +4,7 @@ import { Download } from "lucide-react"
 // Network CV on /api/cv-network. Plain links on purpose: no JavaScript, so they open in
 // a new tab and can be right-click saved, and they still work when scripts do not run.
 const CVS = {
-  ai: { href: "/api/cv", filename: "Mohamed_Mostafa_Metawea_CV.pdf", label: "Download Resume" },
+  ai: { href: "/api/cv", filename: "Mohamed_Mostafa_Metawea_CV.pdf", label: "AI CV" },
   network: { href: "/api/cv-network", filename: "Mohamed_Mostafa_Network_CV.pdf", label: "Network CV" },
 } as const
 

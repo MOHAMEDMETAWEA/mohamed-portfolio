@@ -236,7 +236,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         )}
 
         {videoSrc && (
-          <figure className="mb-8 overflow-hidden rounded-2xl border border-white/10 bg-black">
+          <figure className={(project as any).vertical ? "mx-auto mb-8 max-w-[360px] overflow-hidden rounded-2xl border border-white/10 bg-black" : "mb-8 overflow-hidden rounded-2xl border border-white/10 bg-black"}>
             <video
               src={videoSrc}
               poster={posterSrc}
@@ -245,7 +245,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               preload="metadata"
               className={
                 (project as any).vertical
-                  ? "mx-auto block max-h-[80vh] w-full max-w-[380px] bg-black object-contain"
+                  ? "aspect-[9/16] w-full bg-black object-contain"
                   : "aspect-video w-full bg-black object-contain"
               }
             />

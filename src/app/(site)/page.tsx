@@ -1859,7 +1859,7 @@ export default function Portfolio() {
                   >
                     <a href="/api/cv" download="Mohamed_Mostafa_Metawea_CV.pdf">
                       <Download className="mr-2 h-5 w-5" />
-                      {L('Download Resume', 'حمّل السيرة الذاتية')}
+                      {L('AI CV', 'حمّل سيرة الذكاء الاصطناعي')}
                     </a>
                   </Button>
                 </MagneticButton>

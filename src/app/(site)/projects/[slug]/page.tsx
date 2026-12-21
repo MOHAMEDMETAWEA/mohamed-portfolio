@@ -243,11 +243,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               controls
               playsInline
               preload="metadata"
-              className={
-                (project as any).vertical
-                  ? "mx-auto block max-h-[80vh] w-full max-w-[380px] bg-black object-contain"
-                  : "aspect-video w-full bg-black object-contain"
-              }
+              className="aspect-video w-full bg-black object-contain"
             />
             <figcaption className="px-4 py-3 text-xs text-slate-400">{(project as any).video3Caption ?? "Demo video from the project"}</figcaption>
           </figure>

@@ -89,7 +89,7 @@ const RULES: Rule[] = [
   {
     re: /(who is (he|mohamed|this guy)|tell me about (him|mohamed)|مين محمد|من هو محمد|عرفني بمحمد|حكيني عنه)/,
     en: `He is Mohamed Mostafa Metawea, ${ROLE_TITLE} at ${ROLE_COMPANY} (${ROLE_PERIOD}) and based in Egypt, with ${PROJECT_LINES.length} AI projects on the site. Before this he was a Machine Learning Intern at Cellula Technologies (${EXP_START} to ${EXP_END} ${EXP_YEAR}), and he graduated from ${UNIVERSITY} in ${EDU_END} with a ${GPA} GPA.`,
-    ar: `محمد مصطفى مطاوع، ${ROLE_TITLE} في ${ROLE_COMPANY} (${ROLE_PERIOD}) ومقيم في مصر، وعنده ${PROJECT_LINES.length} مشروع AI على الموقع. قبل كده كان Machine Learning Intern في Cellula Technologies (${EXP_START} إلى ${EXP_END} ${EXP_YEAR})، واتخرج من ${UNIVERSITY} سنة ${EDU_END} بمعدل ${GPA}.`,
+    ar: `محمد مصطفي متاوع، ${ROLE_TITLE} في ${ROLE_COMPANY} (${ROLE_PERIOD}) ومقيم في مصر، وعنده ${PROJECT_LINES.length} مشروع AI على الموقع. قبل كده كان Machine Learning Intern في Cellula Technologies (${EXP_START} إلى ${EXP_END} ${EXP_YEAR})، واتخرج من ${UNIVERSITY} سنة ${EDU_END} بمعدل ${GPA}.`,
   },
   {
     re: /((what|which) projects|his projects|list (the |his )?projects|tell me about (his )?projects|مشاريعه|المشاريع|ايه المشاريع|إيه المشاريع)/,

@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const p = projectBySlug(slug)
   if (!p) return {}
   return {
-    title: `${p.titleAr ?? p.title} — محمد مصطفى مطاوع`,
+    title: `${p.titleAr ?? p.title} — محمد مصطفي مطاوع`,
     description: T(p.result),
     alternates: { canonical: `/ar/projects/${p.slug}` },
   }
@@ -107,7 +107,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4">
           <Link href="/ar" className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-emerald-400">
             <ArrowLeft className="h-4 w-4 rotate-180" />
-            محمد مصطفى مطاوع
+            محمد مصطفي مطاوع
           </Link>
           <a
             href={BOOK_CALL}
@@ -129,7 +129,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
           {project.featured && (
             <span className="rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-300">مميز</span>
           )}
-          <span className="text-xs text-slate-400">مشروع من محمد مصطفى مطاوع</span>
+          <span className="text-xs text-slate-400">مشروع من محمد مصطفي مطاوع</span>
         </div>
 
         <h1 className="mb-4 text-3xl font-bold leading-tight text-slate-100 sm:text-4xl">{project.titleAr ?? project.title}</h1>

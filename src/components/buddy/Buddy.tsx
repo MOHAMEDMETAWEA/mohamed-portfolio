@@ -98,7 +98,7 @@ function guardAnswer(t: string, ar: boolean): string | null {
   if (/(weakness|weak point|weaknesses|نقاط ضعفه|عيوبه)/.test(t))
     return ar ? "بصراحة: محمد في بداية مسيرته، وأغلب مشاريعه prototypes أو مشاريع تعلّم وهو بيقول ده على كل كارت. لسه ماعندوش نظام كبير في الإنتاج، وده مكتوب على الموقع." : "Honestly: Mohamed is early in his career. Most of his projects are prototypes or learning projects and each card says so. He has not run a large production system yet, and the site says that plainly.";
   if (/(full name|his name|اسمه الكامل|اسمه ايه)/.test(t))
-    return ar ? "محمد مصطفى مطاوع (Mohamed Mostafa Metawea)." : "Mohamed Mostafa Metawea (محمد مصطفى مطاوع).";
+    return ar ? "محمد مصطفي مطاوع (Mohamed Mostafa Metawea)." : "Mohamed Mostafa Metawea (محمد مصطفي مطاوع).";
   if (/(current job|current role|current company|current position|job now|what is his job|since when|شغله الحالي|وظيفته الحالية|بيشتغل إيه دلوقتي|شغال فين)/.test(t))
     return ar
       ? "بيشتغل دوام كامل في المصرية للاتصالات (WE) في مصر وبيبني مشاريع AI جنب الشغل. وقبل كده كان Machine Learning Intern في Cellula Technologies (فبراير–مارس ٢٠٢٥)، وده تدريب قديم مش شغله الحالي."
@@ -196,7 +196,7 @@ function factsAnswer(t: string, ar: boolean): string | null {
       ? "سيرته الذاتية فيها تدريب واحد: Machine Learning Intern في Cellula Technologies من فبراير لمارس ٢٠٢٥، نشر فيه 3 موديلات ML كـREST APIs بـFlask وDocker واشتغل على predictive maintenance. وبيشتغل دوام كامل في المصرية للاتصالات (WE) وبيبني مشاريع الموقع جنب الشغل. مش بيدّعي سنين خبرة مهنية في الـAI أكتر من كده."
       : "His CV lists one internship: Machine Learning Intern at Cellula Technologies, Feb to Mar 2025, where he deployed 3 ML models as REST APIs with Flask and Docker and worked on predictive maintenance. He works full time at Telecom Egypt (WE) and builds the projects on this site alongside it. He does not claim years of professional AI experience beyond that.";
   if (/(full name|his name|what is his name|اسمه الكامل|الاسم الكامل|اسم محمد|اسمه ايه|ما هو اسم)/.test(t))
-    return ar ? "محمد مصطفى مطاوع (Mohamed Mostafa Metawea)." : "Mohamed Mostafa Metawea (محمد مصطفى مطاوع).";
+    return ar ? "محمد مصطفي مطاوع (Mohamed Mostafa Metawea)." : "Mohamed Mostafa Metawea (محمد مصطفي مطاوع).";
   if (/(what does (he|mohamed|mostafa|metawea) do|for a living|his job|current job|current role|current company|current position|job now|ماذا يعمل|يعمل ايه|يعمل إيه|شغله الحالي|وظيفته الحالية|بيشتغل إيه دلوقتي|بيشتغل ايه دلوقتي)/.test(t))
     return ar
       ? "بيشتغل دوام كامل في المصرية للاتصالات (WE) في مصر وبيبني مشاريع AI جنب الشغل. وقبل كده كان Machine Learning Intern في Cellula Technologies (فبراير–مارس ٢٠٢٥)، وده تدريب قديم مش شغله الحالي."
@@ -209,7 +209,7 @@ function factsAnswer(t: string, ar: boolean): string | null {
       : "His strongest project is AI Office: a multi-agent office with 43 skills and 195 automated tests, with some skill playbooks listed for sale on Agensi. After that, netauto-lab on emulated FRR routers (namespaces on one machine).";
   if (/(who is mohamed|who's mohamed|about mohamed|about him|مين محمد|من هو محمد|محمد مين|عرفني بيه)/.test(t))
     return ar
-      ? "محمد مصطفى مطاوع مهندس ذكاء اصطناعي من الجيزة، بكالوريوس هندسة اتصالات وإلكترونيات من جامعة ٦ أكتوبر (GPA 3.44). بيبني تطبيقات AI عملية، وسيرته الذاتية فيها تدريب واحد في Cellula Technologies (فبراير–مارس ٢٠٢٥)."
+      ? "محمد مصطفي مطاوع مهندس ذكاء اصطناعي من الجيزة، بكالوريوس هندسة اتصالات وإلكترونيات من جامعة ٦ أكتوبر (GPA 3.44). بيبني تطبيقات AI عملية، وسيرته الذاتية فيها تدريب واحد في Cellula Technologies (فبراير–مارس ٢٠٢٥)."
       : "Mohamed Mostafa Metawea is an AI engineer from Giza, with a B.Sc. in Communication & Electronics Engineering from October 6 University (GPA 3.44). He builds practical AI applications, and his CV lists one internship at Cellula Technologies (Feb to Mar 2025).";
   if (/(\bskills?\b|technolog|tools he|مهارات|بيستخدم إيه|مهارته)/.test(t))
     return ar

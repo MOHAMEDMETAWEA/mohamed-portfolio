@@ -237,7 +237,7 @@ export const AR: Record<string, string> = {
   "Real-time face recognition in Python with OpenCV and the dlib face_recognition library, plus a liveness (anti-spoofing) check based on the open-source Silent-Face-Anti-Spoofing models. Flask serves the dashboard.": "تعرف على الوجوه في الوقت الحقيقي بلغة Python باستخدام OpenCV ومكتبة dlib face_recognition، مع فحص حياة (مقاومة الانتحال) مبني على نماذج Silent-Face-Anti-Spoofing المفتوحة. ويخدم Flask لوحة التحكم.",
   "Team lead on this DEPI team project. Built the first demo and explained the project and the experiment to the team, then everyone worked together on the same work.": "قائد الفريق في مشروع فريق DEPI هذا. بنيت أول عرض وشرحت المشروع والتجربة للفريق، ثم عمل الجميع معًا على العمل نفسه.",
   "Book a 15-minute call": "احجز مكالمة 15 دقيقة",
-  "Project by Mohamed Mostafa Metawea": "مشروع من محمد مصطفى مطاوع",
+  "Project by Mohamed Mostafa Metawea": "مشروع من محمد مصطفي مطاوع",
   "Back to the portfolio": "رجوع للبورتفوليو",
   "More projects": "مشاريع أخرى",
   "Screenshot from a recorded session: a finished goal with the GM's report.": "لقطة من جلسة مسجّلة: هدف منجز مع تقرير المدير العام.",

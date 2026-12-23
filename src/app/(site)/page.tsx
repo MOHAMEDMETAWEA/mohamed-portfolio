@@ -203,7 +203,7 @@ const TT = (p: { title: string; titleAr?: string }) => (AR_MODE ? iso(p.titleAr 
 // same order, same layout. Only the words and the text direction change.
 const AR_INFO = {
   ...personalInfo,
-  name: "محمد مصطفى مطاوع",
+  name: "محمد مصطفي مطاوع",
   role: "مهندس ذكاء اصطناعي · أنظمة توليدية ووكلاء أذكياء",
   specialization: "تعلّم الآلة · الذكاء التوليدي · RAG · أنظمة الوكلاء المتعددة",
   bio: "أبني تطبيقات ذكاء اصطناعي عملية تربط البيانات بالموديلات ببرمجيات قابلة للاستخدام، من خطوط تعلّم الآلة إلى RAG وأنظمة الوكلاء المتعددة. خلفيتي في هندسة الاتصالات والإلكترونيات تجعلني أهتم أولًا بأن يعمل النظام في الواقع، لا أن يبدو جيدًا في العرض فقط.",
@@ -1669,7 +1669,7 @@ export default function Portfolio() {
                   <AvatarFallback className="bg-gradient-to-br from-emerald-500 to-teal-500 text-white">MM</AvatarFallback>
                 </Avatar>
                 <span className={`font-bold text-lg ${scrolled ? 'text-slate-900' : 'text-slate-800'}`}>
-                  {L('Mohamed Metawea', 'محمد مصطفى مطاوع')}
+                  {L('Mohamed Metawea', 'محمد مصطفي مطاوع')}
                 </span>
               </motion.div>
               
@@ -1816,7 +1816,7 @@ export default function Portfolio() {
               </motion.div>
               
               <h1 className="text-3xl sm:text-5xl lg:text-4xl xl:text-[2.75rem] font-bold text-slate-900 mb-4 leading-tight">
-                <span className="hero-mask me-3"><span className="hero-line">{L('Mohamed Mostafa', 'محمد مصطفى')}</span></span>
+                <span className="hero-mask me-3"><span className="hero-line">{L('Mohamed Mostafa', 'محمد مصطفي')}</span></span>
                 <span className="hero-mask">
                   <span
                     className="hero-line fx-grad bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-500 bg-clip-text text-transparent bg-[length:200%_200%]"

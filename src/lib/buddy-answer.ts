@@ -35,8 +35,8 @@ const OFFLINE = {
     ar: `الديمو على الموقع طوله ${DEMO_LENGTH} واتسجل على الموقع الحقيقي بوضع ${DEMO_MODE}: مفيش نداء موديل حقيقي في التسجيل، والفيديو مكتوب عليه Mock. الفيديو صامت ومترجم، وبيلف على المكتب وتقسيم هدف لمهام واجتماع.`,
   },
   projects: {
-    en: `All ${PROJECT_COUNT} projects have a page on this site saying what it is and how finished it is. The strongest three: AI Office, a virtual office of AI employees with ${TESTS} automated tests (public demo runs ${DEMO_MODE}, ${DEMO_LENGTH} long); MedAgent, bilingual clinical triage, a DEPI team project he led; netauto-lab, network automation on emulated routers. They are all in the Projects section.`,
-    ar: `كل المشاريع (${PROJECT_COUNT}) ليها صفحة على الموقع بتقول هو إيه ووصل لفين. أقواهم تلاتة: AI Office، مكتب افتراضي لموظفين AI وفيه ${TESTS} اختبار آلي (الديمو العام شغال بوضع ${DEMO_MODE} وطوله ${DEMO_LENGTH})؛ MedAgent، فرز إكلينيكي عربي وإنجليزي ومشروع فريق في DEPI وهو اللي قاده؛ netauto-lab، أتمتة شبكات على راوترات محاكاة. كلهم في قسم المشاريع.`,
+    en: `All ${PROJECT_COUNT} projects have a page on this site saying what it is and how finished it is. The strongest three: AI Office, a virtual office of AI employees with ${TESTS} automated tests (public demo runs ${DEMO_MODE}, ${DEMO_LENGTH} long); MedAgent, bilingual clinical triage that he built end to end; netauto-lab, network automation on emulated routers. They are all in the Projects section.`,
+    ar: `كل المشاريع (${PROJECT_COUNT}) ليها صفحة على الموقع بتقول هو إيه ووصل لفين. أقواهم تلاتة: AI Office، مكتب افتراضي لموظفين AI وفيه ${TESTS} اختبار آلي (الديمو العام شغال بوضع ${DEMO_MODE} وطوله ${DEMO_LENGTH})؛ MedAgent، فرز إكلينيكي عربي وإنجليزي وهو اللي بناه من الأول للآخر؛ netauto-lab، أتمتة شبكات على راوترات محاكاة. كلهم في قسم المشاريع.`,
   },
   education: {
     en: `B.Sc. in Communication and Electronics Engineering, ${UNIVERSITY}, ${EDU_START} to June ${EDU_END}, GPA ${GPA}. His graduation project was a face-recognition attendance system with liveness detection, grade A, and he led the team.`,
@@ -47,8 +47,8 @@ const OFFLINE = {
     ar: `ابعته إيميل على mohamedmostafametawea@gmail.com، أو استخدم قسم التواصل في الصفحة لو عايز واتساب أو زرار مكالمة ${CALL_MINUTES} دقيقة.`,
   },
   medagent: {
-    en: "MedAgent is a bilingual Arabic/English clinical triage assistant: one ReAct agent with a set of clinical tools, retrieval over a curated knowledge base, and red-flag checks. It was a DEPI team project he led; it is an MVP with no clinical sign-off and no accuracy number.",
-    ar: "MedAgent مساعد فرز إكلينيكي بالعربي والإنجليزي: ReAct agent واحد ومجموعة أدوات إكلينيكية، واسترجاع من قاعدة معرفة منسقة، وفحوصات red flags. كان مشروع فريق في DEPI وهو اللي قاده، وهو MVP من غير اعتماد إكلينيكي ومن غير رقم دقة.",
+    en: "MedAgent is a bilingual Arabic/English clinical triage assistant: one ReAct agent with a set of clinical tools, retrieval over a curated knowledge base, and red-flag checks. He built it end to end: the agent, the retrieval layer and the safety checks. It is a research preview with no clinical sign-off and no accuracy number.",
+    ar: "MedAgent مساعد فرز إكلينيكي بالعربي والإنجليزي: ReAct agent واحد ومجموعة أدوات إكلينيكية، واسترجاع من قاعدة معرفة منسقة، وفحوصات red flags. هو اللي بناه من الأول للآخر: الـagent وطبقة الاسترجاع وفحوصات السلامة. وهو research preview من غير اعتماد إكلينيكي ومن غير رقم دقة.",
   },
 };
 

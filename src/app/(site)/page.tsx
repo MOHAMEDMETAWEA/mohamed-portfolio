@@ -2391,7 +2391,7 @@ export default function Portfolio() {
             </div>
             <div className="grid sm:grid-cols-3 gap-3">
               {[
-                { title: L('Team Lead', 'قائد فريق'), org: L('DEPI Generative AI project', 'مشروع DEPI للذكاء الاصطناعي التوليدي'), detail: L('MedAgent, the bilingual clinical triage assistant', 'MedAgent، مساعد الفرز السريري ثنائي اللغة') },
+                { title: L('Built end to end', 'بناه من الأول للآخر'), org: L('MedAgent, the bilingual clinical triage assistant', 'MedAgent، مساعد الفرز السريري ثنائي اللغة'), detail: L('The agent, the retrieval layer and the safety checks', 'الـagent وطبقة الاسترجاع وفحوصات السلامة') },
                 { title: L('Team Lead', 'قائد فريق'), org: L('DEPI machine-learning project', 'مشروع DEPI لتعلّم الآلة'), detail: L('Healthcare predictive analytics', 'تحليلات تنبؤية للرعاية الصحية') },
                 { title: L('Team Lead', 'قائد فريق'), org: L('University graduation project', 'مشروع التخرج الجامعي'), detail: L('AI face-recognition attendance system', 'نظام حضور بالتعرف على الوجه') },
               ].map((role, idx) => (

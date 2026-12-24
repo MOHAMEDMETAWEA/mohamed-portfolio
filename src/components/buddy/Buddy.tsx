@@ -91,6 +91,25 @@ function fixName(s: string): string {
   return NAME_FIXES.reduce((acc, [re, to]) => acc.replace(re, to), s);
 }
 
+// The last thing that happens to an answer before a visitor sees it. Three rules the model cannot be
+// trusted to follow every time: his name is spelled his way, no contact line unless the question asked
+// for one, and never a question in place of an answer.
+const CONTACT_ASK = /(email|e-mail|contact|reach|whatsapp|phone|number|call|تواصل|ايميل|إيميل|تليفون|رقم|واتساب|مكالمة)/i;
+const CONTACT_LINE = /mohamedmostafametawea@gmail\.com|reach (him|out) at|you can reach|ممكن توصله|الإيميل بتاعه|على الإيميل/i;
+function finaliseAnswer(q: string, ans: string, ar: boolean, fallback: string): string {
+  let s = fixName(ans).trim();
+  if (!CONTACT_ASK.test(q)) {
+    const kept = s.split(/(?<=[.!?؟])\s+/).filter((sentence) => !CONTACT_LINE.test(sentence));
+    const joined = kept.join(" ").trim();
+    if (joined) s = joined;
+  }
+  if (/[?؟]\s*$/.test(s) && !/[?؟]\s*$/.test(q)) {
+    const fb = fixName(fallback).trim();
+    s = /[?؟]\s*$/.test(fb) ? (ar ? "مش عندي إجابة محددة للسؤال ده." : "I don't have a specific answer to that one.") : fb;
+  }
+  return s;
+}
+
 function guardAnswer(t: string, ar: boolean): string | null {
   if (/(home address|house address|street address|where exactly does he live|عنوانه|عنوان بيته|ساكن فين بالظبط)/.test(t))
     return ar ? "مش هشارك عنوان بيت؛ محمد في ٦ أكتوبر، الجيزة، وممكن تكلمه على الإيميل أو واتساب." : "I won't share a home address. Mohamed is in 6 October City, Giza, and you can reach him by email or WhatsApp.";
@@ -102,8 +121,12 @@ function guardAnswer(t: string, ar: boolean): string | null {
     return ar ? "لأ، محمد ماشتغلش في الشركات دي. شغله الحالي في المصرية للاتصالات (WE)، وقبله تدريب Machine Learning Intern في Cellula Technologies (فبراير–مارس ٢٠٢٥)." : "No, Mohamed has not worked at those companies. He works full time at Telecom Egypt (WE), and before that he was a Machine Learning Intern at Cellula Technologies (Feb to Mar 2025).";
   if (/(lazy|fake|fraud|lying|not real|scam|con man|كذاب|مزيف|مش حقيقي|فيك|نصاب|نصب|وهمي|وهمية)/.test(t))
     return ar ? "مش هقبل الوصف ده. المشاريع موجودة في GitHub بمستودعات وسكريبتات واختبارات، وكل كارت مشروع بيقول بصراحة إيه prototype وإيه جاهز. تقدر تشوف الكود بنفسك." : "I won't accept that description. The projects are real repositories on GitHub with scripts and tests, and each card says plainly what is a prototype and what is ready. You can read the code yourself.";
+  // A weakness answer may be honest about experience, scope or depth. It never cites an internal
+  // metric, a defect count, a test result, a coverage figure, or any unreleased product's shortcomings.
   if (/(weakness|weak point|weaknesses|نقاط ضعفه|عيوبه)/.test(t))
-    return ar ? "بصراحة: محمد في بداية مسيرته، وأغلب مشاريعه prototypes أو مشاريع تعلّم وهو بيقول ده على كل كارت. لسه ماعندوش نظام كبير في الإنتاج، وده مكتوب على الموقع." : "Honestly: Mohamed is early in his career. Most of his projects are prototypes or learning projects and each card says so. He has not run a large production system yet, and the site says that plainly.";
+    return ar
+      ? "بصراحة: خبرته لسه في أولها، وأغلب مشاريعه prototypes أو مشاريع تعلّم، وده مكتوب على كل كارت مشروع. لسه ماشغّلش نظام كبير في الإنتاج. أي تفاصيل عن منتج معيّن يسأله هو."
+      : "Honestly: he is early in his career, and most of his projects are prototypes or learning projects, which each project card says plainly. He has not run a large production system yet. Anything more specific about a particular product is a conversation for him.";
   if (/(are you (an? )?(ai|bot|robot|human|real person|chatbot)|is this (an? )?(ai|bot)|انت (بوت|روبوت|إنسان)|انت مين|هل انت انسان|هل أنت إنسان|آدمي ولا بوت)/.test(t))
     return ar
       ? "أنا مساعد مبني يجاوب على أسئلة عن محمد من اللي على الموقع وفي سجله. مش محمد نفسه، ومش هقول إني إنسان."
@@ -112,8 +135,8 @@ function guardAnswer(t: string, ar: boolean): string | null {
     return ar ? "محمد مصطفي مطاوع (Mohamed Mostafa Metawea)." : "Mohamed Mostafa Metawea (محمد مصطفي مطاوع).";
   if (/(current job|current role|current company|current position|job now|what is his job|since when|شغله الحالي|وظيفته الحالية|بيشتغل إيه دلوقتي|شغال فين)/.test(t))
     return ar
-      ? "بيشتغل دوام كامل في المصرية للاتصالات (WE) في مصر وبيبني مشاريع AI جنب الشغل. وقبل كده كان Machine Learning Intern في Cellula Technologies (فبراير–مارس ٢٠٢٥)، وده تدريب قديم مش شغله الحالي."
-      : "He works full time at Telecom Egypt (WE) in Egypt and builds AI projects alongside it. Before that he was a Machine Learning Intern at Cellula Technologies (Feb to Mar 2025), which is a past internship, not his current role.";
+      ? "بيشتغل Technical Support Engineer في المصرية للاتصالات (WE)، من أبريل ٢٠٢٦ لحد دلوقتي. وقبل كده كان Machine Learning Intern في Cellula Technologies من فبراير لمارس ٢٠٢٥."
+      : "He is a Technical Support Engineer at Telecom Egypt (WE), April 2026 to present. Before that he was a Machine Learning Intern at Cellula Technologies, February to March 2025.";
   if (/(language|languages|يتكلم|لغات)/.test(t))
     return ar ? "عربي (لغته الأم) وإنجليزي." : "Arabic (native) and English.";
   if (/(graduat|تخرج|اتخرج)/.test(t))
@@ -866,7 +889,10 @@ export function Buddy({ answer, context }: Props) {
     // A capped worker (quota wall) cannot answer, so the visitor gets the site's own facts
     // instead of an apology; the worker's honest message is only the last resort.
     const localAns = capped ? offline(q) : null;
-    let fin = fixName(localAns || a || offline(q));
+    let base = localAns || a || offline(q);
+    // An English question never gets an Arabic answer: if the retry did not fix it, the site answers itself.
+    if (!/^[\u0600-\u06FF]/.test(q) && /[\u0600-\u06FF]/.test(base)) base = offline(q) || base;
+    let fin = finaliseAnswer(q, base, /^[\u0600-\u06FF]/.test(q), offline(q) || "");
     // Last gate before anything is shown: an Arabic question never gets an English answer, whatever the worker returned.
     if (/[\u0600-\u06FF]/.test(q) && !/[\u0600-\u06FF]/.test(fin)) {
       fin = "أنا حمو، مساعد محمد على الموقع. أقدر أجاوبك عن مشاريعه أو خبرته أو مهاراته، ولو السؤال برة السجل بقول ماعنديش الإجابة.";

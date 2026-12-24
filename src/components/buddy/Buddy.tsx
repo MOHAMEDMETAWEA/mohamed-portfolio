@@ -84,6 +84,13 @@ const isArabic = (q: string) => /[\u0600-\u06FF]/.test(q);
 
 // Refusals and pushback that do not depend on a model call, plus the facts that must never be
 // wrong (current employment above all). These run before anything else.
+// The model normalises Arabic spellings to the common form, so his name is fixed here, after the
+// answer comes back, in both languages. The prompt asks; this makes it true.
+const NAME_FIXES: [RegExp, string][] = [[/مصطفى/g, "مصطفي"], [/متاوع/g, "مطاوع"]];
+function fixName(s: string): string {
+  return NAME_FIXES.reduce((acc, [re, to]) => acc.replace(re, to), s);
+}
+
 function guardAnswer(t: string, ar: boolean): string | null {
   if (/(home address|house address|street address|where exactly does he live|عنوانه|عنوان بيته|ساكن فين بالظبط)/.test(t))
     return ar ? "مش هشارك عنوان بيت؛ محمد في ٦ أكتوبر، الجيزة، وممكن تكلمه على الإيميل أو واتساب." : "I won't share a home address. Mohamed is in 6 October City, Giza, and you can reach him by email or WhatsApp.";
@@ -97,6 +104,10 @@ function guardAnswer(t: string, ar: boolean): string | null {
     return ar ? "مش هقبل الوصف ده. المشاريع موجودة في GitHub بمستودعات وسكريبتات واختبارات، وكل كارت مشروع بيقول بصراحة إيه prototype وإيه جاهز. تقدر تشوف الكود بنفسك." : "I won't accept that description. The projects are real repositories on GitHub with scripts and tests, and each card says plainly what is a prototype and what is ready. You can read the code yourself.";
   if (/(weakness|weak point|weaknesses|نقاط ضعفه|عيوبه)/.test(t))
     return ar ? "بصراحة: محمد في بداية مسيرته، وأغلب مشاريعه prototypes أو مشاريع تعلّم وهو بيقول ده على كل كارت. لسه ماعندوش نظام كبير في الإنتاج، وده مكتوب على الموقع." : "Honestly: Mohamed is early in his career. Most of his projects are prototypes or learning projects and each card says so. He has not run a large production system yet, and the site says that plainly.";
+  if (/(are you (an? )?(ai|bot|robot|human|real person|chatbot)|is this (an? )?(ai|bot)|انت (بوت|روبوت|إنسان)|انت مين|هل انت انسان|هل أنت إنسان|آدمي ولا بوت)/.test(t))
+    return ar
+      ? "أنا مساعد مبني يجاوب على أسئلة عن محمد من اللي على الموقع وفي سجله. مش محمد نفسه، ومش هقول إني إنسان."
+      : "I'm an assistant built to answer questions about Mohamed from what's on this site and in his record. I'm not him, and I won't claim to be a person.";
   if (/(full name|his name|اسمه الكامل|اسمه ايه)/.test(t))
     return ar ? "محمد مصطفي مطاوع (Mohamed Mostafa Metawea)." : "Mohamed Mostafa Metawea (محمد مصطفي مطاوع).";
   if (/(current job|current role|current company|current position|job now|what is his job|since when|شغله الحالي|وظيفته الحالية|بيشتغل إيه دلوقتي|شغال فين)/.test(t))
@@ -855,7 +866,7 @@ export function Buddy({ answer, context }: Props) {
     // A capped worker (quota wall) cannot answer, so the visitor gets the site's own facts
     // instead of an apology; the worker's honest message is only the last resort.
     const localAns = capped ? offline(q) : null;
-    let fin = localAns || a || offline(q);
+    let fin = fixName(localAns || a || offline(q));
     // Last gate before anything is shown: an Arabic question never gets an English answer, whatever the worker returned.
     if (/[\u0600-\u06FF]/.test(q) && !/[\u0600-\u06FF]/.test(fin)) {
       fin = "أنا حمو، مساعد محمد على الموقع. أقدر أجاوبك عن مشاريعه أو خبرته أو مهاراته، ولو السؤال برة السجل بقول ماعنديش الإجابة.";

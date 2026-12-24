@@ -103,7 +103,7 @@ function finaliseAnswer(q: string, ans: string, ar: boolean, fallback: string): 
     const joined = kept.join(" ").trim();
     if (joined) s = joined;
   }
-  if (/[?؟]\s*$/.test(s) && !/[?؟]\s*$/.test(q)) {
+  if (/[?؟]\s*$/.test(s)) {
     const fb = fixName(fallback).trim();
     s = /[?؟]\s*$/.test(fb) ? (ar ? "مش عندي إجابة محددة للسؤال ده." : "I don't have a specific answer to that one.") : fb;
   }

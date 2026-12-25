@@ -103,9 +103,17 @@ function finaliseAnswer(q: string, ans: string, ar: boolean, fallback: string): 
     const joined = kept.join(" ").trim();
     if (joined) s = joined;
   }
-  if (/[?؟]\s*$/.test(s)) {
+  // A bare question in place of an answer is a failure; a greeting that ends in a friendly question is not.
+  const sentences = s.split(/(?<=[.!?؟])\s+/).filter(Boolean);
+  if (/[?؟]\s*$/.test(s) && sentences.length <= 1) {
     const fb = fixName(fallback).trim();
     s = /[?؟]\s*$/.test(fb) ? (ar ? "مش عندي إجابة محددة للسؤال ده." : "I don't have a specific answer to that one.") : fb;
+  }
+  // It is an assistant; it never claims to be a person or denies being an AI.
+  if (/(not an ai|not a bot|i'm human|i am human|مش ذكاء اصطناعي|مش بوت|أنا إنسان)/i.test(s)) {
+    s = ar
+      ? "أنا مساعد مبني يجاوب على أسئلة عن محمد من اللي على الموقع وفي سجله. مش محمد نفسه، ومش هقول إني إنسان."
+      : "I'm an assistant built to answer questions about Mohamed from what's on this site and in his record. I'm not him, and I won't claim to be a person.";
   }
   return s;
 }

@@ -105,7 +105,8 @@ function finaliseAnswer(q: string, ans: string, ar: boolean, fallback: string): 
   }
   // A bare question in place of an answer is a failure; a greeting that ends in a friendly question is not.
   const sentences = s.split(/(?<=[.!?؟])\s+/).filter(Boolean);
-  if (/[?؟]\s*$/.test(s) && sentences.length <= 1) {
+  const greeting = /^\s*(hi|hey|hello|good (morning|evening|afternoon)|salam|salaam|أهلا|أهلاً|اهلا|مرحبا|مرحباً|السلام|سلام)/i.test(q.trim());
+  if (/[?؟]\s*$/.test(s) && sentences.length <= 1 && !greeting) {
     const fb = fixName(fallback).trim();
     s = /[?؟]\s*$/.test(fb) ? (ar ? "مش عندي إجابة محددة للسؤال ده." : "I don't have a specific answer to that one.") : fb;
   }

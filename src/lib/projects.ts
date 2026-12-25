@@ -769,6 +769,51 @@ export const PROJECTS: ProjectData[] = [
     "titleAr": "VideoTranscriber — من لينك يوتيوب أو قائمة تشغيل كاملة إلى نص مفرّغ بتوقيتاته مع نص الشاشة",
     "shortTitle": "VideoTranscriber",
     "result": "One YouTube link, a whole playlist or a folder of files in, one document out: every spoken line with its timestamp plus the text that was on screen, on the same timeline, with each video saying whether its words came from captions or from local transcription."
+  },
+  {
+    "id": 24,
+    "title": "qaseer: Arabic Vertical Shorts from a Long Video",
+    "featured": false,
+    "isNew": true,
+    "description": "A local pipeline that turns one long video into a 1080x1920 short: the speech is transcribed, a six-beat Arabic script is written for the length you pick, each line is spoken by a cloned voice, clips are cut from the source, and Arabic captions are burned in and timed from the rendered narration.",
+    "tech": [
+      "Python",
+      "Whisper",
+      "Arabic TTS",
+      "Habibi-TTS",
+      "FFmpeg"
+    ],
+    "category": "Generative AI",
+    "icon": "Sparkles",
+    "video": "/media/qaseer-end-to-end.mp4",
+    "vertical": true,
+    "cardImage": "/media/qaseer-card.jpg",
+    "video3Caption": "End-to-end run on the machine that built it (56s, real terminal, idle gaps compressed, 1080x1920): six stages in one command on an uploaded 70-second clip, then the finished 25.6-second short playing with its burned-in Arabic captions. The run shows its own limits. The voice lines were rendered outside the pipeline, because a shell on that box stops at 120 seconds and the clone render takes about 31 minutes. The six lines were the client's own script, because no writer model was set up on that box. And the run's own QA flagged the short as under its 30-second floor and shipped it anyway, because the script's words came to 25.6 seconds and nothing was padded. The input was an uploaded file: YouTube-link ingest is not wired up yet.",
+    "caseStudy": {
+      "problem": "A long video has to become a vertical short in Arabic, with a script written for the length of the short and captions that sit exactly on the words. Done by hand that means retiming every caption and re-recording every line, for every video, in a language where one caption word out of place reads as wrong.",
+      "solution": "One long video in, one 1080x1920 short out. The speech is transcribed, the script is written as six beats (a hook, the clip's context, the analysis, a closing opinion) for the length you pick, each line is spoken by a cloned voice, clips are cut from the source (to the speaker's face when there is one), and Arabic captions are burned in and timed from the rendered narration. It runs on the machine it is installed on, so the footage and the voice stay there.",
+      "how": "Six stages behind one command: transcription with Whisper, the script and its six-beat gate, voice lines rendered one per beat, a footage gate that picks frames from the source, verbatim captions timed against the rendered audio, then the 1080x1920 render. The script stops at a review screen first, so a line can be edited before anything is spoken. A QA pass reports duration, resolution, word and caption counts, and rejects a render that misses the length floor.",
+      "status": "Working prototype, built for one client's Arabic channel. It reads an uploaded file today; a YouTube link is not accepted yet. Two voice engines: a stock Iraqi voice (edge-tts, seconds on any machine) or the client's cloned voice (Habibi-TTS IRQ, seconds on a GPU and minutes per line on a CPU). Whisper's medium model needs about 1.5 GB of memory and a machine that can hold it; when it does not fit, the run falls back to the small model and the transcript carries more word errors."
+    },
+    "productionNeeds": [
+      {
+        "need": "The voice stage ran outside the pipeline in this recording",
+        "fix": "A shell on that box is capped at 120 seconds and the clone render needs about 31 minutes. On a machine with a GPU the same stage runs inline, in the same command."
+      },
+      {
+        "need": "No writer model on the demo box, so the script came from the client",
+        "fix": "With a writer model configured, stage 2 writes the six beats itself, and the review screen edits them before anything is spoken."
+      },
+      {
+        "need": "YouTube-link ingest",
+        "fix": "Only an uploaded file is accepted today. The link path is not finished, so the tool does not offer it."
+      }
+    ],
+    "productionNote": "Recorded on a machine with no GPU, on an uploaded 70-second clip. That box capped a single shell command at 120 seconds, which is what pushed the voice stage out of the pipeline.",
+    "slug": "qaseer",
+    "titleAr": "قصير — من فيديو طويل لشورت عربي رأسي",
+    "shortTitle": "qaseer",
+    "result": "One long video in, a 1080x1920 Arabic short out: a six-beat script, a cloned voice, and captions timed from the narration itself."
   }
 ]
 
@@ -805,3 +850,4 @@ for (const p of PROJECTS) {
 ] }
   }
 }
+

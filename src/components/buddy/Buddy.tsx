@@ -86,7 +86,12 @@ const isArabic = (q: string) => /[\u0600-\u06FF]/.test(q);
 // wrong (current employment above all). These run before anything else.
 // The model normalises Arabic spellings to the common form, so his name is fixed here, after the
 // answer comes back, in both languages. The prompt asks; this makes it true.
-const NAME_FIXES: [RegExp, string][] = [[/مصطفى/g, "مصطفي"], [/متاوع/g, "مطاوع"]];
+const NAME_FIXES: [RegExp, string][] = [
+  [/مصطفى/g, "مصطفي"],
+  [/متاوع/g, "مطاوع"],
+  // His family name is the part that identifies him, so a name given in two parts is completed, not left short.
+  [/محمد\s+مصطفي(?!\s+مطاوع)/g, "محمد مصطفي مطاوع"],
+];
 function fixName(s: string): string {
   return NAME_FIXES.reduce((acc, [re, to]) => acc.replace(re, to), s);
 }

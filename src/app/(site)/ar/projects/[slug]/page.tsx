@@ -72,7 +72,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
 
   const c = project.caseStudy ?? {}
   const img = heroImage(project)
-  const videoSrc = mediaUrl(project.video)
+  const videoSrc = mediaUrl(project.video ?? (project as any).video3)
   const posterSrc = project.video
     ? "/media/" +
       (project.video.startsWith("MEDIA:") ? project.video.slice(6) : project.video.split("/").pop() || "")
@@ -179,7 +179,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
         {showHero && img && (
           <figure className="mb-8 overflow-hidden rounded-2xl border border-white/10 bg-slate-900">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={img} alt={project.shortTitle} className="w-full object-cover" />
+            <img src={img} alt={project.shortTitle} className={(project as any).heroPortrait ? "mx-auto w-full max-w-[420px] object-cover" : "w-full object-cover"} />
             {project.caption && <figcaption className="px-4 py-3 text-xs text-slate-400">{T(project.caption)}</figcaption>}
           </figure>
         )}
@@ -195,6 +195,20 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
               className="aspect-video w-full bg-black object-contain"
             />
             <figcaption className="px-4 py-3 text-xs text-slate-400">{T((project as any).video3Caption ?? "فيديو من المشروع")}</figcaption>
+          </figure>
+        )}
+
+        {project.video && (project as any).video3 && (
+          <figure className="mx-auto mb-8 max-w-[360px] overflow-hidden rounded-2xl border border-white/10 bg-black">
+            <video
+              src={mediaUrl((project as any).video3)}
+              poster={(project as any).video3Poster}
+              controls
+              playsInline
+              preload="metadata"
+              className="aspect-[9/16] w-full bg-black object-contain"
+            />
+            <figcaption className="px-4 py-3 text-xs text-slate-400">{T((project as any).outputCaption ?? "الشورت الجاهز")}</figcaption>
           </figure>
         )}
 
@@ -413,3 +427,4 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
     </div>
       )
 }
+

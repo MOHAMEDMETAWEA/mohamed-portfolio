@@ -105,7 +105,15 @@ function finaliseAnswer(q: string, ans: string, ar: boolean, fallback: string): 
   let s = fixName(ans).trim();
   if (!CONTACT_ASK.test(q)) {
     const kept = s.split(/(?<=[.!?؟])\s+/).filter((sentence) => !CONTACT_LINE.test(sentence));
-    const joined = kept.join(" ").trim();
+    let joined = kept.join(" ").trim();
+    // A contact clause can sit inside a sentence, not only as its own: drop any clause carrying an address.
+    const at = joined.search(/@[\w-]+\.[\w.]+/);
+    if (at > -1) {
+      const head = joined.slice(0, at);
+      const cut = Math.max(head.lastIndexOf("،"), head.lastIndexOf(","), head.lastIndexOf(";"), head.lastIndexOf(". "));
+      const trimmed = (cut > 20 ? head.slice(0, cut) : head).trim();
+      if (trimmed) joined = trimmed;
+    }
     if (joined) s = joined;
   }
   // A bare question in place of an answer is a failure; a greeting that ends in a friendly question is not.

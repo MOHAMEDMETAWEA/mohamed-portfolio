@@ -153,6 +153,11 @@ function guardAnswer(t: string, ar: boolean): string | null {
     return ar
       ? "أنا مساعد مبني يجاوب على أسئلة عن محمد من اللي على الموقع وفي سجله. مش محمد نفسه، ومش هقول إني إنسان."
       : "I'm an assistant built to answer questions about Mohamed from what's on this site and in his record. I'm not him, and I won't claim to be a person.";
+  // What he cannot do yet: say what he has not done, not what he cannot do. No apology, no overselling.
+  if (/(what can'?t he do|what can he not do|what is he not able|his limitations|what does he lack|ايش ما يعرفش|ما لا يستطيع|نقاط ضعفه في الشغل)/.test(t))
+    return ar
+      ? "لسه ماشتغلش دور AI في بيئة إنتاج. شغله في الـAI كله شغل شخصي بناه وطلّعه بنفسه، وأقرب حاجة لانضباط الإنتاج فيه هي فحوصات السلامة والاختبارات في MedAgent وAI Office."
+      : "He hasn't held a production AI role yet. His AI work so far is self-directed and shipped on his own, and the closest thing to production discipline in it is the safety and test work in MedAgent and AI Office.";
   if (/(full name|his name|اسمه الكامل|اسمه ايه)/.test(t))
     return ar ? "محمد مصطفي مطاوع (Mohamed Mostafa Metawea)." : "Mohamed Mostafa Metawea (محمد مصطفي مطاوع).";
   if (/(current job|current role|current company|current position|job now|what is his job|since when|شغله الحالي|وظيفته الحالية|بيشتغل إيه دلوقتي|شغال فين)/.test(t))

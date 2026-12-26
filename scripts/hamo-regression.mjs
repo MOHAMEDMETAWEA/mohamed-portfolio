@@ -38,6 +38,14 @@ const FACTS = str("FACTS_TEXT");
 const SKILLS = str("SKILLS_TEXT");
 const CERTS = str("CERTS_TEXT");
 const INDEX = str("PROJECT_INDEX_TEXT");
+
+// The project count is read from the generated facts, never pinned here: the case that
+// broke said 22 while the site listed 24, and a literal is what let it drift.
+const INDEX_COUNT = Number(/All (\d+) projects/.exec(INDEX)?.[1]);
+const FACTS_COUNT = Number(/lists \d+ certifications and (\d+) projects/.exec(FACTS)?.[1]);
+if (!INDEX_COUNT || INDEX_COUNT !== FACTS_COUNT) {
+  throw new Error(`hamo-regression: project counts disagree (index ${INDEX_COUNT}, facts ${FACTS_COUNT})`);
+}
 const CERT_LINES = arr("CERT_LINES");
 const SKILL_LINES = arr("SKILL_LINES");
 
@@ -70,7 +78,7 @@ const CAPPED = /can't answer that right now|cannot answer that right now|مش ق
 // Each case: the question, and what a correct answer must (or must not) contain.
 const CASES = [
   { q: "Who is Mohamed?", must: [/Telecom Egypt/i], label: "identity" },
-  { q: "What projects has he built?", must: [/22|twenty-two/i], label: "project count" },
+  { q: "What projects has he built?", must: [new RegExp(`\\b${INDEX_COUNT}\\b`)], label: "project count" },
   { q: "Does Mohamed have a CCNA certificate?", must: [/ccna/i], mustNot: [/(has|holds|earned|obtained|completed)\s+(a\s+|an\s+)?ccna/i], label: "CCNA is not held" },
   { q: "Is CCNA listed on the site?", must: [/ccna/i], mustNot: [/(has|holds|earned|obtained)\s+(a\s+|an\s+)?ccna/i], label: "CCNA is not listed" },
   { q: "What about his NTI certification?", must: [/NTI|National Telecommunication Institute/i], label: "NTI entry" },

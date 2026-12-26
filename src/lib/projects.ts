@@ -44,6 +44,7 @@ export type ProjectData = {
   demoLink?: { label: string; url: string; note: string }
   image?: string | null
   video?: string
+  poster?: string
   video2?: string
   video3?: string
   video3Label?: string
@@ -788,6 +789,7 @@ export const PROJECTS: ProjectData[] = [
     "category": "Generative AI",
     "icon": "Sparkles",
     "video": "/media/qaseer-walkthrough.mp4",
+    "poster": "/media/qaseer-walkthrough-poster.jpg",
     "cardImage": "/media/qaseer-card.jpg",
     "video3Caption": "Walkthrough of the whole flow on a normal connection (1m26s; real screen capture, waiting cut forward at 10x). An Arabic voiceover explains the first minute, then the finished short plays with its own audio: a YouTube link pasted in, the six stages running in order (transcribe, script, voice, footage, captions, render), and the short with its download button.",
     "caseStudy": {

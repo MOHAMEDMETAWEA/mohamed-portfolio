@@ -787,7 +787,7 @@ export const PROJECTS: ProjectData[] = [
     "icon": "Sparkles",
     "video": "/media/qaseer-walkthrough.mp4",
     "cardImage": "/media/qaseer-card.jpg",
-    "video3Caption": "Walkthrough of the whole flow on a normal connection (3m50s, silent, real screen capture): a YouTube link pasted in, the six stages running in order (transcribe, script, voice, footage, captions, render), and the finished short playing with its download button.",
+    "video3Caption": "Walkthrough of the whole flow on a normal connection (1m26s, silent, real screen capture, waiting cut forward at 10x): a YouTube link pasted in, the six stages running in order (transcribe, script, voice, footage, captions, render), and the finished short playing with its download button.",
     "caseStudy": {
       "problem": "A long video has to become a vertical short in Arabic, with a script written for the length of the short and captions that sit exactly on the words. Done by hand that means retiming every caption and re-recording every line, for every video, in a language where one caption word out of place reads as wrong.",
       "solution": "One long video in, one 1080x1920 short out. The speech is transcribed, the script is written as six beats (a hook, the clip's context, the analysis, a closing opinion) for the length you pick, each line is spoken by a cloned voice, clips are cut from the source (to the speaker's face when there is one), and Arabic captions are burned in and timed from the rendered narration. It runs on the machine it is installed on, so the footage and the voice stay there.",
@@ -855,5 +855,6 @@ for (const p of PROJECTS) {
 ] }
   }
 }
+
 
 

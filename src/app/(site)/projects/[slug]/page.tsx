@@ -79,7 +79,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const c = cs(project)
   const img = heroImage(project)
   const videoSrc = mediaUrl(project.video ?? (project as any).video3)
-  const posterSrc = (project as any).video3Poster ?? (project.video
+  const posterSrc = project.poster ?? (project as any).video3Poster ?? (project.video
     ? "/media/" +
       (project.video.startsWith("MEDIA:") ? project.video.slice(6) : project.video.split("/").pop() || "")
         .replace(/\.[^.]+$/, "") +

@@ -361,7 +361,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
 
           {c.role && (
             <section>
-              <h2 className="mb-2 text-lg font-semibold text-slate-100">دوري في المشروع</h2>
+              <h2 className="mb-2 text-lg font-semibold text-slate-100">شغلي في المشروع</h2>
               <p className="leading-relaxed">{T(c.role)}</p>
             </section>
           )}

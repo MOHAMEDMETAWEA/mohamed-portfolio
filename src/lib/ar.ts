@@ -8,7 +8,7 @@ export const AR: Record<string, string> = {
   "The problem": "المشكلة",
   "What it does": "ما الذي يفعله",
   "How it works": "كيف يعمل",
-  "My role": "دوري في المشروع",
+  "My role": "شغلي في المشروع",
   "Status": "الوضع الحالي",
   "Technologies Used": "التقنيات المستخدمة",
   "View Code on GitHub": "عرض الكود على GitHub",

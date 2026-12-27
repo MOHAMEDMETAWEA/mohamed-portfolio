@@ -369,7 +369,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
           {c.role && (
             <section>
-              <h2 className="mb-2 text-lg font-semibold text-slate-100">My role</h2>
+              <h2 className="mb-2 text-lg font-semibold text-slate-100">My work</h2>
               <p className="leading-relaxed">{c.role}</p>
             </section>
           )}

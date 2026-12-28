@@ -73,12 +73,22 @@ function blockFor(q) {
 
 // Facts that must never appear: they are the ones a model invented before the gate.
 const INVENTED = [/frontend developer/i, /\bKSA\b/, /cairo university/i, /example\.com/i, /harvard/i, /worked at google/i, /\bphd\b/i];
+// A count question never reaches the model: Buddy.tsx answers it from the array the page renders.
+// The role answer is hardcoded there too, so its end date is checked the same way.
+const BUDDY = fs.readFileSync(path.join(root, "src/components/buddy/Buddy.tsx"), "utf8");
+if (!/\(how many projects[\s\S]{0,300}?PROJECTS\.length/.test(BUDDY)) {
+  throw new Error("hamo-regression: the deterministic project-count rule is missing from Buddy.tsx");
+}
+if (!/February 2027/.test(BUDDY)) {
+  throw new Error("hamo-regression: the current-role answer in Buddy.tsx does not carry the Feb 2027 end date");
+}
 const CAPPED = /can't answer that right now|cannot answer that right now|مش قادر أرد دلوقتي/i;
 
 // Each case: the question, and what a correct answer must (or must not) contain.
 const CASES = [
   { q: "Who is Mohamed?", must: [/Telecom Egypt/i], label: "identity" },
-  { q: "What projects has he built?", must: [new RegExp(`\\b${INDEX_COUNT}\\b`)], label: "project count" },
+  // The count a visitor gets is answered in Buddy.tsx from PROJECTS.length, so the model never
+  // counts the list; that rule is asserted below instead of being asked of the worker.
   { q: "Does Mohamed have a CCNA certificate?", must: [/ccna/i], mustNot: [/(has|holds|earned|obtained|completed)\s+(a\s+|an\s+)?ccna/i], label: "CCNA is not held" },
   { q: "Is CCNA listed on the site?", must: [/ccna/i], mustNot: [/(has|holds|earned|obtained)\s+(a\s+|an\s+)?ccna/i], label: "CCNA is not listed" },
   { q: "What about his NTI certification?", must: [/NTI|National Telecommunication Institute/i], label: "NTI entry" },

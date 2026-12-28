@@ -162,8 +162,8 @@ function guardAnswer(t: string, ar: boolean): string | null {
     return ar ? "محمد مصطفي مطاوع (Mohamed Mostafa Metawea)." : "Mohamed Mostafa Metawea (محمد مصطفي مطاوع).";
   if (/(current job|current role|current company|current position|job now|what is his job|since when|شغله الحالي|وظيفته الحالية|بيشتغل إيه دلوقتي|شغال فين)/.test(t))
     return ar
-      ? "بيشتغل Technical Support Engineer في المصرية للاتصالات (WE)، من أبريل ٢٠٢٦ لحد دلوقتي. وقبل كده كان Machine Learning Intern في Cellula Technologies من فبراير لمارس ٢٠٢٥."
-      : "He is a Technical Support Engineer at Telecom Egypt (WE), April 2026 to present. Before that he was a Machine Learning Intern at Cellula Technologies, February to March 2025.";
+      ? "بيشتغل Technical Support Engineer في المصرية للاتصالات (WE)، من أبريل ٢٠٢٦ لحد فبراير ٢٠٢٧. وقبل كده كان Machine Learning Intern في Cellula Technologies من فبراير لمارس ٢٠٢٥."
+      : "He is a Technical Support Engineer at Telecom Egypt (WE), April 2026 to February 2027. Before that he was a Machine Learning Intern at Cellula Technologies, February to March 2025.";
   if (/(language|languages|يتكلم|لغات)/.test(t))
     return ar ? "عربي (لغته الأم) وإنجليزي." : "Arabic (native) and English.";
   if (/(graduat|تخرج|اتخرج)/.test(t))
@@ -348,6 +348,13 @@ function localAnswer(q: string): string | null {
       return `${head}${arDesc ?? proj.description}`;
     }
     return `${proj.title}\n${proj.description}`;
+  }
+  // How many projects: a count question is answered from the array the page renders, never by the
+  // model counting a list in prose - that is how the same question came back 23 once and 24 once.
+  if (/(how many projects|number of projects|total projects|count of projects|projects (are|is) (there|on)|كام مشروع|كم مشروع|عدد المشاريع)/.test(t)) {
+    return ar
+      ? `الموقع فيه ${PROJECTS.length} مشروع، وكل واحد ليه صفحة بتقول هو إيه ووضعه.`
+      : `The site lists ${PROJECTS.length} projects, each with its own page saying what it is and how finished it is.`;
   }
   if (/(what projects|which projects|list.*projects|his projects|projects has he|projects did he|any projects|المشاريع|مشاريع|ايه المشاريع|إيه المشاريع)/.test(t)) {
     const names = PROJECTS.map((p) => p.shortTitle).join(" · ");

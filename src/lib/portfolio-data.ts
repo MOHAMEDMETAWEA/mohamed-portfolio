@@ -32,7 +32,7 @@ export const experience = {
 export const currentRole = {
   title: "Technical Support Engineer",
   company: "Telecom Egypt (WE)",
-  period: "Apr 2026 \u2013 Present",
+  period: "Apr 2026 \u2013 Feb 2027",
   responsibilities: [
     "Technical support for customers on telecom services: diagnosing connectivity and service problems and following each case through until it is resolved",
     "Supports customers over live chat and phone, keeping each case documented until it is closed"

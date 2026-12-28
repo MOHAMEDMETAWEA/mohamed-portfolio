@@ -7,6 +7,7 @@ const norm = (q: string) =>
 const isAr = (q: string) => /[\u0600-\u06FF]/.test(q);
 const EMAIL = CONTACT_EMAIL;
 import { TESTS, SKILL_PLAYBOOKS, DEMO_LENGTH, DEMO_MODE, CERT_COUNT, GPA, UNIVERSITY, EDU_START, EDU_END, CALL_MINUTES, EXP_START, EXP_END, EXP_YEAR, ROLE_TITLE, ROLE_COMPANY, ROLE_PERIOD, CONTACT_EMAIL, PROJECT_LINES } from "./hamo-facts.generated"
+import { PROJECTS } from "./projects"
 
 type Rule = { re: RegExp; en: string; ar: string };
 
@@ -38,6 +39,13 @@ const RULES: Rule[] = [
     re: /(how many (certificat|certificate|course)s?|number of certifications|عدد الشهادات|كام شهادة)/,
     en: `He lists ${CERT_COUNT} certifications, all in the Certifications section.`,
     ar: `عنده ${CERT_COUNT} شهادة، كلها في قسم الشهادات.`,
+  },
+  // The project count is read off the array the pages render. A model counting a list in prose is how
+  // the same question came back 23 once and 24 once on the same day.
+  {
+    re: /(how many projects|number of projects|total projects|count of projects|projects (are|is) (there|on)|كام مشروع|كم مشروع|عدد المشاريع)/,
+    en: `The site lists ${PROJECTS.length} projects, each with its own page saying what it is and how finished it is.`,
+    ar: `الموقع فيه ${PROJECTS.length} مشروع، وكل واحد ليه صفحة بتقول هو إيه ووضعه.`,
   },
   {
     re: /(\bgpa\b|his grade|معدله|المعدل|تقديره|التقدير)/,

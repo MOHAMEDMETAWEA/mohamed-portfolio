@@ -283,6 +283,12 @@ const getThemeServerSnapshot = () => false
 
 function ThemeToggle() {
   const light = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getThemeServerSnapshot)
+  // The Arabic pages set lang="ar" and dir="rtl" on <html>; reading that after mount keeps the
+  // server and client markup identical while giving a screen reader the right language.
+  const [arUi, setArUi] = useState(false)
+  useEffect(() => {
+    setArUi(document.documentElement.lang === 'ar' || document.documentElement.dir === 'rtl')
+  }, [])
   const toggle = () => {
     const next = !light
     if (next) document.documentElement.setAttribute('data-theme', 'light')
@@ -293,7 +299,7 @@ function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      aria-label={light ? 'Switch to dark mode' : 'Switch to light mode'}
+      aria-label={arUi ? (light ? 'تبديل الوضع الداكن' : 'تبديل الوضع الفاتح') : (light ? 'Switch to dark mode' : 'Switch to light mode')}
       aria-pressed={light}
       className="theme-toggle inline-flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-400/40 text-emerald-500 transition-colors hover:bg-emerald-500/10"
     >
@@ -1067,7 +1073,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
                 href={ar ? `/ar/projects/${project.slug}` : `/projects/${project.slug}`}
                 onClick={(e) => e.stopPropagation()}
                 className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:text-emerald-600 hover:underline"
-                aria-label={`Open the ${TT(project)} project page`}
+                aria-label={ar ? `افتح صفحة مشروع ${TT(project)}` : `Open the ${TT(project)} project page`}
               >
                 {T("Project page")}
                 <ArrowUpRight className="h-3 w-3" />
@@ -1079,7 +1085,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
                   e.stopPropagation()
                   setIsOpen(true)
                 }}
-                aria-label={`Open details for ${TT(project)}`}
+                aria-label={ar ? `افتح تفاصيل ${TT(project)}` : `Open details for ${TT(project)}`}
                 className="flex items-center text-xs text-slate-400 rounded hover:text-emerald-600"
                 animate={{ x: [0, 3, 0] }}
                 transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
@@ -1661,7 +1667,7 @@ export default function Portfolio() {
       <header>
         <motion.nav 
           role="navigation"
-          aria-label="Main navigation"
+          aria-label={L("Main navigation", "التنقل الرئيسي")}
           initial={{ y: -100, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] as const }}
@@ -1730,7 +1736,7 @@ export default function Portfolio() {
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                aria-label="Toggle navigation menu"
+                aria-label={L("Toggle navigation menu", "فتح قائمة التنقل")}
                 aria-expanded={isMenuOpen}
                 className="lg:hidden p-2 rounded-lg hover:bg-slate-100"
               >
@@ -1811,7 +1817,7 @@ export default function Portfolio() {
                     href="#contact"
                     onClick={(e) => { e.preventDefault(); scrollToSection('contact') }}
                     className="avail-badge inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors"
-                    aria-label="Available for work now. Go to the contact section."
+                    aria-label={L("Available for work now. Go to the contact section.", "متاح للعمل الآن. انتقل إلى قسم التواصل.")}
                   >
                     <span className="relative flex h-2.5 w-2.5">
                       <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
@@ -1902,14 +1908,14 @@ export default function Portfolio() {
 
               <motion.div variants={fadeInUp} className="flex items-center gap-4 justify-center lg:justify-start">
                 {[
-                  { href: P.github, icon: Github, label: "GitHub Profile" },
-                  { href: P.linkedin, icon: Linkedin, label: "LinkedIn Profile" },
-                  { href: P.whatsapp, icon: MessageSquare, label: "WhatsApp" },
-                  { href: `mailto:${P.email}`, icon: Mail, label: "Email Mohamed" }
-                ].map(({ href, icon: Icon, label }, idx) => (
+                  { href: P.github, icon: Github, label: "GitHub Profile", arLabel: "حساب GitHub" },
+                  { href: P.linkedin, icon: Linkedin, label: "LinkedIn Profile", arLabel: "حساب LinkedIn" },
+                  { href: P.whatsapp, icon: MessageSquare, label: "WhatsApp", arLabel: "واتساب" },
+                  { href: `mailto:${P.email}`, icon: Mail, label: "Email Mohamed", arLabel: "راسل محمد" }
+                ].map(({ href, icon: Icon, label, arLabel }, idx) => (
                   <MagneticButton key={idx}>
-                    <Button variant="ghost" size="icon" aria-label={label} className="hover:bg-emerald-50 hover:text-emerald-600 rounded-xl" asChild>
-                      <a href={href} aria-label={label} target={href.startsWith("http") ? "_blank" : undefined} rel={href.startsWith("http") ? "noopener noreferrer" : undefined}>
+                    <Button variant="ghost" size="icon" aria-label={L(label, arLabel)} className="hover:bg-emerald-50 hover:text-emerald-600 rounded-xl" asChild>
+                      <a href={href} aria-label={L(label, arLabel)} target={href.startsWith("http") ? "_blank" : undefined} rel={href.startsWith("http") ? "noopener noreferrer" : undefined}>
                         <Icon className="h-5 w-5" />
                       </a>
                     </Button>
@@ -1985,7 +1991,7 @@ export default function Portfolio() {
         </div>
 
         <motion.button 
-          aria-label="Scroll to About section" onClick={() => scrollToSection('about')}
+          aria-label={L("Scroll to About section", "انتقل إلى قسم عني")} onClick={() => scrollToSection('about')}
           animate={{ y: [0, 12, 0] }}
           transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
           className="absolute bottom-8 left-1/2 transform -translate-x-1/2 text-slate-400 hover:text-emerald-600 transition-colors"
@@ -2650,13 +2656,13 @@ export default function Portfolio() {
             </motion.div>
             <div className="flex items-center gap-4">
               {[
-                { href: P.github, icon: Github, label: "GitHub Profile" },
-                { href: P.linkedin, icon: Linkedin, label: "LinkedIn Profile" },
-                { href: P.whatsapp, icon: MessageSquare, label: "WhatsApp" },
-                { href: `mailto:${P.email}`, icon: Mail, label: "Email Mohamed" }
-              ].map(({ href, icon: Icon, label }, idx) => (
+                { href: P.github, icon: Github, label: "GitHub Profile", arLabel: "حساب GitHub" },
+                { href: P.linkedin, icon: Linkedin, label: "LinkedIn Profile", arLabel: "حساب LinkedIn" },
+                { href: P.whatsapp, icon: MessageSquare, label: "WhatsApp", arLabel: "واتساب" },
+                { href: `mailto:${P.email}`, icon: Mail, label: "Email Mohamed", arLabel: "راسل محمد" }
+              ].map(({ href, icon: Icon, label, arLabel }, idx) => (
                 <motion.div tabIndex={-1} key={idx} whileHover={{ scale: 1.15, y: -3 }} whileTap={{ scale: 0.9 }}>
-                  <Button variant="ghost" size="icon" aria-label={label} className="hover:bg-slate-800 hover:text-emerald-400" asChild>
+                  <Button variant="ghost" size="icon" aria-label={L(label, arLabel)} className="hover:bg-slate-800 hover:text-emerald-400" asChild>
                     <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}>
                       <Icon className="h-5 w-5 text-slate-400" />
                     </a>

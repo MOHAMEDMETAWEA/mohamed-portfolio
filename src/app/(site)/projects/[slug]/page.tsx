@@ -471,7 +471,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <ul className="divide-y divide-white/10">
             {others.map((o) => (
               <li key={o.slug} className="py-3">
-                <Link href={`/projects/${o.slug}`} className="mp-row group -mx-2 flex items-start justify-between gap-4 rounded-lg border border-transparent px-2 py-2 transition-colors duration-150 hover:border-white/15 hover:bg-white/[0.04] focus-visible:border-emerald-400/60 focus-visible:bg-white/[0.04] focus-visible:outline-none">
+                <Link href={`/projects/${o.slug}`} className="group -mx-2 flex items-start justify-between gap-4 rounded-lg border border-transparent px-2 py-2 transition-colors duration-150 hover:border-white/15 hover:bg-white/[0.04] focus-visible:border-emerald-400/60 focus-visible:bg-white/[0.04] focus-visible:outline-none">
                   <span>
                     <span className="block font-medium text-slate-200 group-hover:text-emerald-400">{o.shortTitle}</span>
                     <span className="mt-0.5 block text-xs text-slate-500">{o.result}</span>

@@ -415,7 +415,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
               <Link
                 key={p.slug}
                 href={`/ar/projects/${p.slug}`}
-                className="mp-chip min-h-[44px] inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-300 transition-colors duration-150 hover:border-white/25 hover:bg-white/10 focus-visible:border-emerald-400/60 focus-visible:bg-white/10 focus-visible:outline-none"
+                className="min-h-[44px] inline-flex items-center gap-1 rounded-lg border border-transparent px-3 py-2 text-sm text-slate-300 transition-colors duration-150 hover:border-white/25 hover:bg-white/10 focus-visible:border-emerald-400/60 focus-visible:bg-white/10 focus-visible:outline-none"
               >
                 {p.shortTitle}
                 <ArrowUpRight className="h-3.5 w-3.5" />

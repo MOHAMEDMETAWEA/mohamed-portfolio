@@ -153,7 +153,7 @@ const RULES: Rule[] = [
   },
   // Availability: the site's own position, so the model cannot stretch it into "open to working abroad".
   {
-    re: /(available|open to work|for work|when can he start|start immediately|متاح|متاح للشغل|متاح للعمل|يقدر يبدأ)/i,
+    re: /(available|open to work|when can he start|start immediately|notice period|متاح|متاح للشغل|متاح للعمل|يقدر يبدأ|فترة الإشعار)/i,
     en: `He is available now, on a ${NOTICE_PERIOD} notice period, for AI/ML, data or networking roles in Egypt - on-site, hybrid or remote. For anything outside Egypt, ask him directly.`,
     ar: `متاح للعمل الآن، ومدة الإشعار ${NOTICE_PERIOD_AR}، لأدوار AI/ML أو بيانات أو شبكات في مصر: من المكتب أو هايبرد أو ريموت. ولو الفرصة برة مصر، اسأله هو.`,
   },

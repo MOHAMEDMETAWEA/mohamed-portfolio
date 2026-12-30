@@ -53,6 +53,8 @@ export type ListenHandlers = {
   /** Fires true when the mic opens and false when it closes, so the button can show it. */
   onState?: (listening: boolean) => void;
   onError?: (code: string) => void;
+  /** The mic closed with nothing usable in it (silence, or a recogniser that gave up). */
+  onEmpty?: () => void;
 };
 
 export type Listener = { stop: () => void; abort: () => void };
@@ -87,6 +89,7 @@ export function listen(lang: Lang, handlers: ListenHandlers): Listener | null {
     handlers.onState?.(false);
     const said = finalText.trim();
     if (said) handlers.onFinal(said);
+    else handlers.onEmpty?.();
   };
   try {
     rec.start();
@@ -203,4 +206,110 @@ export function routeAction(question: string, ar: boolean): VoiceAction | null {
     return { kind: "intro", id: "intro", sayEn: "One moment.", sayAr: "ثانية واحدة." };
   }
   return null;
+}
+
+/* ------------------------------------------------------- record and send (flagged off) */
+
+// The browser recogniser is English-only on iOS and mangles Arabic, so the real fix is to record the
+// clip and let a server transcribe it. That server is not there yet: this half stays dark until
+// NEXT_PUBLIC_HAMO_STT points at a route that takes a multipart "audio" field plus a "lang" field and
+// answers {"text": "..."}. Until then sttEndpoint() returns null and nothing below is used.
+export const sttEndpoint = (): string | null => {
+  const v = typeof process !== "undefined" ? process.env.NEXT_PUBLIC_HAMO_STT : undefined;
+  return v && /^https?:\/\//.test(v) ? v : null;
+};
+
+const MAX_CLIP_MS = 15000;
+const SILENCE_MS = 1400;
+const SPEECH_LEVEL = 0.015;
+
+/**
+ * Records one question and sends it to the transcription route.
+ * Stops by itself a moment after the visitor stops talking, or at fifteen seconds.
+ */
+export async function recordAndTranscribe(
+  endpoint: string,
+  lang: Lang,
+  onState?: (recording: boolean) => void,
+): Promise<string> {
+  if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+    throw new Error("no-recorder");
+  }
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const stop = () => {
+    try {
+      stream.getTracks().forEach((t) => t.stop());
+    } catch {
+      /* already stopped */
+    }
+  };
+  try {
+    const chunks: BlobPart[] = [];
+    const rec = new MediaRecorder(stream);
+    const done = new Promise<Blob>((resolve) => {
+      rec.onstop = () => resolve(new Blob(chunks, { type: rec.mimeType || "audio/webm" }));
+    });
+    rec.ondataavailable = (e: BlobEvent) => {
+      if (e.data && e.data.size) chunks.push(e.data);
+    };
+    rec.start();
+    onState?.(true);
+
+    // Watch the level so the clip ends when he stops talking, not when he presses stop.
+    let quietSince = Date.now();
+    let heard = false;
+    const started = Date.now();
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const ctx = Ctx ? new Ctx() : null;
+    const analyser = ctx ? ctx.createAnalyser() : null;
+    if (ctx && analyser) {
+      analyser.fftSize = 1024;
+      ctx.createMediaStreamSource(stream).connect(analyser);
+    }
+    const buf = analyser ? new Uint8Array(analyser.fftSize) : null;
+    const tick = window.setInterval(() => {
+      if (analyser && buf) {
+        analyser.getByteTimeDomainData(buf);
+        let sum = 0;
+        for (let i = 0; i < buf.length; i++) {
+          const v = (buf[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / buf.length);
+        if (rms > SPEECH_LEVEL) {
+          heard = true;
+          quietSince = Date.now();
+        }
+      }
+      const quiet = Date.now() - quietSince;
+      const spent = Date.now() - started;
+      if (spent > MAX_CLIP_MS || (heard && quiet > SILENCE_MS) || (!heard && spent > 6000)) {
+        window.clearInterval(tick);
+        try {
+          rec.stop();
+        } catch {
+          /* already stopped */
+        }
+      }
+    }, 120);
+
+    const blob = await done;
+    window.clearInterval(tick);
+    if (ctx) { try { await ctx.close(); } catch { /* ignore */ } }
+    if (!blob.size) throw new Error("empty-clip");
+
+    const form = new FormData();
+    form.append("audio", blob, "question.webm");
+    form.append("lang", lang === "ar" ? "ar-EG" : "en-US");
+    const res = await fetch(endpoint, { method: "POST", body: form });
+    if (!res.ok) throw new Error(`stt-${res.status}`);
+    const data: unknown = await res.json();
+    const text = typeof data === "object" && data !== null && typeof (data as { text?: unknown }).text === "string" ? (data as { text: string }).text : "";
+    const clean = text.trim();
+    if (!clean) throw new Error("empty-text");
+    return clean;
+  } finally {
+    onState?.(false);
+    stop();
+  }
 }

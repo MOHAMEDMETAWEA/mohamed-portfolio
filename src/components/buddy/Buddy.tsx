@@ -1032,10 +1032,23 @@ export function Buddy({ answer, context }: Props) {
           setInput("");
           void sendRef.current(said);
         })
-        .catch(() => {
+        .catch((err: unknown) => {
+          // The module names every failure, so a visitor who said nothing is told that instead of
+          // being told the recording broke. Each message ends with the typed box, which always works.
           setListening(false);
           setHandsFree(false);
-          setVoiceNote(ar ? "مش قادر أسجل صوتك دلوقتي. اكتب سؤالك عادي." : "I could not record that. Type your question instead.");
+          const code = err instanceof Error ? err.message : "";
+          const note =
+            code === "mic-blocked"
+              ? ar ? "المتصفح مش سامح بالميكروفون. اسمح له من إعدادات الموقع، أو اكتب سؤالك." : "The browser blocked the microphone. Allow it in the site settings, or type instead."
+              : code === "no-mic" || code === "no-recorder"
+                ? ar ? "مفيش ميكروفون على الجهاز ده. اكتب سؤالك عادي." : "There is no microphone on this device. Type your question instead."
+                : code === "no-speech" || code === "empty-clip" || code === "empty-text"
+                  ? ar ? "مسمعتش حاجة. دوس على الميك واتكلم تاني." : "I did not hear anything. Press the mic and say it again."
+                  : code === "busy"
+                    ? ar ? "الخدمة مشغولة دلوقتي. استنى ثانية وجرب تاني، أو اكتب سؤالك." : "That is busy right now. Give it a second and try again, or type your question."
+                    : ar ? "مش قادر أسجل صوتك دلوقتي. اكتب سؤالك عادي." : "I could not record that. Type your question instead.";
+          setVoiceNote(note);
         });
       return;
     }

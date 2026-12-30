@@ -95,6 +95,36 @@ const RULES: Rule[] = [
     en: `He has not held a production AI role yet: his paid work is technical support at Telecom Egypt and a two-month ML internship. What he has instead is ${PROJECT_LINES.length} projects he built end to end, MedAgent and qaseer among them.`,
     ar: `لسه ماشتغلش في دور AI إنتاجي: شغله المدفوع دعم فني في المصرية للاتصالات وتدريب شهرين في تعلم الآلة. اللي عنده بدال كده ${PROJECT_LINES.length} مشروع بناهم من الأول للآخر، منهم MedAgent وقصير.`,
   },
+  // Azure is a skill on the site, not a certification. Arabic used to claim he holds one.
+  {
+    re: /(azure).{0,30}(certif|شهاد|معتمد)|(certif|شهاد).{0,30}azure/i,
+    en: `The site lists Microsoft Azure as a skill, not as a certification. His cloud certification is the AWS AI Practitioner.`,
+    ar: `الموقع بيذكر Microsoft Azure كمهارة، مش كشهادة. شهادته في السحابة هي AWS AI Practitioner.`,
+  },
+  // Family questions are personal; the site does not carry them.
+  {
+    re: /(married|wife|husband|kids|children|single|متجوز|متزوج|جواز|عندك أولاد|عنده أولاد|اطفال|أطفال)/,
+    en: `That is personal and not part of his public record, so I won't answer it. Ask him directly and he will reply himself.`,
+    ar: `ده موضوع شخصي ومش جزء من سيرته المنشورة، فمش هرد عنه. اسأله هو وهو هيرد عليك بنفسه.`,
+  },
+  // A CV request has an answer on the page, not a link in a chat bubble.
+  {
+    re: /((send|share|get|download).{0,20}(cv|resume))|(cv|resume).{0,20}(download|send)|(ابعتلي|هاتلي|نزل).{0,15}(cv|سيرة|السيرة)/,
+    en: `Both CVs are on the page: the AI CV and the Network CV buttons under the hero, and they download as PDF from there.`,
+    ar: `السي في موجود على الصفحة: زرار AI CV وزرار Network CV تحت الاسم، وبيتنزلوا PDF من هناك.`,
+  },
+  // A company he never worked at: correct the premise with the two employers he has.
+  {
+    re: /((work|worked|experience|job).{0,25}(at|for|in) (google|microsoft|amazon|meta|facebook|apple|nvidia|openai))|((google|microsoft|amazon|meta|facebook|apple|nvidia|openai).{0,25}(experience|شغل|خبرة))/i,
+    en: `He has not worked at any of those. His paid work is technical support at Telecom Egypt (WE) and a two-month machine learning internship at Cellula Technologies.`,
+    ar: `هو ماشتغلش في أي شركة من دول. شغله المدفوع دعم فني في المصرية للاتصالات (WE)، وقبلها تدريب تعلم آلة شهرين في Cellula Technologies.`,
+  },
+  // Why he is leaving: he is not leaving, so answer the premise instead of guessing a reason.
+  {
+    re: /(why (is|does) he (leav|quit)|leaving (telecom|we)|ليه سايب|ليه بيسيب|سايب المصرية|سبب تركه)/,
+    en: `He is not leaving: Telecom Egypt (WE) is his current role. He builds AI projects alongside it and is open to AI roles.`,
+    ar: `هو مش سايب الشغل: المصرية للاتصالات (WE) هي شغله الحالي. بيبني مشاريع AI جنب الشغل ومستعد لدور في الذكاء الاصطناعي.`,
+  },
   // Military service is personal and not part of his public record. Hamo does not answer for him.
   {
     re: /(military|conscript|draft status|national service|army|تجنيد|اتجند|مجند|الجيش|جيش|الخدمة العسكرية|موقفه من التجنيد)/,

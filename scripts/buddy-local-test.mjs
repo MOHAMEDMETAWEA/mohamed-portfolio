@@ -78,6 +78,18 @@ for (const [q, want, not] of [
   assert.doesNotMatch(got, not, `must not name a different certificate: ${q}\n  got: ${got}`);
   n++;
 }
+// One distinctive word is enough to search on. Keras is in two of his certificates, so it names both.
+{
+  const got = a("عنده شهادة Keras") || "";
+  assert.match(got, /Keras/, `a single distinctive word must find the certificate: ${got}`);
+  assert.doesNotMatch(got, /مش في القائمة|not on the list/, `must not answer "not on the list" for a word that is in a certificate name: ${got}`);
+  n++;
+}
+{
+  const got = a("عنده شهادة TensorFlow") || "";
+  assert.match(got, /Deep Learning with Keras and TensorFlow/, `a single distinctive word that matches one certificate names it: ${got}`);
+  n++;
+}
 // Two certificates equally close: name them both instead of guessing one.
 {
   const got = a("does he have a deep learning certificate") || "";

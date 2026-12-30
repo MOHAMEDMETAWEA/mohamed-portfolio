@@ -903,7 +903,38 @@ export function Buddy({ answer, context }: Props) {
       if (act.kind === "section" && typeof document !== "undefined") {
         document.getElementById(act.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
       }
-      if (act.kind === "project") { window.location.href = `${onArabicPage() ? "/ar" : ""}/projects/${act.id}`; }
+      if (act.kind === "project") {
+        window.location.href = `${onArabicPage() ? "/ar" : ""}/projects/${act.id}`;
+      }
+      // The CV is a file, not a section: press the same button the page already has.
+      if (act.kind === "cv" && typeof document !== "undefined") {
+        const cv = document.querySelector<HTMLAnchorElement>('a[href="/api/cv"]');
+        if (cv) cv.click();
+        else window.location.href = "/api/cv";
+      }
+      // A contact detail: take them to the contact section and mark the exact button. Nothing is sent,
+      // nothing is opened for them - they tap it. (iOS blocks a mailto/WhatsApp launch that comes from
+      // script rather than from a tap, so a marked button is one tap that always works.)
+      if (act.kind === "contact" && typeof document !== "undefined") {
+        const SEL: Record<string, string> = {
+          phone: 'a[href^="tel:"]',
+          email: 'a[href^="mailto:"]',
+          whatsapp: 'a[href*="wa.me"]',
+          linkedin: 'a[href*="linkedin.com"]',
+          github: 'a[href*="github.com"]',
+        };
+        document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.setTimeout(() => {
+          const scope = document.getElementById("contact");
+          const el = (scope?.querySelector(SEL[act.focus ?? ""] ?? "") ?? document.querySelector(SEL[act.focus ?? ""] ?? "")) as HTMLElement | null;
+          if (!el) return;
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          const prev = el.style.outline;
+          el.style.outline = "3px solid #10b981";
+          el.style.outlineOffset = "4px";
+          window.setTimeout(() => { el.style.outline = prev; el.style.outlineOffset = ""; }, 6000);
+        }, 900);
+      }
       if (act.kind === "intro") {
         if (onArabicPage()) speakText(SECTION_LINES_AR.intro, true);
         else playKey("intro", true);
@@ -1023,11 +1054,6 @@ export function Buddy({ answer, context }: Props) {
           if (!said) {
             setHandsFree(false);
             setVoiceNote(ar ? "مسمعتش حاجة. دوس على الميك واتكلم تاني." : "I did not hear anything. Press the mic and say it again.");
-            return;
-          }
-          if (ar && !/[\u0600-\u06FF]/.test(said) && /[a-zA-Z]/.test(said)) {
-            setHandsFree(false);
-            setVoiceNote(ar ? "مش سامع العربي صح. جرّب تاني أو اكتب سؤالك." : "That did not come through in Arabic. Try again or type your question.");
             return;
           }
           setInput("");

@@ -119,10 +119,14 @@ export function listen(lang: Lang, handlers: ListenHandlers): Listener | null {
 // A short command is an instruction, not a question: "وريني المشاريع" should move the page at once,
 // not wait on the model. Anything with a question mark, or longer than a command, goes to the model
 // exactly as it does today.
+export type ContactFocus = "phone" | "email" | "whatsapp" | "linkedin" | "github";
+
 export type VoiceAction = {
-  kind: "section" | "project" | "intro";
-  /** Section id, project slug, or "intro". */
+  kind: "section" | "project" | "intro" | "cv" | "contact";
+  /** Section id, project slug, "intro" / "cv", or "contact". */
   id: string;
+  /** For kind "contact": which button in the contact section the visitor asked for. */
+  focus?: ContactFocus;
   sayEn: string;
   sayAr: string;
 };
@@ -139,27 +143,67 @@ const fold = (s: string) =>
 
 const ASK_MARK = /[?؟]/;
 
-type Section = { id: string; re: RegExp; sayEn: string; sayAr: string };
+// A recogniser does not return the same letters twice: the same sentence comes back as "وديني" or
+// "ودني", "خدني" or "خذني", "الميد اجنت" or "الميدى اجنتي". Every pattern is therefore tested against
+// two spellings of what was heard: the plain fold, and a reduced form where weak letters drop out and
+// the letters Egyptians say alike are written alike (ذ and ض as د, ث as ت, ق as ك). One of the two
+// catches a word however the recogniser spelled it, and the tables below carry both spellings.
+const loose = (s: string) =>
+  fold(s)
+    .replace(/[ذض]/g, "د")
+    .replace(/ث/g, "ت")
+    .replace(/ق/g, "ك")
+    .replace(/[يى]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 
-// Order matters: the most specific phrase wins, so "كلمه" (talk to him) is not read as "شغل".
-const SECTIONS: Section[] = [
-  // Only commands live here. A word a visitor would use in a question - cv, email, "مين محمد",
-  // "خبرته ايه" - must not appear in any pattern, or the question is answered with a scroll instead of
-  // an answer. The question-word guard below catches the same shape again from the other side.
-  { id: "contact", re: /\b(contact|get in touch)\b|كلمه|اتواصل|تواصل/, sayEn: "Opening his contact section.", sayAr: "تحت، قسم التواصل." },
-  { id: "certifications", re: /\b(certs|show the certificates|show certificates)\b|شهادات|شهاده|كورسات|كورس/, sayEn: "Here are his certificates.", sayAr: "دي الشهادات." },
-  { id: "experience", re: /\b(experience|work history)\b|خبره|الخبرات/, sayEn: "Here is where he has worked.", sayAr: "دي خبرته." },
-  { id: "skills", re: /\b(skills|stack|technologies)\b|مهارات|مهاره|تقنيات|سكلز/, sayEn: "Here is what he works with.", sayAr: "دي مهاراته." },
-  { id: "about", re: /\b(about)\b|نبذه|عنه/, sayEn: "Here is the short version of him.", sayAr: "دي نبذه عنه." },
-  { id: "projects", re: /\b(projects|portfolio|show your work)\b|مشاريع|مشروعات|اعماله|اعمال/, sayEn: "These are his projects.", sayAr: "دي مشاريعه." },
-  { id: "hero", re: /\b(top|start|beginning)\b|البدايه/, sayEn: "Back to the top.", sayAr: "رجعت لفوق." },
-];
+// "الميد اجنت" and "ميد اجنت" are the same name to a listener, so both sides drop the article before
+// matching: otherwise a spoken "ال" in front of a project name loses the project.
+const stripAl = (s: string) => s.replace(/(^|\s)ال/g, " ").replace(/\s+/g, " ").trim();
 
 // A question is never a command, whatever punctuation the recogniser dropped: "خبرته ايه" and
 // "مين محمد" have no question mark when they come out of a microphone.
-const QUESTION = /(^|\s)(ايه|إيه|ايه\?|كام|فين|ليه|ليش|امتى|ازاي|إزاي|هل|مين|قد\s?ايه|what|who|whom|whose|how|where|when|why|which|does|do|did|is|are|can|could|would|should|tell)(\s|$)/i;
+const QUESTION = /(^|\s)(ايه|إيه|إيا|ايه\?|كام|فين|ليه|ليش|امتى|ازاي|إزاي|هل|مين|قد\s?ايه|what|who|whom|whose|how|where|when|why|which|does|do|did|is|are|can|could|would|should|tell)(\s|$)/i;
 
-const OPEN_VERB = /\b(open|show|go|jump|take me|scroll)\b|افتح|وريني|ورين|روح|وديني|خدني|انزل|طلع/;
+// How a person asks to be taken somewhere, rather than the terse form a developer would type:
+// "وديني لصفحة المشاريع", "خدني على الشهادات", "take me to the projects", "go to the project page".
+const MOTION =
+  /\b(take me|bring me|go to|get me to|open|show me|show|jump to|scroll to|navigate to|navigate|i want to see|i wanna see|i want to go|let me see|can you show|where can i see)\b|وديني|ودني|خدني|خذني|روحني|روحنا|افتح|افتحلي|وريني|ورين|عايز\s?(?:اشوف|أشوف|اروح|أروح)|عاوز\s?(?:اشوف|أشوف|اروح|أروح)|يلا\s?بينا|هاتلي|جيبلي|طلعني|وصلني|انزل\s?لي|ودن|خدن|روحن|ورن/;
+
+// Asking for the CV is asking for the file, so it opens the file. It is not a scroll and not a question.
+const CV_WORD = /\bcv\b|\bresume\b|السيره|سيره|السره|سره|ذاتيه|ذاته|السي في|سي في|الس ف|س ف/;
+const CV_ASK = /\b(send|show|open|get|see|download|view)\b|ابعت|بعتل|ارسل|عايز|عاوز|وريني|ورن|افتح|نزل|حمل/;
+// The word on its own is the download: "cv", "resume", "السيرة الذاتية", "سي في", with a please around it.
+const BARE_CV = /^(cv|resume|the cv|his cv|السيره|سيره|السره|سره|السيره الذاتيه|سيره ذاتيه|السره الذاته|الس ف|سي في|السي في)$/;
+
+// The things the page can actually hand a visitor: the number, the email, WhatsApp, LinkedIn, GitHub.
+// A spoken request takes them there and marks the button; it never sends anything on its own.
+const CONTACT_TARGETS: { focus: ContactFocus; re: RegExp; sayEn: string; sayAr: string }[] = [
+  { focus: "whatsapp", re: /واتس|واتساب|\bwhatsapp\b/, sayEn: "His WhatsApp is in the contact section, marked for you.", sayAr: "الواتساب تحت في قسم التواصل، معلّم عليه." },
+  { focus: "email", re: /ايميل|اميل|ايمل|امل|\bemail\b|\bmail\b/, sayEn: "His email is in the contact section, marked for you.", sayAr: "الإيميل تحت في قسم التواصل، معلّم عليه." },
+  { focus: "phone", re: /رقم|ركم|نمرته|نمرت|تليفونه|تلفون|موبايله|موبايل|\bphone\b|\bnumber\b|\bcall him\b/, sayEn: "His number is in the contact section, marked for you.", sayAr: "رقمه تحت في قسم التواصل، معلّم عليه." },
+  { focus: "linkedin", re: /لينكد|لينكدان|لنكد|\blinkedin\b/, sayEn: "His LinkedIn is in the contact section, marked for you.", sayAr: "اللينكد إن تحت في قسم التواصل، معلّم عليه." },
+  { focus: "github", re: /جيت\s?هاب|جيثب|جت\s?هاب|\bgithub\b/, sayEn: "His GitHub is in the contact section, marked for you.", sayAr: "الجيت هاب تحت في قسم التواصل، معلّم عليه." },
+];
+const CONTACT_VERB = /ابعت|بعتل|ارسل|اتصل|كلم|\b(send|open|show|get|call|text|message|find|give)\b/;
+
+// Politeness is not part of the command: "السي في من فضلك" is the same instruction as "السي في".
+const FILLER = /(^|\s)(please|pls|thanks|thank you|for me|now|يا حمو|حمو|من فضلك|لو سمحت|بليز|الله يكرمك|بعد اذنك)(\s|$)/g;
+
+type Section = { id: string; re: RegExp; sayEn: string; sayAr: string };
+
+const SECTIONS: Section[] = [
+  // Only commands live here. A word a visitor would use in a question - cv, email, "مين محمد",
+  // "خبرته ايه" - must not appear in any pattern, or a question gets answered with a scroll instead of
+  // an answer. The question-word guard catches the same shape again from the other side.
+  { id: "projects", re: /مشاريع|مشاريع|مشروع|مشروعات|اعماله|اعمال|مشارع|مشرع|projects?|portfolio|بورتفوليو/, sayEn: "These are his projects.", sayAr: "دي مشاريعه." },
+  { id: "certifications", re: /شهادات|شهاده|شهادة|كورسات|كورس|شهدات|certificates?|certifications?|certs?/, sayEn: "Here are his certificates.", sayAr: "دي الشهادات." },
+  { id: "skills", re: /مهارات|مهاره|مهارة|تقنيات|سكلز|skills?|stack|technologies/, sayEn: "Here is what he works with.", sayAr: "دي مهاراته." },
+  { id: "experience", re: /خبره|خبرة|خبرات|خبر|experience|work history/, sayEn: "Here is where he has worked.", sayAr: "دي خبرته." },
+  { id: "contact", re: /التواصل|تواصل|الكونتاكت|كونتاكت|كلمه|اتواصل|تاصل|contact|get in touch/, sayEn: "Opening his contact section.", sayAr: "تحت، قسم التواصل." },
+  { id: "about", re: /اباوت|الاباوت|عن\s?محمد|نبذه|نبذة|نبذ|\babout\b/, sayEn: "Here is the short version of him.", sayAr: "دي نبذه عنه." },
+  { id: "hero", re: /فوق|البدايه|البداية|\btop\b|\bstart\b|\bbeginning\b/, sayEn: "Back to the top.", sayAr: "رجعت لفوق." },
+];
 
 // The names people actually say out loud, in Arabic, for the projects that have them. The slug and
 // the English title are matched automatically; these are the spoken forms a recogniser returns.
@@ -168,18 +212,19 @@ const SPOKEN_ALIASES: Record<string, string[]> = {
   medagent: ["ميد اجنت", "ميداجنت", "ميد اجينت", "ميدجنت", "med agent"],
   "tryon-studio": ["تراي اون", "ترايون", "try on"],
   "netauto-lab": ["نت اوتو", "نتاوتو", "netauto"],
+  qaseer: ["قصير", "قيسر", "كيسر", "qaseer"],
   "ai-personal-assistant": ["المساعد الشخصي", "personal assistant"],
   "deep-learning-book-rag": ["ديب ليرنينج", "deep learning"],
 };
 
 /** A named project on the site, so "افتح ميد اجنت" opens its page instead of describing it. */
 const namedProject = (text: string) => {
-  const t = ` ${fold(text)} `;
+  const forms = [` ${stripAl(fold(text))} `, ` ${stripAl(loose(text))} `];
   for (const p of PROJECTS) {
     const names = [p.slug, p.shortTitle, p.title, p.titleAr, ...(SPOKEN_ALIASES[p.slug] ?? [])]
       .filter((v): v is string => typeof v === "string" && v.length > 2)
-      .map((v) => fold(v).replace(/ /g, " "));
-    if (names.some((n) => n.length > 2 && t.includes(` ${n} `))) return p;
+      .flatMap((v) => [` ${stripAl(fold(v))} `, ` ${stripAl(loose(v))} `]);
+    if (names.some((n) => n.length > 4 && forms.some((f) => f.includes(n)))) return p;
   }
   return null;
 };
@@ -187,12 +232,40 @@ const namedProject = (text: string) => {
 export function routeAction(question: string, ar: boolean): VoiceAction | null {
   const raw = question.trim();
   if (!raw || ASK_MARK.test(raw)) return null;
-  if (raw.length > 64) return null;
-  const t = ` ${fold(raw)} `;
-  if (QUESTION.test(t)) return null;
+  if (raw.length > 80) return null;
+  const folded = fold(raw);
+  if (QUESTION.test(` ${folded} `)) return null;
+  // Both spellings of what was heard, so one pattern table covers "وديني" and "ودني" alike.
+  const t = ` ${folded} || ${loose(raw)} `;
+  const motion = MOTION.test(t);
+  const coreF = folded.replace(FILLER, " ").replace(/\s+/g, " ").trim();
+  const coreL = loose(raw).replace(FILLER, " ").replace(/\s+/g, " ").trim();
+  const coreWords = coreF ? coreF.split(" ").filter(Boolean).length : 0;
+  const bareCv = BARE_CV.test(coreF) || BARE_CV.test(coreL);
+
+  // The CV is a file, not a section: asking for it opens it, and the word on its own is already a
+  // request. A question about the CV ("ايه السيرة الذاتية") was stopped by the guard above.
+  if ((CV_WORD.test(t) || bareCv) && (motion || CV_ASK.test(t) || bareCv)) {
+    return { kind: "cv", id: "cv", sayEn: "Downloading his CV.", sayAr: "بتحمل السيرة الذاتية." };
+  }
+
+  // A contact detail: the page has the number, the email, WhatsApp, LinkedIn and GitHub. The visitor
+  // is taken to the contact section with that button marked - nothing is sent from a spoken sentence.
+  if (CONTACT_VERB.test(t) || motion || coreWords <= 4) {
+    for (const c of CONTACT_TARGETS) {
+      if (c.re.test(t)) {
+        return { kind: "contact", id: "contact", focus: c.focus, sayEn: c.sayEn, sayAr: c.sayAr };
+      }
+    }
+    // "ابعت لمحمد" with the word after it eaten by the recogniser is still a request to write to him,
+    // and the site's way of doing that is the email button.
+    if (/ابعت|بعتل|ارسل|\bsend\b/.test(t) && /محمد|mohamed/.test(t)) {
+      return { kind: "contact", id: "contact", focus: "email", sayEn: "His email is in the contact section, marked for you.", sayAr: "الإيميل تحت في قسم التواصل، معلّم عليه." };
+    }
+  }
 
   const project = namedProject(raw);
-  if (project && OPEN_VERB.test(t)) {
+  if (project && (motion || coreWords <= 3)) {
     return {
       kind: "project",
       id: project.slug,
@@ -201,16 +274,15 @@ export function routeAction(question: string, ar: boolean): VoiceAction | null {
     };
   }
 
-  // A bare section name ("projects", "المشاريع") is also a command, but only when nothing else is
-  // asked: "projects or skills first?" is a question and stays with the model.
-  const isCommand = OPEN_VERB.test(t) || t.trim().split(" ").length <= 3;
-  if (!isCommand) return null;
-
-  for (const s of SECTIONS) {
-    if (s.re.test(t)) return { kind: "section", id: s.id, sayEn: s.sayEn, sayAr: s.sayAr };
+  // A bare section name is enough when it is the whole sentence: "المشاريع" on its own is an
+  // instruction; "المشاريع اللي عملها في الشركة" is not, and goes to the model.
+  if (motion || coreWords <= 2) {
+    for (const s of SECTIONS) {
+      if (s.re.test(t)) return { kind: "section", id: s.id, sayEn: s.sayEn, sayAr: s.sayAr };
+    }
   }
 
-  if (/\b(introduce yourself|intro|say hi|who are you)\b|عرف بنفسك|عرفني بنفسك|مين انت|مين حضرتك/.test(t)) {
+  if (/\b(introduce yourself|intro|say hi|who are you)\b|عرف بنفسك|عرفني بنفسك|مين انت/.test(t)) {
     return { kind: "intro", id: "intro", sayEn: "One moment.", sayAr: "ثانية واحدة." };
   }
   return null;

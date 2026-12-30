@@ -242,7 +242,14 @@ export async function recordAndTranscribe(
   if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
     throw new Error("no-recorder");
   }
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  let stream: MediaStream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    const name = e && typeof e === "object" && "name" in e ? String((e as { name?: string }).name) : "";
+    // A refused permission and a device with no microphone are different things to the visitor.
+    throw new Error(name === "NotAllowedError" || name === "SecurityError" ? "mic-blocked" : "no-mic");
+  }
   const stop = () => {
     try {
       stream.getTracks().forEach((t) => t.stop());
@@ -305,11 +312,22 @@ export async function recordAndTranscribe(
     if (ctx) { try { await ctx.close(); } catch { /* ignore */ } }
     if (!blob.size) throw new Error("empty-clip");
 
+    // Safari records audio/mp4, Chrome and Android record audio/webm, and the transcription service
+    // reads the extension before it reads the bytes - so the name has to follow the type, or an
+    // iPhone clip is handed over as a file the server thinks it cannot decode.
+    const type = (blob.type || "").toLowerCase();
+    const ext = type.includes("mp4") || type.includes("m4a") || type.includes("aac") ? "mp4" : type.includes("ogg") ? "ogg" : type.includes("wav") ? "wav" : "webm";
     const form = new FormData();
-    form.append("audio", blob, "question.webm");
+    form.append("audio", blob, `question.${ext}`);
     form.append("lang", lang === "ar" ? "ar-EG" : "en-US");
     const res = await fetch(endpoint, { method: "POST", body: form });
-    if (!res.ok) throw new Error(`stt-${res.status}`);
+    if (!res.ok) {
+      // 422 is the route saying it heard nothing usable; 429 is the worker's own rate limit. The
+      // visitor gets a different sentence for each, because the fix is different.
+      if (res.status === 422) throw new Error("no-speech");
+      if (res.status === 429) throw new Error("busy");
+      throw new Error(`stt-${res.status}`);
+    }
     const data: unknown = await res.json();
     const text = typeof data === "object" && data !== null && typeof (data as { text?: unknown }).text === "string" ? (data as { text: string }).text : "";
     const clean = text.trim();

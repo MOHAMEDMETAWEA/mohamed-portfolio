@@ -12,7 +12,7 @@ import { withProjectNames } from "@/lib/hamo-aliases";
 import { hamoPrompt } from "@/lib/hamo-prompt";
 // "listen" is already a local name in this component (the Listen button), so the voice helper is
 // imported under its own name to keep the two apart.
-import { listen as startVoiceInput, routeAction, speechInputSupported } from "@/lib/hamo-voice";
+import { listen as startVoiceInput, recordAndTranscribe, routeAction, speechInputSupported, sttEndpoint } from "@/lib/hamo-voice";
 
 
 // The visitor names a project, or the page has one open: send that project's generated line with
@@ -688,7 +688,8 @@ export function Buddy({ answer, context }: Props) {
   // Boot: the droplet is always there, and it greets by itself on every load.
   useEffect(() => {
     setReduce(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    setVoiceOk(speechInputSupported());
+    // The mic is offered wherever it can work: the server route needs no browser recogniser at all.
+    setVoiceOk(!!sttEndpoint() || speechInputSupported());
     setBooted(true);
   }, []);
 
@@ -1005,9 +1006,39 @@ export function Buddy({ answer, context }: Props) {
 
   // The mic: press once and talk. Where the browser has no speech input the button is not shown and
   // the typed box works exactly as before.
+  // The mic: press once and talk. Where a transcription route is configured the clip is recorded and
+  // sent, because the browser's own recogniser cannot hear Arabic on a phone. Where it is not, the
+  // browser recogniser is used, which is fine for English on a desktop. The typed box sits under both.
   const startListening = () => {
     const ar = onArabicPage();
     setVoiceNote(null);
+    const stt = sttEndpoint();
+    if (stt) {
+      setListening(true);
+      recordAndTranscribe(stt, ar ? "ar" : "en", (recording) => setListening(recording))
+        .then((text) => {
+          setListening(false);
+          const said = (text || "").trim();
+          if (!said) {
+            setHandsFree(false);
+            setVoiceNote(ar ? "مسمعتش حاجة. دوس على الميك واتكلم تاني." : "I did not hear anything. Press the mic and say it again.");
+            return;
+          }
+          if (ar && !/[\u0600-\u06FF]/.test(said) && /[a-zA-Z]/.test(said)) {
+            setHandsFree(false);
+            setVoiceNote(ar ? "مش سامع العربي صح. جرّب تاني أو اكتب سؤالك." : "That did not come through in Arabic. Try again or type your question.");
+            return;
+          }
+          setInput("");
+          void sendRef.current(said);
+        })
+        .catch(() => {
+          setListening(false);
+          setHandsFree(false);
+          setVoiceNote(ar ? "مش قادر أسجل صوتك دلوقتي. اكتب سؤالك عادي." : "I could not record that. Type your question instead.");
+        });
+      return;
+    }
     if (!speechInputSupported()) {
       setHandsFree(false);
       setVoiceNote(ar ? "المتصفح ده مش بيدعم الميكروفون. اكتب سؤالك عادي." : "This browser has no speech input. Type your question instead.");
@@ -1018,16 +1049,20 @@ export function Buddy({ answer, context }: Props) {
       onPartial: (t) => setInput(t),
       onState: (on) => setListening(on),
       onError: (code) => {
+        // Any failure leaves the button green again: a red button with nothing listening is the one
+        // state a visitor must never be left in.
         setListening(false);
+        setHandsFree(false);
         if (code === "not-allowed" || code === "service-not-allowed" || code === "audio-capture") {
-          setHandsFree(false);
           setVoiceNote(ar ? "المتصفح مش سامح بالميكروفون. اسمح له من إعدادات الموقع، أو اكتب سؤالك." : "The browser blocked the microphone. Allow it in the site settings, or type instead.");
         }
       },
+      onEmpty: () => {
+        setListening(false);
+        setHandsFree(false);
+        setVoiceNote(ar ? "مسمعتش حاجة. دوس على الميك واتكلم تاني." : "I did not hear anything. Press the mic and say it again.");
+      },
       onFinal: (t) => {
-        // iOS Safari's recogniser often ignores the language and hands back English words for Arabic
-        // speech. Sending that to the model produces a confident answer to a question nobody asked, so
-        // it is caught here and the visitor is told plainly instead.
         if (ar && !/[\u0600-\u06FF]/.test(t) && /[a-zA-Z]/.test(t)) {
           setInput("");
           setHandsFree(false);

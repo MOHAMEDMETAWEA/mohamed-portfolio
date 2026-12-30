@@ -156,7 +156,7 @@ const personalInfo = {
   github: "https://github.com/MOHAMEDMETAWEA",
   whatsapp: "https://wa.me/201055485561",
   // 15-minute intro call: a WhatsApp click-to-chat link, no booking account needed.
-  bookCall: "https://wa.me/201055485561?text=" + encodeURIComponent(CALL_TEXT),
+  bookCall: "https://wa.me/201055485561?text=" + encodeURIComponent(CALL_TEXT).replace(/'/g, "%27"),
   bio: "I build practical AI applications that connect data, models, and usable software—from machine learning pipelines to RAG and multi-agent systems. My engineering background informs a careful focus on reliable, real-world solutions."
 }
 
@@ -1815,7 +1815,7 @@ export default function Portfolio() {
                 </div>
               </motion.div>
               
-              <h1 className="text-3xl sm:text-5xl lg:text-4xl xl:text-[2.75rem] font-bold text-slate-900 mb-4 leading-tight">
+              <h1 aria-label={L("Mohamed Mostafa Metawea", "محمد مصطفي مطاوع")} className="text-3xl sm:text-5xl lg:text-4xl xl:text-[2.75rem] font-bold text-slate-900 mb-4 leading-tight">
                 <span className="hero-mask me-3"><span className="hero-line">{L('Mohamed Mostafa', 'محمد مصطفي')}</span></span>
                 <span className="hero-mask">
                   <span
@@ -2591,7 +2591,7 @@ export default function Portfolio() {
               <Button size="lg" className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-lg shadow-emerald-500/25 border-0" asChild>
                 <a href={`mailto:${P.email}`}>
                   <Mail className="mr-2 h-5 w-5" />
-                  Send Email
+                  {L("Send Email", "ابعت إيميل")}
                 </a>
               </Button>
             </motion.div>
@@ -2602,7 +2602,7 @@ export default function Portfolio() {
               <Button size="lg" className="bg-white/10 text-white border border-emerald-400/40 hover:bg-white/20 backdrop-blur-sm" asChild>
                 <a href={P.bookCall} target="_blank" rel="noopener noreferrer">
                   <Calendar className="mr-2 h-5 w-5" />
-                  {CALL_LABEL}
+                  {L(CALL_LABEL, "احجز مكالمة ١٥ دقيقة")}
                 </a>
               </Button>
             </motion.div>
@@ -2613,7 +2613,7 @@ export default function Portfolio() {
               <Button variant="outline" size="lg" className="border-white/20 text-white hover:bg-white/10" asChild>
                 <a href={P.github} target="_blank" rel="noopener noreferrer">
                   <Github className="mr-2 h-5 w-5" />
-                  GitHub Profile
+                  {L("GitHub Profile", "حساب GitHub")}
                 </a>
               </Button>
             </motion.div>

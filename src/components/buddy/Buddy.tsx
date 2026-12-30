@@ -8,6 +8,7 @@ import { NOTICE_PERIOD, NOTICE_PERIOD_AR } from "@/lib/portfolio-data";
 import { AR } from "@/lib/ar";
 import { EDUCATION_RE, EDUCATION_ASK_RE } from "@/lib/buddy-education";
 import { buddyLocalAnswer } from "@/lib/buddy-local";
+import { withProjectNames } from "@/lib/hamo-aliases";
 import { hamoPrompt } from "@/lib/hamo-prompt";
 // "listen" is already a local name in this component (the Listen button), so the voice helper is
 // imported under its own name to keep the two apart.
@@ -50,6 +51,7 @@ const sectionsFor = (q: string, openTitle?: string | null) => {
   const wantsIndex = !projectLines && /projects?\b|built|portfolio|مشاريع|مشروع/i.test(asked);
   return `${wantsIndex ? PROJECT_INDEX_TEXT : ""}${wantsSkills ? SKILLS_TEXT : ""}${wantsCerts ? CERTS_TEXT : ""}${wantsLead ? LEADERSHIP_TEXT : ""}${projectLines}`;
 };
+
 
 // Voice clips live in separate chunks that load only when needed (never in the main bundle).
 type ClipMap = Record<string, string>;
@@ -920,12 +922,15 @@ export function Buddy({ answer, context }: Props) {
     try {
       if (a) throw new Error("local");
       const arQ = /[\u0600-\u06FF]/.test(q);
+      // An Arabic project name travels to the worker as its English name, so the project's own
+      // line is the one that gets sent and the answer is about the project the visitor named.
+      const q2 = arQ ? withProjectNames(q) : q;
       const proj = openProject() ?? (context ? { title: context.title, body: context.body } : null);
       // The worker owns Hamo's voice, his rules, the on-topic gate and every fact about Mohamed. The
       // widget sends only what the worker cannot know: the page the visitor has open and their message.
       const brief = proj
         ? `The visitor has the project "${proj.title}" open. Its page says: ${proj.body.slice(0, 600)}\n\nTheir message: ${q}`
-        : q;
+        : q2;
       // A capped worker (429, quota, or the Workers AI daily allocation) cannot answer a retry, so it
       // gets one attempt. Retries stay for empty answers and refusals, where a second try can land.
       const ask = async (bodyRaw: string) => {
@@ -946,7 +951,7 @@ export function Buddy({ answer, context }: Props) {
       let got = await ask(brief);
       for (let attempt = 0; attempt < 2 && !capped && (!got || /i (can ?not|can't|cannot) (comply|help with that)|i'm sorry, but i can/i.test(got)); attempt++) {
         await new Promise((r) => setTimeout(r, 900));
-        got = await ask(proj ? `About the project "${proj.title}": ${q}` : q);
+        got = await ask(proj ? `About the project "${proj.title}": ${q2}` : q2);
       }
       if (got && !capped && arQ && !/[\u0600-\u06FF]/.test(got)) {
         const again = await ask(`أجب بالعربية فقط على هذا السؤال:\n${q}`);

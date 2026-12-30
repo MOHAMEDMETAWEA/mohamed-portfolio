@@ -175,7 +175,8 @@ function guardAnswer(t: string, ar: boolean): string | null {
     return ar
       ? "بيشتغل Technical Support Engineer في المصرية للاتصالات (WE)، من أبريل ٢٠٢٦ لحد فبراير ٢٠٢٧. وقبل كده كان Machine Learning Intern في Cellula Technologies من فبراير لمارس ٢٠٢٥."
       : "He is a Technical Support Engineer at Telecom Egypt (WE), April 2026 to February 2027. Before that he was a Machine Learning Intern at Cellula Technologies, February to March 2025.";
-  if (/(language|languages|يتكلم|لغات)/.test(t))
+  // "Vision-Language Models" is a project, not a question about the languages he speaks.
+  if (/(which languages|what languages|does he speak|languages (does|can) he|speaks? (arabic|english)|يتكلم إيه|بيتكلم إيه|لغات بيتكلمها)/.test(t))
     return ar ? "عربي (لغته الأم) وإنجليزي." : "Arabic (native) and English.";
   if (/(graduat(?!ion project)|تخرج)/.test(t) && !/(graduation project|final year project|مشروع التخرج|مشروع تخرج)/.test(t))
     return ar ? "اتخرج من جامعة ٦ أكتوبر في هندسة الاتصالات والإلكترونيات، دفعة ٢٠٢٥." : "He graduated in 2025 from October 6 University, Communication & Electronics Engineering.";
@@ -293,7 +294,8 @@ function factsAnswer(t: string, ar: boolean): string | null {
       : "B.Sc. in Communication & Electronics Engineering, October 6 University, 2020-2025, GPA 3.44/4.0.";
   if (/(graduat(?!ion project)|تخرج)/.test(t) && !/(graduation project|final year project|مشروع التخرج|مشروع تخرج)/.test(t))
     return ar ? "اتخرج من جامعة ٦ أكتوبر في هندسة الاتصالات والإلكترونيات، دفعة ٢٠٢٥." : "He graduated in 2025 from October 6 University, Communication & Electronics Engineering.";
-  if (/(language|languages|يتكلم|لغات)/.test(t))
+  // "Vision-Language Models" is a project, not a question about the languages he speaks.
+  if (/(which languages|what languages|does he speak|languages (does|can) he|speaks? (arabic|english)|يتكلم إيه|بيتكلم إيه|لغات بيتكلمها)/.test(t))
     return ar ? "عربي (لغته الأم) وإنجليزي." : "Arabic (native) and English.";
   if (/(contact|email|reach|hire|phone|whatsapp|تواصل|إيميل|ايميل|رقم|واتساب|أكلم|اكلم|كلمه|كلم محمد|أتواصل|اتواصل)/.test(t))
     return ar

@@ -613,14 +613,17 @@ export function Buddy({ answer, context }: Props) {
   const [voiceNote, setVoiceNote] = useState<string | null>(null);
   // One state name for the whole orb: face, ring, badge and the mic button all read from it, so the
   // four states cannot drift apart into "the ring says one thing and the mouth another".
-  const orbState: "idle" | "listening" | "thinking" | "talking" | "failed" = voiceNote
-    ? "failed"
-    : listening
-      ? "listening"
-      : thinking
-        ? "thinking"
-        : talking
-          ? "talking"
+  // Failed is the last word, not the first: an old failure note must not keep the face accusing itself
+  // while it is listening, thinking or talking. The note still shows as text; the face follows what he
+  // is doing now.
+  const orbState: "idle" | "listening" | "thinking" | "talking" | "failed" = listening
+    ? "listening"
+    : thinking
+      ? "thinking"
+      : talking
+        ? "talking"
+        : voiceNote
+          ? "failed"
           : "idle";
   // The mic is only offered where the browser can actually hear the visitor.
   const [voiceOk, setVoiceOk] = useState(false);
@@ -1003,6 +1006,7 @@ export function Buddy({ answer, context }: Props) {
   const send = async (raw: string) => {
     const q = raw.trim().slice(0, 300);
     if (!q || thinking) return;
+    setVoiceNote(null);
     stopAudio();
     setSpokenKey(null);
     setSpokenText(null);
@@ -2196,7 +2200,12 @@ export function Buddy({ answer, context }: Props) {
       </AnimatePresence>
 
       {/* Chrome droplet */}
-      <div ref={launcherRef} className={reduce ? "buddy-fall-wrap" : "buddy-fall-wrap buddy-fall"} style={{ position: "relative", width: DROP, height: DROP, transform: compact ? "scale(0.64)" : undefined, transformOrigin: "bottom left", display: phone && open ? "none" : undefined }}>
+      <div ref={launcherRef} className={reduce ? "buddy-fall-wrap" : "buddy-fall-wrap buddy-fall"} style={phone && open
+        // On a phone the panel is a sheet over the page. The orb used to disappear with it, which hid
+        // the one thing that shows whether he is listening or talking on the device he actually uses.
+        // He now sits just above the sheet, still showing his state.
+        ? { position: "absolute", left: "50%", bottom: "calc(28vh - 12px)", transform: "translateX(-50%)", transformOrigin: "bottom center" }
+        : { position: "relative", width: DROP, height: DROP, transform: compact ? "scale(0.64)" : undefined, transformOrigin: "bottom left" }}>
       {/* One word, in the page's own language, naming the state the face is showing. It repeats what
           the shape already says, for anyone who wants it in words - the shape never depends on it. */}
       {orbState !== "idle" && !(phone && open) && (

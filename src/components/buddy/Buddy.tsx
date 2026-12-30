@@ -952,9 +952,14 @@ export function Buddy({ answer, context }: Props) {
 
   useLayoutEffect(() => {
     if (!(phone && open)) { setSheetTop(null); return; }
-    const p = rootRef.current?.querySelector<HTMLElement>('[role="dialog"]');
-    if (!p) return;
-    setSheetTop(Math.round(p.getBoundingClientRect().top));
+    const el = rootRef.current?.querySelector<HTMLElement>('[role="dialog"]');
+    if (!el) return;
+    const read = () => setSheetTop(Math.round(el.getBoundingClientRect().top));
+    read();
+    // The sheet springs into place, so the first measurement catches it mid-flight. Read it again
+    // once it has settled, or the orb ends up overlapping the sheet it is meant to sit above.
+    const t = window.setTimeout(read, 420);
+    return () => window.clearTimeout(t);
   }, [phone, open]);
 
   // The panel is part of the mascot, not a second floating box: it is positioned against his own box
@@ -2226,7 +2231,9 @@ export function Buddy({ answer, context }: Props) {
         // On a phone the panel is a sheet over the page. The orb used to disappear with it, which hid
         // the one thing that shows whether he is listening or talking on the device he actually uses.
         // He now sits just above the sheet, still showing his state.
-        ? { position: "absolute", left: "50%", bottom: `${Math.max(8, (typeof window !== "undefined" ? window.innerHeight : 0) - (sheetTop ?? 0) + 12)}px`, transform: "translateX(-50%)", transformOrigin: "bottom center", zIndex: 82 }
+        // Measured from the top of the same fixed layer the sheet uses, so no viewport-height arithmetic
+        // is involved and the two cannot disagree about where the sheet begins.
+        ? { position: "absolute", left: "50%", top: sheetTop == null ? 0 : `${Math.max(8, sheetTop - DROP - 12)}px`, transform: "translateX(-50%)", transformOrigin: "bottom center", zIndex: 82 }
         : { position: "relative", width: DROP, height: DROP, transform: compact ? "scale(0.64)" : undefined, transformOrigin: "bottom left" }}>
       {/* One word, in the page's own language, naming the state the face is showing. It repeats what
           the shape already says, for anyone who wants it in words - the shape never depends on it. */}

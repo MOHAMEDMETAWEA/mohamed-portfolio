@@ -234,7 +234,7 @@ const RULES: Rule[] = [
   },
   // The university and the graduation date, asked on their own.
   {
-    re: /(which university|what university|where did he (study|graduate)|when did he graduate|his university|درس في أي جامعة|جامعة إيه|اتخرج منين|جامعته|اتخرج سنة كام|سنة التخرج|اتخرج امتى)/i,
+    re: /(which university|what university|where did he (study|graduate)|when did he graduate|his university|درس في أي جامعة|جامعة إيه|فين درس|اتخرج منين|جامعته|اتخرج سنة كام|سنة التخرج|اتخرج امتى)/i,
     en: `He studied at ${UNIVERSITY}, ${EDU_START} to June ${EDU_END}, and graduated in ${EDU_END} with a ${GPA} GPA in Communication and Electronics Engineering.`,
     ar: `درس في ${UNIVERSITY}، من ${EDU_START} لين يونيو ${EDU_END}، واتخرج سنة ${EDU_END} بمعدل ${GPA} في هندسة الاتصالات والإلكترونيات.`,
   },
@@ -245,7 +245,7 @@ const RULES: Rule[] = [
     ar: `هو ${ROLE_TITLE} في ${ROLE_COMPANY} (${ROLE_PERIOD})، وبيبني مشاريع AI جنب الشغل، ${PROJECT_LINES.length} مشروع على الموقع ده، منهم MedAgent وAI Office.`,
   },
   {
-    re: /(what are his skills|his skills|his stack|what (does|can) he (use|work with)|إيه مهاراته|مهاراته إيه|ايه مهاراته|بيشتغل بإيه)/i,
+    re: /(what are his skills|what skills (does|has) he|his skills|his stack|what (does|can) he (use|work with)|إيه مهاراته|مهاراته إيه|ايه مهاراته|ما هي مهاراته|بيشتغل بإيه|مهاراته ايه)/i,
     en: `His stack is mostly Python, TensorFlow, LangChain, FastAPI, Docker and PostgreSQL, with computer vision (OpenCV, YOLO) and cloud on AWS and Cloudflare. The Skills section has the full list.`,
     ar: `أغلب شغله Python وTensorFlow وLangChain وFastAPI وDocker وPostgreSQL، ومعاهم computer vision (OpenCV وYOLO) وسحابة على AWS وCloudflare. قسم Skills فيه القائمة الكاملة.`,
   },
@@ -305,9 +305,21 @@ function compareAnswer(q: string): { en: string; ar: string } | null {
 }
 
 // A certificate he does or does not hold, answered from the list the site prints.
+// A general "what certifications does he have" asks for a summary, not a lookup. The word certificate
+// alone does not make it a lookup: a name in the question does. Answered here so the summary costs
+// nothing and never comes back as "that one is not on the list".
+const GENERAL_CERT = /((what|which|list|show|tell|any)\b.{0,30}(certificat|courses))|((certificat|courses?)\b.{0,20}(does he have|has he got|he has|he holds|عنده))|(his (certificat|courses))|(شهاداته|شهادات|الشهادات|إيه الشهادات|ايه الشهادات|كام شهادة|عدد الشهادات)/i;
+
 function certAnswer(q: string): { en: string; ar: string } | null {
   if (!/(certif|شهاد|certificate|course)/i.test(q)) return null;
   const nq = norm(q);
+  if (GENERAL_CERT.test(q)) {
+    const names = CERT_LINES.slice(0, 4).map((l) => l.split(" (")[0]);
+    return {
+      en: `He holds ${CERT_COUNT} certifications. The main ones are ${names.slice(0, 3).join(", ")}, and the rest are in the Certifications section.`,
+      ar: `عنده ${CERT_COUNT} شهادة. أهمهم ${names.slice(0, 3).join("، ")}، والباقي في قسم الشهادات.`,
+    };
+  }
   const hit = CERT_LINES.find((line) => {
     const name = line.split(" (")[0];
     const words = norm(name).split(" ").filter((w) => w.length > 3);

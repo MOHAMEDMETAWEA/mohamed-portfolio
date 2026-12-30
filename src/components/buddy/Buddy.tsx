@@ -572,6 +572,9 @@ export function Buddy({ answer, context }: Props) {
   const [voiceOk, setVoiceOk] = useState(false);
   const handsFreeRef = useRef(false);
   handsFreeRef.current = handsFree;
+  // Set when the question came in through the mic. Hands-free is a conversation, so it has to survive
+  // the recording and the answer: a turn that came from the microphone keeps the mic loop open.
+  const fromVoiceRef = useRef(false);
   const micRef = useRef<{ stop: () => void; abort: () => void } | null>(null);
   const sendRef = useRef<(q: string) => void>(() => {});
   const afterSpeak = useRef<() => void>(() => {});
@@ -945,7 +948,11 @@ export function Buddy({ answer, context }: Props) {
       setSpokenText(line);
       setThinking(false);
       say(line);
-      if (handsFreeRef.current && act.kind !== "intro") speakText(line, true);
+      if ((handsFreeRef.current || fromVoiceRef.current) && act.kind !== "intro") {
+        setHandsFree(true);
+        handsFreeRef.current = true;
+        speakText(line, true);
+      }
       turnsRef.current = [...turnsRef.current, { role: "user" as const, content: q }, { role: "assistant" as const, content: line }].slice(-6);
       return;
     }
@@ -1026,7 +1033,12 @@ export function Buddy({ answer, context }: Props) {
     say(fin);
     // Hands-free: he says the answer himself and opens the mic again, so a visitor can keep talking
     // without touching the page, the way the assistant in the clip he sent behaves.
-    if (handsFreeRef.current) speakText(fin, true);
+    if (handsFreeRef.current || fromVoiceRef.current) {
+      setHandsFree(true);
+      handsFreeRef.current = true;
+      speakText(fin, true);
+    }
+    fromVoiceRef.current = false;
   };
   sendRef.current = send;
 
@@ -1034,6 +1046,7 @@ export function Buddy({ answer, context }: Props) {
     e.preventDefault();
     const q = input.trim();
     if (!q || thinking) return;
+    fromVoiceRef.current = false;
     setInput("");
     void send(q);
   };
@@ -1063,6 +1076,7 @@ export function Buddy({ answer, context }: Props) {
             return;
           }
           setInput("");
+          fromVoiceRef.current = true;
           void sendRef.current(said);
         })
         .catch((err: unknown) => {

@@ -2570,7 +2570,7 @@ export default function Portfolio() {
                       </motion.div>
                       <p className="text-slate-400 text-sm mb-1">{label}</p>
                       {href ? (
-                        <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noopener noreferrer' : undefined} className="block text-white hover:text-emerald-400 transition-colors text-[13px] leading-snug">
+                        <a href={href} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noopener noreferrer' : undefined} className="flex min-h-[44px] items-center justify-center text-white hover:text-emerald-400 transition-colors text-[13px] leading-snug">
                           <span dir="ltr" className={value.length > 22 ? "block text-[11px] leading-snug sm:text-xs" : "block text-sm"} style={{ unicodeBidi: "isolate", wordBreak: "break-word", overflowWrap: "anywhere" }}>{value}</span>
                         </a>
                       ) : (

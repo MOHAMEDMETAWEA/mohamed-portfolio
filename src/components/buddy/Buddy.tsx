@@ -2233,7 +2233,9 @@ export function Buddy({ answer, context }: Props) {
         // He now sits just above the sheet, still showing his state.
         // Measured from the top of the same fixed layer the sheet uses, so no viewport-height arithmetic
         // is involved and the two cannot disagree about where the sheet begins.
-        ? { position: "absolute", left: "50%", top: sheetTop == null ? 0 : `${Math.max(8, sheetTop - DROP - 12)}px`, transform: "translateX(-50%)", transformOrigin: "bottom center", zIndex: 82 }
+        // Fixed, in the viewport's own coordinates, exactly like the sheet: the mascot's root can sit
+        // anywhere on the page, and absolute positioning inside it put the orb under the sheet.
+        ? { position: "fixed", left: "50vw", top: sheetTop == null ? 0 : `${Math.max(8, sheetTop - DROP - 12)}px`, transform: "translateX(-50%)", transformOrigin: "bottom center", zIndex: 82 }
         : { position: "relative", width: DROP, height: DROP, transform: compact ? "scale(0.64)" : undefined, transformOrigin: "bottom left" }}>
       {/* One word, in the page's own language, naming the state the face is showing. It repeats what
           the shape already says, for anyone who wants it in words - the shape never depends on it. */}

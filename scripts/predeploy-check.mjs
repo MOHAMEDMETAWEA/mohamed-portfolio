@@ -149,8 +149,8 @@ const AR_PENDING = new Set([]);
   const arObj = arObjStart < 0 ? "" : arSrc.slice(arObjStart, arTagsStart > arObjStart ? arTagsStart : undefined);
   const arKeys = new Set();
   for (const m of arObj.matchAll(/^\s*"((?:[^"\\]|\\.)*)":\s*"/gm)) arKeys.add(m[1]);
-  const rendered = ["description", "result", "caption", "video3Caption", "outputCaption", "productionNote"];
-  const renderedCase = ["problem", "solution", "how", "role", "status"];
+  const rendered = ["description", "result", "caption", "video3Caption", "outputCaption", "productionNote", "rendersIntro"];
+  const renderedCase = ["problem", "solution", "how", "role", "status", "compositeCheck"];
   const blocks = projectsText.split(/\n  \{\n/);
   let checked = 0;
   for (const block of blocks) {
@@ -166,6 +166,34 @@ const AR_PENDING = new Set([]);
       for (const f of renderedCase) {
         const m = caseBlock[1].match(new RegExp(`"${f}":\\s*"((?:[^"\\\\]|\\\\.)*)"`));
         if (m && m[1].trim()) strings.push(["caseStudy." + f, m[1]]);
+      }
+    }
+    const pairBlock = block.match(/"pair":\s*\{([\s\S]*?)\n    \}/);
+    if (pairBlock) {
+      for (const f of ["caption", "latencyNote"]) {
+        const m = pairBlock[1].match(new RegExp(`"${f}":\\s*"((?:[^"\\\\]|\\\\.)*)"`));
+        if (m && m[1].trim()) strings.push(["pair." + f, m[1]]);
+      }
+    }
+    const docsBlock = block.match(/"docLinks":\s*\[([\s\S]*?)\n    \]/);
+    if (docsBlock) {
+      let i = 0;
+      for (const m of docsBlock[1].matchAll(/"label":\s*"((?:[^"\\]|\\.)*)"/g)) {
+        if (m[1].trim()) strings.push([`docLinks[${i}].label`, m[1]]);
+        i += 1;
+      }
+    }
+    const rendersBlock = block.match(/"renders":\s*\[([\s\S]*?)\n    \]/);
+    if (rendersBlock) {
+      let i = 0;
+      for (const m of rendersBlock[1].matchAll(/"label":\s*"((?:[^"\\]|\\.)*)"/g)) {
+        if (m[1].trim()) strings.push([`renders[${i}].label`, m[1]]);
+        i += 1;
+      }
+      i = 0;
+      for (const m of rendersBlock[1].matchAll(/"note":\s*"((?:[^"\\]|\\.)*)"/g)) {
+        if (m[1].trim()) strings.push([`renders[${i}].note`, m[1]]);
+        i += 1;
       }
     }
     const needsBlock = block.match(/"productionNeeds":\s*\[([\s\S]*?)\n    \]/);

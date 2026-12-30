@@ -149,10 +149,10 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
                   </figure>
                 ))}
               </div>
-              <p className="mt-3 text-sm text-slate-300" dir="ltr">
-                {pair.latency} <span className="text-xs text-slate-500">{pair.latencyNote}</span>
+              <p className="mt-3 text-sm text-slate-300" dir="rtl">
+                {pair.latency} <span className="text-xs text-slate-500">{T(pair.latencyNote ?? "")}</span>
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500" dir="ltr">{pair.caption}</p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-500" dir="rtl">{T(pair.caption ?? "")}</p>
             </section>
           );
         })()}
@@ -196,15 +196,15 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
         {project.renders && project.renders.length > 0 && (
           <section className="mb-8">
             <h2 className="mb-2 text-lg font-semibold text-slate-100">Renders from the quality engine</h2>
-            {project.rendersIntro && <p className="mb-4 text-sm leading-relaxed text-slate-400">{project.rendersIntro}</p>}
+            {project.rendersIntro && <p className="mb-4 text-sm leading-relaxed text-slate-400">{T(project.rendersIntro)}</p>}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {project.renders.map((r) => (
                 <figure key={r.src} className="overflow-hidden rounded-xl border border-white/10 bg-slate-900">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={r.src} alt={r.alt} width={576} height={768} loading="lazy" className="w-full object-cover" />
                   <figcaption className="px-3 py-2 text-xs text-slate-400">
-                    <span className="block font-medium text-slate-200">{r.label}</span>
-                    {r.note}
+                    <span className="block font-medium text-slate-200">{T(r.label)}</span>
+                    {r.note ? T(r.note) : null}
                   </figcaption>
                 </figure>
               ))}
@@ -259,7 +259,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
               {project.docLinks.map((d) => (
                 <li key={d.url} className="text-slate-400">
                   <a href={d.url} target="_blank" rel="noreferrer" className="text-emerald-300 underline decoration-emerald-300/40 underline-offset-2">
-                    {d.label}
+                    {T(d.label)}
                   </a>
                 </li>
               ))}
@@ -295,18 +295,18 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
                 <tbody>
                   {(project as any).productionNeeds.map((n: { need: string; fix: string }) => (
                     <tr key={n.need} className="border-t border-white/10 align-top text-slate-400">
-                      <td className="px-3 py-2" dir="ltr">{n.need}</td>
-                      <td className="px-3 py-2 text-slate-300" dir="ltr">{n.fix}</td>
+                      <td className="px-3 py-2" dir="rtl">{T(n.need)}</td>
+                      <td className="px-3 py-2 text-slate-300" dir="rtl">{T(n.fix)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
             {(project as any).productionNote && (
-              <p className="mt-3 text-xs leading-relaxed text-slate-500" dir="ltr">{(project as any).productionNote}</p>
+              <p className="mt-3 text-xs leading-relaxed text-slate-500" dir="rtl">{T((project as any).productionNote ?? "")}</p>
             )}
             {c.compositeCheck && (
-              <p className="mt-2 text-xs leading-relaxed text-slate-500" dir="ltr">{c.compositeCheck}</p>
+              <p className="mt-2 text-xs leading-relaxed text-slate-500" dir="rtl">{T(c.compositeCheck ?? "")}</p>
             )}
           </section>
         )}

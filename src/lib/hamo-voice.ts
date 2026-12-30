@@ -122,8 +122,8 @@ export function listen(lang: Lang, handlers: ListenHandlers): Listener | null {
 export type ContactFocus = "phone" | "email" | "whatsapp" | "linkedin" | "github";
 
 export type VoiceAction = {
-  kind: "section" | "project" | "intro" | "cv" | "contact";
-  /** Section id, project slug, "intro" / "cv", or "contact". */
+  kind: "section" | "project" | "intro" | "cv" | "contact" | "lang";
+  /** Section id, project slug, "intro" / "cv" / "contact", or the language code for "lang". */
   id: string;
   /** For kind "contact": which button in the contact section the visitor asked for. */
   focus?: ContactFocus;
@@ -178,6 +178,14 @@ const CV_WORD = /\bcv\b|\bresume\b|السيره|سيره|السره|سره|ال�
 // "السيرة الذاتية" heard with ذ as د: the word has to stand alone, or "الشهادات" (which contains the
 // same three letters) would be read as a CV request.
 const CV_DAMAGED = /(^|\s)ال?دات(يه|ه|ي)?(\s|$)/;
+// Switching the site's language by voice: "غير اللغة", "حول للعربي", "اتكلم انجليزي", "switch to English".
+// With no language named it flips to the other one, because that is what "change the language" means to
+// someone standing on a page that is already in one of them.
+const LANG_SWITCH =
+  /غير\s?اللغ|غيّر\s?اللغ|بدل\s?اللغ|حول\s?اللغ|حول\s?لل|اتكلم\s?(?:عربي|بالعربي|انجليزي|بالانجليزي|إنجليزي)|\bswitch\s+(?:to\s+)?(?:english|arabic)\b|\bchange\s+(?:the\s+)?language\b|\bspeak\s+(?:in\s+)?(?:english|arabic)\b|\b(?:english|arabic)\s+please\b/i;
+const LANG_AR = /عربي|عربية|العربية|بالعربي|\barabic\b/i;
+const LANG_EN = /انجليزي|انجليزية|إنجليزي|الإنجليزية|بالانجليزي|\benglish\b/i;
+
 // A person who says "مشروع" has told you they mean a project. That word outranks every other
 // vocabulary in the sentence: "وريني مشروع مطابقة السيرة الذاتية" is the Job-Resume Matching page, not
 // the CV, even though the project's own name contains the words for the CV.
@@ -315,6 +323,20 @@ export function routeAction(question: string, ar: boolean): VoiceAction | null {
   if (!raw || ASK_MARK.test(raw)) return null;
   if (raw.length > 80) return null;
   const folded = fold(raw);
+  // A language switch is never a fact question, so it is checked before the question guard: "غير اللغة
+  // بتاع البورتفوليو" carries the word "بتاع" and would otherwise be treated as a question.
+  if (LANG_SWITCH.test(folded)) {
+    const wantAr = LANG_AR.test(folded) && !LANG_EN.test(folded);
+    const wantEn = LANG_EN.test(folded) && !LANG_AR.test(folded);
+    const target: Lang = wantAr ? "ar" : wantEn ? "en" : ar ? "en" : "ar";
+    return {
+      kind: "lang",
+      id: target,
+      sayEn: target === "ar" ? "Switching to Arabic." : "Switching to English.",
+      sayAr: target === "ar" ? "بحول للعربي." : "بحول للإنجليزي.",
+    };
+  }
+
   if (QUESTION.test(` ${folded} `)) return null;
   // Both spellings of what was heard, so one pattern table covers "وديني" and "ودني" alike.
   const t = ` ${folded} || ${loose(raw)} `;

@@ -219,6 +219,14 @@ const RULES: Rule[] = [
     en: "His LinkedIn is linkedin.com/in/mohamed-mostafa-metawea, and his code is on GitHub at github.com/MOHAMEDMETAWEA.",
     ar: "لينكدإن بتاعه linkedin.com/in/mohamed-mostafa-metawea، وكوده على GitHub على github.com/MOHAMEDMETAWEA.",
   },
+  // Questions about his reasoning and his history that the site genuinely does not hold: the hardest
+  // bug, the first 90 days, why he picked one framework over another. Answering them honestly and
+  // pointing at him beats both a flat "I do not have that information" and a model inventing a story.
+  {
+    re: /(hardest (bug|problem|challenge)|biggest (bug|challenge)|first 90 days|first ninety days|why did he (choose|pick|go with)|why (fastapi|flask|postgres|python|n8n)|how does he (evaluate|measure|benchmark)|what would he do differently|أصعب (باج|مشكلة|تحدي)|أكبر تحدي|أول ٩٠ يوم|أول 90 يوم|ليه اختار|بيقيّم إزاي|إزاي بيقيّم|كان هيعمل إيه غير كده)/i,
+    en: `That one is not on the site. It is the kind of thing he answers himself rather than something a portfolio can claim for him, so I will not guess at it. Email him at ${EMAIL}, or use the ${CALL_MINUTES}-minute call button on this page and ask him directly.`,
+    ar: `ده مش موجود على الموقع. وده سؤال بيجاوب عليه هو بنفسه، مش حاجة البورتفوليو يقدر يدّعيها عنه، فمش هخمّن فيه. ابعتله على ${EMAIL}، أو استخدم زرار مكالمة ${CALL_MINUTES} دقيقة اللي في الصفحة واسأله مباشرة.`,
+  },
   // A home address is private. Answered here so it never costs a call, and so the model is never the
   // one deciding what to do with it.
   {
@@ -271,6 +279,10 @@ const firstSentence = (s: string) => {
 // Every project, answered from the project's own data: the same description its page prints, in the
 // visitor's language. A name a letter or two off resolves to the same project.
 function projectAnswer(q: string): { en: string; ar: string } | null {
+  // "What is it" and "tell me about it" are answered from the project's own page. "How does it work",
+  // "why that design", "what trade-offs" are reasoning about the project, and the worker answers those
+  // better than a description can, so they are left to it.
+  if (/(how (does|do|did|would)\b|\bwhy\b|trade-?off|architect|internals|under the hood|إزاي|ليه|التنازلات|معمارية|من جوه)/i.test(q)) return null;
   const slug = matchProjectSlug(q);
   if (!slug) return null;
   const p = PROJECTS.find((x) => x.slug === slug);

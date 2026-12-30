@@ -168,6 +168,14 @@ const AR_PENDING = new Set([]);
         if (m && m[1].trim()) strings.push(["caseStudy." + f, m[1]]);
       }
     }
+    const benchBlock = block.match(/"benchmarks":\s*\[([\s\S]*?)\n    \]/);
+    if (benchBlock) {
+      let i = 0;
+      for (const m of benchBlock[1].matchAll(/"machine":\s*"((?:[^"\\]|\\.)*)"/g)) {
+        if (m[1].trim()) strings.push([`benchmarks[${i}].machine`, m[1]]);
+        i += 1;
+      }
+    }
     const pairBlock = block.match(/"pair":\s*\{([\s\S]*?)\n    \}/);
     if (pairBlock) {
       for (const f of ["caption", "latencyNote"]) {

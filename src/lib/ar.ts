@@ -371,6 +371,10 @@ export const AR: Record<string, string> = {
   "tops. FASHN v1.5, shared ZeroGPU, queue included. Measured 27.8 s for 576x768, 30 steps.": "قطع علوية. FASHN v1.5، ZeroGPU مشترك، شاملًا وقت الطابور. القياس 27.8 ثانية عند 576x768 و30 خطوة.",
   "one-pieces. FASHN v1.5, free Colab T4, wall clock. Measured 445.8 s for 576x768, 30 steps.": "قطعة واحدة. FASHN v1.5، Colab T4 مجاني، بزمن الساعة. القياس 445.8 ثانية عند 576x768 و30 خطوة.",
   "tops. FASHN v1.5, free Colab T4, wall clock. Measured 434.6 s for 576x768, 30 steps.": "قطع علوية. FASHN v1.5، Colab T4 مجاني، بزمن الساعة. القياس 434.6 ثانية عند 576x768 و30 خطوة.",
+  "4 vCPU, 16 GB, no GPU (GitHub runner)": "4 vCPU، 16 GB، بدون GPU (GitHub runner)",
+  "Free Colab Tesla T4, 15 GB": "Colab Tesla T4 مجاني، 15 GB",
+  "Shared free ZeroGPU Space (zero-a10g), queue included": "ZeroGPU Space مشترك مجاني (zero-a10g)، شاملًا وقت الطابور",
+  "CPU baseline engine (composite), 1 vCPU": "محرك خط الأساس على المعالج (تركيبي)، 1 vCPU",
 
 }
 

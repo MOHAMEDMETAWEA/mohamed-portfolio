@@ -14,6 +14,10 @@ import { hamoPrompt } from "@/lib/hamo-prompt";
 // imported under its own name to keep the two apart.
 import { listen as startVoiceInput, routeAction, speechInputSupported, sttEndpoint, transcribeWithFallback } from "@/lib/hamo-voice";
 
+// Greetings, both languages, matched against a folded, punctuation-free copy of what was said.
+const GREETING_RE =
+  /^(?:(?:\u0627\u0644\u0633\u0644\u0627\u0645\s*\u0639\u0644\u064A\u0643\u0645|\u0639\u0627\u0645\u0644(?:\u0629)?\s*(?:\u0627\u064A\u0647|\u064A\u0647)|\u0627\u062E\u0628\u0627\u0631\u0643|\u0627\u064A\u0647\s*\u0627\u0644\u0627\u062E\u0628\u0627\u0631|\u0627\u0632\u064A\u0643|\u0635\u0628\u0627\u062D\s*\u0627\u0644\u062E\u064A\u0631|\u0645\u0633\u0627\u0621\s*\u0627\u0644\u062E\u064A\u0631|\u0627\u0647\u0644\u0627|\u0647\u0627\u064A)|hi|hey|hiya|hello|how\s+are\s+you(?:\s+doing)?|how(?:'s|\s+is)\s+it\s+going|what(?:'s|\s+is)\s+up|good\s+(?:morning|afternoon|evening))(?:\s+\u064A\u0627\s+\S+|\s+(?:there|everyone))?$/i;
+
 
 // The visitor names a project, or the page has one open: send that project's generated line with
 // the question, so a project added to projects.ts is answered without touching the worker.
@@ -248,7 +252,8 @@ function factsAnswer(t: string, ar: boolean): string | null {
       ? `لأ، ${notHeld} مش في مهاراته. ${toolkit}`
       : `No, ${notHeld} is not on his skills list. ${toolkit}`;
   const held = HELD.find(([tok]) => has(tok));
-  const NAMES: Record<string, string> = { aws: "AWS", azure: "Azure", fastapi: "FastAPI", n8n: "n8n", mlflow: "MLflow", ospf: "OSPF", vlan: "VLANs", acl: "ACLs", nat: "NAT", dhcp: "DHCP", stp: "STP", rag: "RAG", sql: "SQL", nlp: "NLP", mcp: "MCP", cctv: "CCTV", yolo: "YOLO", "ci/cd": "CI/CD", "power bi": "Power BI", "scikit-learn": "scikit-learn", sklearn: "scikit-learn", tensorflow: "TensorFlow", keras: "Keras", langchain: "LangChain", langgraph: "LangGraph", prometheus: "Prometheus", opencv: "OpenCV", jupyter: "Jupyter", gradio: "Gradio", streamlit: "Streamlit", supabase: "Supabase", telegram: "Telegram", hikvision: "Hikvision", cloudflare: "Cloudflare Workers", docker: "Docker", python: "Python", git: "Git", linux: "Linux", transformers: "Transformers", etherchannel: "EtherChannel", pandas: "pandas", numpy: "NumPy" };
+
+const NAMES: Record<string, string> = { aws: "AWS", azure: "Azure", fastapi: "FastAPI", n8n: "n8n", mlflow: "MLflow", ospf: "OSPF", vlan: "VLANs", acl: "ACLs", nat: "NAT", dhcp: "DHCP", stp: "STP", rag: "RAG", sql: "SQL", nlp: "NLP", mcp: "MCP", cctv: "CCTV", yolo: "YOLO", "ci/cd": "CI/CD", "power bi": "Power BI", "scikit-learn": "scikit-learn", sklearn: "scikit-learn", tensorflow: "TensorFlow", keras: "Keras", langchain: "LangChain", langgraph: "LangGraph", prometheus: "Prometheus", opencv: "OpenCV", jupyter: "Jupyter", gradio: "Gradio", streamlit: "Streamlit", supabase: "Supabase", telegram: "Telegram", hikvision: "Hikvision", cloudflare: "Cloudflare Workers", docker: "Docker", python: "Python", git: "Git", linux: "Linux", transformers: "Transformers", etherchannel: "EtherChannel", pandas: "pandas", numpy: "NumPy" };
   if (held) {
     const name = NAMES[held[0]] ?? held[0];
     return ar
@@ -908,6 +913,27 @@ export function Buddy({ answer, context }: Props) {
     if (hideTimer.current) clearTimeout(hideTimer.current);
     // A short command ("وريني المشاريع", "open medagent") is an instruction, not a question: the page
     // moves at once and he says what he did, instead of sending it to the model and waiting for it.
+    // A greeting is a greeting. "عامل إيه" shares a word with the contact vocabulary, so it was being
+    // routed as a contact request and answered with the email address instead of hello. Greetings never
+    // navigate and never act: they get a line back and nothing else.
+    const greetProbe = q
+      .replace(/[\u0623\u0625\u0622]/g, "\u0627")
+      .replace(/[\u060C\u061F?!.,]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+    if (GREETING_RE.test(greetProbe)) {
+      const arabic = /[\u0600-\u06FF]/.test(q);
+      const line = arabic
+        ? "\u0623\u0647\u0644\u064B\u0627! \u0623\u0646\u0627 \u062D\u0645\u0648\u060C \u0645\u0633\u0627\u0639\u062F \u0645\u062D\u0645\u062F. \u062A\u062D\u0628 \u0623\u0639\u0631\u0641\u0643 \u0639\u0644\u0649 \u0634\u063A\u0644\u0647\u060C \u0648\u0644\u0627 \u0646\u0628\u062F\u0623 \u0645\u0646 \u0645\u0634\u0631\u0648\u0639 \u0645\u0639\u064A\u0646\u061F"
+        : "Hey! I'm Hamo, Mohamed's assistant. Want the short version of his work, or shall we start from a project?";
+      setSpokenKey(null);
+      setSpokenText(line);
+      setThinking(false);
+      say(line);
+      turnsRef.current = [...turnsRef.current, { role: "user" as const, content: q }, { role: "assistant" as const, content: line }].slice(-6);
+      return;
+    }
     const act = routeAction(q, /[\u0600-\u06FF]/.test(q));
     if (act) {
       const arabic = /[\u0600-\u06FF]/.test(q);
@@ -1669,7 +1695,7 @@ export function Buddy({ answer, context }: Props) {
       requestAnimationFrame(() => requestAnimationFrame(() => {
         settle = window.setTimeout(() => {
           const root = rootRef.current;
-          if (!root || !placedRef.current || draggingRef.current || saved) return;
+          if (!root || !placedRef.current || draggingRef.current || saved || openRef.current) return;
           refreshAvoid();
           root.style.transition = "left 280ms ease, top 280ms ease";
           place(posRef.current.x, posRef.current.y);
@@ -1690,7 +1716,9 @@ export function Buddy({ answer, context }: Props) {
     } else {
       start();
     }
-    const onResize = () => { if (placedRef.current) place(posRef.current.x, posRef.current.y); };
+    // While the panel is open his position is frozen: the panel is anchored to him, and a viewport
+    // change (the phone keyboard coming up) must not slide the box under the visitor's finger.
+    const onResize = () => { if (placedRef.current && !openRef.current) place(posRef.current.x, posRef.current.y); };
     window.addEventListener("resize", onResize);
     return () => {
       window.clearTimeout(fallback);
@@ -1894,7 +1922,7 @@ export function Buddy({ answer, context }: Props) {
       try { localStorage.setItem("hamo-pos", JSON.stringify({ ...posRef.current, pinned: true })); } catch { /* ignore */ }
     };
     // A resize mid-drag must not leave him outside the new viewport.
-    const onResize = () => { placeFast(posRef.current.x, posRef.current.y); };
+    const onResize = () => { if (openRef.current) return; placeFast(posRef.current.x, posRef.current.y); };
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointerup", finish);
     window.addEventListener("pointercancel", finish);

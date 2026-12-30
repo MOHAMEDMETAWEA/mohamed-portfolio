@@ -122,11 +122,13 @@ export function listen(lang: Lang, handlers: ListenHandlers): Listener | null {
 export type ContactFocus = "phone" | "email" | "whatsapp" | "linkedin" | "github";
 
 export type VoiceAction = {
-  kind: "section" | "project" | "intro" | "cv" | "contact" | "lang";
+  kind: "section" | "project" | "intro" | "cv" | "contact" | "lang" | "book" | "stop" | "repeat";
   /** Section id, project slug, "intro" / "cv" / "contact", or the language code for "lang". */
   id: string;
   /** For kind "contact": which button in the contact section the visitor asked for. */
   focus?: ContactFocus;
+  /** For kind "contact": the visitor asked to open it, not to be shown where it is. */
+  open?: boolean;
   sayEn: string;
   sayAr: string;
 };
@@ -178,6 +180,12 @@ const CV_WORD = /\bcv\b|\bresume\b|السيره|سيره|السره|سره|ال�
 // "السيرة الذاتية" heard with ذ as د: the word has to stand alone, or "الشهادات" (which contains the
 // same three letters) would be read as a CV request.
 const CV_DAMAGED = /(^|\s)ال?دات(يه|ه|ي)?(\s|$)/;
+// The assistant doing things rather than describing them: book the call, stop, say that again. Each is
+// a short utterance with one job, so they are matched tightly and checked before the destinations.
+const STOP_WORD = /(^|\s)(اسكت|اسكتي|اسكتوا|بس|خلاص|كفايه|كفاية|توقف|قف|بلاش|هدوء|stop|quiet|enough|silence|shut up)(\s|$)/;
+const REPEAT_WORD = /قول\s?تاني|تاني\s?مره|تاني\s?مرة|عيد\s?كلامك|اعيد|أعيد|كرر|\bagain\b|\brepeat\b|\bsay that again\b|\bonce more\b/;
+const BOOK_WORD = /احجز|احجزلي|احجز\s?لي|حجز|مكالمه|مكالمة|\bbook\s+(?:a\s+|the\s+)?(?:call|meeting)\b|\bbooking\b|\bschedule\s+(?:a\s+)?call\b|\b15\s?-?\s?minute\s+call\b|\bquick\s+call\b/;
+
 // Switching the site's language by voice: "غير اللغة", "حول للعربي", "اتكلم انجليزي", "switch to English".
 // With no language named it flips to the other one, because that is what "change the language" means to
 // someone standing on a page that is already in one of them.
@@ -308,6 +316,11 @@ const fragmentProject = (text: string) => {
   return null;
 };
 
+const coreWordsEarly = (folded: string) => {
+  const core = folded.replace(FILLER, " ").replace(/\s+/g, " ").trim();
+  return core ? core.split(" ").length : 0;
+};
+
 const projectAction = (match: { project: (typeof PROJECTS)[number]; nameWords: number }): VoiceAction => {
   const project = match.project;
   return {
@@ -340,6 +353,15 @@ export function routeAction(question: string, ar: boolean): VoiceAction | null {
   if (QUESTION.test(` ${folded} `)) return null;
   // Both spellings of what was heard, so one pattern table covers "وديني" and "ودني" alike.
   const t = ` ${folded} || ${loose(raw)} `;
+  // "اسكت" and "قول تاني" are about the conversation, not the site, and they are short by nature.
+  if (STOP_WORD.test(t) && coreWordsEarly(folded) <= 4) {
+    return { kind: "stop", id: "stop", sayEn: "Okay.", sayAr: "تمام." };
+  }
+  if (REPEAT_WORD.test(t) && coreWordsEarly(folded) <= 5) {
+    return { kind: "repeat", id: "repeat", sayEn: "Again.", sayAr: "تاني." };
+  }
+
+
   const motion = MOTION.test(t);
   const coreF = folded.replace(FILLER, " ").replace(/\s+/g, " ").trim();
   const coreL = loose(raw).replace(FILLER, " ").replace(/\s+/g, " ").trim();
@@ -352,12 +374,22 @@ export function routeAction(question: string, ar: boolean): VoiceAction | null {
   // No CV word, no contact word and no verb can outrank it.
   if (match && PROJECT_WORD.test(t)) return projectAction(match);
 
+  // Booking the call is the one action that leaves the site on purpose. It is checked after the
+  // projects, because a project name can contain the word "book" (Deep Learning Book RAG).
+  if (!match && BOOK_WORD.test(t) && coreWordsEarly(folded) <= 7) {
+    return { kind: "book", id: "call", sayEn: "Opening the booking for his 15-minute call.", sayAr: "بفتحلك حجز مكالمة الربع ساعة." };
+  }
+
   // The CV is a file, not a section: asking for it opens it, and the word on its own is already a
   // request. A question about the CV ("ايه السيرة الذاتية") was stopped by the guard above. A project
   // whose own name contains the words (the job-resume matching system) is checked first, or asking
   // for it would download the CV instead of opening the project.
   if (!match && !PROJECT_WORD.test(t) && (CV_WORD.test(t) || CV_DAMAGED.test(t) || bareCv) && (motion || CV_ASK.test(t) || bareCv || coreWords <= 3)) {
-    return { kind: "cv", id: "cv", sayEn: "Downloading his CV.", sayAr: "بتحمل السيرة الذاتية." };
+    // There are two CVs on the page; "the network CV" is the second one and it is asked for by name.
+    const network = /network|شبك|الشبكه|الشبكة|نتورك/.test(t);
+    return network
+      ? { kind: "cv", id: "cv-network", sayEn: "Downloading his network CV.", sayAr: "بتحمل السيرة الذاتية للشبكة." }
+      : { kind: "cv", id: "cv", sayEn: "Downloading his CV.", sayAr: "بتحمل السيرة الذاتية." };
   }
 
   // A contact detail: the page has the number, the email, WhatsApp, LinkedIn and GitHub. The visitor
@@ -365,7 +397,10 @@ export function routeAction(question: string, ar: boolean): VoiceAction | null {
   if (CONTACT_VERB.test(t) || motion || coreWords <= 4) {
     for (const c of CONTACT_TARGETS) {
       if (c.re.test(t)) {
-        return { kind: "contact", id: "contact", focus: c.focus, sayEn: c.sayEn, sayAr: c.sayAr };
+        // "افتح واتساب" means open it; "وريني رقمه" means show me where it is. The handler uses this to
+        // decide whether to follow the link or to mark the button and wait for a tap.
+        const open = /افتح|open|كلمه|call him|ابعت|send|email him|whatsapp him/i.test(folded);
+        return { kind: "contact", id: "contact", focus: c.focus, open, sayEn: c.sayEn, sayAr: c.sayAr };
       }
     }
     // "ابعت لمحمد" with the word after it eaten by the recogniser is still a request to write to him,

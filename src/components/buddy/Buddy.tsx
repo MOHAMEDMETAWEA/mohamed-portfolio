@@ -19,6 +19,7 @@ const GREETING_RE =
   /^(?:(?:\u0627\u0644\u0633\u0644\u0627\u0645\s*\u0639\u0644\u064A\u0643\u0645|\u0639\u0627\u0645\u0644(?:\u0629)?\s*(?:\u0627\u064A\u0647|\u064A\u0647)|\u0627\u062E\u0628\u0627\u0631\u0643|\u0627\u064A\u0647\s*\u0627\u0644\u0627\u062E\u0628\u0627\u0631|\u0627\u0632\u064A\u0643|\u0635\u0628\u0627\u062D\s*\u0627\u0644\u062E\u064A\u0631|\u0645\u0633\u0627\u0621\s*\u0627\u0644\u062E\u064A\u0631|\u0627\u0647\u0644\u0627|\u0647\u0627\u064A)|hi|hey|hiya|hello|how\s+are\s+you(?:\s+doing)?|how(?:'s|\s+is)\s+it\s+going|what(?:'s|\s+is)\s+up|good\s+(?:morning|afternoon|evening))(?:\s+\u064A\u0627\s+\S+|\s+(?:there|everyone))?$/i;
 
 
+
 // The visitor names a project, or the page has one open: send that project's generated line with
 // the question, so a project added to projects.ts is answered without touching the worker.
 const projectLinesFor = (q: string, openTitle?: string | null) => {
@@ -252,8 +253,7 @@ function factsAnswer(t: string, ar: boolean): string | null {
       ? `لأ، ${notHeld} مش في مهاراته. ${toolkit}`
       : `No, ${notHeld} is not on his skills list. ${toolkit}`;
   const held = HELD.find(([tok]) => has(tok));
-
-const NAMES: Record<string, string> = { aws: "AWS", azure: "Azure", fastapi: "FastAPI", n8n: "n8n", mlflow: "MLflow", ospf: "OSPF", vlan: "VLANs", acl: "ACLs", nat: "NAT", dhcp: "DHCP", stp: "STP", rag: "RAG", sql: "SQL", nlp: "NLP", mcp: "MCP", cctv: "CCTV", yolo: "YOLO", "ci/cd": "CI/CD", "power bi": "Power BI", "scikit-learn": "scikit-learn", sklearn: "scikit-learn", tensorflow: "TensorFlow", keras: "Keras", langchain: "LangChain", langgraph: "LangGraph", prometheus: "Prometheus", opencv: "OpenCV", jupyter: "Jupyter", gradio: "Gradio", streamlit: "Streamlit", supabase: "Supabase", telegram: "Telegram", hikvision: "Hikvision", cloudflare: "Cloudflare Workers", docker: "Docker", python: "Python", git: "Git", linux: "Linux", transformers: "Transformers", etherchannel: "EtherChannel", pandas: "pandas", numpy: "NumPy" };
+  const NAMES: Record<string, string> = { aws: "AWS", azure: "Azure", fastapi: "FastAPI", n8n: "n8n", mlflow: "MLflow", ospf: "OSPF", vlan: "VLANs", acl: "ACLs", nat: "NAT", dhcp: "DHCP", stp: "STP", rag: "RAG", sql: "SQL", nlp: "NLP", mcp: "MCP", cctv: "CCTV", yolo: "YOLO", "ci/cd": "CI/CD", "power bi": "Power BI", "scikit-learn": "scikit-learn", sklearn: "scikit-learn", tensorflow: "TensorFlow", keras: "Keras", langchain: "LangChain", langgraph: "LangGraph", prometheus: "Prometheus", opencv: "OpenCV", jupyter: "Jupyter", gradio: "Gradio", streamlit: "Streamlit", supabase: "Supabase", telegram: "Telegram", hikvision: "Hikvision", cloudflare: "Cloudflare Workers", docker: "Docker", python: "Python", git: "Git", linux: "Linux", transformers: "Transformers", etherchannel: "EtherChannel", pandas: "pandas", numpy: "NumPy" };
   if (held) {
     const name = NAMES[held[0]] ?? held[0];
     return ar
@@ -400,11 +400,27 @@ function pickMaleVoice(syn: SpeechSynthesis, lang: "en" | "ar"): SpeechSynthesis
   const voices = syn.getVoices();
   if (!voices.length) return undefined; // list not loaded yet: ask again next time, do not cache a default
   const pool = voices.filter((v) => v.lang.toLowerCase().startsWith(lang));
-  let chosen = pool.find((v) => {
+  if (!pool.length) return undefined; // this device cannot speak the language at all
+  // Ranked, not first-match. "Maged" is the iOS Arabic voice and the one people call robotic, so it is
+  // the last resort rather than the default it used to be, and a neural or Google Arabic voice wins
+  // when the platform has one.
+  const score = (v: SpeechSynthesisVoice) => {
     const n = v.name.toLowerCase();
-    return MALE_NAMES[lang].some((m) => n.includes(m.toLowerCase())) && !FEMALE_NAMES.test(v.name);
-  });
-  if (!chosen) chosen = pool.find((v) => !FEMALE_NAMES.test(v.name));
+    let s = 0;
+    if (lang === "ar") {
+      if (/maged|majed/.test(n)) s -= 10;
+      if (/google|neural|enhanced|premium|siri/.test(n)) s += 6;
+      if (/laila|layla|salma|zeina|hala|amira|sana|maryam/.test(n)) s += 4;
+      if (MALE_NAMES.ar.some((m) => n.includes(m.toLowerCase()))) s += 1;
+    } else {
+      if (/google uk english male|google us english|microsoft (guy|davis|ryan|mark)/.test(n)) s += 4;
+      if (MALE_NAMES.en.some((m) => n.includes(m.toLowerCase()))) s += 1;
+    }
+    if (FEMALE_NAMES.test(v.name)) s -= 3;
+    if (v.localService) s += 1;
+    return s;
+  };
+  const chosen = pool.slice().sort((a, b) => score(b) - score(a))[0];
   if (chosen) voiceCache[lang] = chosen;
   return chosen;
 }
@@ -571,15 +587,6 @@ export function Buddy({ answer, context }: Props) {
   // listening, so the whole thing works as a spoken conversation. Nothing is spoken until the
   // visitor asks for it.
   const [listening, setListening] = useState(false);
-  // The mascot shows a failed turn too, not just a line of text: a visitor who pressed the mic and
-  // got nothing needs to see on the face that he did not hear them.
-  const [failed, setFailed] = useState(false);
-  const failTimer = useRef<number | null>(null);
-  const markFailed = (on: boolean) => {
-    if (failTimer.current) { window.clearTimeout(failTimer.current); failTimer.current = null; }
-    setFailed(on);
-    if (on) failTimer.current = window.setTimeout(() => setFailed(false), 4000);
-  };
   const [handsFree, setHandsFree] = useState(false);
   const [voiceNote, setVoiceNote] = useState<string | null>(null);
   // The mic is only offered where the browser can actually hear the visitor.
@@ -632,10 +639,28 @@ export function Buddy({ answer, context }: Props) {
     const u = new SpeechSynthesisUtterance(clean);
     const lang: "en" | "ar" = ar ? "ar" : "en";
     const best = pickMaleVoice(syn, lang);
+    const anyVoices = syn.getVoices().length > 0;
+    // No voice for this language on this device - which is most desktops for Arabic. Handing Arabic
+    // text to an English voice is what "الصوت بايظ خالص" sounds like, so he does not speak at all: the
+    // answer is on screen, the mascot moves as if he were talking, and the conversation carries on.
+    // An empty list means the browser has not loaded its voices yet, which is not the same thing: then
+    // he speaks with the language tag and lets the browser choose.
+    if (!best && anyVoices) {
+      setTalking(true);
+      setPlaying(true);
+      window.setTimeout(() => {
+        setTalking(false);
+        setPlaying(false);
+        afterSpeak.current();
+      }, Math.min(5000, 900 + clean.length * 35));
+      return;
+    }
     if (best) u.voice = best;
     u.lang = best?.lang || (ar ? "ar-EG" : "en-US");
-    u.rate = 1;
-    u.pitch = 0.85;
+    // Pitch 1 and a slightly slower rate: a lowered pitch on a synthetic voice is what makes it sound
+    // broken, and Arabic needs the extra moment.
+    u.rate = 0.95;
+    u.pitch = 1;
     u.onend = () => { setPlaying(false); setTalking(false); afterSpeak.current(); };
     u.onerror = () => { setPlaying(false); setTalking(false); afterSpeak.current(); };
     syn.cancel();
@@ -949,14 +974,45 @@ export function Buddy({ answer, context }: Props) {
         window.location.href = act.id === "ar" ? (path === "/" ? "/ar" : "/ar" + path) : path;
       }
 
+      // Silence, now. Everything that can still make a sound is stopped and the conversation ends
+      // instead of re-arming the microphone.
+      if (act.kind === "stop") {
+        window.speechSynthesis?.cancel();
+        stopAudio();
+        micRef.current?.stop();
+        setHandsFree(false);
+        handsFreeRef.current = false;
+        setListening(false);
+        setThinking(false);
+        setVoiceNote(null);
+        setSpokenText(null);
+        return;
+      }
+      // The last answer again, same words, same voice.
+      if (act.kind === "repeat") {
+        const last = spokenText;
+        setThinking(false);
+        if (last) speakText(last, true);
+        return;
+      }
+      // Booking the call leaves the site on purpose: it is the same link the page's own button follows.
+      if (act.kind === "book" && typeof document !== "undefined") {
+        const book = document.querySelector<HTMLAnchorElement>('a[href*="wa.me"][href*="text="]');
+        if (book) book.click();
+        else
+          window.location.href =
+            "https://wa.me/201055485561?text=" + encodeURIComponent("Hi Mohamed, I saw your portfolio and I'd like to book a 15-minute call.");
+      }
+
       if (act.kind === "project") {
         window.location.href = `${onArabicPage() ? "/ar" : ""}/projects/${act.id}`;
       }
       // The CV is a file, not a section: press the same button the page already has.
       if (act.kind === "cv" && typeof document !== "undefined") {
-        const cv = document.querySelector<HTMLAnchorElement>('a[href="/api/cv"]');
+        const href = act.id === "cv-network" ? "/api/cv-network" : "/api/cv";
+        const cv = document.querySelector<HTMLAnchorElement>(`a[href="${href}"]`);
         if (cv) cv.click();
-        else window.location.href = "/api/cv";
+        else window.location.href = href;
       }
       // A contact detail: take them to the contact section and mark the exact button. Nothing is sent,
       // nothing is opened for them - they tap it. (iOS blocks a mailto/WhatsApp launch that comes from
@@ -970,6 +1026,13 @@ export function Buddy({ answer, context }: Props) {
           github: 'a[href*="github.com"]',
         };
         document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        // "افتح واتساب" means open it. The button on the page is a real anchor, so clicking it is the
+        // same navigation a tap makes - which is the only kind of launch iOS does not block.
+        if (act.open) {
+          const target = (document.getElementById("contact")?.querySelector(SEL[act.focus ?? ""] ?? "") ??
+            document.querySelector(SEL[act.focus ?? ""] ?? "")) as HTMLAnchorElement | null;
+          if (target) target.click();
+        }
         window.setTimeout(() => {
           const scope = document.getElementById("contact");
           const el = (scope?.querySelector(SEL[act.focus ?? ""] ?? "") ?? document.querySelector(SEL[act.focus ?? ""] ?? "")) as HTMLElement | null;
@@ -1000,7 +1063,6 @@ export function Buddy({ answer, context }: Props) {
       return;
     }
     setThinking(true);
-    markFailed(false);
     setTyped("…");
     // Before any model call: the safety guard and small talk. Everything else, including what counts
     // as on-topic, belongs to the worker; the keyword router is only the offline fallback.
@@ -1103,7 +1165,6 @@ export function Buddy({ answer, context }: Props) {
   const startListening = () => {
     const ar = onArabicPage();
     setVoiceNote(null);
-    markFailed(false);
     const stt = sttEndpoint();
     if (stt) {
       setListening(true);
@@ -1139,16 +1200,19 @@ export function Buddy({ answer, context }: Props) {
                   ? ar ? "مسمعتش حاجة. دوس على الميك واتكلم تاني." : "I did not hear anything. Press the mic and say it again."
                   : code === "busy"
                     ? ar ? "مش قادر أسمعك من السيرفر دلوقتي. اكتب سؤالك، أو جرّب تاني بعد شوية." : "I could not hear you through the server just now. Type your question, or try again in a moment."
-                    : ar ? "مش قادر أسجل صوتك دلوقتي. اكتب سؤالك عادي." : "I could not record that. Type your question instead.";
+                    // This browser has no speech recognition at all (Firefox). Saying the recording failed
+                    // would blame their microphone for something the browser cannot do, so they are told
+                    // the truth in one line and the typed box is right there.
+                    : code === "type-instead"
+                      ? ar ? "المتصفح ده مش بيسجل كلام. اكتب سؤالك وأنا أجاوبك." : "This browser cannot record speech. Type your question and I will answer it."
+                      : ar ? "مش قادر أسجل صوتك دلوقتي. اكتب سؤالك عادي." : "I could not record that. Type your question instead.";
           setVoiceNote(note);
-          markFailed(true);
         });
       return;
     }
     if (!speechInputSupported()) {
       setHandsFree(false);
       setVoiceNote(ar ? "المتصفح ده مش بيدعم الميكروفون. اكتب سؤالك عادي." : "This browser has no speech input. Type your question instead.");
-      markFailed(true);
       return;
     }
     micRef.current?.abort();
@@ -1162,14 +1226,12 @@ export function Buddy({ answer, context }: Props) {
         setHandsFree(false);
         if (code === "not-allowed" || code === "service-not-allowed" || code === "audio-capture") {
           setVoiceNote(ar ? "المتصفح مش سامح بالميكروفون. اسمح له من إعدادات الموقع، أو اكتب سؤالك." : "The browser blocked the microphone. Allow it in the site settings, or type instead.");
-          markFailed(true);
         }
       },
       onEmpty: () => {
         setListening(false);
         setHandsFree(false);
         setVoiceNote(ar ? "مسمعتش حاجة. دوس على الميك واتكلم تاني." : "I did not hear anything. Press the mic and say it again.");
-        markFailed(true);
       },
       onFinal: (t) => {
         if (ar && !/[\u0600-\u06FF]/.test(t) && /[a-zA-Z]/.test(t)) {
@@ -1185,7 +1247,6 @@ export function Buddy({ answer, context }: Props) {
     if (!l) {
       setHandsFree(false);
       setVoiceNote(ar ? "المتصفح مش بيدعم الميكروفون. اكتب سؤالك عادي." : "This browser has no speech input. Type your question instead.");
-      markFailed(true);
       return;
     }
     micRef.current = l;
@@ -1671,8 +1732,6 @@ export function Buddy({ answer, context }: Props) {
     try { saved = JSON.parse(localStorage.getItem("hamo-pos") || sessionStorage.getItem("hamo-pos") || "null"); } catch { /* ignore */ }
     let started = false;
     let fallback = 0;
-    let settle = 0;
-    let glide = 0;
     const start = () => {
       if (started || !rootRef.current) return;
       started = true;
@@ -1688,27 +1747,11 @@ export function Buddy({ answer, context }: Props) {
         place(spot.x, spot.y);
       }
       setReady(true);
-      // Anything still moving after that first placement - a paragraph that joins the avoid set when a
-      // late webfont lands, an image that pushes the hero down - would otherwise move him a second
-      // time in one step, which reads as broken. Place once more after the page has settled, and let
-      // that one correction glide instead of snap.
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        settle = window.setTimeout(() => {
-          const root = rootRef.current;
-          if (!root || !placedRef.current || draggingRef.current || saved || openRef.current) return;
-          refreshAvoid();
-          root.style.transition = "left 280ms ease, top 280ms ease";
-          place(posRef.current.x, posRef.current.y);
-          glide = window.setTimeout(() => {
-            if (rootRef.current) rootRef.current.style.transition = "";
-          }, 340);
-        }, 700);
-      }));
     };
     // The Arabic webfonts land after the first paint, and until they do the hero copy is still
     // reflowing: measuring then puts him on a paragraph that has not taken its final height, and a
-    // second later the pair jumps away from it - the bubble shifts 80 px and he drops 90. Wait for
-    // the fonts, with a fallback so he is never left unplaced.
+    // second later the pair jumps away from it. Wait for the fonts, with a fallback so he is never
+    // left unplaced.
     const fonts = (document as Document & { fonts?: FontFaceSet }).fonts;
     if (fonts && fonts.status !== "loaded") {
       void fonts.ready.then(start, start);
@@ -1720,13 +1763,7 @@ export function Buddy({ answer, context }: Props) {
     // change (the phone keyboard coming up) must not slide the box under the visitor's finger.
     const onResize = () => { if (placedRef.current && !openRef.current) place(posRef.current.x, posRef.current.y); };
     window.addEventListener("resize", onResize);
-    return () => {
-      window.clearTimeout(fallback);
-      window.clearTimeout(settle);
-      window.clearTimeout(glide);
-      if (rootRef.current) rootRef.current.style.transition = "";
-      window.removeEventListener("resize", onResize);
-    };
+    return () => { window.clearTimeout(fallback); window.removeEventListener("resize", onResize); };
   }, [booted]);
 
   useEffect(() => {
@@ -1922,7 +1959,7 @@ export function Buddy({ answer, context }: Props) {
       try { localStorage.setItem("hamo-pos", JSON.stringify({ ...posRef.current, pinned: true })); } catch { /* ignore */ }
     };
     // A resize mid-drag must not leave him outside the new viewport.
-    const onResize = () => { if (openRef.current) return; placeFast(posRef.current.x, posRef.current.y); };
+    const onResize = () => { placeFast(posRef.current.x, posRef.current.y); };
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointerup", finish);
     window.addEventListener("pointercancel", finish);
@@ -2064,7 +2101,7 @@ export function Buddy({ answer, context }: Props) {
           type="button"
           aria-label="Hamo: ask about Mohamed"
           aria-expanded={open}
-          className={`buddy-chrome absolute inset-0 ${talking ? "buddy-talk buddy-talking" : ""} ${thinking ? "buddy-thinking" : ""} ${listening ? "buddy-listening" : ""} ${failed ? "buddy-failed" : ""} ${gl ? "buddy-gl-on" : ""}`}
+          className={`buddy-chrome absolute inset-0 ${talking ? "buddy-talk" : ""} ${thinking ? "buddy-thinking" : ""} ${listening ? "buddy-listening" : ""} ${gl ? "buddy-gl-on" : ""}`}
           initial={{ opacity: 0, scale: 0.6 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: reduce ? 0 : 0.4 }}
@@ -2082,19 +2119,12 @@ export function Buddy({ answer, context }: Props) {
           should not have to find a small button inside the box first. */}
       {voiceOk && (
         <>
-          {(listening || thinking || talking || failed) && (
+          {listening && (
             <span
-              className={`buddy-state-badge ${failed ? "is-fail" : listening ? "is-listen" : thinking ? "is-think" : "is-talk"}`}
-              style={{ pointerEvents: "none" }}
-              aria-live="polite"
+              className="absolute -top-1 right-0 animate-pulse rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-semibold text-white shadow"
+              style={{ pointerEvents: "none", zIndex: 4 }}
             >
-              {failed
-                ? (onAr ? "مش سامعك" : "Didn't hear")
-                : listening
-                  ? (onAr ? "بسمعك…" : "Listening…")
-                  : thinking
-                    ? (onAr ? "بيفكر…" : "Thinking…")
-                    : (onAr ? "بيتكلم" : "Speaking")}
+              {onAr ? "بسمعك…" : "Listening…"}
             </span>
           )}
           <button

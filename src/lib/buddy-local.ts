@@ -62,6 +62,39 @@ const RULES: Rule[] = [
     en: `The intro call is ${CALL_MINUTES} minutes, booked from the button on this page.`,
     ar: `المكالمة التعريفية ${CALL_MINUTES} دقيقة، وتحجزها من الزرار اللي في الصفحة.`,
   },
+  // The graduation project is a named project with its own page, so it is answered from that,
+  // not from the graduation date.
+  {
+    re: /(graduation project|final year project|capstone|مشروع التخرج|مشروع تخرج|مشروع التخرچ)/,
+    en: `His graduation project was the AI-Based Face Recognition Attendance System: real-time attendance with a liveness (anti-spoofing) check, built on face recognition. It has its own page under Projects.`,
+    ar: `مشروع تخرجه هو نظام حضور بالتعرف على الوجه: حضور في الوقت الحقيقي مع فحص ضد التزييف (liveness)، وله صفحة في قسم المشاريع.`,
+  },
+  // Where he would work: the site says Egypt, on-site, hybrid or remote, and anything abroad is
+  // a conversation. Asked in Arabic this used to come back as a salary line.
+  {
+    re: /(relocat|visa|sponsor|move abroad|work abroad|outside egypt|other countr|يسافر|السفر|سفر|انتقال|هجرة|برة مصر|برا مصر|خارج مصر|بره مصر)/,
+    en: `He is based in Egypt and open to on-site, hybrid or remote roles there. For anything outside Egypt he would rather talk it through with you directly.`,
+    ar: `مقيم في مصر ومستعد للشغل من الموقع أو هجين أو عن بُعد جواها. ولو الفرصة برة مصر يحب يتكلم فيها معاك مباشرة.`,
+  },
+  // Years of experience: answered from the two dated entries instead of arithmetic. Arabic used to
+  // say "about two years" while English said "roughly one".
+  {
+    re: /(how many years|years of experience|experience (does|has) he|سنين خبرة|سنوات خبرة|كام سنة خبرة|خبرته كام)/,
+    en: `His paid experience is his current role at Telecom Egypt (WE) since April 2026, plus a two-month Machine Learning internship at Cellula Technologies in 2025. He has not held a production AI role yet.`,
+    ar: `خبرته المدفوعة هي شغله الحالي في المصرية للاتصالات (WE) من أبريل 2026، وقبلها تدريب Machine Learning لمدة شهرين في Cellula Technologies سنة 2025. ولسه ماشتغلش في دور AI إنتاجي.`,
+  },
+  // A certificate the site does not list: say which one it does list instead of "I do not have that".
+  {
+    re: /(\bccna\b|cisco)/,
+    en: `The site does not list a CCNA. His networking certification is the Hikvision HCSA (Networking, CCTV, Audio, Installer), plus the network automation work in netauto-lab.`,
+    ar: `الموقع مش بيذكر شهادة CCNA. شهادته في الشبكات هي Hikvision HCSA (Networking وCCTV وAudio وInstaller)، ومعاها شغل أتمتة الشبكات في netauto-lab.`,
+  },
+  // "What is he weak at" was refused in Arabic and answered in English.
+  {
+    re: /(weakest|weakness|what is he bad at|where is he weak|أضعف حاجة|أضعف نقطة|نقطة ضعفه|ضعفه|عيوبه)/,
+    en: `He has not held a production AI role yet: his paid work is technical support at Telecom Egypt and a two-month ML internship. What he has instead is 24 projects he built end to end, MedAgent and qaseer among them.`,
+    ar: `لسه ماشتغلش في دور AI إنتاجي: شغله المدفوع دعم فني في المصرية للاتصالات وتدريب شهرين في تعلم الآلة. اللي عنده بدال كده 24 مشروع بناهم من الأول للآخر، منهم MedAgent وقصير.`,
+  },
   // Military service is personal and not part of his public record. Hamo does not answer for him.
   {
     re: /(military|conscript|draft status|national service|army|تجنيد|اتجند|مجند|الجيش|جيش|الخدمة العسكرية|موقفه من التجنيد)/,

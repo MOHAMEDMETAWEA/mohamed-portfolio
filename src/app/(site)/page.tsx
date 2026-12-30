@@ -1815,7 +1815,7 @@ export default function Portfolio() {
                 </div>
               </motion.div>
               
-              <h1 className="text-3xl sm:text-5xl lg:text-4xl xl:text-[2.75rem] font-bold text-slate-900 mb-4 leading-tight">
+              <h1 aria-label={L("Mohamed Mostafa Metawea", "محمد مصطفي مطاوع")} className="text-3xl sm:text-5xl lg:text-4xl xl:text-[2.75rem] font-bold text-slate-900 mb-4 leading-tight">
                 <span className="hero-mask me-3"><span className="hero-line">{L('Mohamed Mostafa', 'محمد مصطفي')}</span></span>
                 <span className="hero-mask">
                   <span

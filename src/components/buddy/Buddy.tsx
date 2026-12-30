@@ -681,7 +681,30 @@ export function Buddy({ answer, context }: Props) {
   // Free-typed answers have no recorded clip, so they use the browser's own voice (free, no server). Tap only.
   // One male voice per language, picked once and kept for the whole visit: no female voice is ever used,
   // and the voice does not change between replies.
+  // Plays a URL and reports through the same state the other audio paths use.
+  const playSrc = (src: string) => {
+    const a = unlock();
+    a.onended = () => { setPlaying(false); setTalking(false); afterSpeak.current(); };
+    a.onerror = () => { setPlaying(false); setTalking(false); afterSpeak.current(); };
+    a.src = src; a.currentTime = 0;
+    return a.play().then(() => { setPlaying(true); setTalking(true); }).catch(() => { setPlaying(false); setTalking(false); afterSpeak.current(); });
+  };
   const speakText = (text: string, force = false) => {
+    // The Arabic path never reaches the device synthesiser. A fixed answer plays its recorded clip; an
+    // answer with no recording is shown as text with the mascot animating. That is what ends the
+    // English voice reading Arabic letters, and it holds on every device, including the ones with no
+    // Arabic voice installed.
+    if (onArabicPage()) {
+      if (playing && !force) { stopAudio(); return; }
+      void import("@/components/buddy/clips-ar").then(({ CLIPS_AR }) => {
+        const clip = CLIPS_AR[text];
+        if (clip) { void playSrc(clip); return; }
+        setTalking(true);
+        setPlaying(true);
+        window.setTimeout(() => { setTalking(false); setPlaying(false); afterSpeak.current(); }, Math.min(5000, 900 + text.length * 35));
+      });
+      return;
+    }
     const syn = typeof window !== "undefined" ? window.speechSynthesis : undefined;
     if (!syn) return;
     // A tap on "Listen" while he is talking stops him; his own reply in hands-free mode always plays.

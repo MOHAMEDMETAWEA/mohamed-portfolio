@@ -53,8 +53,8 @@ const OFFLINE = {
 };
 
 const UNAVAILABLE = {
-  en: "I can't answer that one right now. Try again in a little while, or email Mohamed at mohamedmostafametawea@gmail.com and he'll reply himself.",
-  ar: "مش قادر أرد على السؤال ده دلوقتي. جرّب تاني بعد شوية، أو ابعت لمحمد على mohamedmostafametawea@gmail.com وهو هيرد عليك بنفسه.",
+  en: "I could not reach the assistant just now - that is a connection problem on my side, not something about Mohamed. Ask again in a moment, or email him at mohamedmostafametawea@gmail.com and he will reply himself.",
+  ar: "مش عارف أوصل للمساعد دلوقتي، دي مشكلة اتصال عندي مش حاجة عن محمد. اسأل تاني بعد لحظة، أو ابعت لمحمد على mohamedmostafametawea@gmail.com وهو هيرد عليك بنفسه.",
 };
 
 export function buddyFallbackAnswer(input: string): string {

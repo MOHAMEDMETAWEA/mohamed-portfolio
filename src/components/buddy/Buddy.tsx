@@ -12,7 +12,7 @@ import { withProjectNames } from "@/lib/hamo-aliases";
 import { hamoPrompt } from "@/lib/hamo-prompt";
 // "listen" is already a local name in this component (the Listen button), so the voice helper is
 // imported under its own name to keep the two apart.
-import { listen as startVoiceInput, recordAndTranscribe, routeAction, speechInputSupported, sttEndpoint } from "@/lib/hamo-voice";
+import { listen as startVoiceInput, routeAction, speechInputSupported, sttEndpoint, transcribeWithFallback } from "@/lib/hamo-voice";
 
 
 // The visitor names a project, or the page has one open: send that project's generated line with
@@ -928,6 +928,8 @@ export function Buddy({ answer, context }: Props) {
           const scope = document.getElementById("contact");
           const el = (scope?.querySelector(SEL[act.focus ?? ""] ?? "") ?? document.querySelector(SEL[act.focus ?? ""] ?? "")) as HTMLElement | null;
           if (!el) return;
+          // Scroll the target itself, whatever it is: the section scroll above can land short, and the
+          // visitor is being told the detail is marked, so it has to be on screen when he looks up.
           el.scrollIntoView({ behavior: "smooth", block: "center" });
           const prev = el.style.outline;
           el.style.outline = "3px solid #10b981";
@@ -1047,7 +1049,11 @@ export function Buddy({ answer, context }: Props) {
     const stt = sttEndpoint();
     if (stt) {
       setListening(true);
-      recordAndTranscribe(stt, ar ? "ar" : "en", (recording) => setListening(recording))
+      // transcribeWithFallback hands over to the browser recogniser when the route is busy or out of
+      // quota, so a spent daily allocation does not leave the mic dead. It is only called with a real
+      // endpoint: sttEndpoint() returning null means the record-and-send path is switched off, and the
+      // browser recogniser below is the path for that.
+      transcribeWithFallback(stt, ar ? "ar" : "en", (recording) => setListening(recording))
         .then((text) => {
           setListening(false);
           const said = (text || "").trim();

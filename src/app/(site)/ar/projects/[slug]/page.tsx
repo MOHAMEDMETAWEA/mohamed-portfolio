@@ -289,7 +289,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
               <table className="w-full border-collapse text-right text-xs">
                 <thead className="bg-white/5 text-slate-300">
                   <tr>
-                    <th className="px-3 py-2 font-medium">اليوم</th>
+                    <th className="px-3 py-2 font-medium">الوضع الحالي</th>
                     <th className="px-3 py-2 font-medium">ما يحلها</th>
                   </tr>
                 </thead>

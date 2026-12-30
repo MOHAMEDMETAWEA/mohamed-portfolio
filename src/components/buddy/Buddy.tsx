@@ -906,6 +906,14 @@ export function Buddy({ answer, context }: Props) {
       if (act.kind === "section" && typeof document !== "undefined") {
         document.getElementById(act.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
       }
+      // A language switch is a navigation, not a scroll: the site exists in two locales and the visitor
+      // asked for the other one. The path is kept, so a project page in Arabic opens the same project
+      // in English and back.
+      if (act.kind === "lang") {
+        const path = window.location.pathname.replace(/^\/ar(?=\/|$)/, "") || "/";
+        window.location.href = act.id === "ar" ? (path === "/" ? "/ar" : "/ar" + path) : path;
+      }
+
       if (act.kind === "project") {
         window.location.href = `${onArabicPage() ? "/ar" : ""}/projects/${act.id}`;
       }

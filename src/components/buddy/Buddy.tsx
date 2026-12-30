@@ -583,6 +583,10 @@ export function Buddy({ answer, context }: Props) {
   const booted = useSyncExternalStore(subscribeNoop, getTrue, getFalse);
   const reduce = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, getFalse);
   const [open, setOpen] = useState(false);
+  // Where the panel sat when it was opened. The panel is anchored to the mascot, so anything that
+  // moves him moves the box the visitor is typing into. Once open, the panel is rendered fixed at
+  // these coordinates for the life of the session and only a close clears them.
+  const [panelAnchor, setPanelAnchor] = useState<{ left: number; top: number; width: number; maxHeight: number } | null>(null);
   const [phone, setPhone] = useState(false);
   const [vp, setVp] = useState({ w: 0, h: 0 });
   const pathname = usePathname();
@@ -913,6 +917,24 @@ export function Buddy({ answer, context }: Props) {
     return () => io.disconnect();
   }, [booted, say, hideLater]);
 
+<<<<<<< HEAD
+=======
+  useEffect(() => {
+    if (!open || phoneRef.current) { setPanelAnchor(null); return; }
+    const el = rootRef.current?.querySelector<HTMLElement>(".buddy-bubble");
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    setPanelAnchor({
+      left: Math.round(r.left),
+      top: Math.round(r.top),
+      width: Math.round(r.width),
+      maxHeight: Math.max(180, window.innerHeight - Math.round(r.top) - 12),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const openRef = useRef(open);
+>>>>>>> 420b930f49f03709ac2b2cd5871384fd28ea7427
   // The last few turns, sent with each message so a follow-up ("and what about netauto-lab?") reaches
   // the worker with the conversation it belongs to.
   const turnsRef = useRef<{ role: "user" | "assistant"; content: string }[]>([]);
@@ -2031,7 +2053,9 @@ export function Buddy({ answer, context }: Props) {
             className={`${phone ? "buddy-sheet" : "buddy-bubble"} absolute bottom-full mb-3 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed`}
             style={phone
               ? { pointerEvents: "auto", position: "fixed", left: 8, right: 8, bottom: 8, top: "auto", width: "auto", maxWidth: "none", maxHeight: "72vh", overflowY: "auto", zIndex: 81, background: "#0b1220", border: "1px solid #1e293b", borderRadius: 18, boxShadow: "0 -10px 40px rgba(0,0,0,0.55)" }
-              : { pointerEvents: "auto", transformOrigin: "bottom left", left: 0, maxWidth: "calc(100vw - 24px)" }}
+              : panelAnchor
+                ? { pointerEvents: "auto", position: "fixed", left: panelAnchor.left, top: panelAnchor.top, width: panelAnchor.width, maxWidth: "calc(100vw - 24px)", maxHeight: panelAnchor.maxHeight, overflowY: "auto", bottom: "auto", marginBottom: 0 }
+                : { pointerEvents: "auto", transformOrigin: "bottom left", left: 0, maxWidth: "calc(100vw - 24px)" }}
             role={open ? "dialog" : undefined}
             aria-label={open ? "Ask Hamo about Mohamed" : undefined}
           >

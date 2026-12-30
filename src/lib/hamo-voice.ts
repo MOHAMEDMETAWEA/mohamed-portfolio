@@ -143,14 +143,21 @@ type Section = { id: string; re: RegExp; sayEn: string; sayAr: string };
 
 // Order matters: the most specific phrase wins, so "كلمه" (talk to him) is not read as "شغل".
 const SECTIONS: Section[] = [
-  { id: "contact", re: /\b(contact|email|reach him|get in touch)\b|كلمه|اتواصل|تواصل|ايميل|اميل|رقمه|اميله/, sayEn: "Opening his contact section.", sayAr: "تحت، قسم التواصل." },
-  { id: "certifications", re: /\b(certs?|certificates?|certifications?)\b|شهادات|شهاده|كورسات|كورس/, sayEn: "Here are his certificates.", sayAr: "دي الشهادات." },
-  { id: "experience", re: /\b(experience|cv|resume|work history)\b|خبره|الخبرات|سيره/, sayEn: "Here is where he has worked.", sayAr: "دي خبرته." },
-  { id: "skills", re: /\b(skills?|stack|technologies)\b|مهارات|مهاره|تقنيات|سكلز/, sayEn: "Here is what he works with.", sayAr: "دي مهاراته." },
-  { id: "about", re: /\b(about|who is he|who is mohamed)\b|مين محمد|مين هو|نبذه|عنه/, sayEn: "Here is the short version of him.", sayAr: "دي نبذه عنه." },
-  { id: "projects", re: /\b(projects?|portfolio|work)\b|مشاريع|مشروعات|اعماله|اعمال/, sayEn: "These are his projects.", sayAr: "دي مشاريعه." },
-  { id: "hero", re: /\b(top|start|beginning)\b|الاول|فوق|البدايه/, sayEn: "Back to the top.", sayAr: "رجعت لفوق." },
+  // Only commands live here. A word a visitor would use in a question - cv, email, "مين محمد",
+  // "خبرته ايه" - must not appear in any pattern, or the question is answered with a scroll instead of
+  // an answer. The question-word guard below catches the same shape again from the other side.
+  { id: "contact", re: /\b(contact|get in touch)\b|كلمه|اتواصل|تواصل/, sayEn: "Opening his contact section.", sayAr: "تحت، قسم التواصل." },
+  { id: "certifications", re: /\b(certs|show the certificates|show certificates)\b|شهادات|شهاده|كورسات|كورس/, sayEn: "Here are his certificates.", sayAr: "دي الشهادات." },
+  { id: "experience", re: /\b(experience|work history)\b|خبره|الخبرات/, sayEn: "Here is where he has worked.", sayAr: "دي خبرته." },
+  { id: "skills", re: /\b(skills|stack|technologies)\b|مهارات|مهاره|تقنيات|سكلز/, sayEn: "Here is what he works with.", sayAr: "دي مهاراته." },
+  { id: "about", re: /\b(about)\b|نبذه|عنه/, sayEn: "Here is the short version of him.", sayAr: "دي نبذه عنه." },
+  { id: "projects", re: /\b(projects|portfolio|show your work)\b|مشاريع|مشروعات|اعماله|اعمال/, sayEn: "These are his projects.", sayAr: "دي مشاريعه." },
+  { id: "hero", re: /\b(top|start|beginning)\b|البدايه/, sayEn: "Back to the top.", sayAr: "رجعت لفوق." },
 ];
+
+// A question is never a command, whatever punctuation the recogniser dropped: "خبرته ايه" and
+// "مين محمد" have no question mark when they come out of a microphone.
+const QUESTION = /(^|\s)(ايه|إيه|ايه\?|كام|فين|ليه|ليش|امتى|ازاي|إزاي|هل|مين|قد\s?ايه|what|who|whom|whose|how|where|when|why|which|does|do|did|is|are|can|could|would|should|tell)(\s|$)/i;
 
 const OPEN_VERB = /\b(open|show|go|jump|take me|scroll)\b|افتح|وريني|ورين|روح|وديني|خدني|انزل|طلع/;
 
@@ -182,6 +189,7 @@ export function routeAction(question: string, ar: boolean): VoiceAction | null {
   if (!raw || ASK_MARK.test(raw)) return null;
   if (raw.length > 64) return null;
   const t = ` ${fold(raw)} `;
+  if (QUESTION.test(t)) return null;
 
   const project = namedProject(raw);
   if (project && OPEN_VERB.test(t)) {

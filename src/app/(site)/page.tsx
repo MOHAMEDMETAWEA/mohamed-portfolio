@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useRef, useCallback } from 'react'
+import React, { useState, useEffect, useRef, useCallback, createContext, useContext, useSyncExternalStore } from 'react'
 import githubStatsData from '@/data/github-stats.json'
 import { motion, MotionConfig, useInView, useScroll, useTransform, AnimatePresence, useMotionValue, useSpring } from 'framer-motion'
 import { Button } from "@/components/ui/button"
@@ -154,7 +154,7 @@ const personalInfo = {
   email: "mohamedmostafametawea@gmail.com",
   linkedin: "https://www.linkedin.com/in/mohamed-mostafa-metawea",
   github: "https://github.com/MOHAMEDMETAWEA",
-  whatsapp: "https://wa.me/201055485561",
+  whatsapp: "https://wa.me/201055485561?text=" + encodeURIComponent("Hi Mohamed, I saw your portfolio and wanted to reach out.").replace(/'/g, "%27"),
   // 15-minute intro call: a WhatsApp click-to-chat link, no booking account needed.
   bookCall: "https://wa.me/201055485561?text=" + encodeURIComponent(CALL_TEXT).replace(/'/g, "%27"),
   bio: "I build practical AI applications that connect data, models, and usable software—from machine learning pipelines to RAG and multi-agent systems. My engineering background informs a careful focus on reliable, real-world solutions."
@@ -168,9 +168,8 @@ const weExperience = currentRole
 
 const arabicFont = Noto_Sans_Arabic({ subsets: ["arabic"], display: "swap" })
 
-// The Arabic route is rendered separately, so a module-level flag is enough for the small
-// components (project cards) that render outside the page body.
-let AR_MODE = false
+// The Arabic route is rendered separately; ArContext provides the active locale without mutating module state.
+const ArContext = createContext(false)
 // Latin runs inside Arabic text are isolated so a full stop never jumps to the wrong end.
 const iso = (s: string) => {
   const latin = /[A-Za-z][A-Za-z0-9]*(?:[ \t.,:/&+#·()'’\-–_]*[A-Za-z0-9][A-Za-z0-9]*)*/g
@@ -190,14 +189,18 @@ const iso = (s: string) => {
   }
   return out + wrapped.slice(last)
 }
-const T = (text?: string | null): string => (text == null ? "" : AR_MODE ? iso(AR[text] ?? text) : text)
-// Tech tags: their own map, so a tag never picks up the Arabic description stored under a title key.
-const TTAG = (text: string): string => (AR_MODE ? iso(AR_TAGS[text] ?? text) : text)
-// Same idea for components that render outside the page body and only get AR_MODE.
-const L2 = (en: string, arText: string) => (AR_MODE ? iso(arText) : en)
-// Project titles: the Arabic title is its own short string, not a translation of the English one,
-// because AR[title] is the Arabic description paragraph.
-const TT = (p: { title: string; titleAr?: string }) => (AR_MODE ? iso(p.titleAr ?? p.title) : p.title)
+function useI18n() {
+  const arMode = useContext(ArContext)
+  const T = (text?: string | null): string => (text == null ? "" : arMode ? iso(AR[text] ?? text) : text)
+  // Tech tags: their own map, so a tag never picks up the Arabic description stored under a title key.
+  const TTAG = (text: string): string => (arMode ? iso(AR_TAGS[text] ?? text) : text)
+  // Same idea for components that render outside the page body and only get ArContext.
+  const L2 = (en: string, arText: string) => (arMode ? iso(arText) : en)
+  // Project titles: the Arabic title is its own short string, not a translation of the English one,
+  // because AR[title] is the Arabic description paragraph.
+  const TT = (p: { title: string; titleAr?: string }) => (arMode ? iso(p.titleAr ?? p.title) : p.title)
+  return { T, TTAG, L2, TT }
+}
 
 // Arabic copy for /ar. The page is the same component either way: same sections,
 // same order, same layout. Only the words and the text direction change.
@@ -270,14 +273,18 @@ const projects = PROJECTS.map((p) => ({
 
 
 
+const subscribeTheme = (cb: () => void) => {
+  const observer = new MutationObserver(cb)
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+  return () => observer.disconnect()
+}
+const getThemeSnapshot = () => document.documentElement.getAttribute('data-theme') === 'light'
+const getThemeServerSnapshot = () => false
+
 function ThemeToggle() {
-  const [light, setLight] = useState(false)
-  useEffect(() => {
-    setLight(document.documentElement.getAttribute('data-theme') === 'light')
-  }, [])
+  const light = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getThemeServerSnapshot)
   const toggle = () => {
     const next = !light
-    setLight(next)
     if (next) document.documentElement.setAttribute('data-theme', 'light')
     else document.documentElement.removeAttribute('data-theme')
     try { localStorage.setItem('theme', next ? 'light' : 'dark') } catch (e) {}
@@ -610,6 +617,7 @@ function summariseGithub(user: { public_repos?: number; followers?: number }, re
 }
 
 function GitHubStats() {
+  const { L2 } = useI18n()
   const [stats, setStats] = useState(() => summariseGithub(BAKED_GH.user, BAKED_GH.repos))
   const [loading, setLoading] = useState(false)
 
@@ -705,6 +713,7 @@ function GitHubStats() {
 // ─── Skills Visualization ────────────────────────────────────────────
 
 function SkillBar({ name, data, index }: { name: string; data: { skills: string[]; icon: React.ComponentType<{ className?: string }> }; index: number }) {
+  const { T } = useI18n()
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true })
   const Icon = data.icon
@@ -786,6 +795,7 @@ const PREVIEW_CLIP: Record<string, string> = {
 }
 
 function ProjectCard({ project, isFeatured = false, ar = false }: { project: typeof projects[0]; isFeatured?: boolean; ar?: boolean }) {
+  const { T, TTAG, TT } = useI18n()
   const Icon = project.icon
   const [isOpen, setIsOpen] = useState(false)
   const [playing, setPlaying] = useState(false)
@@ -1352,6 +1362,7 @@ function toProjectRepo(repo: GhRepo): GitHubRepo {
 const bakedRepos = () => BAKED_GH.repos.filter((r) => !r.name.startsWith('.')).slice(0, 6).map(toProjectRepo)
 
 function GitHubRepos() {
+  const { L2 } = useI18n()
   const [repos, setRepos] = useState<GitHubRepo[]>(bakedRepos)
   const [loading, setLoading] = useState(false)
 
@@ -1601,8 +1612,9 @@ export default function Portfolio() {
   const ar = pathname === "/ar" || pathname === "/ar.html" || pathname.startsWith("/ar/")
   const P = ar ? AR_INFO : personalInfo
   const L = (en: string, arText: string) => (ar ? iso(arText) : en)
-  // Anything with an Arabic twin in src/lib/ar.ts switches with the route.
-  AR_MODE = ar
+  const T = (text?: string | null): string => (text == null ? "" : ar ? iso(AR[text] ?? text) : text)
+  const TTAG = (text: string): string => (ar ? iso(AR_TAGS[text] ?? text) : text)
+  const TT = (p: { title: string; titleAr?: string }) => (ar ? iso(p.titleAr ?? p.title) : p.title)
 
   const navItems = [
     { id: 'about', label: L('About', 'نبذة') },
@@ -1614,6 +1626,7 @@ export default function Portfolio() {
   ]
 
   return (
+    <ArContext.Provider value={ar}>
     <MotionConfig reducedMotion="user">
     <FxEnhancer />
     <div dir={ar ? "rtl" : "ltr"} className={`home-page min-h-screen bg-[#090d14] overflow-x-hidden${ar ? " ar-mode " + arabicFont.className : ""}`}>
@@ -2656,5 +2669,6 @@ export default function Portfolio() {
       </footer>
     </div>
     </MotionConfig>
+    </ArContext.Provider>
   )
       }

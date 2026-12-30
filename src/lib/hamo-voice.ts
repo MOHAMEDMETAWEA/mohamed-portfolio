@@ -173,7 +173,7 @@ const QUESTION = /(^|\s)(ايه|إيه|إيا|ايه\?|كام|فين|ليه|لي
 // How a person asks to be taken somewhere, rather than the terse form a developer would type:
 // "وديني لصفحة المشاريع", "خدني على الشهادات", "take me to the projects", "go to the project page".
 const MOTION =
-  /\b(take me|bring me|go to|get me to|open|show me|show|jump to|scroll to|navigate to|navigate|i want to see|i wanna see|i want to go|let me see|can you show|where can i see)\b|وديني|ودني|خدني|خذني|روحني|روحنا|افتح|افتحلي|وريني|ورين|عايز\s?(?:اشوف|أشوف|اروح|أروح)|عاوز\s?(?:اشوف|أشوف|اروح|أروح)|يلا\s?بينا|هاتلي|جيبلي|طلعني|وصلني|انزل\s?لي|ودن|خدن|روحن|ورن|عاز|خدن|ودن|وذن|افثح/;
+  /\b(take me|bring me|go to|get me to|open|show me|show|jump to|scroll to|navigate to|navigate|i want to see|i wanna see|i want to go|let me see|can you show|where can i see)\b|وديني|ودني|خدني|خذني|روحني|روحنا|افتح|افتحلي|اعرض|اعرضلي|وريني|ورين|عايز\s?(?:اشوف|أشوف|اروح|أروح)|عاوز\s?(?:اشوف|أشوف|اروح|أروح)|يلا\s?بينا|هاتلي|جيبلي|طلعني|وصلني|انزل\s?لي|ودن|خدن|روحن|ورن|عاز|خدن|ودن|وذن|افثح/;
 
 // Asking for the CV is asking for the file, so it opens the file. It is not a scroll and not a question.
 const CV_WORD = /\bcv\b|\bresume\b|السيره|سيره|السره|سره|السيفي|سيفي|السفي|سفي|ذاتيه|ذاته|السي في|سي في|الس ف|س ف/;
@@ -204,14 +204,14 @@ const BARE_CV = /^(cv|resume|the cv|his cv|السيره|سيره|السره|سر
 
 // The things the page can actually hand a visitor: the number, the email, WhatsApp, LinkedIn, GitHub.
 // A spoken request takes them there and marks the button; it never sends anything on its own.
-const CONTACT_TARGETS: { focus: ContactFocus; re: RegExp; sayEn: string; sayAr: string }[] = [
-  { focus: "whatsapp", re: /واتس|واتساب|\bwhatsapp\b/, sayEn: "His WhatsApp is in the contact section, marked for you.", sayAr: "الواتساب تحت في قسم التواصل، معلّم عليه." },
-  { focus: "email", re: /ايميل|اميل|ايمل|امل|ميل|\bemail\b|\bmail\b|\bmeal\b/, sayEn: "His email is in the contact section, marked for you.", sayAr: "الإيميل تحت في قسم التواصل، معلّم عليه." },
-  { focus: "phone", re: /رقم|ركم|نمرته|نمرت|تليفونه|تلفون|موبايله|موبايل|\bphone\b|\bnumber\b|\bcall him\b/, sayEn: "His number is in the contact section, marked for you.", sayAr: "رقمه تحت في قسم التواصل، معلّم عليه." },
-  { focus: "linkedin", re: /لينكد|لينكدان|لنكد|\blinkedin\b/, sayEn: "His LinkedIn is in the contact section, marked for you.", sayAr: "اللينكد إن تحت في قسم التواصل، معلّم عليه." },
-  { focus: "github", re: /جيت\s?هاب|جيثب|جثب|جتب|جت\s?هاب|جيتهاب|بيت\s?هام|جت\s?هام|\bgithub\b/, sayEn: "His GitHub is in the contact section, marked for you.", sayAr: "الجيت هاب تحت في قسم التواصل، معلّم عليه." },
+const CONTACT_TARGETS: { focus: ContactFocus; re: RegExp; sayEn: string; sayAr: string; openEn: string; openAr: string }[] = [
+  { focus: "whatsapp", re: /واتس|واتساب|\bwhatsapp\b/, sayEn: "His WhatsApp is in the contact section, marked for you.", sayAr: "الواتساب تحت في قسم التواصل، معلّم عليه.", openEn: "Opening WhatsApp.", openAr: "بفتحلك واتساب." },
+  { focus: "email", re: /ايميل|اميل|ايمل|امل|ميل|\bemail\b|\bmail\b|\bmeal\b/, sayEn: "His email is in the contact section, marked for you.", sayAr: "الإيميل تحت في قسم التواصل، معلّم عليه.", openEn: "Opening his email.", openAr: "بفتحلك الإيميل." },
+  { focus: "phone", re: /رقم|ركم|نمرته|نمرت|تليفونه|تلفون|موبايله|موبايل|\bphone\b|\bnumber\b|\bcall him\b/, sayEn: "His number is in the contact section, marked for you.", sayAr: "رقمه تحت في قسم التواصل، معلّم عليه.", openEn: "Calling his number.", openAr: "بتصل برقمه." },
+  { focus: "linkedin", re: /لينكد|لينكدان|لنكد|\blinkedin\b/, sayEn: "His LinkedIn is in the contact section, marked for you.", sayAr: "اللينكد إن تحت في قسم التواصل، معلّم عليه.", openEn: "Opening his LinkedIn.", openAr: "بفتحلك لينكد إن." },
+  { focus: "github", re: /جيت\s?هاب|جيثب|جثب|جتب|جت\s?هاب|جيتهاب|بيت\s?هام|جت\s?هام|\bgithub\b/, sayEn: "His GitHub is in the contact section, marked for you.", sayAr: "الجيت هاب تحت في قسم التواصل، معلّم عليه.", openEn: "Opening his GitHub.", openAr: "بفتحلك جيت هاب." },
 ];
-const CONTACT_VERB = /ابعت|بعتل|ارسل|اتصل|كلم|\b(send|open|show|get|call|text|message|find|give)\b/;
+const CONTACT_VERB = /ابعت|نبعت|بعتل|بعت|ارسل|راسل|اتصل|كلم|اتواصل|\b(send|open|show|get|call|text|message|write|find|give)\b/;
 
 // Politeness is not part of the command: "السي في من فضلك" is the same instruction as "السي في".
 const FILLER = /(^|\s)(please|pls|thanks|thank you|for me|now|يا حمو|حمو|من فضلك|لو سمحت|بليز|الله يكرمك|بعد اذنك)(\s|$)/g;
@@ -399,14 +399,14 @@ export function routeAction(question: string, ar: boolean): VoiceAction | null {
       if (c.re.test(t)) {
         // "افتح واتساب" means open it; "وريني رقمه" means show me where it is. The handler uses this to
         // decide whether to follow the link or to mark the button and wait for a tap.
-        const open = /افتح|open|كلمه|call him|ابعت|send|email him|whatsapp him/i.test(folded);
-        return { kind: "contact", id: "contact", focus: c.focus, open, sayEn: c.sayEn, sayAr: c.sayAr };
+        const open = /افتح|افتحلي|open|كلمه|call him|ابعت|نبعت|بعت|ارسل|راسل|send|write|email him|whatsapp him/i.test(folded);
+        return { kind: "contact", id: "contact", focus: c.focus, open, sayEn: open ? c.openEn : c.sayEn, sayAr: open ? c.openAr : c.sayAr };
       }
     }
     // "ابعت لمحمد" with the word after it eaten by the recogniser is still a request to write to him,
     // and the site's way of doing that is the email button.
-    if (/ابعت|بعتل|ارسل|\bsend\b/.test(t) && /محمد|mohamed/.test(t)) {
-      return { kind: "contact", id: "contact", focus: "email", sayEn: "His email is in the contact section, marked for you.", sayAr: "الإيميل تحت في قسم التواصل، معلّم عليه." };
+    if (/ابعت|نبعت|بعتل|ارسل|\bsend\b/.test(t) && /محمد|mohamed/.test(t)) {
+      return { kind: "contact", id: "contact", focus: "email", open: true, sayEn: "Opening his email.", sayAr: "بفتحلك الإيميل." };
     }
   }
 

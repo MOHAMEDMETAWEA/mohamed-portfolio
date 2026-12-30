@@ -1,7 +1,8 @@
 "use client";
 
 import { FACTS_TEXT, PROJECT_INDEX_TEXT, SKILLS_TEXT, CERTS_TEXT, LEADERSHIP_TEXT, SKILL_LINES, CERT_LINES, PROJECT_LINES, REPO_LINES, REPO_STAMP, ROLE_TITLE, ROLE_COMPANY, ROLE_PERIOD } from "@/lib/hamo-facts.generated"
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { PROJECTS } from "@/lib/projects";
 import { NOTICE_PERIOD, NOTICE_PERIOD_AR } from "@/lib/portfolio-data";
@@ -489,8 +490,20 @@ function verifiedOverride(q: string): string | null {
   return null;
 }
 
-let elseTurn = 0;
+const subscribeNoop = () => () => {};
+const getTrue = () => true;
+const getFalse = () => false;
+const subscribeReducedMotion = (cb: () => void) => {
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+const getReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const DROP = 72;
+function setElPos(el: HTMLElement, x: number, y: number) {
+  el.style.left = `${x}px`;
+  el.style.top = `${y}px`;
+}
 // The worker this widget talks to. Production keeps the default; a preview build overrides it with
 // NEXT_PUBLIC_HAMO_API (next.config.ts derives that from VERCEL_ENV=preview), so a branch preview can
 // never send its traffic to the production worker.
@@ -529,8 +542,8 @@ export function Buddy({ answer, context }: Props) {
             "On the data side: a comment toxicity classifier at macro AUC 0.985, and a heart disease prototype at about 63%.",
             "AI Office v2.0: 43 bundled skills and 195 automated tests, a working prototype.",
           ];
-      const line = pool[elseTurn % pool.length];
-      elseTurn += 1;
+      const line = pool[elseTurnRef.current % pool.length];
+      elseTurnRef.current += 1;
       return line;
     }
     if (/^(hi|hey|hello|yo|sup|good (morning|evening|afternoon))( hamo| mohamed)?[\s!.,]*$/.test(t) || /^(اهلا|أهلا|هاي|السلام عليكم|ازيك|إزيك|صباح الخير|مساء الخير|ازيك يا حمو|إزيك يا حمو)/.test(t))
@@ -567,12 +580,14 @@ export function Buddy({ answer, context }: Props) {
     return answer(q);
   };
   const [thinking, setThinking] = useState(false);
-  const [booted, setBooted] = useState(false);
-  const [reduce, setReduce] = useState(false);
+  const booted = useSyncExternalStore(subscribeNoop, getTrue, getFalse);
+  const reduce = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, getFalse);
   const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState(false);
   const [vp, setVp] = useState({ w: 0, h: 0 });
-  const [onAr, setOnAr] = useState(false);
+  const pathname = usePathname();
+  const onAr = pathname === "/ar" || pathname.startsWith("/ar/") || pathname === "/ar.html";
+  const elseTurnRef = useRef(0);
   const phoneRef = useRef(false);
   const [caption, setCaption] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
@@ -592,7 +607,7 @@ export function Buddy({ answer, context }: Props) {
   // The mic is only offered where the browser can actually hear the visitor.
   const [voiceOk, setVoiceOk] = useState(false);
   const handsFreeRef = useRef(false);
-  handsFreeRef.current = handsFree;
+  useEffect(() => { handsFreeRef.current = handsFree; }, [handsFree]);
   // Set when the question came in through the mic. Hands-free is a conversation, so it has to survive
   // the recording and the answer: a turn that came from the microphone keeps the mic loop open.
   const fromVoiceRef = useRef(false);
@@ -720,7 +735,9 @@ export function Buddy({ answer, context }: Props) {
   const glRef = useRef<HTMLCanvasElement>(null);
   const [gl, setGl] = useState(false);
   const talkRef = useRef(false);
-  talkRef.current = talking || playing;
+  useEffect(() => { talkRef.current = talking || playing; }, [talking, playing]);
+  const openRef = useRef(open);
+  useEffect(() => { openRef.current = open; }, [open]);
   const drop = useRef<HTMLDivElement>(null);
   const eyes = useRef<HTMLDivElement>(null);
   const lastSection = useRef<string>("");
@@ -729,10 +746,11 @@ export function Buddy({ answer, context }: Props) {
 
   // Boot: the droplet is always there, and it greets by itself on every load.
   useEffect(() => {
-    setReduce(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     // The mic is offered wherever it can work: the server route needs no browser recogniser at all.
-    setVoiceOk(!!sttEndpoint() || speechInputSupported());
-    setBooted(true);
+    const id = requestAnimationFrame(() => {
+      setVoiceOk(!!sttEndpoint() || speechInputSupported());
+    });
+    return () => cancelAnimationFrame(id);
   }, []);
 
   // 3D orb: lazy WebGL after first paint. Falls back to the CSS orb on low-end, reduced-motion or no WebGL.
@@ -809,7 +827,6 @@ export function Buddy({ answer, context }: Props) {
     }, reduce ? 300 : 900);
     const giveUp = setTimeout(() => { if (armed) disarm(); }, 20000);
     return () => { clearTimeout(t); clearTimeout(start); clearTimeout(giveUp); if (armed) disarm(); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [booted, reduce]);
 
   // Greeting starts on its own shortly after load, no click needed.
@@ -896,11 +913,9 @@ export function Buddy({ answer, context }: Props) {
     return () => io.disconnect();
   }, [booted, say, hideLater]);
 
-  const openRef = useRef(open);
   // The last few turns, sent with each message so a follow-up ("and what about netauto-lab?") reaches
   // the worker with the conversation it belongs to.
   const turnsRef = useRef<{ role: "user" | "assistant"; content: string }[]>([]);
-  openRef.current = open;
 
   const ask = (label: string, q: string, aq?: string) => {
     stopAudio();
@@ -971,7 +986,7 @@ export function Buddy({ answer, context }: Props) {
       // in English and back.
       if (act.kind === "lang") {
         const path = window.location.pathname.replace(/^\/ar(?=\/|$)/, "") || "/";
-        window.location.href = act.id === "ar" ? (path === "/" ? "/ar" : "/ar" + path) : path;
+        window.location.assign(act.id === "ar" ? (path === "/" ? "/ar" : "/ar" + path) : path);
       }
 
       // Silence, now. Everything that can still make a sound is stopped and the conversation ends
@@ -997,22 +1012,23 @@ export function Buddy({ answer, context }: Props) {
       }
       // Booking the call leaves the site on purpose: it is the same link the page's own button follows.
       if (act.kind === "book" && typeof document !== "undefined") {
-        const book = document.querySelector<HTMLAnchorElement>('a[href*="wa.me"][href*="text="]');
+        const book = document.querySelector<HTMLAnchorElement>('a[href*="wa.me"][href*="15-minute"]');
         if (book) book.click();
         else
-          window.location.href =
-            "https://wa.me/201055485561?text=" + encodeURIComponent("Hi Mohamed, I saw your portfolio and I'd like to book a 15-minute call.");
+          window.location.assign(
+            "https://wa.me/201055485561?text=" + encodeURIComponent("Hi Mohamed, I saw your portfolio and I'd like to book a 15-minute call.")
+          );
       }
 
       if (act.kind === "project") {
-        window.location.href = `${onArabicPage() ? "/ar" : ""}/projects/${act.id}`;
+        window.location.assign(`${onArabicPage() ? "/ar" : ""}/projects/${act.id}`);
       }
       // The CV is a file, not a section: press the same button the page already has.
       if (act.kind === "cv" && typeof document !== "undefined") {
         const href = act.id === "cv-network" ? "/api/cv-network" : "/api/cv";
         const cv = document.querySelector<HTMLAnchorElement>(`a[href="${href}"]`);
         if (cv) cv.click();
-        else window.location.href = href;
+        else window.location.assign(href);
       }
       // A contact detail: take them to the contact section and mark the exact button. Nothing is sent,
       // nothing is opened for them - they tap it. (iOS blocks a mailto/WhatsApp launch that comes from
@@ -1032,6 +1048,20 @@ export function Buddy({ answer, context }: Props) {
           const target = (document.getElementById("contact")?.querySelector(SEL[act.focus ?? ""] ?? "") ??
             document.querySelector(SEL[act.focus ?? ""] ?? "")) as HTMLAnchorElement | null;
           if (target) target.click();
+          else {
+            const FALLBACK: Record<string, string> = {
+              phone: "tel:+201055485561",
+              email: "mailto:mohamedmostafametawea@gmail.com",
+              whatsapp: "https://wa.me/201055485561?text=" + encodeURIComponent("Hi Mohamed, I saw your portfolio and wanted to reach out."),
+              linkedin: "https://www.linkedin.com/in/mohamed-mostafa-metawea",
+              github: "https://github.com/MOHAMEDMETAWEA",
+            };
+            const url = FALLBACK[act.focus ?? ""];
+            if (url) {
+              if (url.startsWith("http")) window.open(url, "_blank", "noopener,noreferrer");
+              else window.location.assign(url);
+            }
+          }
         }
         window.setTimeout(() => {
           const scope = document.getElementById("contact");
@@ -1146,7 +1176,7 @@ export function Buddy({ answer, context }: Props) {
     }
     fromVoiceRef.current = false;
   };
-  sendRef.current = send;
+  useEffect(() => { sendRef.current = send; });
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1241,6 +1271,7 @@ export function Buddy({ answer, context }: Props) {
           return;
         }
         setInput("");
+        fromVoiceRef.current = true;
         void sendRef.current(t);
       },
     });
@@ -1267,7 +1298,9 @@ export function Buddy({ answer, context }: Props) {
 
   // Hamo drifts through the free space of the page and a visitor can grab him and drop him anywhere.
   const rootRef = useRef<HTMLDivElement>(null);
+  const solvedRef = useRef<{ stale: boolean; place: { left: number; top: number; tail: string } | null }>({ stale: true, place: null });
   const posRef = useRef({ x: 24, y: 0 });
+  const [pos, setPos] = useState({ x: 24, y: 0 });
   const dragRef = useRef<{ sx: number; sy: number; ox: number; oy: number; moved: boolean; id: number } | null>(null);
   const draggingRef = useRef(false);
   const dragRaf = useRef(0);
@@ -1361,7 +1394,7 @@ export function Buddy({ answer, context }: Props) {
       if (r.height > 10 && r.top < vh * 0.25) out.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
     });
     try { textRef.current = textRects(); } catch { textRef.current = []; }
-    (window as any).__hamoDbg = { texts: textRef.current.length, controls: avoidRef.current.length, textsInView: textRef.current.filter((r) => r.b < window.innerHeight && r.t > 0).length };
+    Reflect.set(window, "__hamoDbg", { texts: textRef.current.length, controls: avoidRef.current.length, textsInView: textRef.current.filter((r) => r.b < window.innerHeight && r.t > 0).length });
     solvedRef.current.stale = true;
   };
   const isFree = (x: number, y: number) => {
@@ -1460,7 +1493,6 @@ export function Buddy({ answer, context }: Props) {
   const GAP = 12;
   const COMPACT = 46;
   type Rect = { l: number; t: number; r: number; b: number };
-  const solvedRef = useRef<{ stale: boolean; place: { left: number; top: number; tail: string } | null }>({ stale: true, place: null });
   const bubbleSizeRef = useRef({ w: 288, h: 96 });
   const compactRef = useRef(false);
   const [compact, setCompact] = useState(false);
@@ -1483,19 +1515,11 @@ export function Buddy({ answer, context }: Props) {
   ];
 
   useEffect(() => {
-    setOnAr(location.pathname === "/ar" || location.pathname.startsWith("/ar/") || location.pathname === "/ar.html");
     const onSize = () => { phoneRef.current = window.innerWidth < 640 || window.innerHeight < 520; setPhone(phoneRef.current); setVp({ w: window.innerWidth, h: window.innerHeight }); };
-    onSize();
+    const id = requestAnimationFrame(onSize);
     window.addEventListener("resize", onSize);
-    return () => window.removeEventListener("resize", onSize);
+    return () => { cancelAnimationFrame(id); window.removeEventListener("resize", onSize); };
   }, []);
-
-  useEffect(() => {
-    // Never place before the first real placement has happened, or the default corner wins.
-    if (!placedRef.current) return;
-    applyPair(posRef.current.x, posRef.current.y, true);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, phone]);
 
   const viewport = () => {
     const vv = window.visualViewport;
@@ -1607,8 +1631,7 @@ export function Buddy({ answer, context }: Props) {
         const py = low > 0 && low + 2 <= vh2 - dd - 6 ? low + 2 : vh2 - dd - 6;
         const px = 8;
         posRef.current = { x: px, y: py };
-        root.style.left = `${px}px`;
-        root.style.top = `${py}px`;
+        setElPos(root, px, py);
         if (!compactRef.current) { compactRef.current = true; setCompact(true); }
         return;
       }
@@ -1624,8 +1647,7 @@ export function Buddy({ answer, context }: Props) {
         if (alt) { hx = alt.x; hy = alt.y; }
       }
       posRef.current = { x: hx, y: hy };
-      root.style.left = `${hx}px`;
-      root.style.top = `${hy}px`;
+      setElPos(root, hx, hy);
       if (!compactRef.current) { compactRef.current = true; setCompact(true); }
       return;
     }
@@ -1646,10 +1668,10 @@ export function Buddy({ answer, context }: Props) {
       if (res.compact !== compactRef.current) { compactRef.current = res.compact; setCompact(res.compact); }
       c = clampTo(res.pos.x, res.pos.y);
     }
+    if (c.x !== posRef.current.x || c.y !== posRef.current.y) setPos(c);
     posRef.current = c;
     placedRef.current = true;
-    root.style.left = `${c.x}px`;
-    root.style.top = `${c.y}px`;
+    setElPos(root, c.x, c.y);
     const bubble = root.querySelector<HTMLElement>(".buddy-bubble");
     const pl = solvedRef.current.place;
     if (bubble && pl) {
@@ -1680,9 +1702,14 @@ export function Buddy({ answer, context }: Props) {
 
   // A new bubble, a new answer, or a dialog opening all mean the pair has to be solved again.
   useEffect(() => {
+    // Never place before the first real placement has happened, or the default corner wins.
+    if (!placedRef.current) return;
+    applyPair(posRef.current.x, posRef.current.y, true);
+  }, [open, phone]);
+
+  useEffect(() => {
     solvedRef.current.stale = true;
     applyPair(posRef.current.x, posRef.current.y);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, caption, welcome]);
 
   const place = (x: number, y: number) => applyPair(x, y);
@@ -1692,8 +1719,7 @@ export function Buddy({ answer, context }: Props) {
     if (!root) return;
     const c = clampTo(x, y);
     posRef.current = c;
-    root.style.left = `${c.x}px`;
-    root.style.top = `${c.y}px`;
+    setElPos(root, c.x, c.y);
   };
 
   useEffect(() => {
@@ -1705,6 +1731,7 @@ export function Buddy({ answer, context }: Props) {
       // loads after the page settles, so re-measure every third tick even without a scroll.
       views += 1;
       if (window.scrollY !== lastY || views % 3 === 0) { lastY = window.scrollY; refreshAvoid(); }
+      if (openRef.current) return;
       solvedRef.current.stale = true;
       applyPair(posRef.current.x, posRef.current.y);
     };
@@ -1721,7 +1748,6 @@ export function Buddy({ answer, context }: Props) {
       window.removeEventListener("scroll", onView);
       window.removeEventListener("resize", onView);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -1769,7 +1795,6 @@ export function Buddy({ answer, context }: Props) {
   useEffect(() => {
     if (!ready) return;
     place(posRef.current.x, posRef.current.y);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
 
   // Gentle motion: one slow glide every 12 to 20 seconds, 40 to 120 pixels, to a nearby spot that is
@@ -1971,15 +1996,15 @@ export function Buddy({ answer, context }: Props) {
 
   return (
     <div ref={rootRef} onPointerEnter={maybeWelcome} data-phone={String(phone)} className={`buddy-root fixed z-[60] transition-opacity duration-300${compact ? " buddy-compact" : ""}`} style={{
-        left: phone && open ? 0 : posRef.current.x,
-        top: phone && open ? 0 : posRef.current.y,
+        left: phone && open ? 0 : pos.x,
+        top: phone && open ? 0 : pos.y,
         width: phone && open ? "100vw" : undefined,
         height: phone && open ? "100dvh" : undefined,
         zIndex: phone && open ? 80 : undefined,
         opacity: ready ? 1 : 0, pointerEvents: "none", userSelect: "none", WebkitUserSelect: "none",
       }}>
       {welcome && !open && !caption && !phone && (
-        <div className={`buddy-bubble absolute left-0 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed ${posRef.current.y < 200 ? "top-full mt-3" : "bottom-full mb-3"}`} style={{ pointerEvents: "auto" }} role="region" aria-label="Meet Hamo">
+        <div className={`buddy-bubble absolute left-0 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed ${pos.y < 200 ? "top-full mt-3" : "bottom-full mb-3"}`} style={{ pointerEvents: "auto" }} role="region" aria-label="Meet Hamo">
           <div className="mb-1.5 flex items-start justify-between gap-2">
             <p className="font-semibold text-slate-100">Meet Hamo | حمو</p>
             <button type="button" onClick={closeWelcome} className="rounded px-1.5 text-slate-300 hover:text-white" aria-label="Dismiss">×</button>

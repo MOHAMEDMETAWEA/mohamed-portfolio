@@ -179,7 +179,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 {strip.map((item) => (
                   <figure key={item.label} className="flex flex-col overflow-hidden rounded-xl border border-white/10 bg-slate-900">
                     <div className="aspect-[3/4] w-full bg-white">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={item.src} alt={item.label} className="h-full w-full object-contain" />
                     </div>
                     <figcaption className="px-3 py-2 text-xs text-slate-400">{item.label}</figcaption>
@@ -240,7 +239,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
         {showHero && img && (
           <figure className="mb-8 overflow-hidden rounded-2xl border border-white/10 bg-slate-900">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={img} alt={`${project.title} preview`} className={(project as any).heroPortrait ? "mx-auto w-full max-w-[420px] object-cover" : "w-full object-cover"} />
             {project.caption && <figcaption className="px-4 py-3 text-xs text-slate-400">{project.caption}</figcaption>}
           </figure>
@@ -285,8 +283,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {project.renders.map((r) => (
                 <figure key={r.src} className="overflow-hidden rounded-xl border border-white/10 bg-slate-900">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={r.src} alt={r.alt} width={576} height={768} loading="lazy" className="w-full object-cover" />
+                        <img src={r.src} alt={r.alt} width={576} height={768} loading="lazy" className="w-full object-cover" />
                   <figcaption className="px-3 py-2 text-xs text-slate-400">
                     <span className="block font-medium text-slate-200">{r.label}</span>
                     {r.note}
@@ -355,8 +352,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {gallery.map((g) => (
                 <figure key={g} className="overflow-hidden rounded-xl border border-white/10 bg-slate-900">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={g} alt={`${project.title} screenshot`} loading="lazy" className="w-full object-cover" />
+                        <img src={g} alt={`${project.title} screenshot`} loading="lazy" className="w-full object-cover" />
                 </figure>
               ))}
             </div>

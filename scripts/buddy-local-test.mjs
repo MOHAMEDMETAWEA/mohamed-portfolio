@@ -11,6 +11,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const NEEDED = ["buddy-local.ts", "hamo-facts.generated.ts", "projects.ts", "portfolio-data.ts", "hamo-aliases.ts", "ar.ts"];
 const dir = mkdtempSync(join(tmpdir(), "buddy-local-"));
@@ -21,10 +22,10 @@ for (const f of NEEDED) {
 }
 const tscFlags = [...NEEDED, "--target", "es2020", "--module", "esnext", "--moduleResolution", "bundler",
   "--outDir", join(dir, "out"), "--skipLibCheck"];
-const localTsc = new URL("../node_modules/typescript/bin/tsc", import.meta.url).pathname;
+const localTsc = fileURLToPath(new URL("../node_modules/typescript/bin/tsc", import.meta.url));
 if (fs.existsSync(localTsc)) execFileSync(process.execPath, [localTsc, ...tscFlags], { cwd: dir, stdio: "inherit" });
-else execFileSync("tsc", tscFlags, { cwd: dir, stdio: "inherit" });
-const { buddyLocalAnswer: a } = await import(join(dir, "out", "buddy-local.js"));
+else execFileSync("tsc", tscFlags, { cwd: dir, stdio: "inherit", shell: true });
+const { buddyLocalAnswer: a } = await import(pathToFileURL(join(dir, "out", "buddy-local.js")).href);
 
 const has = (q, re) => { const r = a(q); assert.ok(r, `should answer locally: ${q}`); assert.match(r, re, `wrong answer for: ${q}\n  got: ${r}`); return 1; };
 let n = 0;

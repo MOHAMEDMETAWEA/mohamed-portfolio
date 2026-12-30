@@ -1,20 +1,99 @@
 {
-  "fetchedAt": "2026-12-07T10:18:34.881Z",
+  "fetchedAt": "2026-12-30T19:36:18.085Z",
   "user": {
-    "public_repos": 44,
-    "followers": 6
+    "public_repos": 47,
+    "followers": 7
   },
   "repos": [
     {
-      "id": 1485051007,
-      "name": "tryon-studio",
-      "description": "Virtual try-on with open weights only: a person photo and a garment photo in, the person wearing that garment out. CPU baseline engine plus a FASHN VTON v1.5 engine for GPU.",
-      "html_url": "https://github.com/MOHAMEDMETAWEA/tryon-studio",
+      "id": 1506040068,
+      "name": "qaseer",
+      "description": null,
+      "html_url": "https://github.com/MOHAMEDMETAWEA/qaseer",
       "stargazers_count": 0,
       "forks_count": 0,
       "language": "Python",
       "topics": [],
-      "pushed_at": "2026-12-07T09:12:24Z",
+      "pushed_at": "2026-12-30T10:38:52Z",
+      "fork": false
+    },
+    {
+      "id": 1485051007,
+      "name": "tryon-studio",
+      "description": "Open-weights virtual try-on: a person photo and a garment photo in, the person wearing that garment out. Renders on FASHN VTON v1.5 or IDM-VTON on a GPU, with a CPU composite baseline that runs anywhere.",
+      "html_url": "https://github.com/MOHAMEDMETAWEA/tryon-studio",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "language": "Python",
+      "topics": [],
+      "pushed_at": "2026-12-19T20:42:24Z",
+      "fork": false
+    },
+    {
+      "id": 1477744166,
+      "name": "ai-office",
+      "description": "Working prototype: a team of AI employees in a live virtual office. One goal goes to an AI General Manager, who splits it into tasks, reviews the work and reports back. Python 3.11+ standard library only (no FastAPI, no framework), SSE, SQLite.",
+      "html_url": "https://github.com/MOHAMEDMETAWEA/ai-office",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "language": "Python",
+      "topics": [],
+      "pushed_at": "2026-12-21T10:39:30Z",
+      "fork": false
+    },
+    {
+      "id": 1502602218,
+      "name": "VideoTranscriber",
+      "description": null,
+      "html_url": "https://github.com/MOHAMEDMETAWEA/VideoTranscriber",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "language": "Python",
+      "topics": [],
+      "pushed_at": "2026-12-21T21:13:21Z",
+      "fork": false
+    },
+    {
+      "id": 1210528500,
+      "name": "Restaurant_n8n_AI_Agent",
+      "description": "Restaurant management AI agent built with n8n, Supabase and LangChain. Customers and admins use it through a Telegram bot.",
+      "html_url": "https://github.com/MOHAMEDMETAWEA/Restaurant_n8n_AI_Agent",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "language": "PLpgSQL",
+      "topics": [
+        "ai-agents",
+        "automation",
+        "langchain",
+        "n8n",
+        "supabase",
+        "telegram-bot"
+      ],
+      "pushed_at": "2026-11-30T13:37:11Z",
+      "fork": false
+    },
+    {
+      "id": 1487469644,
+      "name": "demo-whatsapp-bot",
+      "description": "ديمو بوت حجز مواعيد على واتساب",
+      "html_url": "https://github.com/MOHAMEDMETAWEA/demo-whatsapp-bot",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "language": "HTML",
+      "topics": [],
+      "pushed_at": "2026-12-07T18:50:32Z",
+      "fork": false
+    },
+    {
+      "id": 1487316319,
+      "name": "loc-prep-toolkit",
+      "description": "Excel VBA toolkit for localization prep: flags untranslated strings and placeholder mismatches, exports to UTF-8 CSV for the translator, imports translations back and writes a summary report.",
+      "html_url": "https://github.com/MOHAMEDMETAWEA/loc-prep-toolkit",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "language": "VBA",
+      "topics": [],
+      "pushed_at": "2026-12-07T16:37:49Z",
       "fork": false
     },
     {
@@ -27,18 +106,6 @@
       "language": "Python",
       "topics": [],
       "pushed_at": "2026-12-04T12:23:20Z",
-      "fork": false
-    },
-    {
-      "id": 1477744166,
-      "name": "ai-office",
-      "description": null,
-      "html_url": "https://github.com/MOHAMEDMETAWEA/ai-office",
-      "stargazers_count": 0,
-      "forks_count": 0,
-      "language": "Python",
-      "topics": [],
-      "pushed_at": "2026-12-07T09:11:57Z",
       "fork": false
     },
     {
@@ -55,7 +122,7 @@
         "typescript",
         "vercel"
       ],
-      "pushed_at": "2026-12-07T10:17:18Z",
+      "pushed_at": "2026-12-30T19:31:39Z",
       "fork": false
     },
     {
@@ -116,25 +183,6 @@
       "fork": false
     },
     {
-      "id": 1210528500,
-      "name": "Restaurant_n8n_AI_Agent",
-      "description": "Restaurant management AI agent built with n8n, Supabase and LangChain. Customers and admins use it through a Telegram bot.",
-      "html_url": "https://github.com/MOHAMEDMETAWEA/Restaurant_n8n_AI_Agent",
-      "stargazers_count": 0,
-      "forks_count": 0,
-      "language": "PLpgSQL",
-      "topics": [
-        "ai-agents",
-        "automation",
-        "langchain",
-        "n8n",
-        "supabase",
-        "telegram-bot"
-      ],
-      "pushed_at": "2026-11-30T13:37:11Z",
-      "fork": false
-    },
-    {
       "id": 1210529753,
       "name": "My-n8n-Assistant",
       "description": "Personal assistant built with n8n: an orchestrator agent routes requests to specialized agents for scheduling, email, data analysis and social media posts.",
@@ -173,27 +221,6 @@
       "fork": false
     },
     {
-      "id": 1150587540,
-      "name": "MedAgent",
-      "description": "Bilingual (Arabic/English) clinical triage assistant: knowledge-base-grounded agent with safety checks and a structured doctor handoff. FastAPI, Next.js, PostgreSQL. DEPI project.",
-      "html_url": "https://github.com/MOHAMEDMETAWEA/MedAgent",
-      "stargazers_count": 1,
-      "forks_count": 1,
-      "language": "Python",
-      "topics": [
-        "ai-agents",
-        "arabic",
-        "fastapi",
-        "healthcare",
-        "langgraph",
-        "medagent",
-        "nextjs",
-        "rag"
-      ],
-      "pushed_at": "2026-11-30T14:00:48Z",
-      "fork": false
-    },
-    {
       "id": 1120049555,
       "name": "Potato-Disease-Classification-Using-CNN",
       "description": null,
@@ -214,7 +241,7 @@
       "forks_count": 0,
       "language": null,
       "topics": [],
-      "pushed_at": "2026-12-07T05:26:19Z",
+      "pushed_at": "2026-12-30T04:19:55Z",
       "fork": false
     },
     {

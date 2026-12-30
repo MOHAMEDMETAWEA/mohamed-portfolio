@@ -331,7 +331,12 @@ export async function recordAndTranscribe(
     const ext = type.includes("mp4") || type.includes("m4a") || type.includes("aac") ? "mp4" : type.includes("ogg") ? "ogg" : type.includes("wav") ? "wav" : "webm";
     const form = new FormData();
     form.append("audio", blob, `question.${ext}`);
-    form.append("lang", lang === "ar" ? "ar-EG" : "en-US");
+    // No language hint is sent on purpose. The page's locale is not the visitor's language: an
+    // Arabic speaker who lands on the English page (which is what the bare URL serves) would have his
+    // Arabic handed to the model as English, and "so many" is what that sounds like in a transcript.
+    // The model detects the language from the clip, and the answer follows the language of the
+    // question it produced, so an Arabic question gets an Arabic answer on either page.
+    void lang;
     const res = await fetch(endpoint, { method: "POST", body: form });
     if (!res.ok) {
       // 422 is the route saying it heard nothing usable; 429 is the worker's own rate limit. The

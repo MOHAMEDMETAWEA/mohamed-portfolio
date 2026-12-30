@@ -17,7 +17,7 @@ import HASHES from "@/lib/media-hashes.json"
 const SITE = "https://mohamed-mostafa-metawea.vercel.app"
 const BOOK_CALL =
   "https://wa.me/201055485561?text=" +
-  encodeURIComponent("Hi Mohamed, I saw your portfolio and I'd like to book a 15-minute call.")
+  encodeURIComponent("Hi Mohamed, I saw your portfolio and I'd like to book a 15-minute call.").replace(/'/g, "%27")
 
 export const dynamicParams = false
 

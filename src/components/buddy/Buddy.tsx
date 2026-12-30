@@ -590,6 +590,9 @@ export function Buddy({ answer, context }: Props) {
   // these coordinates for the life of the session and only a close clears them.
   const [panelAnchor, setPanelAnchor] = useState<{ side: "above" | "below"; left: number; width: number; maxHeight: number } | null>(null);
   const launcherRef = useRef<HTMLDivElement | null>(null);
+  // On a phone the panel is a sheet whose height follows its content, so the orb is placed against
+  // the sheet's measured top edge rather than a guessed fraction of the viewport.
+  const [sheetTop, setSheetTop] = useState<number | null>(null);
   const [phone, setPhone] = useState(false);
   const [vp, setVp] = useState({ w: 0, h: 0 });
   const pathname = usePathname();
@@ -946,6 +949,13 @@ export function Buddy({ answer, context }: Props) {
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, [booted, say, hideLater]);
+
+  useLayoutEffect(() => {
+    if (!(phone && open)) { setSheetTop(null); return; }
+    const p = rootRef.current?.querySelector<HTMLElement>('[role="dialog"]');
+    if (!p) return;
+    setSheetTop(Math.round(p.getBoundingClientRect().top));
+  }, [phone, open]);
 
   // The panel is part of the mascot, not a second floating box: it is positioned against his own box
   // (below), so wherever he is, the panel opens beside him, and anything that moves him moves the
@@ -2216,7 +2226,7 @@ export function Buddy({ answer, context }: Props) {
         // On a phone the panel is a sheet over the page. The orb used to disappear with it, which hid
         // the one thing that shows whether he is listening or talking on the device he actually uses.
         // He now sits just above the sheet, still showing his state.
-        ? { position: "absolute", left: "50%", bottom: "calc(28vh - 12px)", transform: "translateX(-50%)", transformOrigin: "bottom center" }
+        ? { position: "absolute", left: "50%", bottom: `${Math.max(8, (typeof window !== "undefined" ? window.innerHeight : 0) - (sheetTop ?? 0) + 12)}px`, transform: "translateX(-50%)", transformOrigin: "bottom center", zIndex: 82 }
         : { position: "relative", width: DROP, height: DROP, transform: compact ? "scale(0.64)" : undefined, transformOrigin: "bottom left" }}>
       {/* One word, in the page's own language, naming the state the face is showing. It repeats what
           the shape already says, for anyone who wants it in words - the shape never depends on it. */}

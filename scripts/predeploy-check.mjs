@@ -130,6 +130,57 @@ if (fs.existsSync(chunksDir)) {
   }
 }
 
+
+// 4b. Every string an Arabic project page renders must have an exact key in src/lib/ar.ts.
+// A key that does not match character for character falls through to English silently, which is
+// how MedAgent shipped half-translated for weeks: its "how it works" key stopped two sentences
+// early. This fails the build, naming the project and the start of the missing string.
+// Slugs still being translated are listed in AR_PENDING so the guard can go in before the work
+// is finished; delete a slug from that list the moment its page is translated.
+const AR_PENDING = new Set([]);
+{
+  const projectsText = fs.readFileSync(path.join(root, "src/lib/projects.ts"), "utf8");
+  const arSrc = fs.readFileSync(path.join(root, "src/lib/ar.ts"), "utf8");
+  const arKeys = new Set();
+  for (const m of arSrc.matchAll(/^\s*"((?:[^"\\]|\\.)*)":\s*"/gm)) arKeys.add(m[1]);
+  const rendered = ["description", "result", "caption", "video3Caption", "outputCaption", "productionNote"];
+  const renderedCase = ["problem", "solution", "how", "role", "status"];
+  const blocks = projectsText.split(/\n  \{\n/);
+  let checked = 0;
+  for (const block of blocks) {
+    const slug = block.match(/"slug":\s*"([a-z0-9-]+)"/)?.[1];
+    if (!slug || AR_PENDING.has(slug)) continue;
+    const strings = [];
+    for (const f of rendered) {
+      const m = block.match(new RegExp(`"${f}":\\s*"((?:[^"\\\\]|\\\\.)*)"`));
+      if (m && m[1].trim()) strings.push([f, m[1]]);
+    }
+    const caseBlock = block.match(/"caseStudy":\s*\{([\s\S]*?)\n    \}/);
+    if (caseBlock) {
+      for (const f of renderedCase) {
+        const m = caseBlock[1].match(new RegExp(`"${f}":\\s*"((?:[^"\\\\]|\\\\.)*)"`));
+        if (m && m[1].trim()) strings.push(["caseStudy." + f, m[1]]);
+      }
+    }
+    const needsBlock = block.match(/"productionNeeds":\s*\[([\s\S]*?)\n    \]/);
+    if (needsBlock) {
+      const needRe = /"need":\s*"((?:[^"\\]|\\.)*)"/g;
+      const fixRe = /"fix":\s*"((?:[^"\\]|\\.)*)"/g;
+      let m, i = 0;
+      while ((m = needRe.exec(needsBlock[1]))) { if (m[1].trim()) strings.push([`productionNeeds[${i}].need`, m[1]]); i += 1; }
+      i = 0;
+      while ((m = fixRe.exec(needsBlock[1]))) { if (m[1].trim()) strings.push([`productionNeeds[${i}].fix`, m[1]]); i += 1; }
+    }
+    for (const [field, text] of strings) {
+      checked += 1;
+      if (arKeys.has(text)) continue;
+      const head = text.slice(0, 60).replace(/\s+/g, " ");
+      failures.push(`Arabic page for "${slug}" has no ar.ts key for ${field}: "${head}..."`);
+    }
+  }
+  notes.push(`Arabic project strings checked against ar.ts: ${checked}`);
+}
+
 // 5. Hamo's spoken numbers must come from src/lib/projects.ts, not a hand copy.
 const projectsSrc = fs.readFileSync(path.join(root, "src/lib/projects.ts"), "utf8");
 const buddySrc = fs.readFileSync(path.join(root, "src/lib/buddy-answer.ts"), "utf8");

@@ -417,49 +417,78 @@ html:not([data-theme="light"]) body {
   color: #e7edf5;
 }
 
-/* The existing component library uses light utility classes. These scoped overrides
-   preserve its layout while applying the portfolio's dark visual direction. */
-html:not([data-theme="light"]) [class~="bg-white"], html:not([data-theme="light"]) [class*="bg-white/"] {
+/* The existing component library uses light utility classes. These overrides apply the
+   portfolio's dark visual direction to the exact classes that are actually rendered.
+   Whole-token matching on purpose: a variant class such as hover:bg-white/10 is a
+   different token, so it can never be caught here, and the hover rules further down
+   are free to answer. */
+
+html:not([data-theme="light"]) [class~="bg-white"],
+html:not([data-theme="light"]) [class~="bg-white/10"],
+html:not([data-theme="light"]) [class~="bg-white/20"],
+html:not([data-theme="light"]) [class~="bg-white/5"],
+html:not([data-theme="light"]) [class~="bg-white/50"],
+html:not([data-theme="light"]) [class~="bg-white/70"],
+html:not([data-theme="light"]) [class~="bg-white/80"],
+html:not([data-theme="light"]) [class~="bg-white/90"],
+html:not([data-theme="light"]) [class~="bg-white/[0.04]"] {
   background-color: rgba(17, 24, 39, 0.82) !important;
 }
 
-html:not([data-theme="light"]) [class*="bg-slate-50"], html:not([data-theme="light"]) [class*="bg-slate-100"] {
+html:not([data-theme="light"]) [class~="bg-slate-100"],
+html:not([data-theme="light"]) [class~="bg-slate-50"] {
   background-color: rgba(15, 23, 42, 0.9) !important;
 }
 
-html:not([data-theme="light"]) [class*="text-slate-900"], html:not([data-theme="light"]) [class*="text-slate-800"] {
+html:not([data-theme="light"]) [class~="text-slate-800"],
+html:not([data-theme="light"]) [class~="text-slate-900"] {
   color: #f1f5f9 !important;
 }
 
-html:not([data-theme="light"]) [class*="text-slate-600"], html:not([data-theme="light"]) [class*="text-slate-500"] {
+html:not([data-theme="light"]) [class~="text-slate-500"],
+html:not([data-theme="light"]) [class~="text-slate-600"] {
   color: #b8c4d4 !important;
 }
 
-html:not([data-theme="light"]) [class*="text-slate-400"] {
+html:not([data-theme="light"]) [class~="text-slate-400"] {
   color: #94a3b8 !important;
 }
 
-html:not([data-theme="light"]) [class*="text-slate-700"] {
+html:not([data-theme="light"]) [class~="text-slate-700"] {
   color: #cbd5e1 !important;
 }
 
-html:not([data-theme="light"]) [class*="border-slate-"], html:not([data-theme="light"]) [class*="border-white/"] {
+html:not([data-theme="light"]) [class~="border-slate-100"],
+html:not([data-theme="light"]) [class~="border-slate-200"],
+html:not([data-theme="light"]) [class~="border-slate-600"],
+html:not([data-theme="light"]) [class~="border-slate-700/60"],
+html:not([data-theme="light"]) [class~="border-slate-800"],
+html:not([data-theme="light"]) [class~="border-white/10"],
+html:not([data-theme="light"]) [class~="border-white/15"],
+html:not([data-theme="light"]) [class~="border-white/20"],
+html:not([data-theme="light"]) [class~="border-white/25"] {
   border-color: rgba(148, 163, 184, 0.18) !important;
 }
 
-/* The dark shim above marks every element whose class text contains border-white/ or
-   bg-white/ with !important, so a hover written as a utility class can never show.
-   The more-projects rows and chips get their hover and focus feedback here instead. */
-html:not([data-theme="light"]) .mp-row:hover,
-html:not([data-theme="light"]) .mp-row:focus-visible,
-html:not([data-theme="light"]) .mp-chip:hover,
-html:not([data-theme="light"]) .mp-chip:focus-visible {
-  border-color: rgba(255, 255, 255, 0.24) !important;
+/* Hover and focus after the shim. The shim pins background, border and text colour with
+   !important on any class list containing a white or slate utility, which also pins the hover
+   state: a hover written as a utility class can never win. These rules give hover and keyboard
+   focus the dark values they should have, and they win on specificity. */
+html:not([data-theme="light"]) [class*="hover:bg-white/"]:hover,
+html:not([data-theme="light"]) [class*="hover:bg-white/"]:focus-visible {
   background-color: rgba(255, 255, 255, 0.06) !important;
 }
 
-html:not([data-theme="light"]) .mp-row:focus-visible,
-html:not([data-theme="light"]) .mp-chip:focus-visible {
+html:not([data-theme="light"]) [class*="hover:border-white/"]:hover,
+html:not([data-theme="light"]) [class*="hover:border-white/"]:focus-visible {
+  border-color: rgba(255, 255, 255, 0.24) !important;
+}
+
+html:not([data-theme="light"]) [class*="hover:text-emerald-"]:hover {
+  color: #34d399 !important;
+}
+
+html:not([data-theme="light"]) [class*="focus-visible:border-emerald-"]:focus-visible {
   border-color: rgba(52, 211, 153, 0.6) !important;
 }
 

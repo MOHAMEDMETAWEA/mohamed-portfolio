@@ -307,7 +307,10 @@ export const sttEndpoint = (): string | null => {
 };
 
 const MAX_CLIP_MS = 15000;
-const SILENCE_MS = 1400;
+// How long a silence ends the turn. Two seconds, not one and a half: a person thinking in the middle
+// of a sentence pauses for about that long, and in a hands-free conversation a pause that ends the
+// turn makes the visitor start again. The cost of the extra half second is half a second of waiting.
+const SILENCE_MS = 2000;
 const SPEECH_LEVEL = 0.015;
 
 /**

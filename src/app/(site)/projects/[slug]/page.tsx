@@ -111,7 +111,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     <div className="proj-page min-h-screen bg-[#090d14]">
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#090d14]">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4">
-          <Link href="/" className="min-h-[44px] inline-flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-emerald-400">
+          <Link href="/" className="min-h-[44px] inline-flex min-w-0 items-center gap-2 whitespace-nowrap text-[13px] font-medium text-slate-300 hover:text-emerald-400 sm:text-sm">
             <ArrowLeft className="h-4 w-4" />
             Mohamed Mostafa Metawea
           </Link>
@@ -120,10 +120,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               href={BOOK_CALL}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3 py-1.5 text-sm font-semibold text-slate-950 hover:bg-emerald-300"
+              className="min-h-[44px] inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-400 px-3 py-1.5 text-sm font-semibold text-slate-950 hover:bg-emerald-300"
             >
-              <Calendar className="h-4 w-4" />
-              Book a 15-minute call
+              <Calendar className="h-4 w-4 shrink-0" />
+              {/* On a phone the full label wrapped onto two lines and took half the header. */}
+              <span className="hidden sm:inline">Book a 15-minute call</span>
+              <span className="sm:hidden">Book a call</span>
             </a>
           </div>
         </div>

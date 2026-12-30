@@ -1229,6 +1229,16 @@ export function Buddy({ answer, context }: Props) {
       if (r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return;
       out.push({ l: r.left - 6, t: r.top - 6, r: r.right + 6, b: r.bottom + 6 });
     });
+    // Anything the page marks as a badge cluster or a headline block is off limits too: he may sit in
+    // the gaps, never on the words a visitor reads first.
+    document.querySelectorAll<HTMLElement>("[data-hamo-avoid]").forEach((el) => {
+      if (root && root.contains(el)) return;
+      const st = window.getComputedStyle(el);
+      if (st.visibility === "hidden" || st.display === "none" || st.opacity === "0") return;
+      const r = el.getBoundingClientRect();
+      if (r.width < 20 || r.height < 10) return;
+      out.push({ l: r.left - 10, t: r.top - 10, r: r.right + 10, b: r.bottom + 10 });
+    });
     avoidRef.current = out;
     // A fixed bar at the top of the page is off limits everywhere, the gentle drift included, not only
     // where he is first placed.
@@ -1838,7 +1848,7 @@ export function Buddy({ answer, context }: Props) {
         opacity: ready ? 1 : 0, pointerEvents: "none", userSelect: "none", WebkitUserSelect: "none",
       }}>
       {welcome && !open && !caption && !phone && (
-        <div className="buddy-bubble absolute bottom-full left-0 mb-3 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed" style={{ pointerEvents: "auto" }} role="region" aria-label="Meet Hamo">
+        <div className={`buddy-bubble absolute left-0 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed ${posRef.current.y < 200 ? "top-full mt-3" : "bottom-full mb-3"}`} style={{ pointerEvents: "auto" }} role="region" aria-label="Meet Hamo">
           <div className="mb-1.5 flex items-start justify-between gap-2">
             <p className="font-semibold text-slate-100">Meet Hamo | حمو</p>
             <button type="button" onClick={closeWelcome} className="rounded px-1.5 text-slate-300 hover:text-white" aria-label="Dismiss">×</button>

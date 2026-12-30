@@ -1653,7 +1653,7 @@ export default function Portfolio() {
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] as const }}
           className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-            scrolled ? 'bg-slate-950/90 backdrop-blur-xl shadow-lg shadow-black/20' : 'bg-slate-950/30 backdrop-blur-sm'
+            scrolled ? 'bg-slate-950/95 backdrop-blur-xl shadow-lg shadow-black/20' : 'bg-slate-950/80 backdrop-blur-md'
           }`}
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1774,7 +1774,7 @@ export default function Portfolio() {
     <main id="main-content">
 
       {/* ═══════════════════════════ HERO SECTION ═══════════════════════════ */}
-      <section id="hero" className="min-h-screen flex items-center justify-center pt-16 pb-20 px-4 relative overflow-hidden">
+      <section id="hero" className="min-h-[88svh] sm:min-h-screen flex items-center justify-center pt-14 sm:pt-16 pb-8 sm:pb-20 px-4 relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none z-0">
           <motion.div 
             className="absolute -inset-[100px] opacity-50"
@@ -1793,7 +1793,7 @@ export default function Portfolio() {
               className="hero-copy order-2 lg:order-1 text-center lg:text-left"
             >
               <motion.div variants={fadeInUp}>
-                <div className="flex flex-wrap items-center gap-2 justify-center lg:justify-start mb-4">
+                <div data-hamo-avoid className="flex flex-wrap items-center gap-2 justify-center lg:justify-start mb-4">
                   <a
                     href="#contact"
                     onClick={(e) => { e.preventDefault(); scrollToSection('contact') }}
@@ -1826,10 +1826,6 @@ export default function Portfolio() {
                   </span>
                 </span>
               </h1>
-              
-              <motion.div variants={fadeInUp} className="text-xl sm:text-2xl text-slate-600 mb-4 font-medium min-h-8">
-                {P.role}
-              </motion.div>
               
               <motion.p variants={fadeInUp} className="accent-text text-emerald-600 font-semibold mb-6 text-lg">
                 {P.specialization}
@@ -1911,7 +1907,7 @@ export default function Portfolio() {
 
             <motion.div 
               initial={false}
-              className="hero-photo-wrap order-1 lg:order-2 flex justify-center mb-8 pt-16 sm:mb-0 sm:pt-8"
+              className="hero-photo-wrap order-1 lg:order-2 flex justify-center mb-5 pt-8 sm:mb-0 sm:pt-8"
             >
               <motion.div 
                 className="relative"
@@ -1929,7 +1925,7 @@ export default function Portfolio() {
                 <motion.img
                   src="/my-photo.jpg"
                   alt={P.name}
-                  className="hero-photo-dark relative w-44 h-44 sm:w-80 sm:h-80 object-cover rounded-[26px] sm:rounded-3xl shadow-2xl border-2 sm:border-4 border-white z-10"
+                  className="hero-photo-dark relative w-44 h-44 sm:w-80 sm:h-80 object-cover rounded-[26px] sm:rounded-3xl shadow-2xl border-2 sm:border-4 border-white/25 z-10"
                   whileHover={{ scale: 1.03, rotate: 1 }}
                   transition={{ duration: 0.3 }}
                 />

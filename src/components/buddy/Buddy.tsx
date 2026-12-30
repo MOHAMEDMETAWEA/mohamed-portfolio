@@ -1094,7 +1094,12 @@ export function Buddy({ answer, context }: Props) {
                   ? ar ? "مسمعتش حاجة. دوس على الميك واتكلم تاني." : "I did not hear anything. Press the mic and say it again."
                   : code === "busy"
                     ? ar ? "مش قادر أسمعك من السيرفر دلوقتي. اكتب سؤالك، أو جرّب تاني بعد شوية." : "I could not hear you through the server just now. Type your question, or try again in a moment."
-                    : ar ? "مش قادر أسجل صوتك دلوقتي. اكتب سؤالك عادي." : "I could not record that. Type your question instead.";
+                    // This browser has no speech recognition at all (Firefox). Saying the recording failed
+                    // would blame their microphone for something the browser cannot do, so they are told
+                    // the truth in one line and the typed box is right there.
+                    : code === "type-instead"
+                      ? ar ? "المتصفح ده مش بيسجل كلام. اكتب سؤالك وأنا أجاوبك." : "This browser cannot record speech. Type your question and I will answer it."
+                      : ar ? "مش قادر أسجل صوتك دلوقتي. اكتب سؤالك عادي." : "I could not record that. Type your question instead.";
           setVoiceNote(note);
         });
       return;

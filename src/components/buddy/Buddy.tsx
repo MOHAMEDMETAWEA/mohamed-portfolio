@@ -21,8 +21,14 @@ const projectLinesFor = (q: string, openTitle?: string | null) => {
   const norm = (v: string) => v.toLowerCase().replace(/[^a-z0-9\u0600-\u06FF ]+/g, " ").replace(/\s+/g, " ").trim();
   const asked = norm(q + " " + (openTitle ?? ""));
   const words = (line: string) => norm(line.split(":")[0]).split(" ").filter((w) => w.length >= 4);
-  const hits = [...PROJECT_LINES, ...REPO_LINES].filter((line) => words(line).some((w) => asked.includes(w)));
-  const uniq = [...new Set(hits)].slice(0, 3);
+  // Ranked, not first-three: a generic word like "system" or "classification" matched three other
+  // projects first and the project actually asked about never reached the worker, which then said
+  // it had nothing on it. The line that shares the most, and the longest, words wins.
+  const scored = [...PROJECT_LINES, ...REPO_LINES]
+    .map((line) => ({ line, score: words(line).reduce((n, w) => n + (asked.includes(w) ? w.length : 0), 0) }))
+    .filter((h) => h.score > 0)
+    .sort((a, b) => b.score - a.score);
+  const uniq = [...new Set(scored.map((h) => h.line))].slice(0, 3);
   return uniq.length ? `\n\nProjects on the site, as of the last build (${REPO_STAMP}):\n${uniq.join("\n")}` : "";
 };
 
@@ -171,7 +177,7 @@ function guardAnswer(t: string, ar: boolean): string | null {
       : "He is a Technical Support Engineer at Telecom Egypt (WE), April 2026 to February 2027. Before that he was a Machine Learning Intern at Cellula Technologies, February to March 2025.";
   if (/(language|languages|يتكلم|لغات)/.test(t))
     return ar ? "عربي (لغته الأم) وإنجليزي." : "Arabic (native) and English.";
-  if (/(graduat|تخرج|اتخرج)/.test(t))
+  if (/(graduat(?!ion project)|تخرج)/.test(t) && !/(graduation project|final year project|مشروع التخرج|مشروع تخرج)/.test(t))
     return ar ? "اتخرج من جامعة ٦ أكتوبر في هندسة الاتصالات والإلكترونيات، دفعة ٢٠٢٥." : "He graduated in 2025 from October 6 University, Communication & Electronics Engineering.";
   return null;
 }
@@ -285,7 +291,7 @@ function factsAnswer(t: string, ar: boolean): string | null {
     return ar
       ? "بكالوريوس هندسة الاتصالات والإلكترونيات، جامعة ٦ أكتوبر، 2020–2025، GPA 3.44/4.0."
       : "B.Sc. in Communication & Electronics Engineering, October 6 University, 2020-2025, GPA 3.44/4.0.";
-  if (/(graduat|تخرج|اتخرج)/.test(t))
+  if (/(graduat(?!ion project)|تخرج)/.test(t) && !/(graduation project|final year project|مشروع التخرج|مشروع تخرج)/.test(t))
     return ar ? "اتخرج من جامعة ٦ أكتوبر في هندسة الاتصالات والإلكترونيات، دفعة ٢٠٢٥." : "He graduated in 2025 from October 6 University, Communication & Electronics Engineering.";
   if (/(language|languages|يتكلم|لغات)/.test(t))
     return ar ? "عربي (لغته الأم) وإنجليزي." : "Arabic (native) and English.";

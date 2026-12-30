@@ -319,6 +319,10 @@ export async function recordAndTranscribe(
     window.clearInterval(tick);
     if (ctx) { try { await ctx.close(); } catch { /* ignore */ } }
     if (!blob.size) throw new Error("empty-clip");
+    // A clip nobody spoke into is not sent: transcription on silence comes back as an invented
+    // sentence (Whisper's best-known failure), and an invented sentence becomes a question the
+    // visitor never asked. The visitor is told it heard nothing instead.
+    if (!heard) throw new Error("no-speech");
 
     // Safari records audio/mp4, Chrome and Android record audio/webm, and the transcription service
     // reads the extension before it reads the bytes - so the name has to follow the type, or an

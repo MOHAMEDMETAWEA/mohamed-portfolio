@@ -8,7 +8,7 @@ const isAr = (q: string) => /[\u0600-\u06FF]/.test(q);
 const EMAIL = CONTACT_EMAIL;
 import { TESTS, SKILL_PLAYBOOKS, DEMO_LENGTH, DEMO_MODE, CERT_COUNT, GPA, UNIVERSITY, EDU_START, EDU_END, CALL_MINUTES, EXP_START, EXP_END, EXP_YEAR, ROLE_TITLE, ROLE_COMPANY, ROLE_PERIOD, CONTACT_EMAIL, PROJECT_LINES } from "./hamo-facts.generated"
 import { PROJECTS } from "./projects"
-import { PHONE } from "./portfolio-data"
+import { PHONE, NOTICE_PERIOD_AR } from "./portfolio-data"
 
 type Rule = { re: RegExp; en: string; ar: string };
 
@@ -110,7 +110,7 @@ const RULES: Rule[] = [
   },
   // A CV request has an answer on the page, not a link in a chat bubble.
   {
-    re: /((send|share|get|download).{0,20}(cv|resume))|(cv|resume).{0,20}(download|send)|(ابعتلي|هاتلي|نزل|عايز|ممكن).{0,25}(cv|سيرة|السيرة)|(cv|resume)\b/i,
+    re: /((send|share|get|download).{0,20}(cv|resume))|(cv|resume).{0,20}(download|send)|(ابعتلي|هاتلي|نزل|عايز|ممكن|فين).{0,25}(cv|سيرة|السيرة)|((his|your|the) (cv|resume))|((cv|resume) (بتاعه|بتاعك|بتاعي|ماله))/i,
     en: `Both CVs are on the page: the AI CV and the Network CV buttons under the hero, and they download as PDF from there.`,
     ar: `السي في موجود على الصفحة: زرار AI CV وزرار Network CV تحت الاسم، وبيتنزلوا PDF من هناك.`,
   },
@@ -150,6 +150,18 @@ const RULES: Rule[] = [
     re: /(رقمه|تليفونه|نمرته|موبايله)|((his|the) (phone|number|mobile))/i,
     en: `His phone number is ${PHONE}, and his email is ${EMAIL}.`,
     ar: `رقمه ${PHONE}، وإيميله ${EMAIL}.`,
+  },
+  // Availability: the site's own position, so the model cannot stretch it into "open to working abroad".
+  {
+    re: /(available|open to work|for work|when can he start|start immediately|متاح|متاح للشغل|متاح للعمل|يقدر يبدأ)/i,
+    en: `He is available now, on a ${NOTICE_PERIOD} notice period, for AI/ML, data or networking roles in Egypt - on-site, hybrid or remote. For anything outside Egypt, ask him directly.`,
+    ar: `متاح للعمل الآن، ومدة الإشعار ${NOTICE_PERIOD_AR}، لأدوار AI/ML أو بيانات أو شبكات في مصر: من المكتب أو هايبرد أو ريموت. ولو الفرصة برة مصر، اسأله هو.`,
+  },
+  // Why hire him: the same judgement in both languages, so the Arabic answer is not a thin echo.
+  {
+    re: /(why (should|would) (we|i|you) (hire|take|consider)|why hire|ليه نشغله|ليه أشغله|ليه اجيبه|إيه اللي يخليه مميز)/i,
+    en: `Because he ships: ${PROJECT_LINES.length} projects built end to end, MedAgent and AI Office among them, with the tests and safety work to match. His paid experience is technical support and a two-month ML internship, so he is early in his career - and he has done more with that than most portfolios show.`,
+    ar: `لأنه بيوصل لآخر الشغل: ${PROJECT_LINES.length} مشروع بناهم من الأول للآخر، منهم MedAgent وAI Office، ومعاهم الاختبارات وشغل السلامة. خبرته المدفوعة دعم فني وتدريب شهرين في تعلم الآلة، يعني لسه في أول الطريق، لكنه عمل بأكتر من معظم البورتفوليوات.`,
   },
   // Military service is personal and not part of his public record. Hamo does not answer for him.
   {

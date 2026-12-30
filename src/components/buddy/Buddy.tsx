@@ -1931,7 +1931,7 @@ export function Buddy({ answer, context }: Props) {
       )}
       {/* Speech bubble / Q&A panel */}
       <AnimatePresence>
-        {(open || (caption && !phone)) && (
+        {(open || (ready && caption && !phone)) && (
           <motion.div
             key={open ? "panel" : "bubble"}
             initial={{ opacity: 0, y: 12, scale: 0.92 }}

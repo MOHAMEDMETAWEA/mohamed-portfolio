@@ -180,10 +180,10 @@ const BARE_CV = /^(cv|resume|the cv|his cv|السيره|سيره|السره|سر
 // A spoken request takes them there and marks the button; it never sends anything on its own.
 const CONTACT_TARGETS: { focus: ContactFocus; re: RegExp; sayEn: string; sayAr: string }[] = [
   { focus: "whatsapp", re: /واتس|واتساب|\bwhatsapp\b/, sayEn: "His WhatsApp is in the contact section, marked for you.", sayAr: "الواتساب تحت في قسم التواصل، معلّم عليه." },
-  { focus: "email", re: /ايميل|اميل|ايمل|امل|\bemail\b|\bmail\b/, sayEn: "His email is in the contact section, marked for you.", sayAr: "الإيميل تحت في قسم التواصل، معلّم عليه." },
+  { focus: "email", re: /ايميل|اميل|ايمل|امل|ميل|\bemail\b|\bmail\b|\bmeal\b/, sayEn: "His email is in the contact section, marked for you.", sayAr: "الإيميل تحت في قسم التواصل، معلّم عليه." },
   { focus: "phone", re: /رقم|ركم|نمرته|نمرت|تليفونه|تلفون|موبايله|موبايل|\bphone\b|\bnumber\b|\bcall him\b/, sayEn: "His number is in the contact section, marked for you.", sayAr: "رقمه تحت في قسم التواصل، معلّم عليه." },
   { focus: "linkedin", re: /لينكد|لينكدان|لنكد|\blinkedin\b/, sayEn: "His LinkedIn is in the contact section, marked for you.", sayAr: "اللينكد إن تحت في قسم التواصل، معلّم عليه." },
-  { focus: "github", re: /جيت\s?هاب|جيثب|جت\s?هاب|\bgithub\b/, sayEn: "His GitHub is in the contact section, marked for you.", sayAr: "الجيت هاب تحت في قسم التواصل، معلّم عليه." },
+  { focus: "github", re: /جيت\s?هاب|جيثب|جت\s?هاب|بيت\s?هام|جت\s?هام|\bgithub\b/, sayEn: "His GitHub is in the contact section, marked for you.", sayAr: "الجيت هاب تحت في قسم التواصل، معلّم عليه." },
 ];
 const CONTACT_VERB = /ابعت|بعتل|ارسل|اتصل|كلم|\b(send|open|show|get|call|text|message|find|give)\b/;
 

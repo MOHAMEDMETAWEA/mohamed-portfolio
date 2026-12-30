@@ -133,6 +133,9 @@ export type VoiceAction = {
 
 const fold = (s: string) =>
   s
+    // A shadda or any other vowel mark sits inside the word, and stripping it as punctuation splits
+    // the word in two ("حمّل" became "حم ل", which no verb pattern could match).
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
     .toLowerCase()
     .replace(/[إأآٱ]/g, "ا")
     .replace(/ى/g, "ي")
@@ -163,18 +166,25 @@ const stripAl = (s: string) => s.replace(/(^|\s)ال/g, " ").replace(/\s+/g, " "
 
 // A question is never a command, whatever punctuation the recogniser dropped: "خبرته ايه" and
 // "مين محمد" have no question mark when they come out of a microphone.
-const QUESTION = /(^|\s)(ايه|إيه|إيا|ايه\?|كام|فين|ليه|ليش|امتى|ازاي|إزاي|هل|مين|قد\s?ايه|what|who|whom|whose|how|where|when|why|which|does|do|did|is|are|can|could|would|should|tell)(\s|$)/i;
+const QUESTION = /(^|\s)(ايه|إيه|إيا|ايه\?|كام|فين|ليه|ليش|امتى|ازاي|إزاي|هل|مين|هو|هي|عنده|عندها|بتاعه|بتاع|قد\s?ايه|what|who|whom|whose|how|where|when|why|which|does|do|did|is|are|can|could|would|should|tell)(\s|$)/i;
 
 // How a person asks to be taken somewhere, rather than the terse form a developer would type:
 // "وديني لصفحة المشاريع", "خدني على الشهادات", "take me to the projects", "go to the project page".
 const MOTION =
-  /\b(take me|bring me|go to|get me to|open|show me|show|jump to|scroll to|navigate to|navigate|i want to see|i wanna see|i want to go|let me see|can you show|where can i see)\b|وديني|ودني|خدني|خذني|روحني|روحنا|افتح|افتحلي|وريني|ورين|عايز\s?(?:اشوف|أشوف|اروح|أروح)|عاوز\s?(?:اشوف|أشوف|اروح|أروح)|يلا\s?بينا|هاتلي|جيبلي|طلعني|وصلني|انزل\s?لي|ودن|خدن|روحن|ورن/;
+  /\b(take me|bring me|go to|get me to|open|show me|show|jump to|scroll to|navigate to|navigate|i want to see|i wanna see|i want to go|let me see|can you show|where can i see)\b|وديني|ودني|خدني|خذني|روحني|روحنا|افتح|افتحلي|وريني|ورين|عايز\s?(?:اشوف|أشوف|اروح|أروح)|عاوز\s?(?:اشوف|أشوف|اروح|أروح)|يلا\s?بينا|هاتلي|جيبلي|طلعني|وصلني|انزل\s?لي|ودن|خدن|روحن|ورن|عاز|خدن|ودن|وذن|افثح/;
 
 // Asking for the CV is asking for the file, so it opens the file. It is not a scroll and not a question.
 const CV_WORD = /\bcv\b|\bresume\b|السيره|سيره|السره|سره|السيفي|سيفي|السفي|سفي|ذاتيه|ذاته|السي في|سي في|الس ف|س ف/;
+// "السيرة الذاتية" heard with ذ as د: the word has to stand alone, or "الشهادات" (which contains the
+// same three letters) would be read as a CV request.
+const CV_DAMAGED = /(^|\s)ال?دات(يه|ه|ي)?(\s|$)/;
+// A person who says "مشروع" has told you they mean a project. That word outranks every other
+// vocabulary in the sentence: "وريني مشروع مطابقة السيرة الذاتية" is the Job-Resume Matching page, not
+// the CV, even though the project's own name contains the words for the CV.
+const PROJECT_WORD = /مشروع|مشاريع|مشروعي|\bprojects?\b/;
 const CV_ASK = /\b(send|show|open|get|see|download|view)\b|ابعت|بعتل|ارسل|عايز|عاوز|وريني|ورن|افتح|نزل|حمل/;
 // The word on its own is the download: "cv", "resume", "السيرة الذاتية", "سي في", with a please around it.
-const BARE_CV = /^(cv|resume|the cv|his cv|السيره|سيره|السره|سره|السيفي|سيفي|السفي|سفي|السيره الذاتيه|سيره ذاتيه|السره الذاته|الس ف|سي في|السي في)$/;
+const BARE_CV = /^(cv|resume|the cv|his cv|السيره|سيره|السره|سره|السيفي|سيفي|السفي|سفي|السف|سف|السيره الذاتيه|سيره ذاتيه|السره الذاته|الس ف|سي في|السي في)$/;
 
 // The things the page can actually hand a visitor: the number, the email, WhatsApp, LinkedIn, GitHub.
 // A spoken request takes them there and marks the button; it never sends anything on its own.
@@ -183,7 +193,7 @@ const CONTACT_TARGETS: { focus: ContactFocus; re: RegExp; sayEn: string; sayAr: 
   { focus: "email", re: /ايميل|اميل|ايمل|امل|ميل|\bemail\b|\bmail\b|\bmeal\b/, sayEn: "His email is in the contact section, marked for you.", sayAr: "الإيميل تحت في قسم التواصل، معلّم عليه." },
   { focus: "phone", re: /رقم|ركم|نمرته|نمرت|تليفونه|تلفون|موبايله|موبايل|\bphone\b|\bnumber\b|\bcall him\b/, sayEn: "His number is in the contact section, marked for you.", sayAr: "رقمه تحت في قسم التواصل، معلّم عليه." },
   { focus: "linkedin", re: /لينكد|لينكدان|لنكد|\blinkedin\b/, sayEn: "His LinkedIn is in the contact section, marked for you.", sayAr: "اللينكد إن تحت في قسم التواصل، معلّم عليه." },
-  { focus: "github", re: /جيت\s?هاب|جيثب|جت\s?هاب|بيت\s?هام|جت\s?هام|\bgithub\b/, sayEn: "His GitHub is in the contact section, marked for you.", sayAr: "الجيت هاب تحت في قسم التواصل، معلّم عليه." },
+  { focus: "github", re: /جيت\s?هاب|جيثب|جثب|جتب|جت\s?هاب|جيتهاب|بيت\s?هام|جت\s?هام|\bgithub\b/, sayEn: "His GitHub is in the contact section, marked for you.", sayAr: "الجيت هاب تحت في قسم التواصل، معلّم عليه." },
 ];
 const CONTACT_VERB = /ابعت|بعتل|ارسل|اتصل|كلم|\b(send|open|show|get|call|text|message|find|give)\b/;
 
@@ -201,8 +211,10 @@ const SECTIONS: Section[] = [
   { id: "skills", re: /مهارات|مهاره|مهارة|تقنيات|سكلز|skills?|stack|technologies/, sayEn: "Here is what he works with.", sayAr: "دي مهاراته." },
   { id: "experience", re: /خبره|خبرة|خبرات|خبر|experience|work history/, sayEn: "Here is where he has worked.", sayAr: "دي خبرته." },
   { id: "contact", re: /التواصل|تواصل|الكونتاكت|كونتاكت|كلمه|اتواصل|تاصل|contact|get in touch/, sayEn: "Opening his contact section.", sayAr: "تحت، قسم التواصل." },
-  { id: "about", re: /اباوت|الاباوت|عن\s?محمد|نبذه|نبذة|نبذ|\babout\b/, sayEn: "Here is the short version of him.", sayAr: "دي نبذه عنه." },
-  { id: "hero", re: /فوق|البدايه|البداية|\btop\b|\bstart\b|\bbeginning\b/, sayEn: "Back to the top.", sayAr: "رجعت لفوق." },
+  // The page has no education section of its own and his education is written in About, so a visitor
+  // who asks to be taken to it lands there instead of being told the page cannot do it.
+  { id: "about", re: /اباوت|الاباوت|التعليم|تعليم|education|عن\s?محمد|نبذه|نبذة|نبذ|\babout\b/, sayEn: "Here is the short version of him.", sayAr: "دي نبذه عنه." },
+  { id: "hero", re: /فوق|البدايه|البداية|البداه|البداة|البذايه|البذاية|\btop\b|\bstart\b|\bbeginning\b/, sayEn: "Back to the top.", sayAr: "رجعت لفوق." },
 ];
 
 // The names people actually say out loud, in Arabic, for the projects that have them. The slug and
@@ -217,16 +229,85 @@ const SPOKEN_ALIASES: Record<string, string[]> = {
   "deep-learning-book-rag": ["ديب ليرنينج", "deep learning"],
 };
 
+// Two-word fragments of a project's name, built once, kept only when they belong to exactly one
+// project: "مطابقة السيرة" and "أمراض القلب" are names, "نظام" and "على" are not. This is what lets a
+// visitor name a project by a piece of it - "مشروع مطابقة السيرة" - instead of the whole title.
+const FRAGMENTS: { slug: string; text: string; words: number }[] = (() => {
+  const seen = new Map<string, Set<string>>();
+  for (const p of PROJECTS) {
+    for (const raw of [p.title, p.shortTitle, p.titleAr, ...(SPOKEN_ALIASES[p.slug] ?? [])]) {
+      if (typeof raw !== "string" || raw.length < 6) continue;
+      const words = stripAl(fold(raw)).split(" ").filter(Boolean);
+      for (let i = 0; i + 1 < words.length; i++) {
+        const frag = words[i] + " " + words[i + 1];
+        if (frag.replace(/ /g, "").length < 8) continue;
+        const set = seen.get(frag) ?? new Set<string>();
+        set.add(p.slug);
+        seen.set(frag, set);
+      }
+    }
+  }
+  const out: { slug: string; text: string; words: number }[] = [];
+  for (const [text, slugs] of seen) if (slugs.size === 1) out.push({ slug: [...slugs][0], text, words: 2 });
+  return out;
+})();
+
 /** A named project on the site, so "افتح ميد اجنت" opens its page instead of describing it. */
 const namedProject = (text: string) => {
+  // Returns the project and how many words the name it matched carries, so a name that is most of
+  // what was said can stand on its own without a verb in front of it.
+  const tight = (v: string) => stripAl(fold(v)).replace(/\s+/g, "");
   const forms = [` ${stripAl(fold(text))} `, ` ${stripAl(loose(text))} `];
+  const tightForm = tight(text);
+  // The same comparison again in the reduced spelling, so a name heard with a dropped weak letter or
+  // a ق said as ك ("قصير" as "قصر" or "كصير") still lands on the project.
+  const tightLoose = stripAl(loose(text)).replace(/\s+/g, "");
   for (const p of PROJECTS) {
-    const names = [p.slug, p.shortTitle, p.title, p.titleAr, ...(SPOKEN_ALIASES[p.slug] ?? [])]
-      .filter((v): v is string => typeof v === "string" && v.length > 2)
-      .flatMap((v) => [` ${stripAl(fold(v))} `, ` ${stripAl(loose(v))} `]);
-    if (names.some((n) => n.length > 4 && forms.some((f) => f.includes(n)))) return p;
+    const raw = [p.slug, p.shortTitle, p.title, p.titleAr, ...(SPOKEN_ALIASES[p.slug] ?? [])]
+      .filter((v): v is string => typeof v === "string" && v.length > 2);
+    for (const v of raw) {
+      const spaced = [` ${stripAl(fold(v))} `, ` ${stripAl(loose(v))} `];
+      const t = tight(v);
+      // The spaced forms catch a name said normally; the tight form catches the one space a
+      // recogniser drops between two words of a name ("جيتهاب", "استوديوالقياس").
+      const hitSpaced = spaced.some((n) => n.trim().length > 4 && forms.some((f) => f.includes(n)));
+      const tl = stripAl(loose(v)).replace(/\s+/g, "");
+      // A dropped space can also swallow the article that followed it ("استوديو القياس" heard as
+      // "استوديوالقياس"), so the comparison runs a third time with every "ال" taken out.
+      const bare = (v: string) => stripAl(loose(v)).replace(/\s+/g, "").replace(/ال/g, "");
+      const hitTight =
+        (t.length >= 4 && tightForm.includes(t)) ||
+        (tl.length >= 3 && tightLoose.includes(tl)) ||
+        (bare(v).length >= 3 && bare(text).includes(bare(v)));
+      if (hitSpaced || hitTight) {
+        return { project: p, nameWords: stripAl(fold(v)).split(" ").filter(Boolean).length };
+      }
+    }
   }
   return null;
+};
+
+/** The project a two-word fragment of its name belongs to, when the visitor said "project". */
+const fragmentProject = (text: string) => {
+  const forms = [` ${stripAl(fold(text))} `, ` ${stripAl(loose(text))} `];
+  const tight = stripAl(loose(text)).replace(/\s+/g, "");
+  for (const f of FRAGMENTS) {
+    if (forms.some((x) => x.includes(` ${f.text} `)) || tight.includes(f.text.replace(/ /g, ""))) {
+      const p = PROJECTS.find((x) => x.slug === f.slug);
+      if (p) return { project: p, nameWords: f.words };
+    }
+  }
+  return null;
+};
+
+const projectAction = (match: { project: (typeof PROJECTS)[number]; nameWords: number }): VoiceAction => {
+  const project = match.project;
+  return {
+    kind: "project",
+    id: project.slug,
+    sayEn: `Opening ${project.shortTitle || project.title}.`,
+    sayAr: `بفتحلك صفحة ${project.titleAr || project.shortTitle || project.title}.`,
+  };
 };
 
 export function routeAction(question: string, ar: boolean): VoiceAction | null {
@@ -243,9 +324,17 @@ export function routeAction(question: string, ar: boolean): VoiceAction | null {
   const coreWords = coreF ? coreF.split(" ").filter(Boolean).length : 0;
   const bareCv = BARE_CV.test(coreF) || BARE_CV.test(coreL);
 
+  const match = namedProject(raw) ?? (PROJECT_WORD.test(t) ? fragmentProject(raw) : null);
+
+  // The visitor said "project" and named one: that is the answer, whatever else the sentence carries.
+  // No CV word, no contact word and no verb can outrank it.
+  if (match && PROJECT_WORD.test(t)) return projectAction(match);
+
   // The CV is a file, not a section: asking for it opens it, and the word on its own is already a
-  // request. A question about the CV ("ايه السيرة الذاتية") was stopped by the guard above.
-  if ((CV_WORD.test(t) || bareCv) && (motion || CV_ASK.test(t) || bareCv)) {
+  // request. A question about the CV ("ايه السيرة الذاتية") was stopped by the guard above. A project
+  // whose own name contains the words (the job-resume matching system) is checked first, or asking
+  // for it would download the CV instead of opening the project.
+  if (!match && !PROJECT_WORD.test(t) && (CV_WORD.test(t) || CV_DAMAGED.test(t) || bareCv) && (motion || CV_ASK.test(t) || bareCv || coreWords <= 3)) {
     return { kind: "cv", id: "cv", sayEn: "Downloading his CV.", sayAr: "بتحمل السيرة الذاتية." };
   }
 
@@ -264,15 +353,9 @@ export function routeAction(question: string, ar: boolean): VoiceAction | null {
     }
   }
 
-  const project = namedProject(raw);
-  if (project && (motion || coreWords <= 3)) {
-    return {
-      kind: "project",
-      id: project.slug,
-      sayEn: `Opening ${project.shortTitle || project.title}.`,
-      sayAr: `بفتحلك صفحة ${project.titleAr || project.shortTitle || project.title}.`,
-    };
-  }
+  // A named project opens when there is a verb, or when the name is most of what was said: the
+  // visitor who says only "نظام مطابقة السيرة الذاتية بالوظائف" wants that page, not a description.
+  if (match && (motion || coreWords <= 3 || match.nameWords * 2 >= coreWords)) return projectAction(match);
 
   // A bare section name is enough when it is the whole sentence: "المشاريع" on its own is an
   // instruction; "المشاريع اللي عملها في الشركة" is not, and goes to the model.

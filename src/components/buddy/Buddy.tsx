@@ -9,6 +9,9 @@ import { AR } from "@/lib/ar";
 import { EDUCATION_RE, EDUCATION_ASK_RE } from "@/lib/buddy-education";
 import { buddyLocalAnswer } from "@/lib/buddy-local";
 import { hamoPrompt } from "@/lib/hamo-prompt";
+// "listen" is already a local name in this component (the Listen button), so the voice helper is
+// imported under its own name to keep the two apart.
+import { listen as startVoiceInput, routeAction, speechInputSupported } from "@/lib/hamo-voice";
 
 
 // The visitor names a project, or the page has one open: send that project's generated line with
@@ -549,12 +552,26 @@ export function Buddy({ answer, context }: Props) {
   const [spokenText, setSpokenText] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // Voice: a visitor can talk to him instead of typing, and he answers out loud and then keeps
+  // listening, so the whole thing works as a spoken conversation. Nothing is spoken until the
+  // visitor asks for it.
+  const [listening, setListening] = useState(false);
+  const [handsFree, setHandsFree] = useState(false);
+  const [voiceNote, setVoiceNote] = useState<string | null>(null);
+  // The mic is only offered where the browser can actually hear the visitor.
+  const [voiceOk, setVoiceOk] = useState(false);
+  const handsFreeRef = useRef(false);
+  handsFreeRef.current = handsFree;
+  const micRef = useRef<{ stop: () => void; abort: () => void } | null>(null);
+  const sendRef = useRef<(q: string) => void>(() => {});
+  const afterSpeak = useRef<() => void>(() => {});
 
   const stopAudio = () => {
     const a = audioRef.current;
     if (a) { a.pause(); a.currentTime = 0; }
     try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
     setPlaying(false);
+    setTalking(false);
   };
   // Plays only after a tap. The element is "unlocked" synchronously inside the tap (needed by Safari and some desktop
   // browsers, which reject play() once the lazy clip chunk has loaded asynchronously).
@@ -569,7 +586,7 @@ export function Buddy({ answer, context }: Props) {
     if (!FAMILY[key]) return;
     if (playing && !force) { stopAudio(); return; }
     const a = unlock();
-    a.onended = () => { setPlaying(false); setIntroPlaying(false); };
+    a.onended = () => { setPlaying(false); setIntroPlaying(false); afterSpeak.current(); };
     a.onerror = () => { setPlaying(false); setIntroPlaying(false); };
     const go = (src: string) => { a.src = src; a.currentTime = 0; a.play().then(() => setPlaying(true)).catch(() => { setPlaying(false); setIntroPlaying(false); }); };
     if (clipCache[key]) go(clipCache[key]);
@@ -578,10 +595,11 @@ export function Buddy({ answer, context }: Props) {
   // Free-typed answers have no recorded clip, so they use the browser's own voice (free, no server). Tap only.
   // One male voice per language, picked once and kept for the whole visit: no female voice is ever used,
   // and the voice does not change between replies.
-  const speakText = (text: string) => {
+  const speakText = (text: string, force = false) => {
     const syn = typeof window !== "undefined" ? window.speechSynthesis : undefined;
     if (!syn) return;
-    if (playing) { stopAudio(); return; }
+    // A tap on "Listen" while he is talking stops him; his own reply in hands-free mode always plays.
+    if (playing && !force) { stopAudio(); return; }
     const ar = /[\u0600-\u06ff]/.test(text);
     const clean = stripIso(text).replace(/[*_`#]/g, "").slice(0, 700);
     const u = new SpeechSynthesisUtterance(clean);
@@ -591,11 +609,12 @@ export function Buddy({ answer, context }: Props) {
     u.lang = best?.lang || (ar ? "ar-EG" : "en-US");
     u.rate = 1;
     u.pitch = 0.85;
-    u.onend = () => setPlaying(false);
-    u.onerror = () => setPlaying(false);
+    u.onend = () => { setPlaying(false); setTalking(false); afterSpeak.current(); };
+    u.onerror = () => { setPlaying(false); setTalking(false); afterSpeak.current(); };
     syn.cancel();
     syn.speak(u);
     setPlaying(true);
+    setTalking(true);
   };
   const listen = () => { if (spokenKey) playKey(spokenKey); else if (spokenText) speakText(spokenText); };
 
@@ -659,6 +678,7 @@ export function Buddy({ answer, context }: Props) {
   // Boot: the droplet is always there, and it greets by itself on every load.
   useEffect(() => {
     setReduce(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    setVoiceOk(speechInputSupported());
     setBooted(true);
   }, []);
 
@@ -854,16 +874,37 @@ export function Buddy({ answer, context }: Props) {
     return { title, body };
   };
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const q = input.trim().slice(0, 300);
+  // One path in for both ways of asking: the typed box and the microphone both land here.
+  const send = async (raw: string) => {
+    const q = raw.trim().slice(0, 300);
     if (!q || thinking) return;
-    setInput("");
     stopAudio();
     setSpokenKey(null);
     setSpokenText(null);
     setAsked(q);
     if (hideTimer.current) clearTimeout(hideTimer.current);
+    // A short command ("وريني المشاريع", "open medagent") is an instruction, not a question: the page
+    // moves at once and he says what he did, instead of sending it to the model and waiting for it.
+    const act = routeAction(q, /[\u0600-\u06FF]/.test(q));
+    if (act) {
+      const arabic = /[\u0600-\u06FF]/.test(q);
+      const line = arabic ? act.sayAr : act.sayEn;
+      if (act.kind === "section" && typeof document !== "undefined") {
+        document.getElementById(act.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      if (act.kind === "project") { window.location.href = `${onArabicPage() ? "/ar" : ""}/projects/${act.id}`; }
+      if (act.kind === "intro") {
+        if (onArabicPage()) speakText(SECTION_LINES_AR.intro, true);
+        else playKey("intro", true);
+      }
+      setSpokenKey(null);
+      setSpokenText(line);
+      setThinking(false);
+      say(line);
+      if (handsFreeRef.current && act.kind !== "intro") speakText(line, true);
+      turnsRef.current = [...turnsRef.current, { role: "user" as const, content: q }, { role: "assistant" as const, content: line }].slice(-6);
+      return;
+    }
     setThinking(true);
     setTyped("…");
     // Before any model call: the safety guard and small talk. Everything else, including what counts
@@ -935,7 +976,52 @@ export function Buddy({ answer, context }: Props) {
     turnsRef.current = [...turnsRef.current, { role: "user" as const, content: q }, { role: "assistant" as const, content: fin }].slice(-6);
     setSpokenText(fin);
     say(fin);
+    // Hands-free: he says the answer himself and opens the mic again, so a visitor can keep talking
+    // without touching the page, the way the assistant in the clip he sent behaves.
+    if (handsFreeRef.current) speakText(fin, true);
   };
+  sendRef.current = send;
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = input.trim();
+    if (!q || thinking) return;
+    setInput("");
+    void send(q);
+  };
+
+  // The mic: press once and talk. Where the browser has no speech input the button is not shown and
+  // the typed box works exactly as before.
+  const startListening = () => {
+    const ar = onArabicPage();
+    setVoiceNote(null);
+    if (!speechInputSupported()) {
+      setHandsFree(false);
+      setVoiceNote(ar ? "المتصفح ده مش بيدعم الميكروفون. اكتب سؤالك عادي." : "This browser has no speech input. Type your question instead.");
+      return;
+    }
+    micRef.current?.abort();
+    const l = startVoiceInput(ar ? "ar" : "en", {
+      onPartial: (t) => setInput(t),
+      onState: (on) => setListening(on),
+      onError: (code) => {
+        setListening(false);
+        if (code === "not-allowed" || code === "service-not-allowed" || code === "audio-capture") {
+          setHandsFree(false);
+          setVoiceNote(ar ? "المتصفح مش سامح بالميكروفون. اسمح له من إعدادات الموقع، أو اكتب سؤالك." : "The browser blocked the microphone. Allow it in the site settings, or type instead.");
+        }
+      },
+      onFinal: (t) => { setInput(""); void sendRef.current(t); },
+    });
+    if (!l) {
+      setHandsFree(false);
+      setVoiceNote(ar ? "المتصفح مش بيدعم الميكروفون. اكتب سؤالك عادي." : "This browser has no speech input. Type your question instead.");
+      return;
+    }
+    micRef.current = l;
+  };
+  useEffect(() => { afterSpeak.current = () => { if (handsFreeRef.current) startListening(); }; });
+  useEffect(() => () => { micRef.current?.abort(); }, []);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
@@ -1700,12 +1786,34 @@ export function Buddy({ answer, context }: Props) {
                   <input
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    placeholder={onAr ? "اسألني عن محمد" : "Ask me anything about Mohamed"}
+                    placeholder={onAr ? "اتكلم أو اكتب" : "Talk or type"}
                     aria-label="Ask a question"
                     className="min-w-0 flex-1 rounded-lg border border-slate-600 bg-slate-900/80 px-2.5 py-1.5 text-[12px] text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
                   />
+                  {voiceOk && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (listening || handsFree) { setHandsFree(false); micRef.current?.stop(); setListening(false); return; }
+                        setHandsFree(true);
+                        startListening();
+                      }}
+                      aria-pressed={handsFree}
+                      aria-label={listening ? (onAr ? "اقفل الميكروفون" : "Stop the microphone") : (onAr ? "اتكلم مع حمو" : "Talk to Hamo")}
+                      title={onAr ? "اتكلم مع حمو" : "Talk to Hamo"}
+                      className={`rounded-lg px-2.5 py-1.5 text-[13px] leading-none ${listening ? "animate-pulse bg-rose-500 text-white" : handsFree ? "bg-emerald-500/80 text-slate-900" : "border border-emerald-400/40 text-emerald-200 hover:bg-emerald-400/15"}`}
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" /><path d="M5 11a7 7 0 0 0 14 0" /><path d="M12 18v3" /></svg>
+                    </button>
+                  )}
                   <button type="submit" className="rounded-lg bg-emerald-500 px-3 py-1.5 text-[12px] font-semibold text-slate-900 hover:bg-emerald-400">{onAr ? "اسأل" : "Ask"}</button>
                 </form>
+                {voiceNote && <p className="mt-1.5 text-[10px] text-rose-300">{voiceNote}</p>}
+                {!voiceNote && handsFree && (
+                  <p className="mt-1.5 text-[10px] text-emerald-300">
+                    {onAr ? (listening ? "سامعك… اتكلم" : "الميكروفون شغال") : (listening ? "Listening… go ahead" : "Microphone on")}
+                  </p>
+                )}
                 <p className="mt-2 text-[10px] text-slate-500">{onAr ? isoRuns("حمو بيجاوب بس من الـCV والـGitHub والـLinkedIn والـportfolio. ولو ميعرفش، بيقول ميعرفش.") : "Hamo answers only from Mohamed's CV, GitHub, LinkedIn and portfolio. If it does not know, it says so."}</p>
               </>
             )}

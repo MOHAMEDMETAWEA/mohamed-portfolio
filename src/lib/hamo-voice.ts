@@ -541,14 +541,30 @@ export async function transcribeWithFallback(
   } catch (e) {
     const code = e instanceof Error ? e.message : "";
     if (!/^(busy|stt-5\d\d)$/.test(code)) throw e;
-    if (!speechInputSupported()) throw e;
+    // A browser with no recogniser at all (Firefox) cannot take this turn, and telling that visitor the
+    // server is busy is both untrue and useless: they are told to type, in the same words a browser
+    // with no microphone gets, and the typed path is untouched.
+    if (!speechInputSupported()) throw new Error("type-instead");
+    // The recogniser half has to look like the recorded half from the outside: the same listening
+    // state, raised when it starts and cleared when it ends, including when it ends in nothing.
     const spoken = await new Promise<string | null>((resolve) => {
+      let settled = false;
+      const finish = (value: string | null) => {
+        if (settled) return;
+        settled = true;
+        onState?.(false);
+        resolve(value);
+      };
       const l = listen(lang, {
-        onFinal: (t) => resolve(t),
-        onEmpty: () => resolve(null),
-        onError: () => resolve(null),
+        onState: (on) => onState?.(on),
+        onFinal: (t) => finish(t),
+        onEmpty: () => finish(null),
+        onError: () => finish(null),
       });
-      if (!l) resolve(null);
+      if (!l) {
+        settled = true;
+        resolve(null);
+      }
     });
     if (!spoken) throw e;
     return spoken;

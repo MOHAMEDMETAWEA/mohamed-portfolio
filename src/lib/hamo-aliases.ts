@@ -144,6 +144,11 @@ export function matchProjectSlug(q: string): string | null {
       const na = norm(alias);
       if (na.length < 4) continue;
       if (nq.includes(na) && (!best || na.length > best.len)) best = { slug, len: na.length };
+      // A visitor often drops the tail of a long name ("كشف سمية التعليقات" for "كشف سمية التعليقات
+      // متعدد التصنيفات"). The first three words are enough when they are all there.
+      const head = alias.split(/\s+/).slice(0, 3).join(" ");
+      const nh = norm(head);
+      if (nh.length >= 8 && nh !== na && nq.includes(nh) && (!best || nh.length > best.len)) best = { slug, len: nh.length };
     }
   }
   if (best) return best.slug;

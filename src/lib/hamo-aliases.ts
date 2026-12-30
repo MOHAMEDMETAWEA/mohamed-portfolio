@@ -25,30 +25,31 @@ export const AR_PROJECT_NAMES: [RegExp, string][] = [
 
 // Every project with the names a visitor might use for it, in either language or script. The
 // first entry is the name the worker answers to. Used only when the exact table above misses.
-const PROJECT_NAMES: { canonical: string; aliases: string[] }[] = [
-  { canonical: "AI Office", aliases: ["AI Office", "مكتب افتراضي", "فريق موظفي ذكاء اصطناعي"] },
-  { canonical: "MedAgent", aliases: ["MedAgent", "ميد اجنت", "ميد إجنت", "مساعد فرز سريري"] },
-  { canonical: "TryOn Studio", aliases: ["TryOn Studio", "استوديو القياس الافتراضي", "تراي أون"] },
-  { canonical: "netauto-lab", aliases: ["netauto-lab", "أتمتة شبكات"] },
-  { canonical: "AI Personal Assistant", aliases: ["AI Personal Assistant", "مساعد شخصي بالذكاء الاصطناعي"] },
-  { canonical: "Face Recognition Attendance", aliases: ["Face Recognition Attendance", "التعرف على الوجه", "نظام حضور"] },
-  { canonical: "Job-Resume Matching", aliases: ["Job-Resume Matching", "مطابقة السيرة الذاتية بالوظائف"] },
-  { canonical: "Deep Learning Book RAG", aliases: ["Deep Learning Book RAG", "RAG على كتاب Deep Learning"] },
-  { canonical: "Restaurant n8n Agent", aliases: ["Restaurant n8n Agent", "وكيل ذكاء اصطناعي لإدارة المطاعم"] },
-  { canonical: "Heart Disease Risk", aliases: ["Heart Disease Risk", "توقع خطر أمراض القلب"] },
-  { canonical: "Healthcare Predictive Analytics", aliases: ["Healthcare Predictive Analytics", "تحليلات تنبؤية للرعاية الصحية"] },
-  { canonical: "Comment Toxicity", aliases: ["Comment Toxicity", "كشف سمية التعليقات متعدد التصنيفات"] },
-  { canonical: "FashionGAN", aliases: ["FashionGAN", "أزياء توليدية"] },
-  { canonical: "Emotion Recognition", aliases: ["Emotion Recognition", "التعرف على المشاعر بشبكة CNN عميقة"] },
-  { canonical: "Potato Disease", aliases: ["Potato Disease", "تصنيف أمراض البطاطس"] },
-  { canonical: "Iris Detection", aliases: ["Iris Detection", "نظام كشف القزحية وتتبعها"] },
-  { canonical: "Deep Audio Classification", aliases: ["Deep Audio Classification", "تصنيف الصوت بالتعلم العميق"] },
-  { canonical: "Dream AI Analyses", aliases: ["Dream AI Analyses", "تحليل الأحلام"] },
-  { canonical: "FastAPI Projects", aliases: ["FastAPI Projects", "مجموعة مشاريع FastAPI"] },
-  { canonical: "Prompt Engineering", aliases: ["Prompt Engineering", "هندسة الأوامر"] },
-  { canonical: "DEPI Generative AI Projects", aliases: ["DEPI Generative AI Projects", "مشاريع DEPI"] },
-  { canonical: "Arabic OCR", aliases: ["Arabic OCR", "استخراج النص العربي بنماذج لغوية بصرية مضبوطة"] },
-  { canonical: "VideoTranscriber", aliases: ["VideoTranscriber", "تفريغ فيديو"] },
+const PROJECT_NAMES: { canonical: string; slug: string; aliases: string[] }[] = [
+  { canonical: "AI Office", slug: "ai-office", aliases: ["AI Office", "مكتب افتراضي", "فريق موظفي ذكاء اصطناعي"] },
+  { canonical: "MedAgent", slug: "medagent", aliases: ["MedAgent", "ميد اجنت", "ميد إجنت", "مساعد فرز سريري"] },
+  { canonical: "TryOn Studio", slug: "tryon-studio", aliases: ["TryOn Studio", "استوديو القياس الافتراضي", "تراي أون"] },
+  { canonical: "netauto-lab", slug: "netauto-lab", aliases: ["netauto-lab", "أتمتة شبكات"] },
+  { canonical: "AI Personal Assistant", slug: "ai-personal-assistant", aliases: ["AI Personal Assistant", "مساعد شخصي بالذكاء الاصطناعي"] },
+  { canonical: "Face Recognition Attendance", slug: "face-recognition-attendance", aliases: ["Face Recognition Attendance", "التعرف على الوجه", "نظام حضور"] },
+  { canonical: "Job-Resume Matching", slug: "job-resume-matching", aliases: ["Job-Resume Matching", "مطابقة السيرة الذاتية بالوظائف"] },
+  { canonical: "Deep Learning Book RAG", slug: "deep-learning-book-rag", aliases: ["Deep Learning Book RAG", "RAG على كتاب Deep Learning"] },
+  { canonical: "Restaurant n8n Agent", slug: "restaurant-n8n-agent", aliases: ["Restaurant n8n Agent", "وكيل ذكاء اصطناعي لإدارة المطاعم"] },
+  { canonical: "Heart Disease Risk", slug: "heart-disease-risk", aliases: ["Heart Disease Risk", "توقع خطر أمراض القلب"] },
+  { canonical: "Healthcare Predictive Analytics", slug: "healthcare-predictive-analytics", aliases: ["Healthcare Predictive Analytics", "تحليلات تنبؤية للرعاية الصحية"] },
+  { canonical: "Comment Toxicity", slug: "comment-toxicity", aliases: ["Comment Toxicity", "كشف سمية التعليقات متعدد التصنيفات"] },
+  { canonical: "FashionGAN", slug: "fashiongan", aliases: ["FashionGAN", "أزياء توليدية"] },
+  { canonical: "Emotion Recognition", slug: "emotion-recognition", aliases: ["Emotion Recognition", "التعرف على المشاعر بشبكة CNN عميقة"] },
+  { canonical: "Potato Disease", slug: "potato-disease", aliases: ["Potato Disease", "تصنيف أمراض البطاطس"] },
+  { canonical: "Iris Detection", slug: "iris-detection", aliases: ["Iris Detection", "نظام كشف القزحية وتتبعها"] },
+  { canonical: "Deep Audio Classification", slug: "deep-audio-classification", aliases: ["Deep Audio Classification", "تصنيف الصوت بالتعلم العميق"] },
+  { canonical: "Dream AI Analyses", slug: "dream-ai-analyses", aliases: ["Dream AI Analyses", "تحليل الأحلام"] },
+  { canonical: "FastAPI Projects", slug: "fastapi-projects", aliases: ["FastAPI Projects", "مجموعة مشاريع FastAPI"] },
+  { canonical: "Prompt Engineering", slug: "prompt-engineering", aliases: ["Prompt Engineering", "هندسة الأوامر"] },
+  { canonical: "DEPI Generative AI Projects", slug: "depi-genai-projects", aliases: ["DEPI Generative AI Projects", "DEPI Generative & Agentic AI Projects", "مشاريع DEPI"] },
+  { canonical: "Arabic OCR", slug: "arabic-ocr-vlm", aliases: ["Arabic OCR", "استخراج النص العربي بنماذج لغوية بصرية مضبوطة"] },
+  { canonical: "VideoTranscriber", slug: "videotranscriber", aliases: ["VideoTranscriber", "تفريغ فيديو"] },
+  { canonical: "qaseer", slug: "qaseer", aliases: ["qaseer", "قصير", "Arabic Vertical Shorts"] },
 ];
 
 const AR_MARKS = /[\u064B-\u0652\u0670\u0640]/g;
@@ -98,7 +99,7 @@ function fuzzyProject(q: string): string | null {
     for (const alias of aliases) {
       const na = norm(alias);
       if (na.length < 4) continue;
-      const max = na.length <= 6 ? 1 : 2;
+      const max = na.length <= 6 ? 1 : na.length <= 12 ? 2 : 3;
       const minLen = Math.max(4, na.length - max);
       for (let len = minLen; len <= na.length + max && len <= nq.length; len++) {
         for (let i = 0; i + len <= nq.length; i++) {
@@ -131,3 +132,22 @@ export const withProjectNames = (q: string) => {
   const fuzzy = fuzzyProject(q);
   return fuzzy ? `${q} (${fuzzy})` : q;
 };
+
+// Which project a question is about: an exact name in either language, or the closest one a letter or
+// two off. Null when nothing is close, so a question about something else still reaches the worker.
+export function matchProjectSlug(q: string): string | null {
+  const nq = norm(q);
+  if (!nq) return null;
+  let best: { slug: string; len: number } | null = null;
+  for (const { canonical, slug, aliases } of PROJECT_NAMES) {
+    for (const alias of [canonical, ...aliases]) {
+      const na = norm(alias);
+      if (na.length < 4) continue;
+      if (nq.includes(na) && (!best || na.length > best.len)) best = { slug, len: na.length };
+    }
+  }
+  if (best) return best.slug;
+  const fuzzy = fuzzyProject(q);
+  if (!fuzzy) return null;
+  return PROJECT_NAMES.find((p) => p.canonical === fuzzy)?.slug ?? null;
+}

@@ -482,6 +482,11 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 h1, h2, h3 { text-wrap: balance; letter-spacing: -0.02em; }
 p, li { text-wrap: pretty; }
 main section[id] { padding-block: clamp(3.5rem, 8vw, 6rem); }
+/* The hero is the first thing a visitor sees. On a phone the generic section padding above put the
+   top badge row behind the sticky header, and the utility classes on the section cannot win against
+   the selector above. This one is specific enough to win without !important and touches nothing
+   else: 5rem clears the header and still leaves the CV button inside the first screen. */
+@media (max-width: 640px) { #hero { padding-top: 5rem; } }
 a, button { transition: color .25s ease, background-color .25s ease, border-color .25s ease, box-shadow .25s ease, opacity .25s ease; }
 body { transition: background-color .4s ease, color .4s ease; }
 

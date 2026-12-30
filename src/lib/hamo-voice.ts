@@ -171,10 +171,10 @@ const MOTION =
   /\b(take me|bring me|go to|get me to|open|show me|show|jump to|scroll to|navigate to|navigate|i want to see|i wanna see|i want to go|let me see|can you show|where can i see)\b|وديني|ودني|خدني|خذني|روحني|روحنا|افتح|افتحلي|وريني|ورين|عايز\s?(?:اشوف|أشوف|اروح|أروح)|عاوز\s?(?:اشوف|أشوف|اروح|أروح)|يلا\s?بينا|هاتلي|جيبلي|طلعني|وصلني|انزل\s?لي|ودن|خدن|روحن|ورن/;
 
 // Asking for the CV is asking for the file, so it opens the file. It is not a scroll and not a question.
-const CV_WORD = /\bcv\b|\bresume\b|السيره|سيره|السره|سره|ذاتيه|ذاته|السي في|سي في|الس ف|س ف/;
+const CV_WORD = /\bcv\b|\bresume\b|السيره|سيره|السره|سره|السيفي|سيفي|السفي|سفي|ذاتيه|ذاته|السي في|سي في|الس ف|س ف/;
 const CV_ASK = /\b(send|show|open|get|see|download|view)\b|ابعت|بعتل|ارسل|عايز|عاوز|وريني|ورن|افتح|نزل|حمل/;
 // The word on its own is the download: "cv", "resume", "السيرة الذاتية", "سي في", with a please around it.
-const BARE_CV = /^(cv|resume|the cv|his cv|السيره|سيره|السره|سره|السيره الذاتيه|سيره ذاتيه|السره الذاته|الس ف|سي في|السي في)$/;
+const BARE_CV = /^(cv|resume|the cv|his cv|السيره|سيره|السره|سره|السيفي|سيفي|السفي|سفي|السيره الذاتيه|سيره ذاتيه|السره الذاته|الس ف|سي في|السي في)$/;
 
 // The things the page can actually hand a visitor: the number, the email, WhatsApp, LinkedIn, GitHub.
 // A spoken request takes them there and marks the button; it never sends anything on its own.
@@ -403,6 +403,13 @@ export async function recordAndTranscribe(
     const ext = type.includes("mp4") || type.includes("m4a") || type.includes("aac") ? "mp4" : type.includes("ogg") ? "ogg" : type.includes("wav") ? "wav" : "webm";
     const form = new FormData();
     form.append("audio", blob, `question.${ext}`);
+    // How long the clip is, and which page it was spoken on. Neither decides the language of the
+    // transcript: the route transcribes first with no language at all, and only when a very short clip
+    // comes back as something impossible ("ايميل" as "meal", "جيت هاب" as Korean) does it try again
+    // with the page's language, keeping whichever transcript is real. A one-word clip gives the model
+    // almost nothing to work from, which is the whole reason it needs the second try.
+    form.append("durationMs", String(Math.max(0, Date.now() - started)));
+    form.append("pageLang", lang);
     // No language hint is sent on purpose. The page's locale is not the visitor's language: an
     // Arabic speaker who lands on the English page (which is what the bare URL serves) would have his
     // Arabic handed to the model as English, and "so many" is what that sounds like in a transcript.
@@ -414,7 +421,7 @@ export async function recordAndTranscribe(
       // 422 is the route saying it heard nothing usable; 429 is the worker's own rate limit. The
       // visitor gets a different sentence for each, because the fix is different.
       if (res.status === 422) throw new Error("no-speech");
-      if (res.status === 429) throw new Error("busy");
+      if (res.status === 429 || res.status === 503) throw new Error("busy");
       throw new Error(`stt-${res.status}`);
     }
     const data: unknown = await res.json();
@@ -425,5 +432,39 @@ export async function recordAndTranscribe(
   } finally {
     onState?.(false);
     stop();
+  }
+}
+
+/**
+ * Speak once and get the text, whatever happens to the transcription route.
+ *
+ * The route is the good listener - it hears Arabic on a phone, which the browser's own recogniser
+ * cannot - but it runs on a small daily quota, and when that quota is spent the microphone would
+ * otherwise go dead on a live page. So the recorded path is tried first, and only if it reports
+ * "busy" (the route is out of quota or down) does the browser's recogniser get a turn. Its Arabic is
+ * poor on iOS, which is why it is the fallback and not the first choice.
+ */
+export async function transcribeWithFallback(
+  endpoint: string | null,
+  lang: Lang,
+  onState?: (recording: boolean) => void,
+): Promise<string> {
+  if (!endpoint) return recordAndTranscribe("", lang, onState);
+  try {
+    return await recordAndTranscribe(endpoint, lang, onState);
+  } catch (e) {
+    const code = e instanceof Error ? e.message : "";
+    if (!/^(busy|stt-5\d\d)$/.test(code)) throw e;
+    if (!speechInputSupported()) throw e;
+    const spoken = await new Promise<string | null>((resolve) => {
+      const l = listen(lang, {
+        onFinal: (t) => resolve(t),
+        onEmpty: () => resolve(null),
+        onError: () => resolve(null),
+      });
+      if (!l) resolve(null);
+    });
+    if (!spoken) throw e;
+    return spoken;
   }
 }

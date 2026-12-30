@@ -1016,7 +1016,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
                 <Button 
                   variant="default" 
                   size="sm" 
-                  className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs h-8"
+                  className="bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 text-white text-xs h-8"
                   onClick={(e) => {
                     e.stopPropagation()
                     setIsOpen(true)
@@ -1285,7 +1285,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
             </div>
             
             <div className="flex gap-3 pt-2">
-              <Button asChild className="flex-1 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700">
+              <Button asChild className="flex-1 bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800">
                 <a href={hasDedicatedRepo ? project.github : personalInfo.github} target="_blank" rel="noopener noreferrer">
                   <Github className="h-4 w-4 mr-2" />
                   {hasDedicatedRepo ? T('View Code on GitHub') : T('View GitHub Profile')}
@@ -1839,7 +1839,7 @@ export default function Portfolio() {
                 <MagneticButton>
                   <Button 
                     size="lg" 
-                    className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white shadow-lg shadow-emerald-200/50 border-0"
+                    className="bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 text-white shadow-lg shadow-emerald-200/50 border-0"
                     onClick={() => scrollToSection('projects')}
                   >
                     <Rocket className="mr-2 h-5 w-5" />
@@ -1896,7 +1896,7 @@ export default function Portfolio() {
                 ].map(({ href, icon: Icon, label }, idx) => (
                   <MagneticButton key={idx}>
                     <Button variant="ghost" size="icon" aria-label={label} className="hover:bg-emerald-50 hover:text-emerald-600 rounded-xl" asChild>
-                      <a href={href} aria-label={label} target="_blank" rel="noopener noreferrer">
+                      <a href={href} aria-label={label} target={href.startsWith("http") ? "_blank" : undefined} rel={href.startsWith("http") ? "noopener noreferrer" : undefined}>
                         <Icon className="h-5 w-5" />
                       </a>
                     </Button>
@@ -2584,7 +2584,7 @@ export default function Portfolio() {
               whileHover={{ scale: 1.06, boxShadow: "0 8px 30px rgba(16,185,129,0.35)" }} 
               whileTap={{ scale: 0.97 }}
             >
-              <Button size="lg" className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-lg shadow-emerald-500/25 border-0" asChild>
+              <Button size="lg" className="bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 text-white shadow-lg shadow-emerald-500/25 border-0" asChild>
                 <a href={`mailto:${P.email}`}>
                   <Mail className="mr-2 h-5 w-5" />
                   {L("Send Email", "ابعت إيميل")}

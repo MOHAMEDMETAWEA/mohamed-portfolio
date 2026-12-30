@@ -375,6 +375,10 @@ export const AR: Record<string, string> = {
   "Free Colab Tesla T4, 15 GB": "Colab Tesla T4 مجاني، 15 GB",
   "Shared free ZeroGPU Space (zero-a10g), queue included": "ZeroGPU Space مشترك مجاني (zero-a10g)، شاملًا وقت الطابور",
   "CPU baseline engine (composite), 1 vCPU": "محرك خط الأساس على المعالج (تركيبي)، 1 vCPU",
+  "737.6-756.2 s per image": "737.6-756.2 ثانية لكل صورة",
+  "434.6-499.4 s per image, 15.6-16.3 s per step": "434.6-499.4 ثانية لكل صورة، و15.6-16.3 ثانية لكل خطوة",
+  "10.6-27.8 s per image": "10.6-27.8 ثانية لكل صورة",
+  "0.5-0.6 s per image": "0.5-0.6 ثانية لكل صورة",
 
 }
 

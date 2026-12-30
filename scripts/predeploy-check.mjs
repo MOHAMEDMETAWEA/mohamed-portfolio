@@ -175,6 +175,11 @@ const AR_PENDING = new Set([]);
         if (m[1].trim()) strings.push([`benchmarks[${i}].machine`, m[1]]);
         i += 1;
       }
+      i = 0;
+      for (const m of benchBlock[1].matchAll(/"seconds":\s*"((?:[^"\\]|\\.)*)"/g)) {
+        if (m[1].trim()) strings.push([`benchmarks[${i}].seconds`, m[1]]);
+        i += 1;
+      }
     }
     const pairBlock = block.match(/"pair":\s*\{([\s\S]*?)\n    \}/);
     if (pairBlock) {

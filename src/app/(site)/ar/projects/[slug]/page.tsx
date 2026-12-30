@@ -235,7 +235,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
                     <tr key={b.machine} className="border-t border-white/10 text-slate-400">
                       <td dir="rtl" className="px-3 py-2 text-right text-slate-200">{T(b.machine)}</td>
                       <td dir="ltr" className="px-3 py-2 text-left">{b.steps}</td>
-                      <td dir="ltr" className="px-3 py-2 text-left">{b.seconds}</td>
+                      <td dir="rtl" className="px-3 py-2 text-right">{T(b.seconds)}</td>
                       <td dir="ltr" className="px-3 py-2 text-left">
                         {b.url ? (
                           <a href={b.url} target="_blank" rel="noreferrer" className="text-emerald-300 underline decoration-emerald-300/40 underline-offset-2">

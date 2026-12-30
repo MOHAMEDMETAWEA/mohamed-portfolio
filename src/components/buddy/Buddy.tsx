@@ -1645,6 +1645,8 @@ export function Buddy({ answer, context }: Props) {
     try { saved = JSON.parse(localStorage.getItem("hamo-pos") || sessionStorage.getItem("hamo-pos") || "null"); } catch { /* ignore */ }
     let started = false;
     let fallback = 0;
+    let settle = 0;
+    let glide = 0;
     const start = () => {
       if (started || !rootRef.current) return;
       started = true;
@@ -1660,6 +1662,22 @@ export function Buddy({ answer, context }: Props) {
         place(spot.x, spot.y);
       }
       setReady(true);
+      // Anything still moving after that first placement - a paragraph that joins the avoid set when a
+      // late webfont lands, an image that pushes the hero down - would otherwise move him a second
+      // time in one step, which reads as broken. Place once more after the page has settled, and let
+      // that one correction glide instead of snap.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        settle = window.setTimeout(() => {
+          const root = rootRef.current;
+          if (!root || !placedRef.current || draggingRef.current || saved) return;
+          refreshAvoid();
+          root.style.transition = "left 280ms ease, top 280ms ease";
+          place(posRef.current.x, posRef.current.y);
+          glide = window.setTimeout(() => {
+            if (rootRef.current) rootRef.current.style.transition = "";
+          }, 340);
+        }, 700);
+      }));
     };
     // The Arabic webfonts land after the first paint, and until they do the hero copy is still
     // reflowing: measuring then puts him on a paragraph that has not taken its final height, and a
@@ -1674,7 +1692,13 @@ export function Buddy({ answer, context }: Props) {
     }
     const onResize = () => { if (placedRef.current) place(posRef.current.x, posRef.current.y); };
     window.addEventListener("resize", onResize);
-    return () => { window.clearTimeout(fallback); window.removeEventListener("resize", onResize); };
+    return () => {
+      window.clearTimeout(fallback);
+      window.clearTimeout(settle);
+      window.clearTimeout(glide);
+      if (rootRef.current) rootRef.current.style.transition = "";
+      window.removeEventListener("resize", onResize);
+    };
   }, [booted]);
 
   useEffect(() => {

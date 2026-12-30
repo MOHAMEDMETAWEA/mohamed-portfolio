@@ -8,7 +8,7 @@ const isAr = (q: string) => /[\u0600-\u06FF]/.test(q);
 const EMAIL = CONTACT_EMAIL;
 import { TESTS, SKILL_PLAYBOOKS, DEMO_LENGTH, DEMO_MODE, CERT_COUNT, GPA, UNIVERSITY, EDU_START, EDU_END, CALL_MINUTES, EXP_START, EXP_END, EXP_YEAR, ROLE_TITLE, ROLE_COMPANY, ROLE_PERIOD, CONTACT_EMAIL, PROJECT_LINES } from "./hamo-facts.generated"
 import { PROJECTS } from "./projects"
-import { PHONE, NOTICE_PERIOD_AR } from "./portfolio-data"
+import { PHONE, NOTICE_PERIOD, NOTICE_PERIOD_AR } from "./portfolio-data"
 
 type Rule = { re: RegExp; en: string; ar: string };
 

@@ -566,6 +566,15 @@ export function Buddy({ answer, context }: Props) {
   // listening, so the whole thing works as a spoken conversation. Nothing is spoken until the
   // visitor asks for it.
   const [listening, setListening] = useState(false);
+  // The mascot shows a failed turn too, not just a line of text: a visitor who pressed the mic and
+  // got nothing needs to see on the face that he did not hear them.
+  const [failed, setFailed] = useState(false);
+  const failTimer = useRef<number | null>(null);
+  const markFailed = (on: boolean) => {
+    if (failTimer.current) { window.clearTimeout(failTimer.current); failTimer.current = null; }
+    setFailed(on);
+    if (on) failTimer.current = window.setTimeout(() => setFailed(false), 4000);
+  };
   const [handsFree, setHandsFree] = useState(false);
   const [voiceNote, setVoiceNote] = useState<string | null>(null);
   // The mic is only offered where the browser can actually hear the visitor.
@@ -965,6 +974,7 @@ export function Buddy({ answer, context }: Props) {
       return;
     }
     setThinking(true);
+    markFailed(false);
     setTyped("…");
     // Before any model call: the safety guard and small talk. Everything else, including what counts
     // as on-topic, belongs to the worker; the keyword router is only the offline fallback.
@@ -1067,6 +1077,7 @@ export function Buddy({ answer, context }: Props) {
   const startListening = () => {
     const ar = onArabicPage();
     setVoiceNote(null);
+    markFailed(false);
     const stt = sttEndpoint();
     if (stt) {
       setListening(true);
@@ -1102,19 +1113,16 @@ export function Buddy({ answer, context }: Props) {
                   ? ar ? "مسمعتش حاجة. دوس على الميك واتكلم تاني." : "I did not hear anything. Press the mic and say it again."
                   : code === "busy"
                     ? ar ? "مش قادر أسمعك من السيرفر دلوقتي. اكتب سؤالك، أو جرّب تاني بعد شوية." : "I could not hear you through the server just now. Type your question, or try again in a moment."
-                    // This browser has no speech recognition at all (Firefox). Saying the recording failed
-                    // would blame their microphone for something the browser cannot do, so they are told
-                    // the truth in one line and the typed box is right there.
-                    : code === "type-instead"
-                      ? ar ? "المتصفح ده مش بيسجل كلام. اكتب سؤالك وأنا أجاوبك." : "This browser cannot record speech. Type your question and I will answer it."
-                      : ar ? "مش قادر أسجل صوتك دلوقتي. اكتب سؤالك عادي." : "I could not record that. Type your question instead.";
+                    : ar ? "مش قادر أسجل صوتك دلوقتي. اكتب سؤالك عادي." : "I could not record that. Type your question instead.";
           setVoiceNote(note);
+          markFailed(true);
         });
       return;
     }
     if (!speechInputSupported()) {
       setHandsFree(false);
       setVoiceNote(ar ? "المتصفح ده مش بيدعم الميكروفون. اكتب سؤالك عادي." : "This browser has no speech input. Type your question instead.");
+      markFailed(true);
       return;
     }
     micRef.current?.abort();
@@ -1128,12 +1136,14 @@ export function Buddy({ answer, context }: Props) {
         setHandsFree(false);
         if (code === "not-allowed" || code === "service-not-allowed" || code === "audio-capture") {
           setVoiceNote(ar ? "المتصفح مش سامح بالميكروفون. اسمح له من إعدادات الموقع، أو اكتب سؤالك." : "The browser blocked the microphone. Allow it in the site settings, or type instead.");
+          markFailed(true);
         }
       },
       onEmpty: () => {
         setListening(false);
         setHandsFree(false);
         setVoiceNote(ar ? "مسمعتش حاجة. دوس على الميك واتكلم تاني." : "I did not hear anything. Press the mic and say it again.");
+        markFailed(true);
       },
       onFinal: (t) => {
         if (ar && !/[\u0600-\u06FF]/.test(t) && /[a-zA-Z]/.test(t)) {
@@ -1149,6 +1159,7 @@ export function Buddy({ answer, context }: Props) {
     if (!l) {
       setHandsFree(false);
       setVoiceNote(ar ? "المتصفح مش بيدعم الميكروفون. اكتب سؤالك عادي." : "This browser has no speech input. Type your question instead.");
+      markFailed(true);
       return;
     }
     micRef.current = l;
@@ -2001,7 +2012,7 @@ export function Buddy({ answer, context }: Props) {
           type="button"
           aria-label="Hamo: ask about Mohamed"
           aria-expanded={open}
-          className={`buddy-chrome absolute inset-0 ${talking ? "buddy-talk" : ""} ${thinking ? "buddy-thinking" : ""} ${listening ? "buddy-listening" : ""} ${gl ? "buddy-gl-on" : ""}`}
+          className={`buddy-chrome absolute inset-0 ${talking ? "buddy-talk buddy-talking" : ""} ${thinking ? "buddy-thinking" : ""} ${listening ? "buddy-listening" : ""} ${failed ? "buddy-failed" : ""} ${gl ? "buddy-gl-on" : ""}`}
           initial={{ opacity: 0, scale: 0.6 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: reduce ? 0 : 0.4 }}
@@ -2019,12 +2030,19 @@ export function Buddy({ answer, context }: Props) {
           should not have to find a small button inside the box first. */}
       {voiceOk && (
         <>
-          {listening && (
+          {(listening || thinking || talking || failed) && (
             <span
-              className="absolute -top-1 right-0 animate-pulse rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-semibold text-white shadow"
-              style={{ pointerEvents: "none", zIndex: 4 }}
+              className={`buddy-state-badge ${failed ? "is-fail" : listening ? "is-listen" : thinking ? "is-think" : "is-talk"}`}
+              style={{ pointerEvents: "none" }}
+              aria-live="polite"
             >
-              {onAr ? "بسمعك…" : "Listening…"}
+              {failed
+                ? (onAr ? "مش سامعك" : "Didn't hear")
+                : listening
+                  ? (onAr ? "بسمعك…" : "Listening…")
+                  : thinking
+                    ? (onAr ? "بيفكر…" : "Thinking…")
+                    : (onAr ? "بيتكلم" : "Speaking")}
             </span>
           )}
           <button

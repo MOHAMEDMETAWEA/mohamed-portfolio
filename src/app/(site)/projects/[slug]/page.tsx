@@ -116,6 +116,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             Mohamed Mostafa Metawea
           </Link>
           <div className="flex items-center gap-2">
+            {/* The home page has a language switch; a recruiter who lands on a project page first had
+                no way to reach the Arabic version of the same project. It carries the slug across. */}
+            <Link
+              href={`/ar/projects/${project.slug}`}
+              className="min-h-[44px] inline-flex shrink-0 items-center rounded-lg border border-white/20 px-3 py-1.5 text-sm font-medium text-slate-200 hover:border-emerald-400/60 hover:text-emerald-300"
+              aria-label="Switch to Arabic"
+            >
+              العربية
+            </Link>
             <a
               href={BOOK_CALL}
               target="_blank"

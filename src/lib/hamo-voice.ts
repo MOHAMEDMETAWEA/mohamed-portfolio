@@ -214,9 +214,16 @@ export function routeAction(question: string, ar: boolean): VoiceAction | null {
 // clip and let a server transcribe it. That server is not there yet: this half stays dark until
 // NEXT_PUBLIC_HAMO_STT points at a route that takes a multipart "audio" field plus a "lang" field and
 // answers {"text": "..."}. Until then sttEndpoint() returns null and nothing below is used.
+// The transcription route lives on the worker the widget already talks to, so it is the default and
+// nothing has to be configured for it to work. NEXT_PUBLIC_HAMO_STT overrides it (a preview build can
+// point at a preview worker); set it to "off" to turn the record-and-send path off entirely.
+const STT_DEFAULT = "https://hamo-api.mohamedmostafametawea.workers.dev/stt";
+
 export const sttEndpoint = (): string | null => {
   const v = typeof process !== "undefined" ? process.env.NEXT_PUBLIC_HAMO_STT : undefined;
-  return v && /^https?:\/\//.test(v) ? v : null;
+  if (v === "off") return null;
+  if (v && /^https?:\/\//.test(v)) return v;
+  return STT_DEFAULT;
 };
 
 const MAX_CLIP_MS = 15000;

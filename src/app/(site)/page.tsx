@@ -1774,7 +1774,7 @@ export default function Portfolio() {
     <main id="main-content">
 
       {/* ═══════════════════════════ HERO SECTION ═══════════════════════════ */}
-      <section id="hero" className="min-h-[88svh] sm:min-h-screen flex items-center justify-center pt-20 sm:pt-16 pb-8 sm:pb-20 px-4 relative overflow-hidden">
+      <section id="hero" className="min-h-[88svh] sm:min-h-screen flex items-center justify-center pt-16 pb-20 px-4 relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none z-0">
           <motion.div 
             className="absolute -inset-[100px] opacity-50"

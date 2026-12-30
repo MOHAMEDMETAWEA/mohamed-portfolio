@@ -1970,7 +1970,7 @@ export function Buddy({ answer, context }: Props) {
           type="button"
           aria-label="Hamo: ask about Mohamed"
           aria-expanded={open}
-          className={`buddy-chrome absolute inset-0 ${talking ? "buddy-talk" : ""} ${gl ? "buddy-gl-on" : ""}`}
+          className={`buddy-chrome absolute inset-0 ${talking ? "buddy-talk" : ""} ${thinking ? "buddy-thinking" : ""} ${listening ? "buddy-listening" : ""} ${gl ? "buddy-gl-on" : ""}`}
           initial={{ opacity: 0, scale: 0.6 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: reduce ? 0 : 0.4 }}

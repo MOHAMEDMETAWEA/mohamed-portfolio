@@ -482,6 +482,11 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 h1, h2, h3 { text-wrap: balance; letter-spacing: -0.02em; }
 p, li { text-wrap: pretty; }
 main section[id] { padding-block: clamp(3.5rem, 8vw, 6rem); }
+/* The hero is the first thing a visitor sees. On a phone the generic section padding above put the
+   top badge row behind the sticky header, and the utility classes on the section cannot win against
+   the selector above. This one is specific enough to win without !important and touches nothing
+   else: 5rem clears the header and still leaves the CV button inside the first screen. */
+@media (max-width: 640px) { #hero { padding-top: 5rem; } }
 a, button { transition: color .25s ease, background-color .25s ease, border-color .25s ease, box-shadow .25s ease, opacity .25s ease; }
 body { transition: background-color .4s ease, color .4s ease; }
 
@@ -732,6 +737,20 @@ html:not([data-theme="light"]) [data-slot="card-title"] { color: #f8fafc; }
 @keyframes buddy-talkmouth { from { height: 3px; width: 12px; } to { height: 9px; width: 10px; } }
 @media (max-width: 640px) {
   .buddy-root { transform-origin: bottom left; }
+}
+/* Hamo's three states, so the face says what he is doing. Subtle and short: the eyes move, the
+   mouth shapes, and the whole thing stops the moment the state ends because the class is driven by
+   React state, not by a timer. */
+.buddy-thinking .buddy-eye b { animation: buddy-think 1.1s ease-in-out infinite; }
+@keyframes buddy-think { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+.buddy-thinking .buddy-mouth { width: 7px; height: 3px; border-radius: 999px; }
+.buddy-listening .buddy-eye { transform: scale(1.07); transition: transform 200ms ease-out; }
+.buddy-chrome.buddy-listening::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgba(52, 211, 153, 0.45); animation: buddy-listen-ring 1.6s ease-out infinite; pointer-events: none; }
+@keyframes buddy-listen-ring { 0% { transform: scale(0.94); opacity: 0.7; } 100% { transform: scale(1.12); opacity: 0; } }
+.buddy-talk .buddy-eye b { animation: buddy-glance 2.4s ease-in-out infinite; }
+@keyframes buddy-glance { 0%, 100% { transform: translateX(0); } 40% { transform: translateX(1.5px); } 70% { transform: translateX(-1.5px); } }
+@media (prefers-reduced-motion: reduce) {
+  .buddy-thinking .buddy-eye b, .buddy-talk .buddy-eye b, .buddy-chrome.buddy-listening::after { animation: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .buddy-chrome, .buddy-chrome.buddy-talk, .buddy-eye, .buddy-caret, .buddy-talk .buddy-mouth { animation: none !important; }
@@ -1005,3 +1024,9 @@ html[data-theme="light"] .buddy-bubble button[type="submit"] { color: #052e16 !i
 section[id] {
   scroll-margin-top: 5.5rem;
 }
+
+/* Page change: a short fade, nothing that moves. 220ms so a project page does not feel like a hard cut
+   without ever delaying the content. */
+.page-fade { animation: page-fade 220ms ease-out both; }
+@keyframes page-fade { from { opacity: 0.35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .page-fade { animation: none; } }

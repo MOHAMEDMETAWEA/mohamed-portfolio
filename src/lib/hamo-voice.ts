@@ -151,11 +151,22 @@ const SECTIONS: Section[] = [
 
 const OPEN_VERB = /\b(open|show|go|jump|take me|scroll)\b|افتح|وريني|ورين|روح|وديني|خدني|انزل|طلع/;
 
+// The names people actually say out loud, in Arabic, for the projects that have them. The slug and
+// the English title are matched automatically; these are the spoken forms a recogniser returns.
+const SPOKEN_ALIASES: Record<string, string[]> = {
+  "ai-office": ["اي اي اوفيس", "اي اوفيس", "ai office", "اوفيس"],
+  medagent: ["ميد اجنت", "ميداجنت", "ميد اجينت", "ميدجنت", "med agent"],
+  "tryon-studio": ["تراي اون", "ترايون", "try on"],
+  "netauto-lab": ["نت اوتو", "نتاوتو", "netauto"],
+  "ai-personal-assistant": ["المساعد الشخصي", "personal assistant"],
+  "deep-learning-book-rag": ["ديب ليرنينج", "deep learning"],
+};
+
 /** A named project on the site, so "افتح ميد اجنت" opens its page instead of describing it. */
 const namedProject = (text: string) => {
   const t = ` ${fold(text)} `;
   for (const p of PROJECTS) {
-    const names = [p.slug, p.shortTitle, p.title, p.titleAr]
+    const names = [p.slug, p.shortTitle, p.title, p.titleAr, ...(SPOKEN_ALIASES[p.slug] ?? [])]
       .filter((v): v is string => typeof v === "string" && v.length > 2)
       .map((v) => fold(v).replace(/ /g, " "));
     if (names.some((n) => n.length > 2 && t.includes(` ${n} `))) return p;

@@ -1,9 +1,30 @@
-// Run: node --experimental-strip-types scripts/buddy-local-test.mjs
-// Checks the questions Hamo answers on the page before any model call, in Arabic and English,
-// and that normal questions about Mohamed are NOT taken by these rules.
+// Run: node scripts/buddy-local-test.mjs
+// Checks the questions Hamo answers on the page before any model call, in Arabic and English, and
+// that questions the rules cannot answer honestly are left to the model.
+//
+// The local layer is compiled into a temp directory first: its imports are extensionless for the Next
+// build, and node cannot resolve those directly, so running the TypeScript source straight would fail
+// before the first assertion.
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { buddyLocalAnswer as a } from "../src/lib/buddy-local.ts";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const NEEDED = ["buddy-local.ts", "hamo-facts.generated.ts", "projects.ts", "portfolio-data.ts", "hamo-aliases.ts", "ar.ts"];
+const dir = mkdtempSync(join(tmpdir(), "buddy-local-"));
+for (const f of NEEDED) {
+  const src = fs.readFileSync(new URL(`../src/lib/${f}`, import.meta.url), "utf8")
+    .replace(/from "\.\/([A-Za-z0-9_.-]+)"/g, 'from "./$1.js"');
+  writeFileSync(join(dir, f), src);
+}
+const tscFlags = [...NEEDED, "--target", "es2020", "--module", "esnext", "--moduleResolution", "bundler",
+  "--outDir", join(dir, "out"), "--skipLibCheck"];
+const localTsc = new URL("../node_modules/typescript/bin/tsc", import.meta.url).pathname;
+if (fs.existsSync(localTsc)) execFileSync(process.execPath, [localTsc, ...tscFlags], { cwd: dir, stdio: "inherit" });
+else execFileSync("tsc", tscFlags, { cwd: dir, stdio: "inherit" });
+const { buddyLocalAnswer: a } = await import(join(dir, "out", "buddy-local.js"));
 
 const has = (q, re) => { const r = a(q); assert.ok(r, `should answer locally: ${q}`); assert.match(r, re, `wrong answer for: ${q}\n  got: ${r}`); return 1; };
 let n = 0;
@@ -22,7 +43,34 @@ for (const q of ["Where does he work now?", "where is he working", "بتشتغل
 // linkedin
 for (const q of ["Does he have LinkedIn?", "عنده LinkedIn؟", "لينكدان بتاعه"]) n += has(q, /linkedin\.com\/in\/mohamed-mostafa-metawea/);
 // must not hijack ordinary questions
-const no = ["Who is Mohamed Mostafa?", "مين محمد مصطفى؟", "What projects has he built?", "احكيلي عن AI Office", "Tell me about his GitHub", "فين درس؟", "Where did he study?", "ايه شهاداته؟", "What certifications does he have?", "Does he know Rust?", "هل بيعرف يشتغل بـ Kubernetes؟", "how can I hire him", "عايز اوظفه، اتواصل ازاي؟", "What is his experience with RAG?", "tell me about MedAgent", "ازيك عامل ايه", "Tell me a joke", "what skills does he have", "ما هي مهاراته", "which project is the strongest"];
+// Ordinary questions the local layer now answers from the site's own data, with no model call. The
+// list is here so a future rule change cannot silently take one of them back to the worker.
+const local = [
+  ["Who is Mohamed Mostafa?", /Mohamed Mostafa Metawea/],
+  ["مين محمد مصطفى؟", /محمد مصطفي مطاوع/],
+  ["What projects has he built?", /projects? (are )?on the site|24 projects/],
+  ["احكيلي عن AI Office", /AI Office/],
+  ["Where did he study?", /October 6 University/],
+  ["فين درس؟", /October 6 University/],
+  ["What certifications does he have?", /holds 43 certifications/],
+  ["ايه شهاداته؟", /43 شهادة/],
+  ["tell me about MedAgent", /MedAgent/],
+  ["which project is the strongest", /AI Office/],
+  ["what skills does he have", /Python/],
+  ["ما هي مهاراته", /Python/],
+  ["does he have the IBM AI Engineering certificate", /IBM AI Engineering/],
+  ["does he have an Azure certification", /skill, not as a certification/],
+  ["How old is he?", /born in 2002/],
+  ["What does he do?", /Technical Support Engineer/],
+];
+for (const [q, re] of local) n += has(q, re);
+// A general certificate question summarises; it must never come back as "that one is not on the list".
+for (const q of ["What certifications does he have?", "ايه شهاداته؟"]) {
+  assert.doesNotMatch(a(q), /not on the list|مش في القائمة/, `a general certificate question must not be answered as a lookup: ${q}`);
+  n++;
+}
+// Still the worker's job: nothing in the local rules can answer these honestly.
+const no = ["Tell me about his GitHub", "Does he know Rust?", "هل بيعرف يشتغل بـ Kubernetes؟", "how can I hire him", "عايز اوظفه، اتواصل ازاي؟", "What is his experience with RAG?", "ازيك عامل ايه", "Tell me a joke"];
 for (const q of no) { assert.equal(a(q), null, `must not be taken locally: ${q} -> ${a(q)}`); n++; }
 // wiring
 const src = fs.readFileSync(new URL("../src/components/buddy/Buddy.tsx", import.meta.url), "utf8");

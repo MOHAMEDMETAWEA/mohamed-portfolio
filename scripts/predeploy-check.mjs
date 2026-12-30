@@ -141,8 +141,14 @@ const AR_PENDING = new Set([]);
 {
   const projectsText = fs.readFileSync(path.join(root, "src/lib/projects.ts"), "utf8");
   const arSrc = fs.readFileSync(path.join(root, "src/lib/ar.ts"), "utf8");
+  // Only the AR object counts. ar.ts also holds AR_TAGS, the technology-chip dictionary, and a key
+  // that lands there is invisible to the pages: this check passed a batch of project strings that
+  // sat in AR_TAGS and rendered English, so the slice is the point, not a detail.
+  const arObjStart = arSrc.indexOf("export const AR:");
+  const arTagsStart = arSrc.indexOf("export const AR_TAGS");
+  const arObj = arObjStart < 0 ? "" : arSrc.slice(arObjStart, arTagsStart > arObjStart ? arTagsStart : undefined);
   const arKeys = new Set();
-  for (const m of arSrc.matchAll(/^\s*"((?:[^"\\]|\\.)*)":\s*"/gm)) arKeys.add(m[1]);
+  for (const m of arObj.matchAll(/^\s*"((?:[^"\\]|\\.)*)":\s*"/gm)) arKeys.add(m[1]);
   const rendered = ["description", "result", "caption", "video3Caption", "outputCaption", "productionNote"];
   const renderedCase = ["problem", "solution", "how", "role", "status"];
   const blocks = projectsText.split(/\n  \{\n/);
@@ -175,7 +181,7 @@ const AR_PENDING = new Set([]);
       checked += 1;
       if (arKeys.has(text)) continue;
       const head = text.slice(0, 60).replace(/\s+/g, " ");
-      failures.push(`Arabic page for "${slug}" has no ar.ts key for ${field}: "${head}..."`);
+      failures.push(`Arabic page for "${slug}" has no AR key for ${field} (a key in AR_TAGS does not count): "${head}..."`);
     }
   }
   notes.push(`Arabic project strings checked against ar.ts: ${checked}`);

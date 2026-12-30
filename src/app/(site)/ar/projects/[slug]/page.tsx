@@ -3,7 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, ArrowUpRight, Calendar, Github, TrendingUp } from "lucide-react"
 import { PROJECTS, projectBySlug, type ProjectData } from "@/lib/projects"
-import { AR } from "@/lib/ar"
+import { AR, AR_TAGS } from "@/lib/ar"
 import { CollapsibleText } from "@/components/collapsible-text"
 import HASHES from "@/lib/media-hashes.json"
 
@@ -19,6 +19,7 @@ export function generateStaticParams() {
 }
 
 const T = (s: string) => AR[s] ?? s
+const TTAG = (s: string) => AR_TAGS[s] ?? s
 
 const mediaUrl = (v?: string | null) => {
   if (!v) return undefined
@@ -123,7 +124,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
         <div className="mb-8 flex flex-wrap gap-2">
           {project.tech.map((t) => (
             <span key={t} className="rounded-md border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300">
-              {t}
+              {TTAG(t)}
             </span>
           ))}
         </div>
@@ -195,7 +196,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
 
         {project.renders && project.renders.length > 0 && (
           <section className="mb-8">
-            <h2 className="mb-2 text-lg font-semibold text-slate-100">Renders from the quality engine</h2>
+            <h2 className="mb-2 text-lg font-semibold text-slate-100">رندرات من محرك الجودة</h2>
             {project.rendersIntro && <p className="mb-4 text-sm leading-relaxed text-slate-400">{T(project.rendersIntro)}</p>}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {project.renders.map((r) => (
@@ -232,7 +233,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
                 <tbody>
                   {project.benchmarks.map((b) => (
                     <tr key={b.machine} className="border-t border-white/10 text-slate-400">
-                      <td dir="ltr" className="px-3 py-2 text-left text-slate-200">{b.machine}</td>
+                      <td dir="rtl" className="px-3 py-2 text-right text-slate-200">{T(b.machine)}</td>
                       <td dir="ltr" className="px-3 py-2 text-left">{b.steps}</td>
                       <td dir="ltr" className="px-3 py-2 text-left">{b.seconds}</td>
                       <td dir="ltr" className="px-3 py-2 text-left">

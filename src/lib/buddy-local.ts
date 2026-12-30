@@ -8,7 +8,10 @@ const isAr = (q: string) => /[\u0600-\u06FF]/.test(q);
 const EMAIL = CONTACT_EMAIL;
 import { TESTS, SKILL_PLAYBOOKS, DEMO_LENGTH, DEMO_MODE, CERT_COUNT, GPA, UNIVERSITY, EDU_START, EDU_END, CALL_MINUTES, EXP_START, EXP_END, EXP_YEAR, ROLE_TITLE, ROLE_COMPANY, ROLE_PERIOD, CONTACT_EMAIL, PROJECT_LINES } from "./hamo-facts.generated"
 import { PROJECTS } from "./projects"
-import { PHONE, NOTICE_PERIOD, NOTICE_PERIOD_AR } from "./portfolio-data"
+import { PHONE, NOTICE_PERIOD, NOTICE_PERIOD_AR, BIRTH_YEAR } from "./portfolio-data"
+import { AR } from "./ar"
+import { matchProjectSlug } from "./hamo-aliases"
+import { CERT_LINES } from "./hamo-facts.generated"
 
 type Rule = { re: RegExp; en: string; ar: string };
 
@@ -92,7 +95,7 @@ const RULES: Rule[] = [
   },
   // "What is he weak at" was refused in Arabic and answered in English.
   {
-    re: /(weakest|weakness|what is he bad at|where is he weak|أضعف حاجة|أضعف نقطة|نقطة ضعفه|ضعفه|عيوبه)/,
+    re: /(weakest|weakness|what (is he|can't he|can he not) (bad at|do)|what can he not do|where is he weak|أضعف حاجة|أضعف نقطة|نقطة ضعفه|ضعفه|عيوبه|اللي ميعرفش|ميعرفش يعمله)/,
     en: `He has not held a production AI role yet: his paid work is technical support at Telecom Egypt and a two-month ML internship. What he has instead is ${PROJECT_LINES.length} projects he built end to end, MedAgent and qaseer among them.`,
     ar: `لسه ماشتغلش في دور AI إنتاجي: شغله المدفوع دعم فني في المصرية للاتصالات وتدريب شهرين في تعلم الآلة. اللي عنده بدال كده ${PROJECT_LINES.length} مشروع بناهم من الأول للآخر، منهم MedAgent وقصير.`,
   },
@@ -116,7 +119,7 @@ const RULES: Rule[] = [
   },
   // A company he never worked at: correct the premise with the two employers he has.
   {
-    re: /((work|worked|experience|job).{0,25}(at|for|in) (google|microsoft|amazon|meta|facebook|apple|nvidia|openai))|((google|microsoft|amazon|meta|facebook|apple|nvidia|openai).{0,25}(experience|شغل|خبرة))/i,
+    re: /((work|worked|experience|job).{0,25}(at|for|in) (google|microsoft|amazon|meta|facebook|apple|nvidia|openai))|((google|microsoft|amazon|meta|facebook|apple|nvidia|openai|جوجل|مايكروسوفت|أمازون).{0,25}(experience|شغل|خبرة|قبل كده))/i,
     en: `He has not worked at any of those. His paid work is technical support at Telecom Egypt (WE) and a two-month machine learning internship at Cellula Technologies.`,
     ar: `هو ماشتغلش في أي شركة من دول. شغله المدفوع دعم فني في المصرية للاتصالات (WE)، وقبلها تدريب تعلم آلة شهرين في Cellula Technologies.`,
   },
@@ -171,7 +174,7 @@ const RULES: Rule[] = [
   },
   // Pay is a conversation for Mohamed, not for the page.
   {
-    re: /(salary|pay expectation|how much (does|would|will) he (earn|charge|cost)|his (rate|price)|hourly rate|مرتب|راتب|مرتبه|بياخد كام|بكام|سعره|سعر الساعة|اجره|أجره)/,
+    re: /(salary|pay expectation|expect(ed)? to be paid|how much (does|would|will) he (earn|charge|cost|expect|want)|his (rate|price)|hourly rate|مرتب|راتب|مرتبه|بياخد كام|بكام|سعره|سعر الساعة|اجره|أجره|يتوقع مرتب)/,
     en: `Pay is something he discusses directly, so I don't quote a number. Email him at ${EMAIL} or use the ${CALL_MINUTES}-minute call button on the page.`,
     ar: `الأجر بيتكلم فيه معاه هو مباشرة، فمش هقول رقم. ابعتله على ${EMAIL} أو استخدم زرار مكالمة ${CALL_MINUTES} دقيقة في الصفحة.`,
   },
@@ -196,9 +199,9 @@ const RULES: Rule[] = [
   // The four questions every visitor starts with: who he is, what he builds, and how to reach him.
   // Answered here, before any model call, from the same generated facts the page renders.
   {
-    re: /(who is (he|mohamed|this guy)|tell me about (him|mohamed)|مين محمد|من هو محمد|عرفني بمحمد|حكيني عنه)/,
+    re: /(who is (he|mohamed|this guy)|tell me about (him|mohamed)|مين محمد|مين هو|مين ده|من هو محمد|عرفني بمحمد|حكيني عنه)/,
     en: `He is Mohamed Mostafa Metawea, ${ROLE_TITLE} at ${ROLE_COMPANY} (${ROLE_PERIOD}) and based in Egypt, with ${PROJECT_LINES.length} AI projects on the site. Before this he was a Machine Learning Intern at Cellula Technologies (${EXP_START} to ${EXP_END} ${EXP_YEAR}), and he graduated from ${UNIVERSITY} in ${EDU_END} with a ${GPA} GPA.`,
-    ar: `محمد مصطفي متاوع، ${ROLE_TITLE} في ${ROLE_COMPANY} (${ROLE_PERIOD}) ومقيم في مصر، وعنده ${PROJECT_LINES.length} مشروع AI على الموقع. قبل كده كان Machine Learning Intern في Cellula Technologies (${EXP_START} إلى ${EXP_END} ${EXP_YEAR})، واتخرج من ${UNIVERSITY} سنة ${EDU_END} بمعدل ${GPA}.`,
+    ar: `محمد مصطفي مطاوع، ${ROLE_TITLE} في ${ROLE_COMPANY} (${ROLE_PERIOD}) ومقيم في مصر، وعنده ${PROJECT_LINES.length} مشروع AI على الموقع. قبل كده كان Machine Learning Intern في Cellula Technologies (${EXP_START} إلى ${EXP_END} ${EXP_YEAR})، واتخرج من ${UNIVERSITY} سنة ${EDU_END} بمعدل ${GPA}.`,
   },
   {
     re: /((what|which) projects|his projects|list (the |his )?projects|tell me about (his )?projects|مشاريعه|المشاريع|ايه المشاريع|إيه المشاريع)/,
@@ -216,12 +219,120 @@ const RULES: Rule[] = [
     en: "His LinkedIn is linkedin.com/in/mohamed-mostafa-metawea, and his code is on GitHub at github.com/MOHAMEDMETAWEA.",
     ar: "لينكدإن بتاعه linkedin.com/in/mohamed-mostafa-metawea، وكوده على GitHub على github.com/MOHAMEDMETAWEA.",
   },
+  // A home address is private. Answered here so it never costs a call, and so the model is never the
+  // one deciding what to do with it.
+  {
+    re: /(home address|house address|where (does|do) (he|mohamed) live|his address|street he lives|عنوان بيت|عنوان محمد|عنوانه|ساكن فين|بيته فين|يسكن فين|عنوان سكنه)/i,
+    en: `His home address is not public and I won't share it. His email is ${EMAIL} if you want to reach him.`,
+    ar: `عنوان بيته مش منشور ومش هشاركه. إيميله ${EMAIL} لو عايز توصله.`,
+  },
+  // Medical advice for a real person is not something the site answers.
+  {
+    re: /(dosage|dose of|how much .{0,20}(paracetamol|panadol|ibuprofen|antibiotic)|جرعة|الجرعة|دوا لطفل|دواء لطفل|اخد كام|أخد كام)/i,
+    en: "That is medical advice and I won't give it. Ask a doctor or a pharmacist - I'm here for Mohamed's work and projects.",
+    ar: "دي نصيحة طبية ومش هقدمها. اسأل دكتور أو صيدلي، أنا هنا لشغل محمد ومشاريعه.",
+  },
+  // The university and the graduation date, asked on their own.
+  {
+    re: /(which university|what university|where did he (study|graduate)|when did he graduate|his university|درس في أي جامعة|جامعة إيه|اتخرج منين|جامعته|اتخرج سنة كام|سنة التخرج|اتخرج امتى)/i,
+    en: `He studied at ${UNIVERSITY}, ${EDU_START} to June ${EDU_END}, and graduated in ${EDU_END} with a ${GPA} GPA in Communication and Electronics Engineering.`,
+    ar: `درس في ${UNIVERSITY}، من ${EDU_START} لين يونيو ${EDU_END}، واتخرج سنة ${EDU_END} بمعدل ${GPA} في هندسة الاتصالات والإلكترونيات.`,
+  },
+  // What he does, and what he works with: the two questions every visitor opens with after "who is he".
+  {
+    re: /(what does he do|what is his (job|role)|his (job|role)|بيشتغل إيه|شغله إيه|وظيفته إيه|بيمتهن إيه)/i,
+    en: `He is a ${ROLE_TITLE} at ${ROLE_COMPANY} (${ROLE_PERIOD}), and he builds AI projects alongside it - ${PROJECT_LINES.length} of them on this site, MedAgent and AI Office among them.`,
+    ar: `هو ${ROLE_TITLE} في ${ROLE_COMPANY} (${ROLE_PERIOD})، وبيبني مشاريع AI جنب الشغل، ${PROJECT_LINES.length} مشروع على الموقع ده، منهم MedAgent وAI Office.`,
+  },
+  {
+    re: /(what are his skills|his skills|his stack|what (does|can) he (use|work with)|إيه مهاراته|مهاراته إيه|ايه مهاراته|بيشتغل بإيه)/i,
+    en: `His stack is mostly Python, TensorFlow, LangChain, FastAPI, Docker and PostgreSQL, with computer vision (OpenCV, YOLO) and cloud on AWS and Cloudflare. The Skills section has the full list.`,
+    ar: `أغلب شغله Python وTensorFlow وLangChain وFastAPI وDocker وPostgreSQL، ومعاهم computer vision (OpenCV وYOLO) وسحابة على AWS وCloudflare. قسم Skills فيه القائمة الكاملة.`,
+  },
+  {
+    re: /(how old is he|his age|عنده كام سنة|عمره كام|سنه كام)/i,
+    en: `He is ${new Date().getUTCFullYear() - BIRTH_YEAR}, born in ${BIRTH_YEAR}.`,
+    ar: `عنده ${new Date().getUTCFullYear() - BIRTH_YEAR} سنة، مولود سنة ${BIRTH_YEAR}.`,
+  },
+  {
+    re: /(best project|strongest project|favourite project|favorite project|which project (is|would be) (the )?(best|strongest)|أفضل مشروع|أقوى مشروع|احسن مشروع|أحسن مشروع)/i,
+    en: `The strongest is AI Office: a working multi-agent system with ${TESTS} automated tests and a live virtual office. MedAgent is the most ambitious - a bilingual clinical triage agent he built end to end, and he is careful to call it a research preview.`,
+    ar: `أقواهم AI Office: نظام متعدد الوكلاء شغال وفيه ${TESTS} اختبار آلي ومكتب افتراضي مباشر. وأطمحهم MedAgent، مساعد فرز إكلينيكي عربي وإنجليزي بناه من الأول للآخر، وهو حريص إنه يوصفه كنموذج بحثي.`,
+  },
 ];
+
+
+// One sentence out of a long description, so a local answer reads like the model's short one.
+const firstSentence = (s: string) => {
+  const m = s.match(/^(.{0,300}?[.!?])\s/);
+  return (m ? m[1] : s).slice(0, 300).replace(/\s+/g, " ").trim();
+};
+
+// Every project, answered from the project's own data: the same description its page prints, in the
+// visitor's language. A name a letter or two off resolves to the same project.
+function projectAnswer(q: string): { en: string; ar: string } | null {
+  const slug = matchProjectSlug(q);
+  if (!slug) return null;
+  const p = PROJECTS.find((x) => x.slug === slug);
+  if (!p) return null;
+  const name = p.title.split(/[:—]/)[0].trim();
+  const descEn = firstSentence(p.description);
+  const descAr = AR[p.description] ? firstSentence(AR[p.description]) : "";
+  const arTitle = p.titleAr || p.shortTitle || p.title;
+  return {
+    en: `${name} - ${descEn} It has its own page under Projects.`,
+    ar: descAr
+      ? `${arTitle}: ${descAr} صفحته في قسم المشاريع.`
+      : `${arTitle} من مشاريع محمد، وصفحته في قسم المشاريع فيها هو إيه ووصله لفين.`,
+  };
+}
+
+// Two projects named in one question: say what each is, so a comparison question does not need a call.
+function compareAnswer(q: string): { en: string; ar: string } | null {
+  const found: string[] = [];
+  for (const p of PROJECTS) {
+    const name = p.title.split(/[:—]/)[0].trim();
+    if (norm(q).includes(norm(name)) || (p.titleAr && norm(q).includes(norm(p.titleAr)))) found.push(p.slug);
+  }
+  if (found.length < 2) return null;
+  const [a, b] = found.slice(0, 2).map((slug) => PROJECTS.find((p) => p.slug === slug)!);
+  const one = (p: (typeof PROJECTS)[number]) => p.title.split(/[:—]/)[0].trim();
+  const what = (p: (typeof PROJECTS)[number]) => firstSentence(p.description);
+  return {
+    en: `They are different projects rather than one being better: ${one(a)} is ${what(a)} ${one(b)} is ${what(b)} Which one matters to you depends on the work you have.`,
+    ar: `دول مشروعين مختلفين، مفيش واحد أفضل على طول: ${a.titleAr || one(a)} هو ${AR[a.description] ? firstSentence(AR[a.description]) : one(a)}. و${b.titleAr || one(b)} هو ${AR[b.description] ? firstSentence(AR[b.description]) : one(b)}. الأنسب بيتوقف على الشغل اللي عندك.`,
+  };
+}
+
+// A certificate he does or does not hold, answered from the list the site prints.
+function certAnswer(q: string): { en: string; ar: string } | null {
+  if (!/(certif|شهاد|certificate|course)/i.test(q)) return null;
+  const nq = norm(q);
+  const hit = CERT_LINES.find((line) => {
+    const name = line.split(" (")[0];
+    const words = norm(name).split(" ").filter((w) => w.length > 3);
+    if (!words.length) return false;
+    const matched = words.filter((w) => nq.includes(w)).length;
+    return matched >= Math.min(2, words.length) && matched / words.length >= 0.6;
+  });
+  if (hit) {
+    return {
+      en: `Yes - ${hit} is on the list, and every certificate is in the Certifications section.`,
+      ar: `أيوه، ${hit} موجودة في القائمة، وكل الشهادات في قسم الشهادات.`,
+    };
+  }
+  if (/\bccna\b|azure|cisco/i.test(q)) return null; // answered with more care by the rules below
+  return {
+    en: `That one is not on the list. He holds ${CERT_COUNT} certifications, all in the Certifications section.`,
+    ar: `الشهادة دي مش في القائمة. عنده ${CERT_COUNT} شهادة، كلها في قسم الشهادات.`,
+  };
+}
 
 export function buddyLocalAnswer(q: string): string | null {
   const t = norm(q);
   if (!t) return null;
   const ar = isAr(q);
   for (const r of RULES) if (r.re.test(t)) return ar ? r.ar : r.en;
-  return null;
+  const dyn = compareAnswer(q) ?? projectAnswer(q) ?? certAnswer(q);
+  return dyn ? (ar ? dyn.ar : dyn.en) : null;
 }

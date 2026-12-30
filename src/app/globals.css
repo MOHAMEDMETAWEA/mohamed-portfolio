@@ -447,6 +447,22 @@ html:not([data-theme="light"]) [class*="border-slate-"], html:not([data-theme="l
   border-color: rgba(148, 163, 184, 0.18) !important;
 }
 
+/* The dark shim above marks every element whose class text contains border-white/ or
+   bg-white/ with !important, so a hover written as a utility class can never show.
+   The more-projects rows and chips get their hover and focus feedback here instead. */
+html:not([data-theme="light"]) .mp-row:hover,
+html:not([data-theme="light"]) .mp-row:focus-visible,
+html:not([data-theme="light"]) .mp-chip:hover,
+html:not([data-theme="light"]) .mp-chip:focus-visible {
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+html:not([data-theme="light"]) .mp-row:focus-visible,
+html:not([data-theme="light"]) .mp-chip:focus-visible {
+  border-color: rgba(52, 211, 153, 0.6) !important;
+}
+
 html:not([data-theme="light"]) section#projects, html:not([data-theme="light"]) section#certifications {
   background: linear-gradient(180deg, rgba(15, 23, 42, 0.72), #090d14) !important;
 }

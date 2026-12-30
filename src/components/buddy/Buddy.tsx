@@ -11,7 +11,7 @@ import { buddyLocalAnswer } from "@/lib/buddy-local";
 import { hamoPrompt } from "@/lib/hamo-prompt";
 // "listen" is already a local name in this component (the Listen button), so the voice helper is
 // imported under its own name to keep the two apart.
-import { listen as startVoiceInput, routeAction, speechInputSupported } from "@/lib/hamo-voice";
+import { listen as startVoiceInput, recordAndTranscribe, routeAction, speechInputSupported, sttEndpoint } from "@/lib/hamo-voice";
 
 
 // The visitor names a project, or the page has one open: send that project's generated line with
@@ -995,6 +995,20 @@ export function Buddy({ answer, context }: Props) {
   const startListening = () => {
     const ar = onArabicPage();
     setVoiceNote(null);
+    // Where a transcription route is configured, the clip is recorded and sent instead of being
+    // handed to the browser's recogniser, which cannot hear Arabic on a phone.
+    const stt = sttEndpoint();
+    if (stt) {
+      setListening(true);
+      recordAndTranscribe(stt, ar ? "ar" : "en", (recording) => setListening(recording))
+        .then((text) => { setInput(""); void sendRef.current(text); })
+        .catch(() => {
+          setListening(false);
+          setHandsFree(false);
+          setVoiceNote(ar ? "مش قادر أسجل صوتك دلوقتي. اكتب سؤالك عادي." : "I could not record that. Type your question instead.");
+        });
+      return;
+    }
     if (!speechInputSupported()) {
       setHandsFree(false);
       setVoiceNote(ar ? "المتصفح ده مش بيدعم الميكروفون. اكتب سؤالك عادي." : "This browser has no speech input. Type your question instead.");
@@ -1005,11 +1019,18 @@ export function Buddy({ answer, context }: Props) {
       onPartial: (t) => setInput(t),
       onState: (on) => setListening(on),
       onError: (code) => {
+        // Any failure leaves the button green again: a red button with nothing listening is the one
+        // state a visitor must never be left in.
         setListening(false);
+        setHandsFree(false);
         if (code === "not-allowed" || code === "service-not-allowed" || code === "audio-capture") {
-          setHandsFree(false);
           setVoiceNote(ar ? "المتصفح مش سامح بالميكروفون. اسمح له من إعدادات الموقع، أو اكتب سؤالك." : "The browser blocked the microphone. Allow it in the site settings, or type instead.");
         }
+      },
+      onEmpty: () => {
+        setListening(false);
+        setHandsFree(false);
+        setVoiceNote(ar ? "مسمعتش حاجة. دوس على الميك واتكلم تاني." : "I did not hear anything. Press the mic and say it again.");
       },
       onFinal: (t) => {
         // iOS Safari's recogniser often ignores the language and hands back English words for Arabic
@@ -1033,6 +1054,13 @@ export function Buddy({ answer, context }: Props) {
     micRef.current = l;
   };
   useEffect(() => { afterSpeak.current = () => { if (handsFreeRef.current) startListening(); }; });
+  // Closing the box stops the microphone. Nothing keeps listening behind a closed panel.
+  useEffect(() => {
+    if (open) return;
+    micRef.current?.abort();
+    setListening(false);
+    setHandsFree(false);
+  }, [open]);
   useEffect(() => () => { micRef.current?.abort(); }, []);
 
   useEffect(() => {

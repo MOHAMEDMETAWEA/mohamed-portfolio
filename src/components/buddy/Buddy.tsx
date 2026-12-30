@@ -9,7 +9,9 @@ import { AR } from "@/lib/ar";
 import { EDUCATION_RE, EDUCATION_ASK_RE } from "@/lib/buddy-education";
 import { buddyLocalAnswer } from "@/lib/buddy-local";
 import { hamoPrompt } from "@/lib/hamo-prompt";
-import { listen, routeAction, speechInputSupported } from "@/lib/hamo-voice";
+// "listen" is already a local name in this component (the Listen button), so the voice helper is
+// imported under its own name to keep the two apart.
+import { listen as startVoiceInput, routeAction, speechInputSupported } from "@/lib/hamo-voice";
 
 
 // The visitor names a project, or the page has one open: send that project's generated line with
@@ -999,7 +1001,7 @@ export function Buddy({ answer, context }: Props) {
       return;
     }
     micRef.current?.abort();
-    const l = listen(ar ? "ar" : "en", {
+    const l = startVoiceInput(ar ? "ar" : "en", {
       onPartial: (t) => setInput(t),
       onState: (on) => setListening(on),
       onError: (code) => {

@@ -1093,7 +1093,7 @@ export function Buddy({ answer, context }: Props) {
                 : code === "no-speech" || code === "empty-clip" || code === "empty-text"
                   ? ar ? "مسمعتش حاجة. دوس على الميك واتكلم تاني." : "I did not hear anything. Press the mic and say it again."
                   : code === "busy"
-                    ? ar ? "الخدمة مشغولة دلوقتي. استنى ثانية وجرب تاني، أو اكتب سؤالك." : "That is busy right now. Give it a second and try again, or type your question."
+                    ? ar ? "مش قادر أسمعك من السيرفر دلوقتي. اكتب سؤالك، أو جرّب تاني بعد شوية." : "I could not hear you through the server just now. Type your question, or try again in a moment."
                     : ar ? "مش قادر أسجل صوتك دلوقتي. اكتب سؤالك عادي." : "I could not record that. Type your question instead.";
           setVoiceNote(note);
         });

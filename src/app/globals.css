@@ -439,6 +439,11 @@ html:not([data-theme="light"]) [class~="text-emerald-700"] {
 html:not([data-theme="light"]) [class~="bg-emerald-500"] {
   background-color: #059669 !important;
 }
+/* The certificate buttons read emerald-600 on white in light mode: 3.65:1. One shade down fixes it
+   without changing the accent. */
+html[data-theme="light"] [class~="text-emerald-600"] {
+  color: #047857 !important;
+}
 html[data-theme="light"] [class~="text-slate-400"] {
   color: #475569 !important;
 }

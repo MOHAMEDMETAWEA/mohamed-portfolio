@@ -1,7 +1,7 @@
 "use client";
 
 import { FACTS_TEXT, PROJECT_INDEX_TEXT, SKILLS_TEXT, CERTS_TEXT, LEADERSHIP_TEXT, SKILL_LINES, CERT_LINES, PROJECT_LINES, REPO_LINES, REPO_STAMP, ROLE_TITLE, ROLE_COMPANY, ROLE_PERIOD } from "@/lib/hamo-facts.generated"
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { PROJECTS } from "@/lib/projects";
@@ -588,7 +588,8 @@ export function Buddy({ answer, context }: Props) {
   // Where the panel sat when it was opened. The panel is anchored to the mascot, so anything that
   // moves him moves the box the visitor is typing into. Once open, the panel is rendered fixed at
   // these coordinates for the life of the session and only a close clears them.
-  const [panelAnchor, setPanelAnchor] = useState<{ left: number; top: number; width: number; maxHeight: number } | null>(null);
+  const [panelAnchor, setPanelAnchor] = useState<{ side: "above" | "below"; left: number; width: number; maxHeight: number } | null>(null);
+  const launcherRef = useRef<HTMLDivElement | null>(null);
   const [phone, setPhone] = useState(false);
   const [vp, setVp] = useState({ w: 0, h: 0 });
   const pathname = usePathname();
@@ -610,6 +611,17 @@ export function Buddy({ answer, context }: Props) {
   const [listening, setListening] = useState(false);
   const [handsFree, setHandsFree] = useState(false);
   const [voiceNote, setVoiceNote] = useState<string | null>(null);
+  // One state name for the whole orb: face, ring, badge and the mic button all read from it, so the
+  // four states cannot drift apart into "the ring says one thing and the mouth another".
+  const orbState: "idle" | "listening" | "thinking" | "talking" | "failed" = voiceNote
+    ? "failed"
+    : listening
+      ? "listening"
+      : thinking
+        ? "thinking"
+        : talking
+          ? "talking"
+          : "idle";
   // The mic is only offered where the browser can actually hear the visitor.
   const [voiceOk, setVoiceOk] = useState(false);
   const handsFreeRef = useRef(false);
@@ -925,17 +937,36 @@ export function Buddy({ answer, context }: Props) {
     return () => io.disconnect();
   }, [booted, say, hideLater]);
 
-  useEffect(() => {
+  // The panel is part of the mascot, not a second floating box: it is positioned against his own box
+  // (below), so wherever he is, the panel opens beside him, and anything that moves him moves the
+  // panel with him. All this computes is which side has room, how tall it may get, and how far it
+  // slides sideways so it never leaves the viewport or hides under the fixed header.
+  useLayoutEffect(() => {
     if (!open || phoneRef.current) { setPanelAnchor(null); return; }
-    const el = rootRef.current?.querySelector<HTMLElement>(".buddy-bubble");
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    setPanelAnchor({
-      left: Math.round(r.left),
-      top: Math.round(r.top),
-      width: Math.round(r.width),
-      maxHeight: Math.max(180, window.innerHeight - Math.round(r.top) - 12),
+    const el = launcherRef.current;
+    if (!el) { setPanelAnchor(null); return; }
+    const lr = el.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const m = 12;
+    const gap = 12;
+    const width = Math.min(288, vw - m * 2);
+    let navBottom = 0;
+    document.querySelectorAll<HTMLElement>("header, header > *, nav").forEach((h) => {
+      if (rootRef.current?.contains(h)) return;
+      const st = window.getComputedStyle(h);
+      if (st.position !== "sticky" && st.position !== "fixed") return;
+      const r = h.getBoundingClientRect();
+      if (r.height > 10 && r.top < vh * 0.25) navBottom = Math.max(navBottom, r.bottom);
     });
+    const roomAbove = lr.top - gap - (navBottom + m);
+    const roomBelow = vh - m - (lr.bottom + gap);
+    const side: "above" | "below" = roomAbove >= Math.min(260, vh * 0.4) || roomAbove >= roomBelow ? "above" : "below";
+    const room = Math.max(80, side === "above" ? roomAbove : roomBelow);
+    const maxHeight = Math.round(Math.max(80, Math.min(room, vh * 0.72)));
+    const centered = (DROP - width) / 2;
+    const left = Math.round(Math.min(Math.max(centered, m - lr.left), Math.max(m - lr.left, vw - m - width - lr.left)));
+    setPanelAnchor({ side, left, width, maxHeight });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
@@ -1012,6 +1043,7 @@ export function Buddy({ answer, context }: Props) {
         micRef.current?.stop();
         sessionRef.current?.stop();
         sessionRef.current = null;
+        try { sessionStorage.removeItem("hamo-handsfree"); } catch { /* ignore */ }
         setHandsFree(false);
         handsFreeRef.current = false;
         setListening(false);
@@ -1031,7 +1063,18 @@ export function Buddy({ answer, context }: Props) {
       // Everything else is a real action on the page - the same anchor, path or section the visitor
       // would press himself. It lives in the voice module so there is one implementation of "open
       // WhatsApp" and that is the one that gets tested.
-      if (act.kind !== "intro") performAction(act);
+      if (act.kind !== "intro") {
+        const effect = performAction(act);
+        // A hand-off or a navigation takes the page away from the conversation: the mail app opens,
+        // the project page loads, the CV downloads. The answer never finishes in those turns, so the
+        // microphone is re-armed on a timer instead of waiting for speech that will not end.
+        if (
+          effect.moved &&
+          (act.kind === "project" || act.kind === "lang" || act.kind === "cv" || act.kind === "book" || (act.kind === "contact" && act.open))
+        ) {
+          sessionRef.current?.handoff();
+        }
+      }
       if (act.kind === "intro") {
         if (onArabicPage()) speakText(SECTION_LINES_AR.intro, true);
         else playKey("intro", true);
@@ -1200,9 +1243,13 @@ export function Buddy({ answer, context }: Props) {
     setHandsFree(true);
     handsFreeRef.current = true;
     setListening(true);
+    // A navigation reloads the page. Remembering that the visitor left the microphone open is what
+    // makes "افتح مشروع كذا" continue the conversation on the project page instead of ending it.
+    try { sessionStorage.setItem("hamo-handsfree", "1"); } catch { /* ignore */ }
   };
 
   const endHandsFree = () => {
+    try { sessionStorage.removeItem("hamo-handsfree"); } catch { /* ignore */ }
     if (resumeWatch.current) { window.clearTimeout(resumeWatch.current); resumeWatch.current = null; }
     sessionRef.current?.stop();
     sessionRef.current = null;
@@ -1314,6 +1361,16 @@ export function Buddy({ answer, context }: Props) {
     };
   });
   useEffect(() => () => { micRef.current?.abort(); sessionRef.current?.stop(); }, []);
+
+  // Came back to a page the visitor had left with the microphone open: open it again by itself.
+  useEffect(() => {
+    let wasOn = false;
+    try { wasOn = sessionStorage.getItem("hamo-handsfree") === "1"; } catch { /* ignore */ }
+    if (!wasOn) return;
+    const t = window.setTimeout(() => { beginHandsFree(); }, 900);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
@@ -2062,7 +2119,7 @@ export function Buddy({ answer, context }: Props) {
             style={phone
               ? { pointerEvents: "auto", position: "fixed", left: 8, right: 8, bottom: 8, top: "auto", width: "auto", maxWidth: "none", maxHeight: "72vh", overflowY: "auto", zIndex: 81, background: "#0b1220", border: "1px solid #1e293b", borderRadius: 18, boxShadow: "0 -10px 40px rgba(0,0,0,0.55)" }
               : panelAnchor
-                ? { pointerEvents: "auto", position: "fixed", left: panelAnchor.left, top: panelAnchor.top, width: panelAnchor.width, maxWidth: "calc(100vw - 24px)", maxHeight: panelAnchor.maxHeight, overflowY: "auto", bottom: "auto", marginBottom: 0 }
+                ? { pointerEvents: "auto", position: "absolute", left: panelAnchor.left, right: "auto", top: panelAnchor.side === "below" ? "calc(100% + 12px)" : "auto", bottom: panelAnchor.side === "above" ? "calc(100% + 12px)" : "auto", width: panelAnchor.width, maxWidth: "calc(100vw - 24px)", maxHeight: panelAnchor.maxHeight, overflowY: "auto", marginBottom: 0, transformOrigin: panelAnchor.side === "above" ? "bottom left" : "top left" }
                 : { pointerEvents: "auto", transformOrigin: "bottom left", left: 0, maxWidth: "calc(100vw - 24px)" }}
             role={open ? "dialog" : undefined}
             aria-label={open ? "Ask Hamo about Mohamed" : undefined}
@@ -2139,7 +2196,19 @@ export function Buddy({ answer, context }: Props) {
       </AnimatePresence>
 
       {/* Chrome droplet */}
-      <div className={reduce ? "buddy-fall-wrap" : "buddy-fall-wrap buddy-fall"} style={{ position: "relative", width: DROP, height: DROP, transform: compact ? "scale(0.64)" : undefined, transformOrigin: "bottom left", display: phone && open ? "none" : undefined }}>
+      <div ref={launcherRef} className={reduce ? "buddy-fall-wrap" : "buddy-fall-wrap buddy-fall"} style={{ position: "relative", width: DROP, height: DROP, transform: compact ? "scale(0.64)" : undefined, transformOrigin: "bottom left", display: phone && open ? "none" : undefined }}>
+      {/* One word, in the page's own language, naming the state the face is showing. It repeats what
+          the shape already says, for anyone who wants it in words - the shape never depends on it. */}
+      {orbState !== "idle" && !(phone && open) && (
+        <span
+          className={`buddy-state-badge ${orbState === "listening" ? "is-listen" : orbState === "thinking" ? "is-think" : orbState === "talking" ? "is-talk" : "is-fail"}`}
+          aria-hidden="true"
+        >
+          {onAr
+            ? orbState === "listening" ? "بسمعك" : orbState === "thinking" ? "بفكر" : orbState === "talking" ? "بتكلم" : "مش سامعك"
+            : orbState === "listening" ? "Listening" : orbState === "thinking" ? "Thinking" : orbState === "talking" ? "Speaking" : "Can't hear"}
+        </span>
+      )}
       <span className="buddy-ripple" aria-hidden="true" />
       <span className="buddy-ripple buddy-ripple2" aria-hidden="true" />
       <motion.div
@@ -2157,7 +2226,7 @@ export function Buddy({ answer, context }: Props) {
           type="button"
           aria-label="Hamo: ask about Mohamed"
           aria-expanded={open}
-          className={`buddy-chrome absolute inset-0 ${talking ? "buddy-talk" : ""} ${thinking ? "buddy-thinking" : ""} ${listening ? "buddy-listening" : ""} ${gl ? "buddy-gl-on" : ""}`}
+          className={`buddy-chrome absolute inset-0 ${talking ? "buddy-talk" : ""} ${thinking ? "buddy-thinking" : ""} ${listening ? "buddy-listening" : ""} ${orbState === "failed" ? "buddy-failed" : ""} ${gl ? "buddy-gl-on" : ""}`}
           initial={{ opacity: 0, scale: 0.6 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: reduce ? 0 : 0.4 }}
@@ -2184,21 +2253,36 @@ export function Buddy({ answer, context }: Props) {
             </span>
           )}
           <button
-            type="button"
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (!open) setOpen(true);
-              if (handsFree || sessionRef.current) { endHandsFree(); stopAudio(); return; }
-              beginHandsFree();
-            }}
-            aria-label={listening ? (onAr ? "اقفل الميكروفون" : "Stop the microphone") : (onAr ? "اتكلم مع حمو" : "Talk to Hamo")}
-            aria-pressed={handsFree}
-            title={onAr ? "اتكلم مع حمو" : "Talk to Hamo"}
-            className={`absolute bottom-0 right-0 grid place-items-center rounded-full shadow-md transition-colors ${listening ? "bg-rose-500 text-white ring-2 ring-rose-300" : "bg-emerald-500 text-slate-900 hover:bg-emerald-400"}`}
-            style={{ pointerEvents: "auto", zIndex: 3, width: 26, height: 26 }}
-          >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" /><path d="M5 11a7 7 0 0 0 14 0" /><path d="M12 18v3" /></svg>
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!open) setOpen(true);
+                if (handsFree || sessionRef.current) { endHandsFree(); stopAudio(); return; }
+                beginHandsFree();
+              }}
+              aria-label={listening ? (onAr ? "اقفل الميكروفون" : "Stop the microphone") : (onAr ? "اتكلم مع حمو" : "Talk to Hamo")}
+              aria-pressed={handsFree}
+              data-state={orbState}
+              title={onAr ? "اتكلم مع حمو" : "Talk to Hamo"}
+              className={`buddy-mic absolute bottom-0 right-0 grid place-items-center shadow-md transition-all ${orbState === "listening" ? "is-listen bg-rose-500 text-white" : orbState === "thinking" ? "is-think bg-amber-400 text-slate-900" : orbState === "talking" ? "is-talk bg-emerald-300 text-slate-900" : orbState === "failed" ? "is-fail bg-rose-400 text-white" : "bg-emerald-500 text-slate-900 hover:bg-emerald-400"}`}
+              style={{ pointerEvents: "auto", zIndex: 3, width: 26, height: 26 }}
+            >
+              {orbState === "listening" ? (
+                /* listening: the button is a stop square, so the thing he pressed says what pressing it again does */
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
+              ) : orbState === "thinking" ? (
+                /* thinking: three dots, the shape of waiting */
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2" /><circle cx="12" cy="12" r="2.2" /><circle cx="19" cy="12" r="2.2" /></svg>
+              ) : orbState === "talking" ? (
+                /* talking: sound coming out */
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M4 9v6" /><path d="M9 6v12" /><path d="M14 8v8" /><path d="M19 10v4" /></svg>
+              ) : orbState === "failed" ? (
+                /* failed: the mic with a line through it */
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" /><path d="M5 11a7 7 0 0 0 14 0" /><path d="M4 4l16 16" /></svg>
+              ) : (
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" /><path d="M5 11a7 7 0 0 0 14 0" /><path d="M12 18v3" /></svg>
+              )}
           </button>
         </>
       )}

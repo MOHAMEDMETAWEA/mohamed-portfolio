@@ -798,6 +798,12 @@ export type SessionHandlers = {
 export type Session = {
   /** Close the microphone and end the conversation. */
   stop: () => void;
+  /**
+   * The page just handed off to another app or another page. Re-arm the microphone on a timer
+   * instead of waiting for the answer to finish, because on a hand-off the answer often never
+   * finishes: the utterance is cancelled by the navigation and the mic never comes back.
+   */
+  handoff: () => void;
   /** Hold the microphone shut while he answers, so he does not hear himself. */
   pause: () => void;
   /** Open it again after the answer. */
@@ -929,6 +935,17 @@ function startBrowserSession(lang: Lang, handlers: SessionHandlers): Session | n
 
   spawn();
 
+  // Coming back from the mail app or another tab is the same situation as a hand-off: the visitor is
+  // looking at the page again and expects the microphone to be open.
+  if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", () => {
+      if (!on || !paused || document.visibilityState !== "visible") return;
+      paused = false;
+      handlers.onState?.("listening");
+      if (!running) spawn();
+    });
+  }
+
   return {
     stop: () => {
       on = false;
@@ -937,6 +954,15 @@ function startBrowserSession(lang: Lang, handlers: SessionHandlers): Session | n
       if (restartTimer) window.clearTimeout(restartTimer);
       try { rec?.abort(); } catch { /* already closed */ }
       handlers.onState?.("off");
+    },
+    handoff: () => {
+      if (!on) return;
+      window.setTimeout(() => {
+        if (!on) return;
+        paused = false;
+        handlers.onState?.("listening");
+        if (!running) spawn();
+      }, 1200);
     },
     pause: () => {
       paused = true;
@@ -1015,6 +1041,14 @@ function startRecorderSession(lang: Lang, handlers: SessionHandlers): Session | 
     },
     pause: () => { paused = true; },
     resume: () => { if (on) { paused = false; handlers.onState?.("listening"); } },
+    handoff: () => {
+      if (!on) return;
+      window.setTimeout(() => {
+        if (!on) return;
+        paused = false;
+        handlers.onState?.("listening");
+      }, 1200);
+    },
     isOn: () => on,
   };
 }

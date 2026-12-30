@@ -710,8 +710,8 @@ html:not([data-theme="light"]) [data-slot="card-title"] { color: #f8fafc; }
   color: #e2e8f0;
 }
 .buddy-shell {
-  background: rgba(8, 12, 22, 0.55);
-  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.4));
+  /* Nothing paints here: the shell is the orb's positioning box, and a background or a shadow on it
+     showed as a grey slab behind the orb on the light page. The orb itself is .buddy-chrome. */
 }
 .buddy-glass {
   background: linear-gradient(160deg, rgba(20, 28, 44, 0.92), rgba(8, 12, 22, 0.94));
@@ -814,6 +814,19 @@ html:not([data-theme="light"]) [data-slot="card-title"] { color: #f8fafc; }
 @media (max-width: 640px) {
   .buddy-root { transform-origin: bottom left; }
 }
+/* The mic button is where his eye already is, so the state shows there too: a round button for idle
+   and for listening-but-square while it is open, a squashed disc while he thinks, a wide bar while he
+   speaks, a struck mic when he could not hear. Shape first, colour second. */
+.buddy-mic { border-radius: 999px; transition: border-radius 160ms ease-out, background-color 160ms, transform 160ms; }
+.buddy-mic.is-listen { border-radius: 8px; animation: buddy-mic-listen 1.4s ease-out infinite; }
+.buddy-mic.is-think { border-radius: 50%; animation: buddy-mic-think 1.2s ease-in-out infinite; }
+.buddy-mic.is-talk { border-radius: 6px; animation: buddy-mic-talk 0.5s ease-in-out infinite alternate; }
+.buddy-mic.is-fail { border-radius: 50%; }
+@keyframes buddy-mic-listen { 0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); } 100% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0); } }
+@keyframes buddy-mic-think { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.86); } }
+@keyframes buddy-mic-talk { from { transform: scale(1); } to { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .buddy-mic, .buddy-mic.is-listen, .buddy-mic.is-think, .buddy-mic.is-talk { animation: none !important; } }
+
 /* Hamo's states. Motion is the garnish, not the message: every state changes the ring colour, the
    eye and mouth shape and shows a labelled badge, so it still reads with Reduce Motion on, where
    the animations below are switched off. Sized to be seen at arm's length, not a 1.5px twitch. */
@@ -854,17 +867,20 @@ html:not([data-theme="light"]) [data-slot="card-title"] { color: #f8fafc; }
 .buddy-chrome.buddy-talking::after { border-color: rgba(110, 231, 183, 0.9); }
 .buddy-chrome.buddy-failed::after { border-color: rgba(251, 113, 133, 0.95); }
 
-/* listening: eyes wide, mouth open, green ring */
-.buddy-listening .buddy-eye { transform: scale(1.18); transition: transform 200ms ease-out; }
-.buddy-listening .buddy-mouth { width: 12px; height: 10px; border: 2px solid #0b1020; border-radius: 50%; }
-/* thinking, which is also the wait before an answer: eyes narrowed, small round mouth, amber ring */
-.buddy-thinking .buddy-eye { transform: scaleY(0.62); }
-.buddy-thinking .buddy-eye b { animation: buddy-think 1.1s ease-in-out infinite; }
-.buddy-thinking .buddy-mouth { width: 10px; height: 10px; border: 2px solid #0b1020; border-radius: 50%; }
-/* talking: mouth open and moving, mint ring */
-.buddy-talking .buddy-mouth { width: 12px; height: 10px; border: 2px solid #0b1020; border-radius: 50%; }
-/* failed: eyes shut down, flat mouth, rose ring */
-.buddy-failed .buddy-eye { transform: scaleY(0.45); }
+/* listening: eyes wide and round, mouth a small open circle, green ring */
+.buddy-listening .buddy-eye { transform: scale(1.22); transition: transform 200ms ease-out; border-radius: 50%; }
+.buddy-listening .buddy-mouth { width: 9px; height: 9px; border: 2px solid #0b1020; border-radius: 50%; }
+/* thinking: eyes shut to flat dashes, mouth a small dot, amber ring. No pupils at all: the shape
+   difference has to survive a colour-blind eye and a 26px phone render. */
+.buddy-thinking .buddy-eye { height: 4px; border-radius: 3px; transform: none; box-shadow: none; }
+.buddy-thinking .buddy-eye b { display: none; }
+.buddy-thinking .buddy-mouth { width: 5px; height: 5px; border: 0; background: #0b1020; border-radius: 50%; }
+/* talking: mouth a tall open oval that moves, mint ring */
+.buddy-talking .buddy-mouth { width: 15px; height: 15px; border: 2px solid #0b1020; border-radius: 50%; background: #0b1020; }
+/* failed: eyes crossed shut, mouth a flat line, rose ring */
+.buddy-failed .buddy-eye { height: 3px; border-radius: 2px; transform: rotate(-18deg); box-shadow: none; }
+.buddy-failed .buddy-eye:nth-child(2) { transform: rotate(18deg); }
+.buddy-failed .buddy-eye b { display: none; }
 .buddy-failed .buddy-mouth { width: 16px; height: 0; border: 0; border-bottom: 3px solid #0b1020; border-radius: 0; }
 
 @keyframes buddy-think { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(2px); } }
@@ -951,7 +967,7 @@ html:not([data-theme="light"]) [data-slot="card-title"] { color: #f8fafc; }
 @media (prefers-reduced-motion: reduce) { .buddy-fall, .buddy-fall .buddy-ripple { animation: none !important; } }
 
 /* Perf pass: compositor-only animation (transform/opacity), no animated box-shadow, filter or border-radius */
-.buddy-shell { perspective: none !important; transform-style: flat !important; filter: none !important; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35); will-change: transform; }
+.buddy-shell { perspective: none !important; transform-style: flat !important; filter: none !important; will-change: transform; }
 .buddy-chrome {
   transform-style: flat;
   box-shadow: inset 0 -8px 14px rgba(0, 0, 0, 0.42), inset 0 5px 9px rgba(255, 255, 255, 0.38), inset 0 0 18px rgba(56, 189, 248, 0.22);

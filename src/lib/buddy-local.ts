@@ -277,13 +277,17 @@ function projectAnswer(q: string): { en: string; ar: string } | null {
   if (!p) return null;
   const name = p.title.split(/[:—]/)[0].trim();
   const descEn = firstSentence(p.description);
-  const descAr = AR[p.description] ? firstSentence(AR[p.description]) : "";
+  // The Arabic the Arabic project page prints, keyed either by the description or by the title, so the
+  // local answer says the same thing the page says. Only VideoTranscriber has no Arabic text on the
+  // site at all; for that one the English description is passed through rather than a generic line.
+  const arText = AR[p.description] ?? AR[p.title] ?? "";
+  const descAr = arText ? firstSentence(arText) : "";
   const arTitle = p.titleAr || p.shortTitle || p.title;
   return {
     en: `${name} - ${descEn} It has its own page under Projects.`,
     ar: descAr
       ? `${arTitle}: ${descAr} صفحته في قسم المشاريع.`
-      : `${arTitle} من مشاريع محمد، وصفحته في قسم المشاريع فيها هو إيه ووصله لفين.`,
+      : `${arTitle}: ${descEn} (الوصف على الموقع بالإنجليزي لحد ما يتكتب بالعربي.) صفحته في قسم المشاريع.`,
   };
 }
 
@@ -320,12 +324,20 @@ function certAnswer(q: string): { en: string; ar: string } | null {
       ar: `عنده ${CERT_COUNT} شهادة. أهمهم ${names.slice(0, 3).join("، ")}، والباقي في قسم الشهادات.`,
     };
   }
+  // Words, not the squashed form: a certificate name is matched on its distinctive words, so an
+  // Arabic question that names an English certificate still finds it.
+  const words = (s: string) =>
+    s.toLowerCase()
+      .replace(/[\u061B\u061F\u060C\u066B\u066C\u0640\u2066-\u2069]/g, " ")
+      .replace(/[^a-z0-9\u0621-\u064A]+/g, " ")
+      .split(" ")
+      .filter((w) => w.length > 1);
+  const qWords = new Set(words(q));
   const hit = CERT_LINES.find((line) => {
-    const name = line.split(" (")[0];
-    const words = norm(name).split(" ").filter((w) => w.length > 3);
-    if (!words.length) return false;
-    const matched = words.filter((w) => nq.includes(w)).length;
-    return matched >= Math.min(2, words.length) && matched / words.length >= 0.6;
+    const nameWords = words(line.split(" (")[0]);
+    if (!nameWords.length) return false;
+    const matched = nameWords.filter((w) => qWords.has(w)).length;
+    return matched >= Math.min(2, nameWords.length) && matched / nameWords.length >= 0.4;
   });
   if (hit) {
     return {

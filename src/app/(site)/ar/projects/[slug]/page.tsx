@@ -217,8 +217,8 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
           <section className="mb-8">
             <h2 className="mb-2 text-lg font-semibold text-slate-100">قياسات على كل جهاز</h2>
             <p className="mb-4 text-sm leading-relaxed text-slate-400">
-              نفس المحرّك، متقاس على كل جهاز اشتغل عليه. مفيش رقم هنا إلا وله ملف، والملف متحطّ في العمود الأخير.
-              ومفيش حاجة هنا اتقاست على سيرفر الموقع نفسه: مفيش عليه GPU.
+              نفس المحرّك، مقيس على كل جهاز عمل عليه. لا يوجد رقم هنا إلا وله ملف، والملف مذكور في العمود الأخير.
+              ولا شيء هنا قيس على سيرفر الموقع نفسه: لا يوجد عليه GPU.
             </p>
             <div className="overflow-x-auto rounded-xl border border-white/10">
               <table className="w-full min-w-[36rem] border-collapse text-right text-xs">
@@ -255,7 +255,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
 
         {project.docLinks && project.docLinks.length > 0 && (
           <section className="mb-8">
-            <h2 className="mb-3 text-lg font-semibold text-slate-100">المستندات اللي ورا الأرقام دي</h2>
+            <h2 className="mb-3 text-lg font-semibold text-slate-100">المستندات التي وراء هذه الأرقام</h2>
             <ul className="space-y-2 text-sm">
               {project.docLinks.map((d) => (
                 <li key={d.url} className="text-slate-400">

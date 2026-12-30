@@ -10,6 +10,7 @@ export const AR_PROJECT_NAMES: [RegExp, string][] = [
   [/التعرف على الوجه|الحضور والانصراف/g, "Face Recognition Attendance"],
   [/مطابقة السيرة/g, "Job-Resume Matching"],
   [/كشف القزحية/g, "Iris Detection"],
+  [/تحليلات تنبؤية|الرعاية الصحية/g, "Healthcare Predictive Analytics"],
   [/أمراض القلب/g, "Heart Disease Risk"],
   [/أمراض البطاطس/g, "Potato Disease"],
   [/تحليل الأحلام/g, "Dream AI Analyses"],

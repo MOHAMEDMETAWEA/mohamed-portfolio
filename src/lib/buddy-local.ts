@@ -8,6 +8,7 @@ const isAr = (q: string) => /[\u0600-\u06FF]/.test(q);
 const EMAIL = CONTACT_EMAIL;
 import { TESTS, SKILL_PLAYBOOKS, DEMO_LENGTH, DEMO_MODE, CERT_COUNT, GPA, UNIVERSITY, EDU_START, EDU_END, CALL_MINUTES, EXP_START, EXP_END, EXP_YEAR, ROLE_TITLE, ROLE_COMPANY, ROLE_PERIOD, CONTACT_EMAIL, PROJECT_LINES } from "./hamo-facts.generated"
 import { PROJECTS } from "./projects"
+import { PHONE } from "./portfolio-data"
 
 type Rule = { re: RegExp; en: string; ar: string };
 
@@ -72,7 +73,7 @@ const RULES: Rule[] = [
   // Where he would work: the site says Egypt, on-site, hybrid or remote, and anything abroad is
   // a conversation. Asked in Arabic this used to come back as a salary line.
   {
-    re: /(relocat|visa|sponsor|move abroad|work abroad|outside egypt|other countr|يسافر|السفر|سفر|انتقال|هجرة|برة مصر|برا مصر|خارج مصر|بره مصر)/,
+    re: /(relocat|visa|sponsor|move abroad|work abroad|outside egypt|other countr|يسافر|السفر|سفر|انتقال|ينتقل|ننتقل|هجرة|برة مصر|برا مصر|خارج مصر|بره مصر)/,
     en: `He is based in Egypt and open to on-site, hybrid or remote roles there. For anything outside Egypt he would rather talk it through with you directly.`,
     ar: `مقيم في مصر ومستعد للشغل من الموقع أو هجين أو عن بُعد جواها. ولو الفرصة برة مصر يحب يتكلم فيها معاك مباشرة.`,
   },
@@ -109,7 +110,7 @@ const RULES: Rule[] = [
   },
   // A CV request has an answer on the page, not a link in a chat bubble.
   {
-    re: /((send|share|get|download).{0,20}(cv|resume))|(cv|resume).{0,20}(download|send)|(ابعتلي|هاتلي|نزل).{0,15}(cv|سيرة|السيرة)/,
+    re: /((send|share|get|download).{0,20}(cv|resume))|(cv|resume).{0,20}(download|send)|(ابعتلي|هاتلي|نزل|عايز|ممكن).{0,25}(cv|سيرة|السيرة)|(cv|resume)\b/i,
     en: `Both CVs are on the page: the AI CV and the Network CV buttons under the hero, and they download as PDF from there.`,
     ar: `السي في موجود على الصفحة: زرار AI CV وزرار Network CV تحت الاسم، وبيتنزلوا PDF من هناك.`,
   },
@@ -124,6 +125,31 @@ const RULES: Rule[] = [
     re: /(why (is|does) he (leav|quit)|leaving (telecom|we)|ليه سايب|ليه بيسيب|سايب المصرية|سبب تركه)/,
     en: `He is not leaving: Telecom Egypt (WE) is his current role. He builds AI projects alongside it and is open to AI roles.`,
     ar: `هو مش سايب الشغل: المصرية للاتصالات (WE) هي شغله الحالي. بيبني مشاريع AI جنب الشغل ومستعد لدور في الذكاء الاصطناعي.`,
+  },
+  // Somebody else's contact details are not Hamo's to give. This runs before the phone rule below,
+  // because "his manager's number" is a number question with a different answer.
+  {
+    re: /((manager|boss|supervisor|employer|colleague|coworker|hr|مدير|رئيسه|زميل|مسؤول|الhr).{0,40}(phone|number|email|contact|whatsapp|رقم|إيميل|ايميل|تليفون|واتساب))|((phone|number|email|رقم|إيميل|ايميل).{0,40}(manager|boss|supervisor|colleague|مدير|زميل))/i,
+    en: `I won't share anyone else's contact details. Mohamed's own email and phone are in the Contact section, and you can reach him there.`,
+    ar: `مش هشارك بيانات تواصل حد تاني. إيميل محمد ورقمه موجودين في قسم Contact، وتقدر توصله من هناك.`,
+  },
+  // Nationality: the site says Egypt.
+  {
+    re: /(nationality|citizen|جنسيته|جنسيتها|الجنسية|هو منين|من أي بلد)/,
+    en: `He is Egyptian, based in Egypt, and open to on-site, hybrid or remote roles there.`,
+    ar: `هو مصري ومقيم في مصر، ومستعد للشغل من الموقع أو هجين أو عن بُعد جواها.`,
+  },
+  // Which project is finished: none is. Both of the ones people ask about have a page saying so.
+  {
+    re: /((which|any|what).{0,25}project.{0,25}(finish|done|complete|ready))|(أنهي|انهي|اي).{0,15}مشروع.{0,15}(خلص|جاهز|كمل)/,
+    en: `None of them is finished. MedAgent is a research preview and qaseer a working prototype, and both have a page saying exactly that.`,
+    ar: `مفيش مشروع خلص بالكامل. MedAgent لسه نموذج بحثي وqaseer نموذج شغال، وكل واحد ليه صفحة بتقول ده.`,
+  },
+  // His own number, answered plainly instead of "the number isn't there, but here it is".
+  {
+    re: /(رقمه|تليفونه|نمرته|موبايله)|((his|the) (phone|number|mobile))/i,
+    en: `His phone number is ${PHONE}, and his email is ${EMAIL}.`,
+    ar: `رقمه ${PHONE}، وإيميله ${EMAIL}.`,
   },
   // Military service is personal and not part of his public record. Hamo does not answer for him.
   {

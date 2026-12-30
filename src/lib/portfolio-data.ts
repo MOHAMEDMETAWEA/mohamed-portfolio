@@ -47,6 +47,9 @@ export const NOTICE_PERIOD_AR = "أسبوعين"
 export const BIRTH_YEAR = 2002
 
 // The contact details the page renders and Hamo gives out.
+// The one place the phone number is written down, so Hamo and the page cannot disagree.
+export const PHONE = "+20 105 548 5561"
+
 export const contact = {
   email: "mohamedmostafametawea@gmail.com",
   linkedin: "https://www.linkedin.com/in/mohamed-mostafa-metawea",

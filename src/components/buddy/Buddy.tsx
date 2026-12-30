@@ -931,9 +931,10 @@ export function Buddy({ answer, context }: Props) {
     try {
       if (a) throw new Error("local");
       const arQ = /[\u0600-\u06FF]/.test(q);
-      // An Arabic project name travels to the worker as its English name, so the project's own
-      // line is the one that gets sent and the answer is about the project the visitor named.
-      const q2 = arQ ? withProjectNames(q) : q;
+      // A project name travels to the worker as the name the worker knows, in either language, so
+      // the answer is about the project the visitor named - including when the name is a letter or
+      // two off or the Arabic spaces are missing.
+      const q2 = withProjectNames(q);
       const proj = openProject() ?? (context ? { title: context.title, body: context.body } : null);
       // The worker owns Hamo's voice, his rules, the on-topic gate and every fact about Mohamed. The
       // widget sends only what the worker cannot know: the page the visitor has open and their message.

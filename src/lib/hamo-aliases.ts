@@ -1,6 +1,6 @@
-// Arabic project names, as the Arabic pages print them, mapped to the English name the worker
-// knows. The Arabic titles in projects.ts never reach the worker, so without this "إيه هو قصير؟"
-// came back as MedAgent and "إيه هو ميد إجنت؟" as AI Office.
+// Arabic and English project names, as visitors type them, mapped to the name the worker knows.
+// The Arabic titles in projects.ts never reach the worker, so without this "إيه هو قصير؟" came
+// back as MedAgent and "إيه هو ميد إجنت؟" as AI Office.
 export const AR_PROJECT_NAMES: [RegExp, string][] = [
   [/قصير/g, "qaseer (قصير)"],
   [/ميد\s?ا?جنت|ميد\s?إ?يجنت|ميداجنت/g, "MedAgent (ميد إجنت)"],
@@ -22,4 +22,112 @@ export const AR_PROJECT_NAMES: [RegExp, string][] = [
   [/التعرف على المشاعر|المشاعر/g, "Emotion Recognition"],
   [/هندسة الأوامر/g, "Prompt Engineering"],
 ];
-export const withProjectNames = (q: string) => AR_PROJECT_NAMES.reduce((s, [re, to]) => s.replace(re, to), q);
+
+// Every project with the names a visitor might use for it, in either language or script. The
+// first entry is the name the worker answers to. Used only when the exact table above misses.
+const PROJECT_NAMES: { canonical: string; aliases: string[] }[] = [
+  { canonical: "AI Office", aliases: ["AI Office", "مكتب افتراضي", "فريق موظفي ذكاء اصطناعي"] },
+  { canonical: "MedAgent", aliases: ["MedAgent", "ميد اجنت", "ميد إجنت", "مساعد فرز سريري"] },
+  { canonical: "TryOn Studio", aliases: ["TryOn Studio", "استوديو القياس الافتراضي", "تراي أون"] },
+  { canonical: "netauto-lab", aliases: ["netauto-lab", "أتمتة شبكات"] },
+  { canonical: "AI Personal Assistant", aliases: ["AI Personal Assistant", "مساعد شخصي بالذكاء الاصطناعي"] },
+  { canonical: "Face Recognition Attendance", aliases: ["Face Recognition Attendance", "التعرف على الوجه", "نظام حضور"] },
+  { canonical: "Job-Resume Matching", aliases: ["Job-Resume Matching", "مطابقة السيرة الذاتية بالوظائف"] },
+  { canonical: "Deep Learning Book RAG", aliases: ["Deep Learning Book RAG", "RAG على كتاب Deep Learning"] },
+  { canonical: "Restaurant n8n Agent", aliases: ["Restaurant n8n Agent", "وكيل ذكاء اصطناعي لإدارة المطاعم"] },
+  { canonical: "Heart Disease Risk", aliases: ["Heart Disease Risk", "توقع خطر أمراض القلب"] },
+  { canonical: "Healthcare Predictive Analytics", aliases: ["Healthcare Predictive Analytics", "تحليلات تنبؤية للرعاية الصحية"] },
+  { canonical: "Comment Toxicity", aliases: ["Comment Toxicity", "كشف سمية التعليقات متعدد التصنيفات"] },
+  { canonical: "FashionGAN", aliases: ["FashionGAN", "أزياء توليدية"] },
+  { canonical: "Emotion Recognition", aliases: ["Emotion Recognition", "التعرف على المشاعر بشبكة CNN عميقة"] },
+  { canonical: "Potato Disease", aliases: ["Potato Disease", "تصنيف أمراض البطاطس"] },
+  { canonical: "Iris Detection", aliases: ["Iris Detection", "نظام كشف القزحية وتتبعها"] },
+  { canonical: "Deep Audio Classification", aliases: ["Deep Audio Classification", "تصنيف الصوت بالتعلم العميق"] },
+  { canonical: "Dream AI Analyses", aliases: ["Dream AI Analyses", "تحليل الأحلام"] },
+  { canonical: "FastAPI Projects", aliases: ["FastAPI Projects", "مجموعة مشاريع FastAPI"] },
+  { canonical: "Prompt Engineering", aliases: ["Prompt Engineering", "هندسة الأوامر"] },
+  { canonical: "DEPI Generative AI Projects", aliases: ["DEPI Generative AI Projects", "مشاريع DEPI"] },
+  { canonical: "Arabic OCR", aliases: ["Arabic OCR", "استخراج النص العربي بنماذج لغوية بصرية مضبوطة"] },
+  { canonical: "VideoTranscriber", aliases: ["VideoTranscriber", "تفريغ فيديو"] },
+];
+
+const AR_MARKS = /[\u064B-\u0652\u0670\u0640]/g;
+
+// Same text, same letters: lowercase, no Arabic diacritics, alef/ya/ta-marbuta unified, and no
+// spaces or punctuation, so "استديو القياس" and "استديوالقياس" compare equal.
+const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(AR_MARKS, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/ؤ/g, "و")
+    .replace(/ئ/g, "ي")
+    .replace(/[^\p{L}\p{N}]+/gu, "");
+
+// Levenshtein distance, giving up as soon as it passes `max`.
+function distance(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      if (cur[j] < rowMin) rowMin = cur[j];
+    }
+    if (rowMin > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+// Closest project name to a span of the question, allowing a letter or two to be wrong or a space
+// to be missing. The match has to be the only close one: if two projects are equally close, it
+// gives up rather than guess between them.
+function fuzzyProject(q: string): string | null {
+  const nq = norm(q);
+  if (nq.length < 4) return null;
+  let best: { canonical: string; d: number } | null = null;
+  let runnerUp = Infinity;
+
+  for (const { canonical, aliases } of PROJECT_NAMES) {
+    let local = Infinity;
+    for (const alias of aliases) {
+      const na = norm(alias);
+      if (na.length < 4) continue;
+      const max = na.length <= 6 ? 1 : 2;
+      const minLen = Math.max(4, na.length - max);
+      for (let len = minLen; len <= na.length + max && len <= nq.length; len++) {
+        for (let i = 0; i + len <= nq.length; i++) {
+          if (nq[i] !== na[0] || nq[i + len - 1] !== na[na.length - 1]) continue;
+          const d = distance(nq.slice(i, i + len), na, Math.min(max, local));
+          if (d < local) local = d;
+        }
+      }
+    }
+    if (local <= 2) {
+      if (!best || local < best.d) {
+        if (best) runnerUp = Math.min(runnerUp, best.d);
+        best = { canonical, d: local };
+      } else if (local < runnerUp) {
+        runnerUp = local;
+      }
+    }
+  }
+  if (!best || best.d === 0) return null; // exact spelling is the regex table's job
+  if (runnerUp <= best.d) return null; // not clearly the closest one
+  return best.canonical;
+}
+
+// Puts the name the worker knows into the question. Exact names first; if nothing matched, a name
+// a letter or two off still resolves to the project rather than coming back as "I don't know that
+// project". The name is added to the end so the visitor's own words reach the worker unchanged.
+export const withProjectNames = (q: string) => {
+  const exact = AR_PROJECT_NAMES.reduce((s, [re, to]) => s.replace(re, to), q);
+  if (exact !== q) return exact;
+  const fuzzy = fuzzyProject(q);
+  return fuzzy ? `${q} (${fuzzy})` : q;
+};

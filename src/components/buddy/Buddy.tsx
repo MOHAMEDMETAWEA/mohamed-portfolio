@@ -1011,7 +1011,19 @@ export function Buddy({ answer, context }: Props) {
           setVoiceNote(ar ? "المتصفح مش سامح بالميكروفون. اسمح له من إعدادات الموقع، أو اكتب سؤالك." : "The browser blocked the microphone. Allow it in the site settings, or type instead.");
         }
       },
-      onFinal: (t) => { setInput(""); void sendRef.current(t); },
+      onFinal: (t) => {
+        // iOS Safari's recogniser often ignores the language and hands back English words for Arabic
+        // speech. Sending that to the model produces a confident answer to a question nobody asked, so
+        // it is caught here and the visitor is told plainly instead.
+        if (ar && !/[\u0600-\u06FF]/.test(t) && /[a-zA-Z]/.test(t)) {
+          setInput("");
+          setHandsFree(false);
+          setVoiceNote(ar ? "المتصفح ده مش سامع العربي صح. اكتب سؤالك، أو استخدم كروم على الكمبيوتر." : "This browser could not hear the Arabic. Type your question instead.");
+          return;
+        }
+        setInput("");
+        void sendRef.current(t);
+      },
     });
     if (!l) {
       setHandsFree(false);
@@ -1854,6 +1866,38 @@ export function Buddy({ answer, context }: Props) {
           <span className="buddy-mouth" />
         </motion.button>
       </motion.div>
+      {/* The mic sits on the mascot itself: press the circle, talk, he answers. A visitor on a phone
+          should not have to find a small button inside the box first. */}
+      {voiceOk && (
+        <>
+          {listening && (
+            <span
+              className="absolute -top-1 right-0 animate-pulse rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-semibold text-white shadow"
+              style={{ pointerEvents: "none", zIndex: 4 }}
+            >
+              {onAr ? "بسمعك…" : "Listening…"}
+            </span>
+          )}
+          <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (!open) setOpen(true);
+              if (listening || handsFree) { setHandsFree(false); micRef.current?.stop(); setListening(false); return; }
+              setHandsFree(true);
+              startListening();
+            }}
+            aria-label={listening ? (onAr ? "اقفل الميكروفون" : "Stop the microphone") : (onAr ? "اتكلم مع حمو" : "Talk to Hamo")}
+            aria-pressed={handsFree}
+            title={onAr ? "اتكلم مع حمو" : "Talk to Hamo"}
+            className={`absolute bottom-0 right-0 grid place-items-center rounded-full shadow-md transition-colors ${listening ? "bg-rose-500 text-white ring-2 ring-rose-300" : "bg-emerald-500 text-slate-900 hover:bg-emerald-400"}`}
+            style={{ pointerEvents: "auto", zIndex: 3, width: 26, height: 26 }}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" /><path d="M5 11a7 7 0 0 0 14 0" /><path d="M12 18v3" /></svg>
+          </button>
+        </>
+      )}
       </div>
     </div>
   );

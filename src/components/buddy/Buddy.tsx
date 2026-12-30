@@ -892,7 +892,7 @@ export function Buddy({ answer, context }: Props) {
       if (act.kind === "section" && typeof document !== "undefined") {
         document.getElementById(act.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
       }
-      if (act.kind === "project") { window.location.href = `/projects/${act.id}`; }
+      if (act.kind === "project") { window.location.href = `${onArabicPage() ? "/ar" : ""}/projects/${act.id}`; }
       if (act.kind === "intro") {
         if (onArabicPage()) speakText(SECTION_LINES_AR.intro, true);
         else playKey("intro", true);

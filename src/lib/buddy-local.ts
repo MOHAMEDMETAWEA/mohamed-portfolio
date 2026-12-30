@@ -339,9 +339,34 @@ function certAnswer(q: string): { en: string; ar: string } | null {
   // which ones it could be rather than pick - naming the wrong certificate is worse than asking.
   // Words every certificate name shares carry no information: "IBM AI Engineering Professional
   // Certificate" and "AI Engineering Specialization" are told apart by IBM, not by "certificate".
-  const GENERIC = new Set(["professional", "certificate", "certification", "program", "course", "courses", "the", "and", "with", "for", "intro", "introduction"]);
+  const GENERIC_WORDS = new Set(["professional", "certificate", "certification", "program", "course", "courses", "the", "and", "with", "for", "intro", "introduction"]);
+  const nameWordsOf = (line: string) => words(line.split(" (")[0]).filter((w) => !GENERIC_WORDS.has(w));
+  // One distinctive word is enough to search on: "Keras", "PyTorch", "TensorFlow" name a real
+  // certificate on their own, where "certificate" or "professional" name nothing.
+  const CERT_WORDS = new Set(CERT_LINES.flatMap(nameWordsOf));
+  const candidates = [...qWords].filter((w) => !GENERIC_WORDS.has(w) && CERT_WORDS.has(w));
+  // Only when the question is about a certificate at all: "what is his experience with RAG" is not
+  // a certificate question just because RAG appears in three certificate names.
+  if (candidates.length === 1 && mentionsCert) {
+    const hits = CERT_LINES.filter((line) => nameWordsOf(line).includes(candidates[0]));
+    if (hits.length === 1) {
+      return {
+        en: `Yes - ${hits[0]} is on the list, and every certificate is in the Certifications section.`,
+        ar: `أيوه، ${hits[0]} موجودة في القائمة، وكل الشهادات في قسم الشهادات.`,
+      };
+    }
+    if (hits.length > 1) {
+      const names = hits.slice(0, 3);
+      // The word as the certificate prints it, so the sentence does not say "keras" in lower case.
+      const shown = (hits[0].split(" (")[0].match(new RegExp(`[A-Za-z]*${candidates[0]}[A-Za-z]*`, "i")) ?? [candidates[0]])[0];
+      return {
+        en: `He holds more than one certificate with ${shown} in the name: ${names.join("; ")}. Which one did you mean?`,
+        ar: `عنده أكتر من شهادة فيها ${shown} في الاسم: ${names.join("؛ ")}. أنهي واحدة تقصدها؟`,
+      };
+    }
+  }
   const scored = CERT_LINES.map((line) => {
-    const nameWords = words(line.split(" (")[0]).filter((w) => !GENERIC.has(w));
+    const nameWords = nameWordsOf(line);
     const matched = nameWords.filter((w) => qWords.has(w)).length;
     return { line, nameWords, matched, score: nameWords.length ? matched / nameWords.length : 0 };
   })

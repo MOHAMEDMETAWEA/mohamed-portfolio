@@ -204,16 +204,16 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
 
         {project.renders && project.renders.length > 0 && (
           <section className="mb-8">
-            <h2 className="mb-2 text-lg font-semibold text-slate-100">Renders from the quality engine</h2>
-            {project.rendersIntro && <p className="mb-4 text-sm leading-relaxed text-slate-400">{project.rendersIntro}</p>}
+            <h2 className="mb-2 text-lg font-semibold text-slate-100">{T("Renders from the quality engine")}</h2>
+            {project.rendersIntro && <p className="mb-4 text-sm leading-relaxed text-slate-400">{T(project.rendersIntro)}</p>}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {project.renders.map((r) => (
                 <figure key={r.src} className="overflow-hidden rounded-xl border border-white/10 bg-slate-900">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={r.src} alt={r.alt} width={576} height={768} loading="lazy" className="w-full object-cover" />
                   <figcaption className="px-3 py-2 text-xs text-slate-400">
-                    <span className="block font-medium text-slate-200">{r.label}</span>
-                    {r.note}
+                    <span className="block font-medium text-slate-200">{T(r.label)}</span>
+                    {T(r.note)}
                   </figcaption>
                 </figure>
               ))}

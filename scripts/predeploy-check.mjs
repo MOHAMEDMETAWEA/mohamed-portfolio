@@ -226,6 +226,18 @@ const AR_PENDING = new Set([]);
     }
   }
   notes.push(`Arabic project strings checked against ar.ts: ${checked}`);
+
+  // A key in ar.ts is not enough: the Arabic page has to read it. TryOn shipped a fully translated
+  // gallery - heading, intro, ten labels, ten notes - and rendered all of it in English, because the
+  // page printed the raw project fields. This checks the page reads each one through T().
+  const arPage = fs.readFileSync(path.join(root, "src/app/(site)/ar/projects/[slug]/page.tsx"), "utf8");
+  const mustWrap = ["T(r.label)", "T(r.note)", "T(project.rendersIntro)", 'T("Renders from the quality engine")'];
+  for (const call of mustWrap) {
+    if (!arPage.includes(call)) failures.push(`Arabic project page does not read ${call}, so that field renders English even when ar.ts has the key`);
+  }
+  for (const bare of ["{r.label}", "{r.note}", "{project.rendersIntro}"]) {
+    if (arPage.includes(bare)) failures.push(`Arabic project page prints ${bare} without T(), so it renders English even when ar.ts has the key`);
+  }
 }
 
 // 5. Hamo's spoken numbers must come from src/lib/projects.ts, not a hand copy.

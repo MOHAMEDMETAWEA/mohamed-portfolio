@@ -1624,20 +1624,38 @@ export function Buddy({ answer, context }: Props) {
     if (!booted || !rootRef.current) return;
     let saved: { x: number; y: number } | null = null;
     try { saved = JSON.parse(localStorage.getItem("hamo-pos") || sessionStorage.getItem("hamo-pos") || "null"); } catch { /* ignore */ }
-    // Know where the words, controls and the sticky header are before choosing a spot.
-    refreshAvoid();
-    placedRef.current = true;
-    if (saved && typeof saved.x === "number" && typeof saved.y === "number") {
-      place(saved.x, saved.y);
-      if ((saved as { pinned?: boolean }).pinned !== false) setPinned(true);
+    let started = false;
+    let fallback = 0;
+    const start = () => {
+      if (started || !rootRef.current) return;
+      started = true;
+      window.clearTimeout(fallback);
+      // Know where the words, controls and the sticky header are before choosing a spot.
+      refreshAvoid();
+      placedRef.current = true;
+      if (saved && typeof saved.x === "number" && typeof saved.y === "number") {
+        place(saved.x, saved.y);
+        if ((saved as { pinned?: boolean }).pinned !== false) setPinned(true);
+      } else {
+        const spot = initialSpot();
+        place(spot.x, spot.y);
+      }
+      setReady(true);
+    };
+    // The Arabic webfonts land after the first paint, and until they do the hero copy is still
+    // reflowing: measuring then puts him on a paragraph that has not taken its final height, and a
+    // second later the pair jumps away from it - the bubble shifts 80 px and he drops 90. Wait for
+    // the fonts, with a fallback so he is never left unplaced.
+    const fonts = (document as Document & { fonts?: FontFaceSet }).fonts;
+    if (fonts && fonts.status !== "loaded") {
+      void fonts.ready.then(start, start);
+      fallback = window.setTimeout(start, 1200);
     } else {
-      const spot = initialSpot();
-      place(spot.x, spot.y);
+      start();
     }
-    setReady(true);
-    const onResize = () => place(posRef.current.x, posRef.current.y);
+    const onResize = () => { if (placedRef.current) place(posRef.current.x, posRef.current.y); };
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    return () => { window.clearTimeout(fallback); window.removeEventListener("resize", onResize); };
   }, [booted]);
 
   useEffect(() => {

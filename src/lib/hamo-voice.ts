@@ -129,6 +129,8 @@ export type VoiceAction = {
   focus?: ContactFocus;
   /** For kind "contact": the visitor asked to open it, not to be shown where it is. */
   open?: boolean;
+  /** For kind "contact" on WhatsApp: the visitor asked to send a message, not just to open the chat. */
+  compose?: boolean;
   sayEn: string;
   sayAr: string;
 };
@@ -400,12 +402,14 @@ export function routeAction(question: string, ar: boolean): VoiceAction | null {
         // "افتح واتساب" means open it; "وريني رقمه" means show me where it is. The handler uses this to
         // decide whether to follow the link or to mark the button and wait for a tap.
         const open = /افتح|افتحلي|open|كلمه|call him|ابعت|نبعت|بعت|ارسل|راسل|send|write|email him|whatsapp him/i.test(folded);
-        return { kind: "contact", id: "contact", focus: c.focus, open, sayEn: open ? c.openEn : c.sayEn, sayAr: open ? c.openAr : c.sayAr };
+        // "ابعت له رسالة على الواتساب" wants the chat with the words in it, not just the chat.
+        const compose = c.focus === "whatsapp" && /رسال|رساله|رسالة|ميسدج|مسج|\bmessage\b|\btext him\b|ابعت|بعتل|قول له|كلّمه|كلمه/i.test(folded);
+        return { kind: "contact", id: "contact", focus: c.focus, open, compose, sayEn: open ? c.openEn : c.sayEn, sayAr: open ? c.openAr : c.sayAr };
       }
     }
     // "ابعت لمحمد" with the word after it eaten by the recogniser is still a request to write to him,
     // and the site's way of doing that is the email button.
-    if (/ابعت|نبعت|بعتل|ارسل|\bsend\b/.test(t) && /محمد|mohamed/.test(t)) {
+    if (/ابعت|نبعت|بعتل|بعت|ارسل|راسل|اتواصل|\bsend\b|\bwrite to\b/.test(t) && /محمد|mohamed/.test(t)) {
       return { kind: "contact", id: "contact", focus: "email", open: true, sayEn: "Opening his email.", sayAr: "بفتحلك الإيميل." };
     }
   }
@@ -437,6 +441,153 @@ export function routeAction(question: string, ar: boolean): VoiceAction | null {
 // The transcription route lives on the worker the widget already talks to, so it is the default and
 // nothing has to be configured for it to work. NEXT_PUBLIC_HAMO_STT overrides it (a preview build can
 // point at a preview worker); set it to "off" to turn the record-and-send path off entirely.
+/* ------------------------------------------------------------------------- doing it */
+
+// The actions live here, next to the routing that produces them, not scattered through the widget.
+// Everything below is what the page itself does when a visitor presses its buttons: the same anchors,
+// the same paths, the same sections. Nothing is simulated and nothing is described.
+
+const CONTACT_SEL: Record<ContactFocus, string> = {
+  phone: 'a[href^="tel:"]',
+  email: 'a[href^="mailto:"]',
+  whatsapp: 'a[href*="wa.me"]',
+  linkedin: 'a[href*="linkedin.com"]',
+  github: 'a[href*="github.com"]',
+};
+
+export type ActionEffect = {
+  kind: VoiceAction["kind"];
+  /** True when the page actually changed: scrolled, navigated, or a link was followed. */
+  moved: boolean;
+  /** The URL or path the page went to, when there is one. */
+  href?: string;
+  /** Something the visitor should be told, when the action could not happen. */
+  note?: "no-target";
+};
+
+const firstMatch = (selector: string, scope?: Element | null): HTMLElement | null => {
+  const el = (scope?.querySelector(selector) ?? document.querySelector(selector)) as HTMLElement | null;
+  return el;
+};
+
+/**
+ * Follows a real link the way a tap does. `el.click()` is the first choice because it is the browser's
+ * own activation, which is what iOS accepts for launching an app; if something swallows it, the
+ * navigation is set directly, which is the same destination.
+ */
+const follow = (el: HTMLElement | null, fallback: string): ActionEffect => {
+  if (!el) {
+    window.location.href = fallback;
+    return { kind: "contact", moved: true, href: fallback };
+  }
+  const href = el.getAttribute("href") ?? fallback;
+  try {
+    el.click();
+  } catch {
+    window.location.href = href;
+  }
+  return { kind: "contact", moved: true, href };
+};
+
+export function performAction(act: VoiceAction): ActionEffect {
+  if (typeof document === "undefined" || typeof window === "undefined") return { kind: act.kind, moved: false };
+  switch (act.kind) {
+    case "section": {
+      const el = document.getElementById(act.id);
+      if (!el) return { kind: act.kind, moved: false, note: "no-target" };
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      return { kind: act.kind, moved: true, href: `#${act.id}` };
+    }
+    case "project": {
+      const path = `${/^\/ar(\/|$)/.test(window.location.pathname) ? "/ar" : ""}/projects/${act.id}`;
+      window.location.href = path;
+      return { kind: act.kind, moved: true, href: path };
+    }
+    case "cv": {
+      const path = act.id === "cv-network" ? "/api/cv-network" : "/api/cv";
+      const el = document.querySelector<HTMLAnchorElement>(`a[href="${path}"]`);
+      if (el) {
+        el.click();
+        return { kind: act.kind, moved: true, href: path };
+      }
+      window.location.href = path;
+      return { kind: act.kind, moved: true, href: path };
+    }
+    case "book": {
+      const text = "Hi Mohamed, I saw your portfolio and I'd like to book a 15-minute call.";
+      const el = document.querySelector<HTMLAnchorElement>('a[href*="wa.me"][href*="text="]');
+      const href = el?.getAttribute("href") ?? `https://wa.me/201055485561?text=${encodeURIComponent(text)}`;
+      if (el) {
+        el.click();
+        return { kind: act.kind, moved: true, href };
+      }
+      window.location.href = href;
+      return { kind: act.kind, moved: true, href };
+    }
+    case "contact": {
+      const section = document.getElementById("contact");
+      if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+      const selector = CONTACT_SEL[act.focus ?? "email"];
+      const target = firstMatch(selector, section);
+      // The detail is marked in every case, including when the link is followed: if the device refuses
+      // to launch the mail app or the dialler, the visitor is still looking at the address he asked for
+      // instead of at nothing.
+      const mark = (el: HTMLElement | null) => {
+        if (!el) return;
+        const prev = el.style.outline;
+        el.style.outline = "3px solid #10b981";
+        el.style.outlineOffset = "4px";
+        window.setTimeout(() => { el.style.outline = prev; el.style.outlineOffset = ""; }, 6000);
+      };
+      if (act.open) {
+        // A message on WhatsApp: the chat opens with the words already in it.
+        if (act.compose && act.focus === "whatsapp") {
+          const text = "Hi Mohamed, I saw your portfolio and I'd like to talk.";
+          const href = `https://wa.me/201055485561?text=${encodeURIComponent(text)}`;
+          mark(target);
+          window.location.href = href;
+          return { kind: act.kind, moved: true, href };
+        }
+        const href = target?.getAttribute("href") ?? "";
+        mark(target);
+        if (!href) return { kind: act.kind, moved: !!section, note: "no-target" };
+        // mailto: and tel: are handed to the operating system, and a scripted click on them is the one
+        // thing browsers quietly drop - which is exactly how "افتح الايميل" ended up marking the button
+        // instead of opening the mail app. Setting the location is the same navigation without the
+        // activation question.
+        if (/^(mailto|tel):/i.test(href)) {
+          window.location.href = href;
+          return { kind: act.kind, moved: true, href };
+        }
+        // http(s) links (WhatsApp, LinkedIn, GitHub) go through the anchor itself: on iOS that is the
+        // activation that is allowed to hand off to another app.
+        if (target) {
+          try {
+            target.click();
+          } catch {
+            window.location.href = href;
+          }
+        } else {
+          window.location.href = href;
+        }
+        return { kind: act.kind, moved: true, href };
+      }
+      // Not opening: the detail is marked so the visitor sees what he asked about.
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+      mark(target);
+      return { kind: act.kind, moved: !!section, href: target?.getAttribute("href") ?? undefined };
+    }
+    case "lang": {
+      const path = window.location.pathname.replace(/^\/ar(?=\/|$)/, "") || "/";
+      const target = act.id === "ar" ? (path === "/" ? "/ar" : `/ar${path}`) : path;
+      window.location.href = target;
+      return { kind: act.kind, moved: true, href: target };
+    }
+    default:
+      return { kind: act.kind, moved: false };
+  }
+}
+
 const STT_DEFAULT = "https://hamo-api.mohamedmostafametawea.workers.dev/stt";
 
 export const sttEndpoint = (): string | null => {
@@ -454,54 +605,51 @@ const SILENCE_MS = 2000;
 const SPEECH_LEVEL = 0.015;
 
 /**
- * Records one question and sends it to the transcription route.
- * Stops by itself a moment after the visitor stops talking, or at fifteen seconds.
+ * Watches one microphone stream and cuts it into a clip: from the moment there is a voice until
+ * SILENCE_MS after it stops, or MAX_CLIP_MS. `heard` is false when nobody spoke, which is the case
+ * that must never be sent anywhere - transcription on silence comes back as an invented sentence.
  */
-export async function recordAndTranscribe(
-  endpoint: string,
-  lang: Lang,
-  onState?: (recording: boolean) => void,
-): Promise<string> {
-  if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-    throw new Error("no-recorder");
-  }
-  let stream: MediaStream;
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  } catch (e) {
-    const name = e && typeof e === "object" && "name" in e ? String((e as { name?: string }).name) : "";
-    // A refused permission and a device with no microphone are different things to the visitor.
-    throw new Error(name === "NotAllowedError" || name === "SecurityError" ? "mic-blocked" : "no-mic");
-  }
-  const stop = () => {
-    try {
-      stream.getTracks().forEach((t) => t.stop());
-    } catch {
-      /* already stopped */
-    }
-  };
-  try {
+function captureClip(stream: MediaStream): Promise<{ blob: Blob; ms: number; heard: boolean }> {
+  return new Promise((resolve, reject) => {
     const chunks: BlobPart[] = [];
-    const rec = new MediaRecorder(stream);
-    const done = new Promise<Blob>((resolve) => {
-      rec.onstop = () => resolve(new Blob(chunks, { type: rec.mimeType || "audio/webm" }));
-    });
+    let rec: MediaRecorder;
+    try {
+      rec = new MediaRecorder(stream);
+    } catch {
+      reject(new Error("no-recorder"));
+      return;
+    }
+    const started = Date.now();
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      resolve({ blob: new Blob(chunks, { type: rec.mimeType || "audio/webm" }), ms: Math.max(0, Date.now() - started), heard });
+    };
     rec.ondataavailable = (e: BlobEvent) => {
       if (e.data && e.data.size) chunks.push(e.data);
     };
-    rec.start();
-    onState?.(true);
+    rec.onstop = finish;
+    let heard = false;
+    try {
+      rec.start();
+    } catch {
+      reject(new Error("no-recorder"));
+      return;
+    }
 
     // Watch the level so the clip ends when he stops talking, not when he presses stop.
     let quietSince = Date.now();
-    let heard = false;
-    const started = Date.now();
     const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     const ctx = Ctx ? new Ctx() : null;
     const analyser = ctx ? ctx.createAnalyser() : null;
     if (ctx && analyser) {
       analyser.fftSize = 1024;
-      ctx.createMediaStreamSource(stream).connect(analyser);
+      try {
+        ctx.createMediaStreamSource(stream).connect(analyser);
+      } catch {
+        /* an analyser that cannot attach only costs the silence rule, not the recording */
+      }
     }
     const buf = analyser ? new Uint8Array(analyser.fftSize) : null;
     const tick = window.setInterval(() => {
@@ -529,53 +677,346 @@ export async function recordAndTranscribe(
         }
       }
     }, 120);
+    // If the recorder dies without stopping (track ended, tab suspended), the promise still settles.
+    rec.onerror = () => {
+      window.clearInterval(tick);
+      finish();
+    };
+    window.setTimeout(() => {
+      window.clearInterval(tick);
+      try {
+        if (rec.state !== "inactive") rec.stop();
+        else finish();
+      } catch {
+        finish();
+      }
+    }, MAX_CLIP_MS + 500);
+    const closeCtx = () => { if (ctx) { try { void ctx.close(); } catch { /* ignore */ } } };
+    const stopWatch = window.setInterval(() => {
+      if (settled) { window.clearInterval(stopWatch); window.clearInterval(tick); closeCtx(); }
+    }, 200);
+  });
+}
 
-    const blob = await done;
-    window.clearInterval(tick);
-    if (ctx) { try { await ctx.close(); } catch { /* ignore */ } }
-    if (!blob.size) throw new Error("empty-clip");
-    // A clip nobody spoke into is not sent: transcription on silence comes back as an invented
-    // sentence (Whisper's best-known failure), and an invented sentence becomes a question the
-    // visitor never asked. The visitor is told it heard nothing instead.
-    if (!heard) throw new Error("no-speech");
+/** Sends one clip to the transcription route and returns what it heard. */
+async function postClip(endpoint: string | null, blob: Blob, ms: number, lang: Lang): Promise<string> {
+  const url = endpoint || sttEndpoint();
+  if (!url) throw new Error("type-instead");
+  // Safari records audio/mp4, Chrome and Android record audio/webm, and the transcription service
+  // reads the extension before it reads the bytes - so the name has to follow the type, or an
+  // iPhone clip is handed over as a file the server thinks it cannot decode.
+  const type = (blob.type || "").toLowerCase();
+  const ext = type.includes("mp4") || type.includes("m4a") || type.includes("aac") ? "mp4" : type.includes("ogg") ? "ogg" : type.includes("wav") ? "wav" : "webm";
+  const form = new FormData();
+  form.append("audio", blob, `question.${ext}`);
+  // How long the clip is, and which page it was spoken on. Neither decides the language of the
+  // transcript: the route transcribes first with no language at all, and only when a very short clip
+  // comes back as something impossible ("ايميل" as "meal", "جيت هاب" as Korean) does it try again
+  // with the page's language, keeping whichever transcript is real.
+  form.append("durationMs", String(ms));
+  form.append("pageLang", lang);
+  const res = await fetch(url, { method: "POST", body: form });
+  if (!res.ok) {
+    // 422 is the route saying it heard nothing usable; 429 is the worker's own rate limit. The
+    // visitor gets a different sentence for each, because the fix is different.
+    if (res.status === 422) throw new Error("no-speech");
+    if (res.status === 429 || res.status === 503) throw new Error("busy");
+    throw new Error(`stt-${res.status}`);
+  }
+  const data: unknown = await res.json();
+  const text = typeof data === "object" && data !== null && typeof (data as { text?: unknown }).text === "string" ? (data as { text: string }).text : "";
+  const clean = text.trim();
+  if (!clean) throw new Error("empty-text");
+  return clean;
+}
 
-    // Safari records audio/mp4, Chrome and Android record audio/webm, and the transcription service
-    // reads the extension before it reads the bytes - so the name has to follow the type, or an
-    // iPhone clip is handed over as a file the server thinks it cannot decode.
-    const type = (blob.type || "").toLowerCase();
-    const ext = type.includes("mp4") || type.includes("m4a") || type.includes("aac") ? "mp4" : type.includes("ogg") ? "ogg" : type.includes("wav") ? "wav" : "webm";
-    const form = new FormData();
-    form.append("audio", blob, `question.${ext}`);
-    // How long the clip is, and which page it was spoken on. Neither decides the language of the
-    // transcript: the route transcribes first with no language at all, and only when a very short clip
-    // comes back as something impossible ("ايميل" as "meal", "جيت هاب" as Korean) does it try again
-    // with the page's language, keeping whichever transcript is real. A one-word clip gives the model
-    // almost nothing to work from, which is the whole reason it needs the second try.
-    form.append("durationMs", String(Math.max(0, Date.now() - started)));
-    form.append("pageLang", lang);
-    // No language hint is sent on purpose. The page's locale is not the visitor's language: an
-    // Arabic speaker who lands on the English page (which is what the bare URL serves) would have his
-    // Arabic handed to the model as English, and "so many" is what that sounds like in a transcript.
-    // The model detects the language from the clip, and the answer follows the language of the
-    // question it produced, so an Arabic question gets an Arabic answer on either page.
-    void lang;
-    const res = await fetch(endpoint, { method: "POST", body: form });
-    if (!res.ok) {
-      // 422 is the route saying it heard nothing usable; 429 is the worker's own rate limit. The
-      // visitor gets a different sentence for each, because the fix is different.
-      if (res.status === 422) throw new Error("no-speech");
-      if (res.status === 429 || res.status === 503) throw new Error("busy");
-      throw new Error(`stt-${res.status}`);
-    }
-    const data: unknown = await res.json();
-    const text = typeof data === "object" && data !== null && typeof (data as { text?: unknown }).text === "string" ? (data as { text: string }).text : "";
-    const clean = text.trim();
-    if (!clean) throw new Error("empty-text");
-    return clean;
+/**
+ * Records one question and sends it to the transcription route.
+ * Stops by itself a moment after the visitor stops talking, or at fifteen seconds.
+ */
+export async function recordAndTranscribe(
+  endpoint: string,
+  lang: Lang,
+  onState?: (recording: boolean) => void,
+): Promise<string> {
+  if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+    throw new Error("no-recorder");
+  }
+  let stream: MediaStream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    const name = e && typeof e === "object" && "name" in e ? String((e as { name?: string }).name) : "";
+    // A refused permission and a device with no microphone are different things to the visitor.
+    throw new Error(name === "NotAllowedError" || name === "SecurityError" ? "mic-blocked" : "no-mic");
+  }
+  try {
+    onState?.(true);
+    const clip = await captureClip(stream);
+    if (!clip.blob.size) throw new Error("empty-clip");
+    if (!clip.heard) throw new Error("no-speech");
+    return await postClip(endpoint, clip.blob, clip.ms, lang);
   } finally {
     onState?.(false);
-    stop();
+    try {
+      stream.getTracks().forEach((t) => t.stop());
+    } catch {
+      /* already stopped */
+    }
   }
+}
+
+/* ------------------------------------------------------------------ hands-free session */
+
+// A conversation, not a button. One tap opens the microphone and it stays open: every finished
+// sentence is handed over, acted on and answered, and the microphone is live again before the answer
+// has finished echoing. Two engines, because the two things that make this hard pull in opposite
+// directions:
+//
+// - the browser's own recogniser is continuous and free, which is the only way a session can stay
+//   open all day on a site with no budget, but its Egyptian Arabic is uneven;
+// - the transcription route hears Arabic properly but every sentence costs one of a hundred daily
+//   requests, and a session would spend that in ten minutes.
+//
+// So the recogniser runs the session when the browser has one, and the recorder engine (a single
+// microphone stream held open, one clip per sentence) is the engine for browsers without it. Both
+// report the same states, so the widget does not care which one is running.
+
+export type SessionState = "listening" | "thinking" | "speaking" | "off";
+
+export type SessionHandlers = {
+  /** A finished sentence. The page routes it, acts on it and answers; then it calls resume(). */
+  onUtterance: (text: string) => void;
+  onState?: (state: SessionState) => void;
+  /** Words still being guessed at, for the box while the visitor talks. */
+  onPartial?: (text: string) => void;
+  onError?: (code: string) => void;
+  /** The session closed on its own, so the button can go back to green. */
+  onEnd?: () => void;
+};
+
+export type Session = {
+  /** Close the microphone and end the conversation. */
+  stop: () => void;
+  /** Hold the microphone shut while he answers, so he does not hear himself. */
+  pause: () => void;
+  /** Open it again after the answer. */
+  resume: () => void;
+  isOn: () => boolean;
+};
+
+// How long a silence ends a sentence. A hands-free conversation needs this short: the visitor says
+// "وريني المشاريع" and expects the page to move while the last word is still in the air. Long enough
+// that a person pausing to think mid-sentence is not cut in half.
+const UTTERANCE_GAP_MS = 900;
+// A sentence this long is closed whether or not the recogniser called it final.
+const MAX_UTTERANCE_MS = 20000;
+// Chrome's recogniser closes itself every minute or so, and after a few seconds of silence. Reopening
+// this fast is what makes it feel continuous instead of "press the mic again".
+const RESTART_MS = 150;
+
+export function startSession(
+  lang: Lang,
+  handlers: SessionHandlers,
+  opts: { engine?: "browser" | "recorder" } = {},
+): Session | null {
+  const wantRecorder = opts.engine === "recorder" || !speechInputSupported();
+  if (wantRecorder) return startRecorderSession(lang, handlers);
+  return startBrowserSession(lang, handlers);
+}
+
+function startBrowserSession(lang: Lang, handlers: SessionHandlers): Session | null {
+  const Ctor = recognitionCtor();
+  if (!Ctor) return null;
+  let rec: RecognitionLike | null = null;
+  let on = true;
+  let paused = false;
+  let running = false;
+  let errors = 0;
+  let buffer = "";
+  let lastEmit = { text: "", at: 0 };
+  let gapTimer: number | null = null;
+  let restartTimer: number | null = null;
+  let maxTimer: number | null = null;
+
+  const clearTimers = () => {
+    if (gapTimer) { window.clearTimeout(gapTimer); gapTimer = null; }
+    if (maxTimer) { window.clearTimeout(maxTimer); maxTimer = null; }
+  };
+
+  const emit = () => {
+    clearTimers();
+    const text = buffer.trim();
+    buffer = "";
+    if (!text) return;
+    // The recogniser can repeat a finished sentence when it restarts; the same words twice in a row
+    // are the same instruction, not two. The window has to be shorter than a person repeating himself:
+    // at two seconds, saying "وريني المشاريع" twice was silently ignored the second time.
+    const now = Date.now();
+    if (text === lastEmit.text && now - lastEmit.at < 700) return;
+    lastEmit = { text, at: now };
+    paused = true;
+    try { rec?.stop(); } catch { /* already closed */ }
+    handlers.onState?.("thinking");
+    handlers.onUtterance(text);
+  };
+
+  const armGap = () => {
+    if (gapTimer) window.clearTimeout(gapTimer);
+    gapTimer = window.setTimeout(emit, UTTERANCE_GAP_MS);
+  };
+
+  const spawn = () => {
+    if (!on || paused) return;
+    const C = recognitionCtor();
+    if (!C) return;
+    const r = new C();
+    rec = r;
+    r.lang = lang === "ar" ? "ar-EG" : "en-US";
+    r.continuous = true;
+    r.interimResults = true;
+    r.maxAlternatives = 1;
+    r.onstart = () => {
+      running = true;
+      errors = 0;
+      handlers.onState?.("listening");
+    };
+    r.onresult = (e) => {
+      let interim = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const res = e.results[i];
+        const t = res[0]?.transcript ?? "";
+        if (res.isFinal) {
+          const piece = t.trim();
+          if (piece) {
+            buffer = buffer ? `${buffer} ${piece}` : piece;
+            armGap();
+          }
+        } else {
+          interim += t;
+        }
+      }
+      if (interim) handlers.onPartial?.(interim);
+    };
+    r.onerror = (e) => {
+      const code = e?.error ?? "error";
+      // Silence and our own restarts are not failures.
+      if (code === "no-speech" || code === "aborted") return;
+      if (code === "not-allowed" || code === "service-not-allowed" || code === "audio-capture") {
+        on = false;
+        handlers.onState?.("off");
+        handlers.onError?.("mic-blocked");
+        handlers.onEnd?.();
+        return;
+      }
+      errors += 1;
+      if (errors === 3) handlers.onError?.("recogniser");
+    };
+    r.onend = () => {
+      running = false;
+      if (!on || paused) return;
+      if (restartTimer) window.clearTimeout(restartTimer);
+      restartTimer = window.setTimeout(spawn, errors ? Math.min(3000, RESTART_MS * (errors + 1)) : RESTART_MS);
+    };
+    try {
+      r.start();
+      if (maxTimer) window.clearTimeout(maxTimer);
+      maxTimer = window.setTimeout(() => { if (buffer.trim()) emit(); }, MAX_UTTERANCE_MS);
+    } catch {
+      restartTimer = window.setTimeout(spawn, 400);
+    }
+  };
+
+  spawn();
+
+  return {
+    stop: () => {
+      on = false;
+      paused = true;
+      clearTimers();
+      if (restartTimer) window.clearTimeout(restartTimer);
+      try { rec?.abort(); } catch { /* already closed */ }
+      handlers.onState?.("off");
+    },
+    pause: () => {
+      paused = true;
+      clearTimers();
+      try { rec?.stop(); } catch { /* already closed */ }
+    },
+    resume: () => {
+      if (!on) return;
+      paused = false;
+      handlers.onState?.("listening");
+      if (!running) spawn();
+    },
+    isOn: () => on,
+  };
+}
+
+// The engine for browsers with no recogniser: one microphone stream for the whole session, one clip
+// per sentence, the same silence rule as the press-to-talk path.
+function startRecorderSession(lang: Lang, handlers: SessionHandlers): Session | null {
+  if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+    return null;
+  }
+  const endpoint = sttEndpoint();
+  let on = true;
+  let paused = false;
+  let stream: MediaStream | null = null;
+  let cancelled = false;
+
+  const run = async () => {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (e) {
+      const name = e && typeof e === "object" && "name" in e ? String((e as { name?: string }).name) : "";
+      handlers.onError?.(name === "NotAllowedError" || name === "SecurityError" ? "mic-blocked" : "no-mic");
+      handlers.onState?.("off");
+      handlers.onEnd?.();
+      return;
+    }
+    while (on && !cancelled) {
+      if (paused) {
+        await new Promise((r) => window.setTimeout(r, 120));
+        continue;
+      }
+      let clip: { blob: Blob; ms: number; heard: boolean } | null = null;
+      try {
+        clip = await captureClip(stream);
+      } catch {
+        clip = null;
+      }
+      if (!on || cancelled) break;
+      if (!clip || !clip.heard || !clip.blob.size) continue;
+      handlers.onState?.("thinking");
+      paused = true;
+      let text = "";
+      try {
+        text = await postClip(endpoint, clip.blob, clip.ms, lang);
+      } catch (e) {
+        const code = e instanceof Error ? e.message : "";
+        // Out of quota, or heard nothing: stay open rather than ending the conversation.
+        handlers.onError?.(code === "busy" ? "busy" : code === "no-speech" || code === "empty-text" ? "no-speech" : code || "stt");
+        paused = false;
+        handlers.onState?.("listening");
+        continue;
+      }
+      if (text.trim()) handlers.onUtterance(text.trim());
+    }
+  };
+  void run();
+
+  return {
+    stop: () => {
+      on = false;
+      cancelled = true;
+      try { stream?.getTracks().forEach((t) => t.stop()); } catch { /* already stopped */ }
+      handlers.onState?.("off");
+    },
+    pause: () => { paused = true; },
+    resume: () => { if (on) { paused = false; handlers.onState?.("listening"); } },
+    isOn: () => on,
+  };
 }
 
 /**

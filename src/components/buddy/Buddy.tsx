@@ -13,7 +13,9 @@ import { withProjectNames } from "@/lib/hamo-aliases";
 import { hamoPrompt } from "@/lib/hamo-prompt";
 // "listen" is already a local name in this component (the Listen button), so the voice helper is
 // imported under its own name to keep the two apart.
-import { listen as startVoiceInput, routeAction, speechInputSupported, sttEndpoint, transcribeWithFallback } from "@/lib/hamo-voice";
+import { listen as startVoiceInput, routeAction, speechInputSupported, startSession, sttEndpoint, transcribeWithFallback } from "@/lib/hamo-voice";
+import { performAction } from "@/lib/hamo-voice";
+import type { Session } from "@/lib/hamo-voice";
 
 // Greetings, both languages, matched against a folded, punctuation-free copy of what was said.
 const GREETING_RE =
@@ -618,6 +620,12 @@ export function Buddy({ answer, context }: Props) {
   const micRef = useRef<{ stop: () => void; abort: () => void } | null>(null);
   const sendRef = useRef<(q: string) => void>(() => {});
   const afterSpeak = useRef<() => void>(() => {});
+  // Hands-free: one tap opens the microphone and it stays open. The session object is the microphone;
+  // it is not React state because a render must never reopen it.
+  const sessionRef = useRef<Session | null>(null);
+  const playingRef = useRef(false);
+  playingRef.current = playing;
+  const resumeWatch = useRef<number | null>(null);
 
   const stopAudio = () => {
     const a = audioRef.current;
@@ -917,8 +925,6 @@ export function Buddy({ answer, context }: Props) {
     return () => io.disconnect();
   }, [booted, say, hideLater]);
 
-<<<<<<< HEAD
-=======
   useEffect(() => {
     if (!open || phoneRef.current) { setPanelAnchor(null); return; }
     const el = rootRef.current?.querySelector<HTMLElement>(".buddy-bubble");
@@ -933,8 +939,6 @@ export function Buddy({ answer, context }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  const openRef = useRef(open);
->>>>>>> 420b930f49f03709ac2b2cd5871384fd28ea7427
   // The last few turns, sent with each message so a follow-up ("and what about netauto-lab?") reaches
   // the worker with the conversation it belongs to.
   const turnsRef = useRef<{ role: "user" | "assistant"; content: string }[]>([]);
@@ -1000,23 +1004,14 @@ export function Buddy({ answer, context }: Props) {
     if (act) {
       const arabic = /[\u0600-\u06FF]/.test(q);
       const line = arabic ? act.sayAr : act.sayEn;
-      if (act.kind === "section" && typeof document !== "undefined") {
-        document.getElementById(act.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-      // A language switch is a navigation, not a scroll: the site exists in two locales and the visitor
-      // asked for the other one. The path is kept, so a project page in Arabic opens the same project
-      // in English and back.
-      if (act.kind === "lang") {
-        const path = window.location.pathname.replace(/^\/ar(?=\/|$)/, "") || "/";
-        window.location.assign(act.id === "ar" ? (path === "/" ? "/ar" : "/ar" + path) : path);
-      }
-
-      // Silence, now. Everything that can still make a sound is stopped and the conversation ends
-      // instead of re-arming the microphone.
+      // Silence, now. Everything that can still make a sound is stopped and the microphone closes:
+      // "اسكت" ends the conversation, it does not only mute one answer.
       if (act.kind === "stop") {
         window.speechSynthesis?.cancel();
         stopAudio();
         micRef.current?.stop();
+        sessionRef.current?.stop();
+        sessionRef.current = null;
         setHandsFree(false);
         handsFreeRef.current = false;
         setListening(false);
@@ -1030,74 +1025,13 @@ export function Buddy({ answer, context }: Props) {
         const last = spokenText;
         setThinking(false);
         if (last) speakText(last, true);
+        else sessionRef.current?.resume();
         return;
       }
-      // Booking the call leaves the site on purpose: it is the same link the page's own button follows.
-      if (act.kind === "book" && typeof document !== "undefined") {
-        const book = document.querySelector<HTMLAnchorElement>('a[href*="wa.me"][href*="15-minute"]');
-        if (book) book.click();
-        else
-          window.location.assign(
-            "https://wa.me/201055485561?text=" + encodeURIComponent("Hi Mohamed, I saw your portfolio and I'd like to book a 15-minute call.")
-          );
-      }
-
-      if (act.kind === "project") {
-        window.location.assign(`${onArabicPage() ? "/ar" : ""}/projects/${act.id}`);
-      }
-      // The CV is a file, not a section: press the same button the page already has.
-      if (act.kind === "cv" && typeof document !== "undefined") {
-        const href = act.id === "cv-network" ? "/api/cv-network" : "/api/cv";
-        const cv = document.querySelector<HTMLAnchorElement>(`a[href="${href}"]`);
-        if (cv) cv.click();
-        else window.location.assign(href);
-      }
-      // A contact detail: take them to the contact section and mark the exact button. Nothing is sent,
-      // nothing is opened for them - they tap it. (iOS blocks a mailto/WhatsApp launch that comes from
-      // script rather than from a tap, so a marked button is one tap that always works.)
-      if (act.kind === "contact" && typeof document !== "undefined") {
-        const SEL: Record<string, string> = {
-          phone: 'a[href^="tel:"]',
-          email: 'a[href^="mailto:"]',
-          whatsapp: 'a[href*="wa.me"]',
-          linkedin: 'a[href*="linkedin.com"]',
-          github: 'a[href*="github.com"]',
-        };
-        document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" });
-        // "افتح واتساب" means open it. The button on the page is a real anchor, so clicking it is the
-        // same navigation a tap makes - which is the only kind of launch iOS does not block.
-        if (act.open) {
-          const target = (document.getElementById("contact")?.querySelector(SEL[act.focus ?? ""] ?? "") ??
-            document.querySelector(SEL[act.focus ?? ""] ?? "")) as HTMLAnchorElement | null;
-          if (target) target.click();
-          else {
-            const FALLBACK: Record<string, string> = {
-              phone: "tel:+201055485561",
-              email: "mailto:mohamedmostafametawea@gmail.com",
-              whatsapp: "https://wa.me/201055485561?text=" + encodeURIComponent("Hi Mohamed, I saw your portfolio and wanted to reach out."),
-              linkedin: "https://www.linkedin.com/in/mohamed-mostafa-metawea",
-              github: "https://github.com/MOHAMEDMETAWEA",
-            };
-            const url = FALLBACK[act.focus ?? ""];
-            if (url) {
-              if (url.startsWith("http")) window.open(url, "_blank", "noopener,noreferrer");
-              else window.location.assign(url);
-            }
-          }
-        }
-        window.setTimeout(() => {
-          const scope = document.getElementById("contact");
-          const el = (scope?.querySelector(SEL[act.focus ?? ""] ?? "") ?? document.querySelector(SEL[act.focus ?? ""] ?? "")) as HTMLElement | null;
-          if (!el) return;
-          // Scroll the target itself, whatever it is: the section scroll above can land short, and the
-          // visitor is being told the detail is marked, so it has to be on screen when he looks up.
-          el.scrollIntoView({ behavior: "smooth", block: "center" });
-          const prev = el.style.outline;
-          el.style.outline = "3px solid #10b981";
-          el.style.outlineOffset = "4px";
-          window.setTimeout(() => { el.style.outline = prev; el.style.outlineOffset = ""; }, 6000);
-        }, 900);
-      }
+      // Everything else is a real action on the page - the same anchor, path or section the visitor
+      // would press himself. It lives in the voice module so there is one implementation of "open
+      // WhatsApp" and that is the one that gets tested.
+      if (act.kind !== "intro") performAction(act);
       if (act.kind === "intro") {
         if (onArabicPage()) speakText(SECTION_LINES_AR.intro, true);
         else playKey("intro", true);
@@ -1214,6 +1148,71 @@ export function Buddy({ answer, context }: Props) {
   // The mic: press once and talk. Where a transcription route is configured the clip is recorded and
   // sent, because the browser's own recogniser cannot hear Arabic on a phone. Where it is not, the
   // browser recogniser is used, which is fine for English on a desktop. The typed box sits under both.
+  // Hands-free mode: one tap, then the microphone stays open for the session. He listens, decides where
+  // the sentence ended, acts, answers, and is listening again before the answer has stopped echoing.
+  // A spoken stop or the same button closes it.
+  const beginHandsFree = () => {
+    if (sessionRef.current) return;
+    const ar = onArabicPage();
+    setVoiceNote(null);
+    const session = startSession(ar ? "ar" : "en", {
+      onState: (state) => {
+        if (state === "listening") { setListening(true); setThinking(false); }
+        else if (state === "thinking") { setListening(false); setThinking(true); }
+        else if (state === "off") { setListening(false); setThinking(false); setHandsFree(false); handsFreeRef.current = false; }
+      },
+      onPartial: (t) => setInput(t),
+      onUtterance: (t) => {
+        setInput("");
+        setThinking(false);
+        fromVoiceRef.current = true;
+        void sendRef.current(t);
+        // If a turn produces no sound at all, the microphone still has to come back: this is the net
+        // under every branch of send() that returns without speaking.
+        if (resumeWatch.current) window.clearTimeout(resumeWatch.current);
+        resumeWatch.current = window.setTimeout(() => {
+          if (handsFreeRef.current && !playingRef.current) sessionRef.current?.resume();
+        }, 2500);
+      },
+      onError: (code) => {
+        if (code === "mic-blocked") {
+          setVoiceNote(ar ? "المتصفح مش سامح بالميكروفون. اسمح له من إعدادات الموقع." : "The browser blocked the microphone. Allow it in the site settings.");
+        } else if (code === "no-mic") {
+          setVoiceNote(ar ? "مفيش ميكروفون على الجهاز ده." : "There is no microphone on this device.");
+        } else if (code === "busy") {
+          setVoiceNote(ar ? "السيرفر مشغول دلوقتي، بجرّب أسمعك تاني…" : "The transcriber is busy just now, trying again…");
+        } else if (code === "no-speech") {
+          // Silence is not an error in a conversation: he simply keeps listening.
+        }
+      },
+      onEnd: () => {
+        setHandsFree(false);
+        handsFreeRef.current = false;
+        setListening(false);
+        setThinking(false);
+      },
+    });
+    if (!session) {
+      setVoiceNote(ar ? "المتصفح ده مش بيدعم الميكروفون. اكتب سؤالك عادي." : "This browser has no speech input. Type your question instead.");
+      return;
+    }
+    sessionRef.current = session;
+    setHandsFree(true);
+    handsFreeRef.current = true;
+    setListening(true);
+  };
+
+  const endHandsFree = () => {
+    if (resumeWatch.current) { window.clearTimeout(resumeWatch.current); resumeWatch.current = null; }
+    sessionRef.current?.stop();
+    sessionRef.current = null;
+    setHandsFree(false);
+    handsFreeRef.current = false;
+    setListening(false);
+    setThinking(false);
+    setInput("");
+  };
+
   const startListening = () => {
     const ar = onArabicPage();
     setVoiceNote(null);
@@ -1304,8 +1303,17 @@ export function Buddy({ answer, context }: Props) {
     }
     micRef.current = l;
   };
-  useEffect(() => { afterSpeak.current = () => { if (handsFreeRef.current) startListening(); }; });
-  useEffect(() => () => { micRef.current?.abort(); }, []);
+  // After every answer - spoken, played from a clip, or text-only because the device has no voice for
+  // it - the microphone opens again by itself. This is the whole difference between a conversation and
+  // pressing a button each time.
+  useEffect(() => {
+    afterSpeak.current = () => {
+      if (!handsFreeRef.current) return;
+      if (sessionRef.current) sessionRef.current.resume();
+      else startListening();
+    };
+  });
+  useEffect(() => () => { micRef.current?.abort(); sessionRef.current?.stop(); }, []);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
@@ -2104,9 +2112,8 @@ export function Buddy({ answer, context }: Props) {
                     <button
                       type="button"
                       onClick={() => {
-                        if (listening || handsFree) { setHandsFree(false); micRef.current?.stop(); setListening(false); return; }
-                        setHandsFree(true);
-                        startListening();
+                        if (handsFree || sessionRef.current) { endHandsFree(); stopAudio(); return; }
+                        beginHandsFree();
                       }}
                       aria-pressed={handsFree}
                       aria-label={listening ? (onAr ? "اقفل الميكروفون" : "Stop the microphone") : (onAr ? "اتكلم مع حمو" : "Talk to Hamo")}
@@ -2182,9 +2189,8 @@ export function Buddy({ answer, context }: Props) {
             onClick={(e) => {
               e.stopPropagation();
               if (!open) setOpen(true);
-              if (listening || handsFree) { setHandsFree(false); micRef.current?.stop(); setListening(false); return; }
-              setHandsFree(true);
-              startListening();
+              if (handsFree || sessionRef.current) { endHandsFree(); stopAudio(); return; }
+              beginHandsFree();
             }}
             aria-label={listening ? (onAr ? "اقفل الميكروفون" : "Stop the microphone") : (onAr ? "اتكلم مع حمو" : "Talk to Hamo")}
             aria-pressed={handsFree}

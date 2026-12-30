@@ -64,6 +64,28 @@ const local = [
   ["What does he do?", /Technical Support Engineer/],
 ];
 for (const [q, re] of local) n += has(q, re);
+// A named certificate gets that certificate, not the first entry that shares a word with it: the
+// certificate list is full of near-duplicates, so choosing beats clearing a bar.
+for (const [q, want, not] of [
+  ["عنده شهادة Deep Learning Specialization", /Deep Learning Specialization/, /Machine Learning Specialization/],
+  ["does he have the Machine Learning Specialization?", /Machine Learning Specialization/, /Deep Learning/],
+  ["does he have the IBM AI Engineering certificate", /IBM AI Engineering Professional Certificate/, /AI Engineering Specialization/],
+  ["عنده شهادة IBM AI Engineering؟", /IBM AI Engineering Professional Certificate/, /AI Engineering Specialization/],
+  ["does he have the AWS AI Practitioner?", /AWS AI Practitioner/, /Azure/],
+]) {
+  const got = a(q) || "";
+  assert.match(got, want, `must name the certificate asked about: ${q}\n  got: ${got}`);
+  assert.doesNotMatch(got, not, `must not name a different certificate: ${q}\n  got: ${got}`);
+  n++;
+}
+// Two certificates equally close: name them both instead of guessing one.
+{
+  const got = a("does he have a deep learning certificate") || "";
+  assert.match(got, /more than one certificate/, `an ambiguous certificate question must say so: ${got}`);
+  assert.match(got, /Deep Learning Specialization/, `must name the candidates: ${got}`);
+  assert.match(got, /Deep Learning with PyTorch/, `must name the candidates: ${got}`);
+  n++;
+}
 // A general certificate question summarises; it must never come back as "that one is not on the list".
 for (const q of ["What certifications does he have?", "ايه شهاداته؟"]) {
   assert.doesNotMatch(a(q), /not on the list|مش في القائمة/, `a general certificate question must not be answered as a lookup: ${q}`);

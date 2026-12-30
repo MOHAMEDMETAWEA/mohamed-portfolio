@@ -315,7 +315,7 @@ function compareAnswer(q: string): { en: string; ar: string } | null {
 const GENERAL_CERT = /((what|which|list|show|tell|any)\b.{0,30}(certificat|courses))|((certificat|courses?)\b.{0,20}(does he have|has he got|he has|he holds|عنده))|(his (certificat|courses))|(شهاداته|شهادات|الشهادات|إيه الشهادات|ايه الشهادات|كام شهادة|عدد الشهادات)/i;
 
 function certAnswer(q: string): { en: string; ar: string } | null {
-  if (!/(certif|شهاد|certificate|course)/i.test(q)) return null;
+  const mentionsCert = /(certif|شهاد|certificate|course)/i.test(q);
   const nq = norm(q);
   if (GENERAL_CERT.test(q)) {
     const names = CERT_LINES.slice(0, 4).map((l) => l.split(" (")[0]);
@@ -333,16 +333,41 @@ function certAnswer(q: string): { en: string; ar: string } | null {
       .split(" ")
       .filter((w) => w.length > 1);
   const qWords = new Set(words(q));
-  const hit = CERT_LINES.find((line) => {
-    const nameWords = words(line.split(" (")[0]);
-    if (!nameWords.length) return false;
+  // Score every certificate, then choose the best one instead of taking the first that clears a bar:
+  // certificates share vocabulary (Deep Learning Specialization, Deep Learning with PyTorch, Neural
+  // Networks and Deep Learning), so the first match is often the wrong one. When two are close, say
+  // which ones it could be rather than pick - naming the wrong certificate is worse than asking.
+  // Words every certificate name shares carry no information: "IBM AI Engineering Professional
+  // Certificate" and "AI Engineering Specialization" are told apart by IBM, not by "certificate".
+  const GENERIC = new Set(["professional", "certificate", "certification", "program", "course", "courses", "the", "and", "with", "for", "intro", "introduction"]);
+  const scored = CERT_LINES.map((line) => {
+    const nameWords = words(line.split(" (")[0]).filter((w) => !GENERIC.has(w));
     const matched = nameWords.filter((w) => qWords.has(w)).length;
-    return matched >= Math.min(2, nameWords.length) && matched / nameWords.length >= 0.4;
-  });
-  if (hit) {
+    return { line, nameWords, matched, score: nameWords.length ? matched / nameWords.length : 0 };
+  })
+    .filter((x) => x.matched >= 2 && x.score >= 0.5)
+    .sort((a, b) => b.score - a.score || b.matched - a.matched);
+  if (!scored.length && !mentionsCert) return null;
+  if (scored.length) {
+    const best = scored[0];
+    // The question named the certificate in full: that is the answer, no ambiguity to resolve.
+    if (best.matched === best.nameWords.length && best.nameWords.length >= 2) {
+      return {
+        en: `Yes - ${best.line} is on the list, and every certificate is in the Certifications section.`,
+        ar: `أيوه، ${best.line} موجودة في القائمة، وكل الشهادات في قسم الشهادات.`,
+      };
+    }
+    const close = scored.filter((x) => x.line !== best.line && best.score - x.score < 0.25).slice(0, 2);
+    if (close.length) {
+      const names = [best, ...close].map((x) => x.line);
+      return {
+        en: `He holds more than one certificate with that in the name: ${names.join("; ")}. Which one did you mean?`,
+        ar: `عنده أكتر من شهادة فيها الاسم ده: ${names.join("؛ ")}. أنهي واحدة تقصدها؟`,
+      };
+    }
     return {
-      en: `Yes - ${hit} is on the list, and every certificate is in the Certifications section.`,
-      ar: `أيوه، ${hit} موجودة في القائمة، وكل الشهادات في قسم الشهادات.`,
+      en: `Yes - ${best.line} is on the list, and every certificate is in the Certifications section.`,
+      ar: `أيوه، ${best.line} موجودة في القائمة، وكل الشهادات في قسم الشهادات.`,
     };
   }
   if (/\bccna\b|azure|cisco/i.test(q)) return null; // answered with more care by the rules below

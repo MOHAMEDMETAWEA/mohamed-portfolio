@@ -151,6 +151,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
                 {strip.map((item) => (
                   <figure key={item.label} className="flex flex-col overflow-hidden rounded-xl border border-white/10 bg-slate-900">
                     <div className="aspect-[3/4] w-full bg-white">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={item.src} alt={item.label} className="h-full w-full object-contain" />
                     </div>
                     <figcaption className="px-3 py-2 text-right text-xs text-slate-400" dir="rtl">{item.label}</figcaption>
@@ -167,6 +168,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
 
         {showHero && img && (
           <figure className="mb-8 overflow-hidden rounded-2xl border border-white/10 bg-slate-900">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={img} alt={project.shortTitle} className={(project as any).heroPortrait ? "mx-auto w-full max-w-[420px] object-cover" : "w-full object-cover"} />
             {project.caption && <figcaption className="px-4 py-3 text-xs text-slate-400">{T(project.caption)}</figcaption>}
           </figure>
@@ -207,7 +209,8 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {project.renders.map((r) => (
                 <figure key={r.src} className="overflow-hidden rounded-xl border border-white/10 bg-slate-900">
-                        <img src={r.src} alt={r.alt} width={576} height={768} loading="lazy" className="w-full object-cover" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={r.src} alt={T(r.label)} width={576} height={768} loading="lazy" className="w-full object-cover" />
                   <figcaption className="px-3 py-2 text-xs text-slate-400">
                     <span className="block font-medium text-slate-200">{T(r.label)}</span>
                     {T(r.note)}
@@ -301,8 +304,8 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
                 <tbody>
                   {(project as any).productionNeeds.map((n: { need: string; fix: string }) => (
                     <tr key={n.need} className="border-t border-white/10 align-top text-slate-400">
-                      <td className="px-3 py-2" dir="ltr">{n.need}</td>
-                      <td className="px-3 py-2 text-slate-300" dir="ltr">{n.fix}</td>
+                      <td className="px-3 py-2">{T(n.need)}</td>
+                      <td className="px-3 py-2 text-slate-300">{T(n.fix)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -323,7 +326,8 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {gallery.map((g) => (
                 <figure key={g} className="overflow-hidden rounded-xl border border-white/10 bg-slate-900">
-                        <img src={g} alt={project.shortTitle} loading="lazy" className="w-full object-cover" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={g} alt={project.shortTitle} loading="lazy" className="w-full object-cover" />
                 </figure>
               ))}
             </div>

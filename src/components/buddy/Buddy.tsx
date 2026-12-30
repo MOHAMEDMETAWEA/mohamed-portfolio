@@ -613,6 +613,13 @@ export function Buddy({ answer, context }: Props) {
   const [voiceNote, setVoiceNote] = useState<string | null>(null);
   // One state name for the whole orb: face, ring, badge and the mic button all read from it, so the
   // four states cannot drift apart into "the ring says one thing and the mouth another".
+  // One set of words for the state, used by the badge and by the live region, so a screen reader never
+  // hears a vocabulary the page does not show. Idle has a word too: without it the return to rest is
+  // silent, which is the one a blind visitor most needs after a failed turn.
+  const stateWord = (st: "idle" | "listening" | "thinking" | "talking" | "failed") =>
+    onAr
+      ? st === "listening" ? "بسمعك" : st === "thinking" ? "بفكر" : st === "talking" ? "بتكلم" : st === "failed" ? "مش سامعك" : "جاهز"
+      : st === "listening" ? "Listening" : st === "thinking" ? "Thinking" : st === "talking" ? "Speaking" : st === "failed" ? "Can't hear" : "Ready";
   // Failed is the last word, not the first: an old failure note must not keep the face accusing itself
   // while it is listening, thinking or talking. The note still shows as text; the face follows what he
   // is doing now.
@@ -2094,6 +2101,11 @@ export function Buddy({ answer, context }: Props) {
         zIndex: phone && open ? 80 : undefined,
         opacity: ready ? 1 : 0, pointerEvents: "none", userSelect: "none", WebkitUserSelect: "none",
       }}>
+      {/* The state, spoken. It lives on the root, not inside the launcher, because the launcher is
+          display:none while the phone panel is open - which is exactly when hands-free is running. */}
+      <span className="sr-only" role="status" aria-live="polite">
+        {(onAr ? "حمو: " : "Hamo: ") + stateWord(orbState)}
+      </span>
       {welcome && !open && !caption && !phone && (
         <div className={`buddy-bubble absolute left-0 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed ${pos.y < 200 ? "top-full mt-3" : "bottom-full mb-3"}`} style={{ pointerEvents: "auto" }} role="region" aria-label="Meet Hamo">
           <div className="mb-1.5 flex items-start justify-between gap-2">
@@ -2213,9 +2225,7 @@ export function Buddy({ answer, context }: Props) {
           className={`buddy-state-badge ${orbState === "listening" ? "is-listen" : orbState === "thinking" ? "is-think" : orbState === "talking" ? "is-talk" : "is-fail"}`}
           aria-hidden="true"
         >
-          {onAr
-            ? orbState === "listening" ? "بسمعك" : orbState === "thinking" ? "بفكر" : orbState === "talking" ? "بتكلم" : "مش سامعك"
-            : orbState === "listening" ? "Listening" : orbState === "thinking" ? "Thinking" : orbState === "talking" ? "Speaking" : "Can't hear"}
+          {stateWord(orbState)}
         </span>
       )}
       <span className="buddy-ripple" aria-hidden="true" />
@@ -2233,7 +2243,7 @@ export function Buddy({ answer, context }: Props) {
         {/* chrome droplet layer */}
         <motion.button
           type="button"
-          aria-label="Hamo: ask about Mohamed"
+          aria-label={onAr ? "حمو: اسأل عن محمد" : "Hamo: ask about Mohamed"}
           aria-expanded={open}
           className={`buddy-chrome absolute inset-0 ${talking ? "buddy-talk" : ""} ${thinking ? "buddy-thinking" : ""} ${listening ? "buddy-listening" : ""} ${orbState === "failed" ? "buddy-failed" : ""} ${gl ? "buddy-gl-on" : ""}`}
           initial={{ opacity: 0, scale: 0.6 }}

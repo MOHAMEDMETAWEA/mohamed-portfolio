@@ -288,7 +288,7 @@ export const AR: Record<string, string> = {
   "A virtual try-on service: a person photo and a garment photo in, the person wearing that garment out. Open weights only, with a CPU baseline engine for machines without a GPU and a FASHN VTON v1.5 engine for GPU hosts.":
     "خدمة قياس افتراضي: صورة شخص وصورة قطعة ملابس تدخل، وتخرج صورة الشخص وهو يرتدي القطعة. أوزان مفتوحة فقط، مع محرّك خط أساس على الـCPU للأجهزة التي لا تحتوي GPU، ومحرّك FASHN VTON v1.5 للأجهزة التي تحتوي GPU.",
   "A screen recording of the running app, 40 seconds, cut with the renders the quality engine produced. In this order: eight real renders (six on ZeroGPU, two on a free T4) with the measured seconds under each one, the interface itself, the live preview (a composite, and the page says so in the frame), then the cost of one render on a free T4. No stock footage, no slides.":
-    "تسجيل شاشة للتطبيق وهو يعمل، 40 ثانية، مقطوع مع الصور التي أنتجها محرك الجودة. بالترتيب: ثماني صور حقيقية (ستة على ZeroGPU واثنتين على T4 مجاني) والثواني المقاسة تحت كل واحدة، وبعدها الواجهة نفسها، وبعدها المعاينة الحية (تركيب، والصفحة بتقول كده في الكادر)، وأخيراً تكلفة صورة واحدة على T4 مجاني. لا توجد لقطات جاهزة ولا شرائح.",
+    "تسجيل شاشة للتطبيق وهو يعمل، 40 ثانية، مقطوع مع الصور التي أنتجها محرك الجودة. بالترتيب: ثماني صور حقيقية (ستة على ZeroGPU واثنتين على T4 مجاني) والثواني المقاسة تحت كل واحدة، وبعدها الواجهة نفسها، وبعدها المعاينة الحية (تركيب، والصفحة تنص على ذلك في الكادر)، وأخيراً تكلفة صورة واحدة على T4 مجاني. لا توجد لقطات جاهزة ولا شرائح.",
   "Most virtual try-on needs a hosted AI API or a paid GPU. The goal was to see how far open weights alone get, on free hardware, and to be exact about which part is real try-on and which is not.":
     "معظم أدوات القياس الافتراضي محتاجة API مدفوع أو GPU بإيجار. كان الهدف أن نرى إلى أي مدى تصل الأوزان المفتوحة وحدها، على عتاد مجاني، وأن نقول بدقة أي جزء قياس افتراضي حقيقي وأي جزء ليس كذلك.",
   "A service where a person photo and a garment photo go in and an image of that person wearing the garment comes out, with two engines behind one interface. The CPU composite engine runs anywhere in about half a second on a normal core, but it is a geometric warp and paste, not a generated photograph, and it is labelled a baseline everywhere. The FASHN VTON v1.5 engine is a diffusion transformer that needs a GPU and produces the photoreal results shown above.":
@@ -351,6 +351,7 @@ export const AR: Record<string, string> = {
   "docs/hard-cases-20261208.md: the cases that break it (two people, layered clothes, same colour, on-model garment)": "docs/hard-cases-20261208.md: الحالات التي تكسره (شخصان، ملابس متعددة الطبقات، نفس اللون، قطعة على موديل)",
   "docs/live-measured.md: the live preview, measured at 6.6 frames per second": "docs/live-measured.md: المعاينة المباشرة، مقاسة عند 6.6 إطارًا في الثانية",
   "docs/space-deploy.md: the ZeroGPU Space package, written and ready to publish": "docs/space-deploy.md: حزمة ZeroGPU Space، مكتوبة وجاهزة للنشر",
+  "Renders from the quality engine": "صور من محرك الجودة",
   "Camel blazer, flat-lay input, standard body": "بليزر بلون الجمل، صورة مسطحة، جسم قياسي",
   "Navy t-shirt, flat-lay input, standard body": "تيشيرت كحلي، صورة مسطحة، جسم قياسي",
   "Charcoal jeans, flat-lay input, standard body": "جينز فحمي، صورة مسطحة، جسم قياسي",

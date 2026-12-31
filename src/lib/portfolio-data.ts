@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL, CONTACT_PHONE } from "./contact"
 // Facts the page renders and Hamo speaks: education, and the length of the intro call.
 export const education = {
   degree: "B.Sc. Communication & Electronics Engineering",
@@ -48,10 +49,10 @@ export const BIRTH_YEAR = 2002
 
 // The contact details the page renders and Hamo gives out.
 // The one place the phone number is written down, so Hamo and the page cannot disagree.
-export const PHONE = "+20 105 548 5561"
+export const PHONE = CONTACT_PHONE.display
 
 export const contact = {
-  email: "mohamedmostafametawea@gmail.com",
+  email: CONTACT_EMAIL,
   linkedin: "https://www.linkedin.com/in/mohamed-mostafa-metawea",
   github: "https://github.com/MOHAMEDMETAWEA",
   location: "Egypt"

@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "./contact"
 import { PROJECTS } from "./projects"
 import { CERT_COUNT, GPA, EDU_START, EDU_END, UNIVERSITY, UNIVERSITY_AR, CALL_MINUTES, EXP_START, EXP_END, EXP_YEAR } from "./hamo-facts.generated"
 
@@ -43,8 +44,8 @@ const OFFLINE = {
     ar: `بكالوريوس هندسة الاتصالات والإلكترونيات، ${UNIVERSITY_AR}، من ${EDU_START} لين يونيو ${EDU_END}، بتقدير GPA ${GPA}. مشروع التخرج كان نظام حضور بالتعرف على الوجه مع فحص حيوية، وتقديره A، وهو اللي قاد الفريق.`,
   },
   contact: {
-    en: `Email him at mohamedmostafametawea@gmail.com, or use the Contact section on this page for WhatsApp and the ${CALL_MINUTES}-minute call button.`,
-    ar: `ابعته إيميل على mohamedmostafametawea@gmail.com، أو استخدم قسم التواصل في الصفحة لو عايز واتساب أو زرار مكالمة ${CALL_MINUTES} دقيقة.`,
+    en: `Email him at ${CONTACT_EMAIL}, or use the Contact section on this page for WhatsApp and the ${CALL_MINUTES}-minute call button.`,
+    ar: `ابعته إيميل على ${CONTACT_EMAIL}، أو استخدم قسم التواصل في الصفحة لو عايز واتساب أو زرار مكالمة ${CALL_MINUTES} دقيقة.`,
   },
   medagent: {
     en: "MedAgent is a bilingual Arabic/English clinical triage assistant: one ReAct agent with a set of clinical tools, retrieval over a curated knowledge base, and red-flag checks. He built it end to end: the agent, the retrieval layer and the safety checks. It is a research preview with no clinical sign-off and no accuracy number.",
@@ -53,8 +54,8 @@ const OFFLINE = {
 };
 
 const UNAVAILABLE = {
-  en: "I could not reach the assistant just now - that is a connection problem on my side, not something about Mohamed. Ask again in a moment, or email him at mohamedmostafametawea@gmail.com and he will reply himself.",
-  ar: "مش عارف أوصل للمساعد دلوقتي، دي مشكلة اتصال عندي مش حاجة عن محمد. اسأل تاني بعد لحظة، أو ابعت لمحمد على mohamedmostafametawea@gmail.com وهو هيرد عليك بنفسه.",
+  en: `I could not reach the assistant just now - that is a connection problem on my side, not something about Mohamed. Ask again in a moment, or email him at ${CONTACT_EMAIL} and he will reply himself.`,
+  ar: `مش عارف أوصل للمساعد دلوقتي، دي مشكلة اتصال عندي مش حاجة عن محمد. اسأل تاني بعد لحظة، أو ابعت لمحمد على ${CONTACT_EMAIL} وهو هيرد عليك بنفسه.`,
 };
 
 export function buddyFallbackAnswer(input: string): string {

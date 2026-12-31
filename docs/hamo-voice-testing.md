@@ -48,3 +48,13 @@ So assert on the thing the action actually does:
 And remember the gesture rule behind the email sheet: Chrome refuses to launch an external protocol
 without a user gesture and refuses silently, so a spoken turn can never open the mail app directly.
 The tap on the sheet's own anchor is what makes it legal.
+
+## role="dialog" is not a neutral attribute on this site
+
+globals.css:692 styles every element carrying that role in the light theme:
+
+    html[data-theme="light"] [role="dialog"] { background-color:#ffffff !important; color:#0f172a !important; border-color:#e2e8f0 !important; }
+
+and the four rules under it recolour slate text inside any dialog. It exists for the project dialogs, but it does not care who else carries the role: a new component that uses role="dialog" gets a white panel and dark text in light mode whether it asked for them or not, and no inline colour can win against !important.
+
+The compose sheet hit exactly this. It was built as a dark panel and rendered white, which put its field labels at 1.48:1 on a live page, and nobody noticed because the hexes in the source looked fine. The fix was not to force with !important: the sheet reads the theme when it opens and picks a palette for the panel it actually lands on. Any future dialog should do the same, or should not use the role at all.

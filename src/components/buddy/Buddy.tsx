@@ -10,6 +10,7 @@ import { NOTICE_PERIOD, NOTICE_PERIOD_AR } from "@/lib/portfolio-data";
 import { AR } from "@/lib/ar";
 import { EDUCATION_RE, EDUCATION_ASK_RE } from "@/lib/buddy-education";
 import { buddyLocalAnswer } from "@/lib/buddy-local";
+import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/contact";
 import { withProjectNames } from "@/lib/hamo-aliases";
 import { hamoPrompt } from "@/lib/hamo-prompt";
 // "listen" is already a local name in this component (the Listen button), so the voice helper is
@@ -308,8 +309,8 @@ function factsAnswer(t: string, ar: boolean): string | null {
     return ar ? "عربي (لغته الأم) وإنجليزي." : "Arabic (native) and English.";
   if (/(contact|email|reach|hire|phone|whatsapp|تواصل|إيميل|ايميل|رقم|واتساب|أكلم|اكلم|كلمه|كلم محمد|أتواصل|اتواصل)/.test(t))
     return ar
-      ? "تقدر تكلمه على mohamedmostafametawea@gmail.com أو واتساب +20 105 548 5561، وفيه زرار لمكالمة ١٥ دقيقة في الصفحة."
-      : "You can reach him at mohamedmostafametawea@gmail.com or WhatsApp +20 105 548 5561, and there is a 15-minute call button on the page.";
+      ? `تقدر تكلمه على ${CONTACT_EMAIL} أو واتساب ${CONTACT_PHONE.display}، وفيه زرار لمكالمة ١٥ دقيقة في الصفحة.`
+      : `You can reach him at ${CONTACT_EMAIL} or WhatsApp ${CONTACT_PHONE.display}, and there is a 15-minute call button on the page.`;
   if (/(available|open to work|for work|hire him|hiring|متاح|متاح للشغل)/.test(t))
     return ar
       ? `أيوه، محمد متاح للعمل الآن لأدوار AI/ML وبيانات وشبكات في مصر، من المكتب أو هايبرد أو ريموت، ومدة الإشعار ${NOTICE_PERIOD_AR}. وفيه زرار لمكالمة ١٥ دقيقة في الصفحة.`
@@ -516,8 +517,8 @@ export function Buddy({ answer, context }: Props) {
   // Warm lines in the language he was spoken to, for small talk and for the moments the AI is unreachable.
   const isAr = (q: string) => /[\u0600-\u06FF]/.test(q);
   const lagLine = (q: string) => isAr(q)
-    ? "السؤال ده مش موجود في سجل محمد، ومش هخمّن. ابعتله على mohamedmostafametawea@gmail.com وهو يرد عليك بنفسه."
-    : "That one is not in his record, so I will not guess at it. Email mohamedmostafametawea@gmail.com and he will answer it himself.";
+    ? `السؤال ده مش موجود في سجل محمد، ومش هخمّن. ابعتله على ${CONTACT_EMAIL} وهو يرد عليك بنفسه.`
+    : `That one is not in his record, so I will not guess at it. Email ${CONTACT_EMAIL} and he will answer it himself.`;
   // Off-portfolio chat gets a fixed line in the visitor's language: no model text reaches the page.
   const smallTalk = (q: string): string | null => {
     const t = q.toLowerCase().trim();

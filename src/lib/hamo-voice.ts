@@ -462,7 +462,7 @@ export type ActionEffect = {
   /** The URL or path the page went to, when there is one. */
   href?: string;
   /** Something the visitor should be told, when the action could not happen. */
-  note?: "no-target";
+  note?: "no-target" | "compose";
 };
 
 const firstMatch = (selector: string, scope?: Element | null): HTMLElement | null => {
@@ -488,6 +488,104 @@ const follow = (el: HTMLElement | null, fallback: string): ActionEffect => {
   }
   return { kind: "contact", moved: true, href };
 };
+
+/* --------------------------------------------------------------- the compose sheet */
+
+// A spoken turn carries no user gesture, and Chrome refuses to launch an external protocol (mailto:,
+// tel:) without one - silently. So an email is composed on the page instead of handed to the operating
+// system: the sheet's own button is a real tap, which is the gesture the mail app needs, and if even
+// that is refused the message is still on screen to copy. The address comes from the contact section's
+// own link, so the two can never drift apart.
+const COMPOSE_ID = "hamo-compose";
+
+function showComposeSheet(mailtoHref: string) {
+  const address = mailtoHref.replace(/^mailto:/i, "").split("?")[0];
+  const ar = /^\/ar(\/|$)/.test(window.location.pathname);
+  const old = document.getElementById(COMPOSE_ID);
+  if (old) old.remove();
+
+  const wrap = document.createElement("div");
+  wrap.id = COMPOSE_ID;
+  wrap.setAttribute("role", "dialog");
+  wrap.setAttribute("aria-label", ar ? "إيميل لمحمد" : "Email Mohamed");
+  wrap.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;margin:0 auto;max-width:420px;z-index:2147483000;background:#0b1220;border:1px solid #1e293b;border-radius:16px;padding:14px;box-shadow:0 -10px 40px rgba(0,0,0,.55);font:13px/1.5 system-ui,-apple-system,sans-serif;color:#e2e8f0;text-align:left";
+
+  const head = document.createElement("div");
+  head.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px";
+  const title = document.createElement("strong");
+  title.textContent = ar ? "رسالة لمحمد" : "Message Mohamed";
+  const close = document.createElement("button");
+  close.type = "button";
+  close.textContent = "×";
+  close.setAttribute("aria-label", "Close");
+  close.style.cssText = "background:none;border:0;color:#94a3b8;font-size:18px;line-height:1;cursor:pointer";
+  close.addEventListener("click", () => wrap.remove());
+  head.append(title, close);
+
+  const to = document.createElement("p");
+  to.textContent = address;
+  to.style.cssText = "margin:0 0 8px;color:#94a3b8;font-size:11px";
+
+  const label = (text: string) => {
+    const l = document.createElement("label");
+    l.textContent = text;
+    l.style.cssText = "display:block;margin:0 0 4px;color:#94a3b8;font-size:10px";
+    return l;
+  };
+  const subject = document.createElement("input");
+  subject.value = ar ? "مرحبا محمد" : "Hi Mohamed";
+  subject.style.cssText = "display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:6px 8px;border:1px solid #334155;border-radius:8px;background:#0f172a;color:#e2e8f0;font:inherit";
+  const body = document.createElement("textarea");
+  body.rows = 4;
+  body.value = ar ? "مرحبا محمد، شفت البورتفوليو وحبيت أتواصل.\n\n" : "Hi Mohamed, I saw your portfolio and wanted to reach out.\n\n";
+  body.style.cssText = "display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:6px 8px;border:1px solid #334155;border-radius:8px;background:#0f172a;color:#e2e8f0;font:inherit";
+
+  const row = document.createElement("div");
+  row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center";
+
+  const open = document.createElement("a");
+  const refresh = () => {
+    open.href = "mailto:" + address + "?subject=" + encodeURIComponent(subject.value) + "&body=" + encodeURIComponent(body.value);
+  };
+  refresh();
+  subject.addEventListener("input", refresh);
+  body.addEventListener("input", refresh);
+  open.textContent = ar ? "افتح تطبيق الإيميل" : "Open your mail app";
+  open.style.cssText = "background:#10b981;color:#0f172a;font-weight:600;text-decoration:none;padding:6px 10px;border-radius:8px";
+
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.textContent = ar ? "انسخ" : "Copy";
+  copy.style.cssText = "background:none;border:1px solid #334155;color:#e2e8f0;padding:6px 10px;border-radius:8px;cursor:pointer;font:inherit";
+  copy.addEventListener("click", () => {
+    const text = subject.value + "\n\n" + body.value;
+    const done = () => {
+      copy.textContent = ar ? "اتنسخت" : "Copied";
+      window.setTimeout(() => { copy.textContent = ar ? "انسخ" : "Copy"; }, 2500);
+    };
+    // The clipboard needs a gesture too, so this is a convenience: the fields stay selectable either way.
+    const fallback = () => {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { if (document.execCommand("copy")) done(); } catch { /* the visitor can select the text */ }
+      ta.remove();
+    };
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done).catch(fallback);
+    else fallback();
+  });
+
+  row.append(open, copy);
+
+  const note = document.createElement("p");
+  note.textContent = ar ? "لو تطبيق الإيميل مفتحش، انسخ الرسالة وابعتلها من أي بريد." : "If your mail app does not open, copy the message and send it from any mail service.";
+  note.style.cssText = "margin:8px 0 0;color:#64748b;font-size:10px";
+
+  wrap.append(head, to, label(ar ? "الموضوع" : "Subject"), subject, label(ar ? "الرسالة" : "Message"), body, row, note);
+  document.body.appendChild(wrap);
+}
 
 export function performAction(act: VoiceAction): ActionEffect {
   if (typeof document === "undefined" || typeof window === "undefined") return { kind: act.kind, moved: false };
@@ -551,10 +649,13 @@ export function performAction(act: VoiceAction): ActionEffect {
         const href = target?.getAttribute("href") ?? "";
         mark(target);
         if (!href) return { kind: act.kind, moved: !!section, note: "no-target" };
-        // mailto: and tel: are handed to the operating system, and a scripted click on them is the one
-        // thing browsers quietly drop - which is exactly how "افتح الايميل" ended up marking the button
-        // instead of opening the mail app. Setting the location is the same navigation without the
-        // activation question.
+        // An email is composed on the page, not handed to the operating system: a spoken turn carries
+        // no user gesture, and Chrome refuses to launch the mail app without one - silently. See
+        // showComposeSheet below.
+        if (act.focus === "email" && /^mailto:/i.test(href)) {
+          showComposeSheet(href);
+          return { kind: act.kind, moved: false, note: "compose", href };
+        }
         if (/^(mailto|tel):/i.test(href)) {
           window.location.href = href;
           return { kind: act.kind, moved: true, href };

@@ -1051,7 +1051,7 @@ export function Buddy({ answer, context }: Props) {
     say(text);
     // The chip's own intent is what finds the recording: "skills" plays the skills clip whatever the
     // answer text happens to say today.
-    if (onArabicPage()) speakText(text, false, q);
+    if (onArabicPage()) speakText(text, true, q);
     else playKey(q, true);
     if (hideTimer.current) clearTimeout(hideTimer.current);
   };

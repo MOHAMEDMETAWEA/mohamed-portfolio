@@ -352,6 +352,7 @@ export const AR: Record<string, string> = {
   "docs/live-measured.md: the live preview, measured at 6.6 frames per second": "docs/live-measured.md: المعاينة المباشرة، مقاسة عند 6.6 إطارًا في الثانية",
   "docs/space-deploy.md: the ZeroGPU Space package, written and ready to publish": "docs/space-deploy.md: حزمة ZeroGPU Space، مكتوبة وجاهزة للنشر",
   "Renders from the quality engine": "صور من محرك الجودة",
+  "Live demo": "عرض مباشر",
   "Camel blazer, flat-lay input, standard body": "بليزر بلون الجمل، صورة مسطحة، جسم قياسي",
   "Navy t-shirt, flat-lay input, standard body": "تيشيرت كحلي، صورة مسطحة، جسم قياسي",
   "Charcoal jeans, flat-lay input, standard body": "جينز فحمي، صورة مسطحة، جسم قياسي",

@@ -9,6 +9,7 @@
 // costs nothing per visitor. Where a browser has no microphone support the typed box is untouched.
 
 import { PROJECTS } from "./projects";
+import { whatsappUrl } from "./contact";
 
 export type Lang = "en" | "ar";
 
@@ -643,7 +644,7 @@ export function performAction(act: VoiceAction): ActionEffect {
     case "book": {
       const text = "Hi Mohamed, I saw your portfolio and I'd like to book a 15-minute call.";
       const el = document.querySelector<HTMLAnchorElement>('a[href*="wa.me"][href*="text="]');
-      const href = el?.getAttribute("href") ?? `https://wa.me/201055485561?text=${encodeURIComponent(text)}`;
+      const href = el?.getAttribute("href") ?? whatsappUrl(text);
       if (el) {
         el.click();
         return { kind: act.kind, moved: true, href };
@@ -670,7 +671,7 @@ export function performAction(act: VoiceAction): ActionEffect {
         // A message on WhatsApp: the chat opens with the words already in it.
         if (act.compose && act.focus === "whatsapp") {
           const text = "Hi Mohamed, I saw your portfolio and I'd like to talk.";
-          const href = `https://wa.me/201055485561?text=${encodeURIComponent(text)}`;
+          const href = whatsappUrl(text);
           mark(target);
           window.location.href = href;
           return { kind: act.kind, moved: true, href };

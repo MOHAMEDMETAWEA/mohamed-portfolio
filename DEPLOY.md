@@ -26,3 +26,5 @@ If a deploy looks wrong:
    Promote to Production. (`vercel rollback` does the same from the CLI.)
 2. The domain switches back in seconds; no rebuild needed.
 3. Then fix forward on a branch, check the preview URL, and only then promote
+
+Deploy trigger: 2026-12-31 05:48 UTC, after Vercel rate-limited the commit that added ar-28 and ar-29.

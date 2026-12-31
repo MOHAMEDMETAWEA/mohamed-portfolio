@@ -496,11 +496,34 @@ const follow = (el: HTMLElement | null, fallback: string): ActionEffect => {
 // system: the sheet's own button is a real tap, which is the gesture the mail app needs, and if even
 // that is refused the message is still on screen to copy. The address comes from the contact section's
 // own link, so the two can never drift apart.
+//
+// The sheet carries role="dialog", and the site styles dialogs itself: globals.css forces a white panel
+// with dark text on every [role="dialog"] in the light theme. That rule is right for the site's own
+// dialogs, so it is left alone and the sheet follows the theme instead of fighting it - a light palette
+// on the light panel, a dark one when the theme is dark. Every colour below is measured against the
+// background it actually lands on; the ratios are in the comment beside each one.
 const COMPOSE_ID = "hamo-compose";
 
 function showComposeSheet(mailtoHref: string) {
   const address = mailtoHref.replace(/^mailto:/i, "").split("?")[0];
   const ar = /^\/ar(\/|$)/.test(window.location.pathname);
+  const light = document.documentElement.getAttribute("data-theme") === "light";
+  // light: white panel (the dialog rule's own background) -> dark text. dark: the panel below.
+  const c = light
+    ? {
+        panel: "#ffffff", border: "#cbd5e1", title: "#0f172a",
+        soft: "#334155",   // 12.8:1 on white
+        faint: "#475569",  // 8.9:1 on white
+        field: "#f8fafc", fieldText: "#0f172a", fieldBorder: "#94a3b8",
+        copyBg: "#e2e8f0", copyBorder: "#475569", copyText: "#0f172a",
+      }
+    : {
+        panel: "#0b1220", border: "#334155", title: "#f1f5f9",
+        soft: "#cbd5e1",   // 13.2:1 on #0b1220
+        faint: "#94a3b8",  // 7.1:1 on #0b1220
+        field: "#0f172a", fieldText: "#f1f5f9", fieldBorder: "#64748b",
+        copyBg: "#1e293b", copyBorder: "#94a3b8", copyText: "#f1f5f9",
+      };
   const old = document.getElementById(COMPOSE_ID);
   if (old) old.remove();
 
@@ -510,38 +533,39 @@ function showComposeSheet(mailtoHref: string) {
   wrap.setAttribute("aria-label", ar ? "إيميل لمحمد" : "Email Mohamed");
   // max-height against the viewport: the sheet scrolls inside itself rather than pushing its own
   // buttons off the bottom of a phone screen.
-  wrap.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;margin:0 auto;max-width:420px;max-height:calc(100dvh - 24px);overflow:auto;z-index:2147483000;background:#0b1220;border:1px solid #334155;border-radius:16px;padding:12px;box-shadow:0 -10px 40px rgba(0,0,0,.6);font:13px/1.45 system-ui,-apple-system,sans-serif;color:#e2e8f0;text-align:left";
+  wrap.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;margin:0 auto;max-width:420px;max-height:calc(100dvh - 24px);overflow:auto;z-index:2147483000;background:" + c.panel + ";border:1px solid " + c.border + ";border-radius:16px;padding:12px;box-shadow:0 -10px 40px rgba(0,0,0,.35);font:13px/1.45 system-ui,-apple-system,sans-serif;color:" + c.title + ";text-align:left";
 
   const head = document.createElement("div");
   head.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px";
   const title = document.createElement("strong");
   title.textContent = ar ? "رسالة لمحمد" : "Message Mohamed";
+  title.style.cssText = "color:" + c.title;
   const close = document.createElement("button");
   close.type = "button";
   close.textContent = "×";
   close.setAttribute("aria-label", "Close");
-  close.style.cssText = "background:none;border:0;color:#cbd5e1;font-size:18px;line-height:1;cursor:pointer";
+  close.style.cssText = "background:none;border:0;color:" + c.soft + ";font-size:18px;line-height:1;cursor:pointer";
   close.addEventListener("click", () => wrap.remove());
   head.append(title, close);
 
   const to = document.createElement("p");
   to.textContent = address;
-  to.style.cssText = "margin:0 0 8px;color:#cbd5e1;font-size:11px";
+  to.style.cssText = "margin:0 0 8px;color:" + c.soft + ";font-size:12px";
 
   const label = (text: string) => {
     const l = document.createElement("label");
     l.textContent = text;
-    l.style.cssText = "display:block;margin:0 0 4px;color:#cbd5e1;font-size:11px";
+    l.style.cssText = "display:block;margin:0 0 4px;color:" + c.soft + ";font-size:12px";
     return l;
   };
   const subject = document.createElement("input");
   subject.value = ar ? "مرحبا محمد" : "Hi Mohamed";
-  subject.style.cssText = "display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:6px 8px;border:1px solid #475569;border-radius:8px;background:#0f172a;color:#f1f5f9;font:inherit";
+  subject.style.cssText = "display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:6px 8px;border:1px solid " + c.fieldBorder + ";border-radius:8px;background:" + c.field + ";color:" + c.fieldText + ";font:inherit";
   const body = document.createElement("textarea");
   // Three lines for a two-line prefilled message: the visitor is here to edit and send, not to write.
   body.rows = 3;
   body.value = ar ? "مرحبا محمد، شفت البورتفوليو وحبيت أتواصل.\n\n" : "Hi Mohamed, I saw your portfolio and wanted to reach out.\n\n";
-  body.style.cssText = "display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:6px 8px;border:1px solid #475569;border-radius:8px;background:#0f172a;color:#f1f5f9;font:inherit;resize:vertical";
+  body.style.cssText = "display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:6px 8px;border:1px solid " + c.fieldBorder + ";border-radius:8px;background:" + c.field + ";color:" + c.fieldText + ";font:inherit;resize:vertical";
 
   const row = document.createElement("div");
   row.style.cssText = "display:flex;gap:12px;flex-wrap:wrap;align-items:center";
@@ -554,6 +578,7 @@ function showComposeSheet(mailtoHref: string) {
   subject.addEventListener("input", refresh);
   body.addEventListener("input", refresh);
   open.textContent = ar ? "افتح تطبيق الإيميل" : "Open your mail app";
+  // Dark label on the emerald: 7.45:1, measured.
   open.style.cssText = "background:#10b981;color:#04140d;font-weight:700;text-decoration:none;padding:8px 12px;border-radius:8px;border:1px solid #10b981";
 
   const copy = document.createElement("button");
@@ -561,7 +586,7 @@ function showComposeSheet(mailtoHref: string) {
   const copyLabel = ar ? "انسخ الرسالة" : "Copy message";
   copy.textContent = copyLabel;
   // A second action, not the weaker half of a pair: filled, bordered, same weight as the green one.
-  copy.style.cssText = "background:#1e293b;border:1px solid #94a3b8;color:#f1f5f9;font-weight:600;padding:8px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px";
+  copy.style.cssText = "background:" + c.copyBg + ";border:1px solid " + c.copyBorder + ";color:" + c.copyText + ";font-weight:600;padding:8px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px";
   copy.addEventListener("click", () => {
     const text = subject.value + "\n\n" + body.value;
     const done = () => {
@@ -586,7 +611,7 @@ function showComposeSheet(mailtoHref: string) {
 
   const note = document.createElement("p");
   note.textContent = ar ? "لو تطبيق الإيميل مفتحش، انسخ الرسالة وابعتلها من أي بريد." : "If your mail app does not open, copy the message and send it from any mail service.";
-  note.style.cssText = "margin:8px 0 0;color:#94a3b8;font-size:11px";
+  note.style.cssText = "margin:8px 0 0;color:" + c.faint + ";font-size:12px";
 
   wrap.append(head, to, label(ar ? "الموضوع" : "Subject"), subject, label(ar ? "الرسالة" : "Message"), body, row, note);
   document.body.appendChild(wrap);

@@ -24,6 +24,7 @@ import { PROJECTS } from "@/lib/projects"
 import { certifications } from "@/lib/certifications"
 import { education, experience, CALL_LABEL, CALL_TEXT , currentRole } from "@/lib/portfolio-data"
 import { buddyFallbackAnswer as getAIResponse } from "@/lib/buddy-answer"
+import { CONTACT_EMAIL, CONTACT_PHONE, TEL_HREF, whatsappUrl } from "@/lib/contact"
 import { usePathname } from "next/navigation"
 import { Noto_Sans_Arabic } from "next/font/google"
 
@@ -150,13 +151,13 @@ const personalInfo = {
   role: "AI Engineer · Generative AI & Agentic Systems",
   specialization: "Machine Learning · Generative AI · RAG · Agentic Systems",
   location: "6 October City, Giza, Egypt",
-  phone: "+20 105 548 5561",
-  email: "mohamedmostafametawea@gmail.com",
+  phone: CONTACT_PHONE.display,
+  email: CONTACT_EMAIL,
   linkedin: "https://www.linkedin.com/in/mohamed-mostafa-metawea",
   github: "https://github.com/MOHAMEDMETAWEA",
-  whatsapp: "https://wa.me/201055485561?text=" + encodeURIComponent("Hi Mohamed, I saw your portfolio and wanted to reach out.").replace(/'/g, "%27"),
+  whatsapp: whatsappUrl("Hi Mohamed, I saw your portfolio and wanted to reach out."),
   // 15-minute intro call: a WhatsApp click-to-chat link, no booking account needed.
-  bookCall: "https://wa.me/201055485561?text=" + encodeURIComponent(CALL_TEXT).replace(/'/g, "%27"),
+  bookCall: whatsappUrl(CALL_TEXT),
   bio: "I build practical AI applications that connect data, models, and usable software—from machine learning pipelines to RAG and multi-agent systems. My engineering background informs a careful focus on reliable, real-world solutions."
 }
 
@@ -318,6 +319,202 @@ const languageColors: Record<string, string> = {
   CSS: '#563D7C',
   Shell: '#89E051',
   Dockerfile: '#384D54',
+}
+
+// ─── AI Chatbot Responses ────────────────────────────────────────────
+
+
+
+// ─── AI Chatbot Component ────────────────────────────────────────────
+
+function AIChatbot() {
+  const [messages, setMessages] = useState<{role: 'user' | 'ai'; text: string}[]>([
+    { role: 'ai', text: "👋 Hi! I'm Mohamed's AI Assistant. Ask me about his skills, projects, or experience!" }
+  ])
+  const [input, setInput] = useState('')
+  const [isTyping, setIsTyping] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
+  const messagesEndRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  useEffect(() => {
+    scrollToBottom()
+  }, [messages])
+
+  const handleSend = useCallback(() => {
+    if (!input.trim()) return
+    
+    const userMessage = input.trim()
+    setMessages(prev => [...prev, { role: 'user', text: userMessage }])
+    setInput('')
+    setIsTyping(true)
+
+    // Simulate typing delay
+    setTimeout(() => {
+      const response = getAIResponse(userMessage)
+      setMessages(prev => [...prev, { role: 'ai', text: response }])
+      setIsTyping(false)
+    }, 600 + Math.random() * 800)
+  }, [input])
+
+  const suggestions = ["Skills", "Projects", "Experience", "Contact"]
+
+  return (
+    <>
+      {/* Floating Chat Button */}
+      <motion.button
+        onClick={() => setIsOpen(!isOpen)}
+        aria-label={isOpen ? "Close AI Personal Assistant" : "Open AI Personal Assistant"}
+        className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-500/30 flex items-center justify-center"
+        whileHover={{ scale: 1.1, boxShadow: "0 8px 30px rgba(16,185,129,0.5)" }}
+        whileTap={{ scale: 0.95 }}
+        animate={isOpen ? { rotate: 0 } : { rotate: 0 }}
+      >
+        <AnimatePresence mode="wait">
+          {isOpen ? (
+            <motion.div key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }}>
+              <X className="h-6 w-6" />
+            </motion.div>
+          ) : (
+            <motion.div key="open" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }}>
+              <Bot className="h-6 w-6" />
+            </motion.div>
+          )}
+        </AnimatePresence>
+        
+        {/* Pulse ring */}
+        {!isOpen && (
+          <motion.div
+            className="absolute inset-0 rounded-full border-2 border-emerald-400"
+            animate={{ scale: [1, 1.4], opacity: [0.6, 0] }}
+            transition={{ duration: 2, repeat: Infinity, ease: "easeOut" }}
+          />
+        )}
+      </motion.button>
+
+      {/* Chat Window */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.95 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] as const }}
+            className="fixed bottom-24 right-6 z-50 w-[360px] max-w-[calc(100vw-48px)] bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl shadow-slate-900/20 border border-slate-200/60 overflow-hidden"
+          >
+            {/* Header */}
+            <div className="bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-3">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
+                  <Bot className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-white font-semibold text-sm">AI Personal Assistant</h3>
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-2 h-2 bg-green-300 rounded-full animate-pulse" />
+                    <span className="text-emerald-100 text-xs">Online • Demo Mode</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Messages */}
+            <div className="h-[320px] overflow-y-auto p-4 space-y-3 scroll-smooth">
+              {messages.map((msg, idx) => (
+                <motion.div
+                  key={idx}
+                  initial={{ opacity: 0, y: 10, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.3 }}
+                  className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                >
+                  <div className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-line ${
+                    msg.role === 'user'
+                      ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-br-md'
+                      : 'bg-slate-100 text-slate-700 rounded-bl-md'
+                  }`}>
+                    {msg.text}
+                  </div>
+                </motion.div>
+              ))}
+              
+              {isTyping && (
+                <motion.div 
+                  initial={{ opacity: 0 }} 
+                  animate={{ opacity: 1 }}
+                  className="flex justify-start"
+                >
+                  <div className="bg-slate-100 rounded-2xl rounded-bl-md px-4 py-3 flex items-center gap-1.5">
+                    <motion.div className="w-2 h-2 bg-slate-400 rounded-full" animate={{ y: [0, -6, 0] }} transition={{ duration: 0.6, repeat: Infinity, delay: 0 }} />
+                    <motion.div className="w-2 h-2 bg-slate-400 rounded-full" animate={{ y: [0, -6, 0] }} transition={{ duration: 0.6, repeat: Infinity, delay: 0.15 }} />
+                    <motion.div className="w-2 h-2 bg-slate-400 rounded-full" animate={{ y: [0, -6, 0] }} transition={{ duration: 0.6, repeat: Infinity, delay: 0.3 }} />
+                  </div>
+                </motion.div>
+              )}
+              <div ref={messagesEndRef} />
+            </div>
+
+            {/* Quick Suggestions */}
+            <div className="px-4 pb-2">
+              <div className="flex flex-wrap gap-1.5">
+                {suggestions.map((s) => (
+                  <motion.button
+                    key={s}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => {
+                      setInput(s)
+                      setTimeout(() => {
+                        setMessages(prev => [...prev, { role: 'user', text: s }])
+                        setIsTyping(true)
+                        setTimeout(() => {
+                          setMessages(prev => [...prev, { role: 'ai', text: getAIResponse(s) }])
+                          setIsTyping(false)
+                        }, 600 + Math.random() * 800)
+                      }, 50)
+                      setInput('')
+                    }}
+                    className="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-full text-xs font-medium hover:bg-emerald-100 transition-colors border border-emerald-200/50"
+                  >
+                    {s}
+                  </motion.button>
+                ))}
+              </div>
+            </div>
+
+            {/* Input */}
+            <div className="px-4 pb-4 pt-2">
+              <div className="flex items-center gap-2 bg-slate-50 rounded-xl border border-slate-200 px-3 py-1.5 focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-100 transition-all">
+                <Terminal className="h-4 w-4 text-slate-400 flex-shrink-0" />
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                  placeholder="Ask me anything..."
+                  className="flex-1 bg-transparent text-sm text-slate-700 placeholder-slate-400 outline-none py-1.5"
+                />
+                <motion.button
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
+                  onClick={handleSend}
+                  disabled={!input.trim()}
+                  className="p-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 text-white disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  <Send className="h-3.5 w-3.5" />
+                </motion.button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  )
 }
 
 // ─── Animated Section Wrapper ────────────────────────────────────────
@@ -2369,7 +2566,7 @@ export default function Portfolio() {
           >
             {[
               { icon: Mail, label: L('Email', 'الإيميل'), value: P.email, href: `mailto:${P.email}` },
-              { icon: Phone, label: L('Phone', 'الموبايل'), value: P.phone, href: 'tel:+201055485561' },
+              { icon: Phone, label: L('Phone', 'الموبايل'), value: P.phone, href: TEL_HREF },
               { icon: MessageSquare, label: L('WhatsApp', 'واتساب'), value: L('Message me', 'كلّمني'), href: P.whatsapp },
               { icon: MapPin, label: L('Location', 'المكان'), value: P.location, href: null },
               { icon: Linkedin, label: L('LinkedIn', 'لينكدإن'), value: L('Connect', 'تواصل'), href: P.linkedin }

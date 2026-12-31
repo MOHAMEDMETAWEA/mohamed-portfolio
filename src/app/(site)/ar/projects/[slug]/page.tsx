@@ -6,11 +6,10 @@ import { PROJECTS, projectBySlug, type ProjectData } from "@/lib/projects"
 import { AR } from "@/lib/ar"
 import { CollapsibleText } from "@/components/collapsible-text"
 import HASHES from "@/lib/media-hashes.json"
+import { whatsappUrl } from "@/lib/contact"
 
 const SITE = "https://mohamed-mostafa-metawea.vercel.app"
-const BOOK_CALL =
-  "https://wa.me/201055485561?text=" +
-  encodeURIComponent("مرحبًا محمد، شفت البورتفوليو وعايز أحجز مكالمة 15 دقيقة.")
+const BOOK_CALL = whatsappUrl("مرحبًا محمد، شفت البورتفوليو وعايز أحجز مكالمة 15 دقيقة.")
 
 export const dynamicParams = false
 

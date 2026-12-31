@@ -4,6 +4,7 @@ import "@/app/globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { HamoMount } from "@/components/buddy/HamoMount";
 import { Analytics } from "@/components/analytics";
+import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/contact";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -58,8 +59,8 @@ const jsonLd = {
   "@type": "Person",
   "name": "Mohamed Mostafa Metawea",
   "jobTitle": "AI Engineer",
-  "email": "mohamedmostafametawea@gmail.com",
-  "telephone": "+201055485561",
+  "email": CONTACT_EMAIL,
+  "telephone": CONTACT_PHONE.e164,
   "url": "https://mohamed-mostafa-metawea.vercel.app",
   "sameAs": [
     "https://github.com/MOHAMEDMETAWEA",

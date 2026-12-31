@@ -1,6 +1,7 @@
 "use client";
 
 import { FACTS_TEXT, PROJECT_INDEX_TEXT, SKILLS_TEXT, CERTS_TEXT, LEADERSHIP_TEXT, SKILL_LINES, CERT_LINES, PROJECT_LINES, REPO_LINES, REPO_STAMP, ROLE_TITLE, ROLE_COMPANY, ROLE_PERIOD } from "@/lib/hamo-facts.generated"
+import { clipUrlFor } from "./clips-ar-intents";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -682,20 +683,37 @@ export function Buddy({ answer, context }: Props) {
   // One male voice per language, picked once and kept for the whole visit: no female voice is ever used,
   // and the voice does not change between replies.
   // Plays a URL and reports through the same state the other audio paths use.
-  const playSrc = (src: string) => {
+  // onFail is what happens when the file is not there: a clip that 404s must not throw, stall the turn
+  // or leave the microphone shut. The caller decides - the Arabic branch animates the mascot instead,
+  // which is exactly what it does for an answer that has no recording at all.
+  const playSrc = (src: string, onFail?: () => void) => {
     const a = unlock();
+    const fail = () => { setPlaying(false); setTalking(false); if (onFail) onFail(); else afterSpeak.current(); };
     a.onended = () => { setPlaying(false); setTalking(false); afterSpeak.current(); };
-    a.onerror = () => { setPlaying(false); setTalking(false); afterSpeak.current(); };
+    a.onerror = fail;
     a.src = src; a.currentTime = 0;
-    return a.play().then(() => { setPlaying(true); setTalking(true); }).catch(() => { setPlaying(false); setTalking(false); afterSpeak.current(); });
+    return a.play().then(() => { setPlaying(true); setTalking(true); }).catch(fail);
   };
-  const speakText = (text: string, force = false) => {
+  const speakText = (text: string, force = false, intent?: string) => {
     // The Arabic path never reaches the device synthesiser. A fixed answer plays its recorded clip; an
     // answer with no recording is shown as text with the mascot animating. That is what ends the
     // English voice reading Arabic letters, and it holds on every device, including the ones with no
     // Arabic voice installed.
     if (onArabicPage()) {
       if (playing && !force) { stopAudio(); return; }
+      // Intent first: the clip belongs to the question, not to the words of the answer, so re-wording
+      // an answer can never silence it. The text lookup stays as a second chance for fixed sentences.
+      const byIntent = clipUrlFor(intent);
+      if (byIntent) {
+        // A clip that is not on the server yet (ar-28 and ar-29 land after this commit) falls back to
+        // exactly the no-recording path: text on screen, the mascot animating, the turn finishing.
+        void playSrc(byIntent, () => {
+          setTalking(true);
+          setPlaying(true);
+          window.setTimeout(() => { setTalking(false); setPlaying(false); afterSpeak.current(); }, Math.min(5000, 900 + text.length * 35));
+        });
+        return;
+      }
       void import("@/components/buddy/clips-ar").then(({ CLIPS_AR }) => {
         const clip = CLIPS_AR[text];
         if (clip) { void playSrc(clip); return; }
@@ -1031,7 +1049,10 @@ export function Buddy({ answer, context }: Props) {
     else { setSpokenKey(q); setSpokenText(null); }
     setAsked(label);
     say(text);
-    if (!onArabicPage()) playKey(q, true);
+    // The chip's own intent is what finds the recording: "skills" plays the skills clip whatever the
+    // answer text happens to say today.
+    if (onArabicPage()) speakText(text, false, q);
+    else playKey(q, true);
     if (hideTimer.current) clearTimeout(hideTimer.current);
   };
 
@@ -1135,7 +1156,9 @@ export function Buddy({ answer, context }: Props) {
       if ((handsFreeRef.current || fromVoiceRef.current) && act.kind !== "intro") {
         setHandsFree(true);
         handsFreeRef.current = true;
-        speakText(line, true);
+        // The action's own id is the intent: "email" plays the email line, "cv-network" the network CV.
+        const intent = act.kind === "cv" ? act.id : act.kind === "contact" ? (act.focus ?? "contact") : act.kind;
+        speakText(line, true, intent);
       }
       turnsRef.current = [...turnsRef.current, { role: "user" as const, content: q }, { role: "assistant" as const, content: line }].slice(-6);
       return;

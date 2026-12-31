@@ -508,40 +508,43 @@ function showComposeSheet(mailtoHref: string) {
   wrap.id = COMPOSE_ID;
   wrap.setAttribute("role", "dialog");
   wrap.setAttribute("aria-label", ar ? "إيميل لمحمد" : "Email Mohamed");
-  wrap.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;margin:0 auto;max-width:420px;z-index:2147483000;background:#0b1220;border:1px solid #1e293b;border-radius:16px;padding:14px;box-shadow:0 -10px 40px rgba(0,0,0,.55);font:13px/1.5 system-ui,-apple-system,sans-serif;color:#e2e8f0;text-align:left";
+  // max-height against the viewport: the sheet scrolls inside itself rather than pushing its own
+  // buttons off the bottom of a phone screen.
+  wrap.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;margin:0 auto;max-width:420px;max-height:calc(100dvh - 24px);overflow:auto;z-index:2147483000;background:#0b1220;border:1px solid #334155;border-radius:16px;padding:12px;box-shadow:0 -10px 40px rgba(0,0,0,.6);font:13px/1.45 system-ui,-apple-system,sans-serif;color:#e2e8f0;text-align:left";
 
   const head = document.createElement("div");
-  head.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px";
+  head.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px";
   const title = document.createElement("strong");
   title.textContent = ar ? "رسالة لمحمد" : "Message Mohamed";
   const close = document.createElement("button");
   close.type = "button";
   close.textContent = "×";
   close.setAttribute("aria-label", "Close");
-  close.style.cssText = "background:none;border:0;color:#94a3b8;font-size:18px;line-height:1;cursor:pointer";
+  close.style.cssText = "background:none;border:0;color:#cbd5e1;font-size:18px;line-height:1;cursor:pointer";
   close.addEventListener("click", () => wrap.remove());
   head.append(title, close);
 
   const to = document.createElement("p");
   to.textContent = address;
-  to.style.cssText = "margin:0 0 8px;color:#94a3b8;font-size:11px";
+  to.style.cssText = "margin:0 0 8px;color:#cbd5e1;font-size:11px";
 
   const label = (text: string) => {
     const l = document.createElement("label");
     l.textContent = text;
-    l.style.cssText = "display:block;margin:0 0 4px;color:#94a3b8;font-size:10px";
+    l.style.cssText = "display:block;margin:0 0 4px;color:#cbd5e1;font-size:11px";
     return l;
   };
   const subject = document.createElement("input");
   subject.value = ar ? "مرحبا محمد" : "Hi Mohamed";
-  subject.style.cssText = "display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:6px 8px;border:1px solid #334155;border-radius:8px;background:#0f172a;color:#e2e8f0;font:inherit";
+  subject.style.cssText = "display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:6px 8px;border:1px solid #475569;border-radius:8px;background:#0f172a;color:#f1f5f9;font:inherit";
   const body = document.createElement("textarea");
-  body.rows = 4;
+  // Three lines for a two-line prefilled message: the visitor is here to edit and send, not to write.
+  body.rows = 3;
   body.value = ar ? "مرحبا محمد، شفت البورتفوليو وحبيت أتواصل.\n\n" : "Hi Mohamed, I saw your portfolio and wanted to reach out.\n\n";
-  body.style.cssText = "display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:6px 8px;border:1px solid #334155;border-radius:8px;background:#0f172a;color:#e2e8f0;font:inherit";
+  body.style.cssText = "display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:6px 8px;border:1px solid #475569;border-radius:8px;background:#0f172a;color:#f1f5f9;font:inherit;resize:vertical";
 
   const row = document.createElement("div");
-  row.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center";
+  row.style.cssText = "display:flex;gap:12px;flex-wrap:wrap;align-items:center";
 
   const open = document.createElement("a");
   const refresh = () => {
@@ -551,17 +554,19 @@ function showComposeSheet(mailtoHref: string) {
   subject.addEventListener("input", refresh);
   body.addEventListener("input", refresh);
   open.textContent = ar ? "افتح تطبيق الإيميل" : "Open your mail app";
-  open.style.cssText = "background:#10b981;color:#0f172a;font-weight:600;text-decoration:none;padding:6px 10px;border-radius:8px";
+  open.style.cssText = "background:#10b981;color:#04140d;font-weight:700;text-decoration:none;padding:8px 12px;border-radius:8px;border:1px solid #10b981";
 
   const copy = document.createElement("button");
   copy.type = "button";
-  copy.textContent = ar ? "انسخ" : "Copy";
-  copy.style.cssText = "background:none;border:1px solid #334155;color:#e2e8f0;padding:6px 10px;border-radius:8px;cursor:pointer;font:inherit";
+  const copyLabel = ar ? "انسخ الرسالة" : "Copy message";
+  copy.textContent = copyLabel;
+  // A second action, not the weaker half of a pair: filled, bordered, same weight as the green one.
+  copy.style.cssText = "background:#1e293b;border:1px solid #94a3b8;color:#f1f5f9;font-weight:600;padding:8px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px";
   copy.addEventListener("click", () => {
     const text = subject.value + "\n\n" + body.value;
     const done = () => {
       copy.textContent = ar ? "اتنسخت" : "Copied";
-      window.setTimeout(() => { copy.textContent = ar ? "انسخ" : "Copy"; }, 2500);
+      window.setTimeout(() => { copy.textContent = copyLabel; }, 2500);
     };
     // The clipboard needs a gesture too, so this is a convenience: the fields stay selectable either way.
     const fallback = () => {
@@ -581,7 +586,7 @@ function showComposeSheet(mailtoHref: string) {
 
   const note = document.createElement("p");
   note.textContent = ar ? "لو تطبيق الإيميل مفتحش، انسخ الرسالة وابعتلها من أي بريد." : "If your mail app does not open, copy the message and send it from any mail service.";
-  note.style.cssText = "margin:8px 0 0;color:#64748b;font-size:10px";
+  note.style.cssText = "margin:8px 0 0;color:#94a3b8;font-size:11px";
 
   wrap.append(head, to, label(ar ? "الموضوع" : "Subject"), subject, label(ar ? "الرسالة" : "Message"), body, row, note);
   document.body.appendChild(wrap);

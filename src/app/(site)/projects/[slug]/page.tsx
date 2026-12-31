@@ -13,11 +13,10 @@ import {
 import { PROJECTS, projectBySlug, type ProjectData } from "@/lib/projects"
 import { CvDownload } from "@/components/cv-download"
 import HASHES from "@/lib/media-hashes.json"
+import { MAILTO_HREF, whatsappUrl } from "@/lib/contact"
 
 const SITE = "https://mohamed-mostafa-metawea.vercel.app"
-const BOOK_CALL =
-  "https://wa.me/201055485561?text=" +
-  encodeURIComponent("Hi Mohamed, I saw your portfolio and I'd like to book a 15-minute call.").replace(/'/g, "%27")
+const BOOK_CALL = whatsappUrl("Hi Mohamed, I saw your portfolio and I'd like to book a 15-minute call.")
 
 export const dynamicParams = false
 
@@ -456,7 +455,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 Book a 15-minute call
               </a>
               <a
-                href="mailto:mohamedmostafametawea@gmail.com"
+                href={MAILTO_HREF}
                 className="min-h-[44px] inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/10"
               >
                 <Mail className="h-4 w-4" />

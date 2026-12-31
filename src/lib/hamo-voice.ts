@@ -9,7 +9,6 @@
 // costs nothing per visitor. Where a browser has no microphone support the typed box is untouched.
 
 import { PROJECTS } from "./projects";
-import { whatsappUrl } from "./contact";
 
 export type Lang = "en" | "ar";
 
@@ -433,15 +432,14 @@ export function routeAction(question: string, ar: boolean): VoiceAction | null {
   return null;
 }
 
-/* ------------------------------------------------------- record and send (flagged off) */
+/* ------------------------------------------------------------- record and send */
 
-// The browser recogniser is English-only on iOS and mangles Arabic, so the real fix is to record the
-// clip and let a server transcribe it. That server is not there yet: this half stays dark until
-// NEXT_PUBLIC_HAMO_STT points at a route that takes a multipart "audio" field plus a "lang" field and
-// answers {"text": "..."}. Until then sttEndpoint() returns null and nothing below is used.
-// The transcription route lives on the worker the widget already talks to, so it is the default and
-// nothing has to be configured for it to work. NEXT_PUBLIC_HAMO_STT overrides it (a preview build can
-// point at a preview worker); set it to "off" to turn the record-and-send path off entirely.
+// The browser recogniser is English-only on iOS and mangles Arabic, so the real listener records the
+// clip and lets a server transcribe it: a multipart "audio" field plus a "lang" field, answered with
+// {"text": "..."}. That route is the default (sttEndpoint), because it lives on the worker the widget
+// already talks to. NEXT_PUBLIC_HAMO_STT overrides it - a preview build can point at a preview worker -
+// and setting it to "off" turns the record-and-send path off entirely, leaving the browser recogniser.
+
 /* ------------------------------------------------------------------------- doing it */
 
 // The actions live here, next to the routing that produces them, not scattered through the widget.
@@ -645,7 +643,7 @@ export function performAction(act: VoiceAction): ActionEffect {
     case "book": {
       const text = "Hi Mohamed, I saw your portfolio and I'd like to book a 15-minute call.";
       const el = document.querySelector<HTMLAnchorElement>('a[href*="wa.me"][href*="text="]');
-      const href = el?.getAttribute("href") ?? whatsappUrl(text);
+      const href = el?.getAttribute("href") ?? `https://wa.me/201055485561?text=${encodeURIComponent(text)}`;
       if (el) {
         el.click();
         return { kind: act.kind, moved: true, href };
@@ -672,7 +670,7 @@ export function performAction(act: VoiceAction): ActionEffect {
         // A message on WhatsApp: the chat opens with the words already in it.
         if (act.compose && act.focus === "whatsapp") {
           const text = "Hi Mohamed, I saw your portfolio and I'd like to talk.";
-          const href = whatsappUrl(text);
+          const href = `https://wa.me/201055485561?text=${encodeURIComponent(text)}`;
           mark(target);
           window.location.href = href;
           return { kind: act.kind, moved: true, href };

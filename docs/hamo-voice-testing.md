@@ -29,3 +29,22 @@ through a DOM attribute rather than string-escaping it into the script.
 - "نزل السيرة الذاتية" -> a click on the `/api/cv` anchor, which carries a `download` attribute.
   Downloads are invisible to page hooks: check the endpoint answers 200 `application/pdf` and that
   the page stays where it was.
+
+## Judge the action by where the page goes, not by the DOM
+
+A voice action that worked and an action that did nothing look identical from inside the page. Both
+'mailto:' and a download leave no DOM trace at all: no element appears, no event fires that a click
+listener sees, the URL does not change. Watching the DOM for a sign is how "sending an email by voice"
+stayed unproven for a day.
+
+So assert on the thing the action actually does:
+
+- a navigation -> read 'location.href' after the turn and compare it with the URL before it.
+- a hand-off to an app ('mailto:', 'tel:', 'wa.me') -> record the anchor's 'href' and, if you can, the
+  click; and say plainly that the OS hand-off itself is unobserved, because it is.
+- a download -> the endpoint answers 200 with the right type and the page stays where it was. That is
+  as far as a page-level harness can see.
+
+And remember the gesture rule behind the email sheet: Chrome refuses to launch an external protocol
+without a user gesture and refuses silently, so a spoken turn can never open the mail app directly.
+The tap on the sheet's own anchor is what makes it legal.

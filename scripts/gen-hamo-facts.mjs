@@ -18,6 +18,14 @@ const pick = (re, what) => {
   if (!m) throw new Error(`gen-hamo-facts: could not read ${what} from src/lib/portfolio-data.ts`);
   return m[1];
 };
+// The contact details live in their own module (the phone is used three ways and the forms are built
+// there), so they are read from it rather than from portfolio-data.
+const contactSrc = read("src/lib/contact.ts");
+const pickContact = (re, what) => {
+  const m = re.exec(contactSrc);
+  if (!m) throw new Error(`gen-hamo-facts: could not read ${what} from src/lib/contact.ts`);
+  return m[1];
+};
 
 const certCount = (certs.match(/^    title: "/gm) ?? []).length;
 const gpa = pick(/gpa: "([^"]+)"/, "gpa");
@@ -48,7 +56,7 @@ const roleCompany = pick(/export const currentRole = \{[\s\S]*?company: "([^"]+)
 const unesc = (v) => v.replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
 const rolePeriod = unesc(pick(/export const currentRole = \{[\s\S]*?period: "([^"]+)"/, "current role period"));
 const noticePeriod = pick(/export const NOTICE_PERIOD = "([^"]+)"/, "notice period");
-const contactEmail = pick(/export const contact = \{[\s\S]*?email: "([^"]+)"/, "contact email");
+const contactEmail = pickContact(/export const CONTACT_EMAIL = "([^"]+)"/, "contact email");
 const contactLinkedIn = pick(/export const contact = \{[\s\S]*?linkedin: "([^"]+)"/, "contact linkedin");
 const contactGitHub = pick(/export const contact = \{[\s\S]*?github: "([^"]+)"/, "contact github");
 const contactLocation = pick(/export const contact = \{[\s\S]*?location: "([^"]+)"/, "contact location");
@@ -120,7 +128,10 @@ try {
 } catch { /* no stats file yet: the site renders without it too */ }
 
 const NAME_AR = "محمد مصطفي مطاوع";
-const PHONE = "+20 105 548 5561";
+// The same number the page shows, built from the parts in the contact module rather than retyped here.
+const phoneCountry = pickContact(/const COUNTRY = "(\d+)"/, "phone country code");
+const phoneNational = pickContact(/const NATIONAL = "(\d+)"/, "phone national number");
+const PHONE = `+${phoneCountry} ${phoneNational.slice(0, 3)} ${phoneNational.slice(3, 6)} ${phoneNational.slice(6)}`;
 const IBM_COURSES = 13;
 const FACTS_TEXT = `Verified facts about Mohamed Mostafa Metawea, generated from this site at build time; where anything else disagrees with this block, this block wins. Current role: ${roleTitle} at ${roleCompany}, ${rolePeriod}. That job is not AI work. Before it: Machine Learning Intern at Cellula Technologies, ${expStart} to ${expEnd} ${expYear}. Education: ${university}, ${eduStart} to June ${eduEnd}, GPA ${gpa}. The site lists ${certCount} certifications and ${projectList.length} projects. Notice period: ${noticePeriod}. Contact: ${contactEmail}, ${contactLinkedIn.replace(/^https?:\/\//, "")}, ${contactGitHub.replace(/^https?:\/\//, "")}, based in ${contactLocation}. AI Office: ${tests} automated tests, ${skillPlaybooks} skill playbooks, demo ${demoLength} in ${demoMode} mode. The intro call is ${callMinutes} minutes. Born ${birthYear} (${age} years old). Based in ${contactLocation}; open to on-site, hybrid or remote roles in Egypt, and for relocation ask him by email. The CV and this site list the same projects and skills. Phone: ${PHONE}. He has not held a production AI role: his paid work is technical support at ${roleCompany}, and before it a two-month machine-learning internship at Cellula Technologies. The IBM AI Engineering Professional Certificate is ${IBM_COURSES} courses. MedAgent: he built it end to end, the ReAct agent, the retrieval layer and the safety checks; it is a research preview, not a product, clinical sign-off and a real-clinic pilot are not done, the safety layer is a deterministic rule floor for anything numeric with a semantic layer on top that catches phrasings the rules miss, and response time is about 10 seconds p50 in-process and 52 seconds on the recorded demo. What he is building right now: AI Office, MedAgent, TryOn Studio and ${newest.shortTitle}.${NEWEST_TEXT} He does not put a salary number in public; for money questions say he would rather discuss it directly and point to the email. If a fact is not here or in the section the question needs, say you do not have it in one short sentence, and only mention the email when the question is about reaching him.`;
 // Sections the widget adds only when the question asks for them: the base block stays

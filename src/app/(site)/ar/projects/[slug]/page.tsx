@@ -152,7 +152,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
                   <figure key={item.label} className="flex flex-col overflow-hidden rounded-xl border border-white/10 bg-slate-900">
                     <div className="aspect-[3/4] w-full bg-white">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={item.src} alt={item.label} className="h-full w-full object-contain" />
+                      <img src={item.src} alt={T(item.label)} className="h-full w-full object-contain" />
                     </div>
                     <figcaption className="px-3 py-2 text-right text-xs text-slate-400" dir="rtl">{item.label}</figcaption>
                   </figure>
@@ -161,7 +161,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
               <p className="mt-3 text-sm text-slate-300" dir="ltr">
                 {pair.latency} <span className="text-xs text-slate-500">{pair.latencyNote}</span>
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500" dir="ltr">{pair.caption}</p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-500">{T(pair.caption)}</p>
             </section>
           );
         })()}
@@ -268,7 +268,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
               {project.docLinks.map((d) => (
                 <li key={d.url} className="text-slate-400">
                   <a href={d.url} target="_blank" rel="noreferrer" className="text-emerald-300 underline decoration-emerald-300/40 underline-offset-2">
-                    {d.label}
+                    {T(d.label)}
                   </a>
                 </li>
               ))}
@@ -312,10 +312,10 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
               </table>
             </div>
             {(project as any).productionNote && (
-              <p className="mt-3 text-xs leading-relaxed text-slate-500" dir="ltr">{(project as any).productionNote}</p>
+              <p className="mt-3 text-xs leading-relaxed text-slate-500">{T((project as any).productionNote)}</p>
             )}
             {c.compositeCheck && (
-              <p className="mt-2 text-xs leading-relaxed text-slate-500" dir="ltr">{c.compositeCheck}</p>
+              <p className="mt-2 text-xs leading-relaxed text-slate-500">{T(c.compositeCheck)}</p>
             )}
           </section>
         )}

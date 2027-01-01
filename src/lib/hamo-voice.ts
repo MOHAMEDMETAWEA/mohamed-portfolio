@@ -9,7 +9,7 @@
 // costs nothing per visitor. Where a browser has no microphone support the typed box is untouched.
 
 import { PROJECTS } from "./projects";
-import { whatsappUrl } from "./contact";
+import { CONTACT_EMAIL, CONTACT_PHONE, whatsappUrl } from "./contact";
 
 export type Lang = "en" | "ar";
 
@@ -208,11 +208,11 @@ const BARE_CV = /^(cv|resume|the cv|his cv|السيره|سيره|السره|سر
 // The things the page can actually hand a visitor: the number, the email, WhatsApp, LinkedIn, GitHub.
 // A spoken request takes them there and marks the button; it never sends anything on its own.
 const CONTACT_TARGETS: { focus: ContactFocus; re: RegExp; sayEn: string; sayAr: string; openEn: string; openAr: string }[] = [
-  { focus: "whatsapp", re: /واتس|واتساب|\bwhatsapp\b/, sayEn: "His WhatsApp is in the contact section, marked for you.", sayAr: "الواتساب تحت في قسم التواصل، معلّم عليه.", openEn: "Opening WhatsApp.", openAr: "بفتحلك واتساب." },
-  { focus: "email", re: /ايميل|اميل|ايمل|امل|ميل|\bemail\b|\bmail\b|\bmeal\b/, sayEn: "His email is in the contact section, marked for you.", sayAr: "الإيميل تحت في قسم التواصل، معلّم عليه.", openEn: "Opening his email.", openAr: "بفتحلك الإيميل." },
-  { focus: "phone", re: /رقم|ركم|نمرته|نمرت|تليفونه|تلفون|موبايله|موبايل|\bphone\b|\bnumber\b|\bcall him\b/, sayEn: "His number is in the contact section, marked for you.", sayAr: "رقمه تحت في قسم التواصل، معلّم عليه.", openEn: "Calling his number.", openAr: "بتصل برقمه." },
-  { focus: "linkedin", re: /لينكد|لينكدان|لنكد|\blinkedin\b/, sayEn: "His LinkedIn is in the contact section, marked for you.", sayAr: "اللينكد إن تحت في قسم التواصل، معلّم عليه.", openEn: "Opening his LinkedIn.", openAr: "بفتحلك لينكد إن." },
-  { focus: "github", re: /جيت\s?هاب|جيثب|جثب|جتب|جت\s?هاب|جيتهاب|بيت\s?هام|جت\s?هام|\bgithub\b/, sayEn: "His GitHub is in the contact section, marked for you.", sayAr: "الجيت هاب تحت في قسم التواصل، معلّم عليه.", openEn: "Opening his GitHub.", openAr: "بفتحلك جيت هاب." },
+  { focus: "whatsapp", re: /واتس|واتساب|\bwhatsapp\b/, sayEn: `His WhatsApp is ${CONTACT_PHONE.display}, in the contact section.`, sayAr: `الواتساب ${CONTACT_PHONE.display}، وتحت في قسم التواصل.`, openEn: "Opening WhatsApp.", openAr: "بفتحلك واتساب." },
+  { focus: "email", re: /ايميل|اميل|ايمل|امل|ميل|\bemail\b|\bmail\b|\bmeal\b/, sayEn: `His email is ${CONTACT_EMAIL}.`, sayAr: `الإيميل ${CONTACT_EMAIL}.`, openEn: "Opening his email.", openAr: "بفتحلك الإيميل." },
+  { focus: "phone", re: /رقم|ركم|نمرته|نمرت|تليفونه|تلفون|موبايله|موبايل|\bphone\b|\bnumber\b|\bcall him\b/, sayEn: `His number is ${CONTACT_PHONE.display}.`, sayAr: `رقمه ${CONTACT_PHONE.display}.`, openEn: "Calling his number.", openAr: "بتصل برقمه." },
+  { focus: "linkedin", re: /لينكد|لينكدان|لنكد|\blinkedin\b/, sayEn: "His LinkedIn is in the contact section.", sayAr: "اللينكد إن تحت في قسم التواصل.", openEn: "Opening his LinkedIn.", openAr: "بفتحلك لينكد إن." },
+  { focus: "github", re: /جيت\s?هاب|جيثب|جثب|جتب|جت\s?هاب|جيتهاب|بيت\s?هام|جت\s?هام|\bgithub\b/, sayEn: "His GitHub is in the contact section.", sayAr: "الجيت هاب تحت في قسم التواصل.", openEn: "Opening his GitHub.", openAr: "بفتحلك جيت هاب." },
 ];
 const CONTACT_VERB = /ابعت|نبعت|بعتل|بعت|ارسل|راسل|اتصل|كلم|اتواصل|\b(send|open|show|get|call|text|message|write|find|give)\b/;
 

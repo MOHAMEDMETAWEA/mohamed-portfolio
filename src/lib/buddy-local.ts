@@ -294,12 +294,58 @@ function projectAnswer(q: string): { en: string; ar: string } | null {
   // site at all; for that one the English description is passed through rather than a generic line.
   const arText = AR[p.description] ?? AR[p.title] ?? "";
   const descAr = arText ? firstSentence(arText) : "";
-  const arTitle = p.titleAr || p.shortTitle || p.title;
+  // Three questions used to come back as the same description, because the description was the only
+  // thing this function had to say. Each is now answered from what the project page itself states:
+  // the role line, the status line, and whether there is a link that actually opens something.
+  const arName = p.shortTitle || p.titleAr || p.title;
+  const status = p.caseStudy?.status ?? "";
+  const role = p.caseStudy?.role ?? "";
+  const live = p.demoLink?.url ?? "";
+
+  if (/(who (built|made|developed|created|wrote|coded|designed)|who'?s behind|built by|\bwhose\b|مين (اللي )?(عمل|عمله|بنى|بناه|برمج|طور|طوره|كتب|كتبه|صمم|صممه|اشتغل عليه)|مين صاحب)/i.test(q)) {
+    return {
+      en: role
+        ? `${name}: ${firstSentence(role)}`
+        : `${name}: ${status || "It is his own work; the project page says what part of it was his."}`,
+      ar: role
+        ? `${arName}: ${firstSentence(AR[role] ?? role)}`
+        : status
+          ? `${arName}: ${firstSentence(AR[status] ?? status)}`
+          : `${arName}: ده شغله هو، وصفحة المشروع بتقول دوره فيه.`,
+    };
+  }
+
+  if (/(is (it|this|that|he) (live|deployed|shipped|online|working|ready|finished|done|out)|is [^?]{0,40}\b(live|deployed|shipped|online|working|ready|finished|done)\b|does it (work|run)|(live|deployed) yet|شغال|شغاله|شغالة|شغلان|لايف|منشور|متاح للجمهور|خلص|وصل لفين)/i.test(q)) {
+    return {
+      en: status
+        ? `${name}: ${firstSentence(status)}`
+        : live
+          ? `${name} runs at ${live}`
+          : `${name}: no live instance; the project page says where it got to.`,
+      ar: live
+        ? `${arName}: شغال على ${live}`
+        : status
+          ? `${arName}: ${firstSentence(AR[status] ?? status)}`
+          : `${arName}: مفيش نسخة لايف، وصفحة المشروع بتقول هو وصل لفين.`,
+    };
+  }
+
+  if (/(can i (try|use|test|see|run)|is there (a )?(demo|trial|link)|any (demo|trial)|trial version|try it|أجربه|اجربه|أجربها|اجربها|أجرب|اجرب|ديمو|نسخة تجريبية|لينك تجربة|تجربة)/i.test(q)) {
+    return {
+      en: live
+        ? `${name}: yes, it opens at ${live}`
+        : `${name}: there is nothing to click yet. It is not deployed, and its project page carries the preview and the recorded demo.`,
+      ar: live
+        ? `${arName}: أيوه، شغال على ${live}`
+        : `${arName}: مفيش حاجة تتجرب دلوقتي، هو مش منشور، وصفحة المشروع فيها المعاينة والفيديو المسجل بس.`,
+    };
+  }
+
   return {
     en: `${name} - ${descEn} It has its own page under Projects.`,
     ar: descAr
-      ? `${arTitle}: ${descAr} صفحته في قسم المشاريع.`
-      : `${arTitle}: ${descEn} (الوصف على الموقع بالإنجليزي لحد ما يتكتب بالعربي.) صفحته في قسم المشاريع.`,
+      ? `${arName}: ${descAr} صفحته في قسم المشاريع.`
+      : `${arName}: ${descEn} (الوصف على الموقع بالإنجليزي لحد ما يتكتب بالعربي.) صفحته في قسم المشاريع.`,
   };
 }
 

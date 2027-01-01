@@ -2238,7 +2238,7 @@ export default function Portfolio() {
               {L('Credentials', 'الشهادات')}
             </Badge>
             <KineticHeading className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4" lead={L('Professional', 'الشهادات')} accent={L('Certifications', 'المهنية')} accentClassName="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent" />
-            <p className="text-slate-600">{L(`${certifications.filter((c) => !c.group).length} credentials across ${certifications.length} certificates: specialisations count once, and their individual course certificates are listed inside them.`, `${certifications.filter((c) => !c.group).length} شهادة رئيسية ضمن ${certifications.length} شهادة إجمالًا: التخصصات محسوبة مرة واحدة، وشهادات كورساتها مذكورة جواها.`)}</p>
+            <p className="text-slate-600">{L(`${certifications.filter((c) => !(c as { group?: string }).group).length} credentials across ${certifications.length} certificates: specialisations count once, and their individual course certificates are listed inside them.`, `${certifications.filter((c) => !(c as { group?: string }).group).length} شهادة رئيسية ضمن ${certifications.length} شهادة إجمالًا: التخصصات محسوبة مرة واحدة، وشهادات كورساتها مذكورة جواها.`)}</p>
           </AnimatedSection>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -2275,8 +2275,8 @@ export default function Portfolio() {
                               <span className="text-xs text-slate-400">•</span>
                               <span className="text-xs text-slate-500">{cert.period}</span>
                             </div>
-                            {cert.group && (
-                              <p className="text-[11px] text-slate-400 mt-1">{L(`Part of ${cert.group}`, `ضمن ${cert.group}`)}</p>
+                            {(cert as { group?: string }).group && (
+                              <p className="text-[11px] text-slate-400 mt-1">{L(`Part of ${(cert as { group?: string }).group}`, `ضمن ${(cert as { group?: string }).group}`)}</p>
                             )}
                             
                             {cert.verifyUrl && (

@@ -2273,7 +2273,7 @@ export default function Portfolio() {
                             <div className="flex flex-wrap items-center gap-2 mt-1">
                               <span className="text-sm text-emerald-600 font-medium"><bdi dir="ltr">{cert.issuer}</bdi></span>
                               <span className="text-xs text-slate-400">•</span>
-                              <span className="text-xs text-slate-500">{T(cert.period)}</span>
+                              <span className="text-xs text-slate-500">{cert.period}</span>
                             </div>
                             {(cert as { group?: string }).group && (
                               <p className="text-[11px] text-slate-400 mt-1">{L(`Part of ${(cert as { group?: string }).group}`, `ضمن ${(cert as { group?: string }).group}`)}</p>

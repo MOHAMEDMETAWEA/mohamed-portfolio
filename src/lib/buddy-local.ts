@@ -358,7 +358,7 @@ function projectAnswer(q: string, pageSlug?: string | null): { en: string; ar: s
     };
   }
 
-  if (/(is (it|this|that|he) (live|deployed|shipped|online|working|ready|finished|done|out)|is [^?]{0,40}\b(live|deployed|shipped|online|working|ready|finished|done)\b|does it (work|run)|(live|deployed) yet|شغال|شغاله|شغالة|شغلان|لايف|منشور|متاح|متاحة|خلص|وصل لفين)/i.test(q)) {
+  if (/(is (it|this|that|he) (live|deployed|shipped|online|working|ready|finished|done|out)|is [^?]{0,40}\b(live|deployed|shipped|online|working|ready|finished|done)\b|does it (work|run)|(live|deployed) yet|\b(live|deployed|shipped|online|status|ready)\b|شغال|شغاله|شغالة|شغلان|لايف|منشور|متاح|متاحة|خلص|وصل لفين)/i.test(q)) {
     return {
       en: status
         ? `${name}: ${firstSentence(status)}`

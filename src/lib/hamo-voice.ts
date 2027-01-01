@@ -415,9 +415,17 @@ export function routeAction(question: string, ar: boolean): VoiceAction | null {
     }
   }
 
+  // A project name followed by a state word is a question about the project, not a request to open it:
+  // "MedAgent شغال؟" was opened as a page load, and when the page answered it came back as the project's
+  // description. The answer layer owns that question, so the router steps out of the way.
+  if (match && /(شغال|شغاله|شغالة|لايف|منشور|متاح|أجربه|اجربه|أجرب|ديمو|تجربة|\blive\b|deployed|shipped|online|working|\btry\b|demo|trial|who (built|made)|\bbuilt\b)/i.test(t)) return null;
+
   // A named project opens when there is a verb, or when the name is most of what was said: the
   // visitor who says only "نظام مطابقة السيرة الذاتية بالوظائف" wants that page, not a description.
-  if (match && (motion || coreWords <= 3 || match.nameWords * 2 >= coreWords)) return projectAction(match);
+  // Navigation needs an explicit open or show verb. A project name on its own, or a name with a state
+  // word - "medagent live", "medagent status", "MedAgent شغال" - is a question and is answered, not
+  // turned into a page load.
+  if (match && motion) return projectAction(match);
 
   // A bare section name is enough when it is the whole sentence: "المشاريع" on its own is an
   // instruction; "المشاريع اللي عملها في الشركة" is not, and goes to the model.

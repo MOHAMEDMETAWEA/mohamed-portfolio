@@ -1,19 +1,7 @@
 // Every certificate on the site. One list: the page renders it and Hamo counts it.
 import { Award, Bot, Brain, Cloud, Code, Cog, Cpu, Database, Eye, Gauge, Layers, MessageSquare, Rocket, Sparkles, TrendingUp, Workflow } from "lucide-react"
 
-export type Certification = {
-  title: string
-  issuer: string
-  period: string
-  description: string
-  icon: typeof Award
-  certificateUrl: string | null
-  verifyUrl: string | null
-  /** Set on a course that is one module of a specialisation or professional certificate above it. */
-  group?: string
-}
-
-export const certifications: Certification[] = [
+export const certifications = [
   // ═══════ Flagship Professional Certificates ═══════
   {
     title: "IBM AI Engineering Professional Certificate",

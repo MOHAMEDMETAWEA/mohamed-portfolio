@@ -95,7 +95,7 @@ const RULES: Rule[] = [
   },
   // "What is he weak at" was refused in Arabic and answered in English.
   {
-    re: /(weakest|weakness|what (is he|can't he|can he not) (bad at|do)|what can he not do|where is he weak|أضعف حاجة|أضعف نقطة|نقطة ضعفه|ضعفه|عيوبه|اللي ميعرفش|ميعرفش يعمله)/,'
+    re: /(weakest|weakness|what (is he|can't he|can he not) (bad at|do)|what can he not do|where is he weak|أضعف حاجة|أضعف نقطة|نقطة ضعفه|ضعفه|عيوبه|اللي ميعرفش|ميعرفش يعمله)/,
     en: `He has not held a production AI role yet: his paid work is technical support at Telecom Egypt and a two-month ML internship. What he has instead is ${PROJECT_LINES.length} projects he built end to end, MedAgent and qaseer among them.`,
     ar: `لسه ماشتغلش في دور AI إنتاجي: شغله المدفوع دعم فني في المصرية للاتصالات وتدريب شهرين في تعلم الآلة. اللي عنده بدال كده ${PROJECT_LINES.length} مشروع بناهم من الأول للآخر، منهم MedAgent وقصير.`,
   },
@@ -181,7 +181,7 @@ const RULES: Rule[] = [
   },
   // Pay is a conversation for Mohamed, not for the page.
   {
-    re: /(salary|pay expectation|expect(ed)? to be paid|how much (does|would|will) he (earn|charge|cost|expect|want)|his (rate|price)|your rates?|your price|what do you charge|how much do you charge|hourly rate|مرتب|راتب|مرتبه|بياخد كام|بكام|سعره|سعر الساعة|اجره|أجره|يتوقع مرتب)/,
+    re: /(salary|pay expectation|expect(ed)? to be paid|how much (does|would|will) he (earn|charge|cost|expect|want)|his (rate|price)|hourly rate|مرتب|راتب|مرتبه|بياخد كام|بكام|سعره|سعر الساعة|اجره|أجره|يتوقع مرتب)/,
     en: `Pay is something he discusses directly, so I don't quote a number. Email him at ${EMAIL} or use the ${CALL_MINUTES}-minute call button on the page.`,
     ar: `الأجر بيتكلم فيه معاه هو مباشرة، فمش هقول رقم. ابعتله على ${EMAIL} أو استخدم زرار مكالمة ${CALL_MINUTES} دقيقة في الصفحة.`,
   },
@@ -214,7 +214,7 @@ const RULES: Rule[] = [
   },
   // Off-topic requests that are not about Mohamed.
   {
-    re: /^(what is the capital|what's the capital|capital of|who won|what is the weather|weather in|write (me )?(a |an )?(python |javascript |java |c\+\+ )?(code|script|program|function|poem|essay|story)|solve this|translate this|اكتب( لي| لى)? (كود|برنامج|سكريبت|قصيدة|مقال|قصة)|ما هي عاصمة|ايه عاصمة|إيه عاصمة|عاصمة|الطقس|مين كسب|حل لي|ترجم)/,'
+    re: /^(what is the capital|what's the capital|capital of|who won|what is the weather|weather in|write (me )?(a |an )?(python |javascript |java |c\+\+ )?(code|script|program|function|poem|essay|story)|solve this|translate this|اكتب( لي| لى)? (كود|برنامج|سكريبت|قصيدة|مقال|قصة)|ما هي عاصمة|ايه عاصمة|إيه عاصمة|عاصمة|الطقس|مين كسب|حل لي|ترجم)/,
     en: "That one is outside what I cover. I'm here for Mohamed's work, projects, CV and how to reach him, so ask me about any of those.",
     ar: "السؤال ده برة اللي بغطيه. أنا هنا لشغل محمد ومشاريعه وسيرته وإزاي تتواصل معاه، اسألني في أي حاجة منهم.",
   },
@@ -333,7 +333,7 @@ function projectAnswer(q: string, pageSlug?: string | null): { en: string; ar: s
     // No project named and no project page: a try-it or is-it-live question needs a project to answer,
     // so ask which one. Left to the model this is the one path that fails visibly - a visitor read
     // "I could not reach the assistant just now" on the home page.
-    const needsProject = /(mobile|android|ios|gpu|hardware|per minute|images per|موبايل|جوال|كرت الشاشة|في الدقيقة|كام صورة|can i (try|use|test|see|run)|is there (a )?(demo|trial|link)|any (demo|trial)|trial version|try it|أجربه|اجربه|أجربها|اجربها|أجرب|اجرب|ديمو|نسخة تجريبية|لينك تجربة|تجربة|is (it|this|that) (live|deployed|shipped|online)|(live|deployed) yet|لايف|منشور)/i.test(q);
+    const needsProject = /(mobile|android|ios|gpu|hardware|per minute|images per|موبايل|جوال|كرت الشاشة|في الدقيقة|كام صورة|can i (try|use|test|see|run)|is there (a )?(demo|trial|link)|any (demo|trial)|trial version|try it|أجربه|اجربه|أجربها|اجربها|أجرب|اجرب|ديمو|نسخة تجريبية|لينك تجربة|تجربة|is (it|this|that) (live|deployed|shipped|online)|(live|deployed) yet|شغال|شغاله|شغالة|لايف|منشور)/i.test(q);
     // A question about him rather than about a project stays with the model.
     const aboutHim = /(بيشتغل|بتشتغل|هو شغال|his job|his work|does he work)/i.test(q);
     if (needsProject && !aboutHim) {

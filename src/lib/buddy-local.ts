@@ -181,7 +181,7 @@ const RULES: Rule[] = [
   },
   // Pay is a conversation for Mohamed, not for the page.
   {
-    re: /(salary|pay expectation|expect(ed)? to be paid|how much (does|would|will) he (earn|charge|cost|expect|want)|his (rate|price)|hourly rate|مرتب|راتب|مرتبه|بياخد كام|بكام|سعره|سعر الساعة|اجره|أجره|يتوقع مرتب)/,
+    re: /(salary|pay expectation|expect(ed)? to be paid|how much (does|would|will) he (earn|charge|cost|expect|want)|his (rate|price)|your rates?|your price|what do you charge|how much do you charge|hourly rate|مرتب|راتب|مرتبه|بياخد كام|بكام|سعره|سعر الساعة|اجره|أجره|يتوقع مرتب)/,
     en: `Pay is something he discusses directly, so I don't quote a number. Email him at ${EMAIL} or use the ${CALL_MINUTES}-minute call button on the page.`,
     ar: `الأجر بيتكلم فيه معاه هو مباشرة، فمش هقول رقم. ابعتله على ${EMAIL} أو استخدم زرار مكالمة ${CALL_MINUTES} دقيقة في الصفحة.`,
   },
@@ -333,7 +333,7 @@ function projectAnswer(q: string, pageSlug?: string | null): { en: string; ar: s
     // No project named and no project page: a try-it or is-it-live question needs a project to answer,
     // so ask which one. Left to the model this is the one path that fails visibly - a visitor read
     // "I could not reach the assistant just now" on the home page.
-    const needsProject = /(mobile|android|ios|gpu|hardware|per minute|images per|موبايل|جوال|كرت الشاشة|في الدقيقة|كام صورة|can i (try|use|test|see|run)|is there (a )?(demo|trial|link)|any (demo|trial)|trial version|try it|أجربه|اجربه|أجربها|اجربها|أجرب|اجرب|ديمو|نسخة تجريبية|لينك تجربة|تجربة|is (it|this|that) (live|deployed|shipped|online)|(live|deployed) yet|شغال|شغاله|شغالة|لايف|منشور)/i.test(q);
+    const needsProject = /(mobile|android|ios|gpu|hardware|per minute|images per|موبايل|جوال|كرت الشاشة|في الدقيقة|كام صورة|can i (try|use|test|see|run)|is there (a )?(demo|trial|link)|any (demo|trial)|trial version|try it|أجربه|اجربه|أجربها|اجربها|أجرب|اجرب|ديمو|نسخة تجريبية|لينك تجربة|تجربة|is (it|this|that) (live|deployed|shipped|online)|(live|deployed) yet|لايف|منشور)/i.test(q);
     // A question about him rather than about a project stays with the model.
     const aboutHim = /(بيشتغل|بتشتغل|هو شغال|his job|his work|does he work)/i.test(q);
     if (needsProject && !aboutHim) {

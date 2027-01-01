@@ -1157,3 +1157,18 @@ section[id] {
 .page-fade { animation: page-fade 220ms ease-out both; }
 @keyframes page-fade { from { opacity: 0.35; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .page-fade { animation: none; } }
+
+
+/* Narrow screens: the orb docks to the bottom-left corner and the welcome card stays hidden, so the
+   assistant can never sit on top of the sentence a visitor is reading. The open phone panel keeps
+   its own full-screen placement through .buddy-open. */
+@media (max-width: 767px) {
+  .buddy-root:not(.buddy-open) {
+    left: 12px !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: 12px !important;
+  }
+  .buddy-root:not(.buddy-open) .buddy-bubble { display: none !important; }
+  body { padding-bottom: 84px; }
+}

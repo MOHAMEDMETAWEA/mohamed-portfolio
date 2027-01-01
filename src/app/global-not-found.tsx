@@ -16,13 +16,13 @@ export default function GlobalNotFound() {
       <body className={`${geistSans.variable} bg-[#090d14] text-slate-100 antialiased`}>
         <div className="min-h-screen bg-[#090d14] text-slate-100">
           <header className="border-b border-white/10 bg-slate-950/85 backdrop-blur-xl">
-            <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
-              <Link href="/" className="font-bold text-slate-100 hover:text-emerald-400">
+            <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
+              <Link href="/" className="min-w-0 truncate text-sm font-bold text-slate-100 hover:text-emerald-400 sm:text-base">
                 Mohamed Mostafa Metawea
               </Link>
-              <nav className="flex items-center gap-2 text-sm">
-                <Link href="/#about" className="rounded-lg px-3 py-2 text-slate-300 hover:bg-white/10 hover:text-white">About</Link>
-                <Link href="/#projects" className="rounded-lg px-3 py-2 text-slate-300 hover:bg-white/10 hover:text-white">Projects</Link>
+              <nav className="flex shrink-0 items-center gap-2 text-sm">
+                <Link href="/#about" className="hidden rounded-lg px-3 py-2 text-slate-300 hover:bg-white/10 hover:text-white sm:inline-block">About</Link>
+                <Link href="/#projects" className="hidden rounded-lg px-3 py-2 text-slate-300 hover:bg-white/10 hover:text-white sm:inline-block">Projects</Link>
                 <Link href="/#contact" className="rounded-lg bg-emerald-400 px-3 py-1.5 font-semibold text-slate-950 hover:bg-emerald-300">Contact</Link>
               </nav>
             </div>

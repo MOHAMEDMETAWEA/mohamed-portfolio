@@ -9,7 +9,7 @@ import HASHES from "@/lib/media-hashes.json"
 import { whatsappUrl } from "@/lib/contact"
 
 const SITE = "https://mohamed-mostafa-metawea.vercel.app"
-const BOOK_CALL = whatsappUrl("مرحبًا محمد، شفت البورتفوليو وعايز أحجز مكالمة 15 دقيقة.")
+const BOOK_CALL = whatsappUrl("مرحبًا محمد، شفت البورتفوليو وعايز أحجز مكالمة ١٥ دقيقة.")
 
 export const dynamicParams = false
 

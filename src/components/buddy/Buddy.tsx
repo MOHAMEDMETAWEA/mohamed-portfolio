@@ -21,7 +21,7 @@ import type { Session } from "@/lib/hamo-voice";
 
 // Greetings, both languages, matched against a folded, punctuation-free copy of what was said.
 const GREETING_RE =
-  /^(?:(?:\u0627\u0644\u0633\u0644\u0627\u0645\s*\u0639\u0644\u064A\u0643\u0645|\u0639\u0627\u0645\u0644(?:\u0629)?\s*(?:\u0627\u064A\u0647|\u064A\u0647)|\u0627\u062E\u0628\u0627\u0631\u0643|\u0627\u064A\u0647\s*\u0627\u0644\u0627\u062E\u0628\u0627\u0631|\u0627\u0632\u064A\u0643|\u0635\u0628\u0627\u062D\s*\u0627\u0644\u062E\u064A\u0631|\u0645\u0633\u0627\u0621\s*\u0627\u0644\u062E\u064A\u0631|\u0627\u0647\u0644\u0627|\u0647\u0627\u064A)|hi|hey|hiya|hello|how\s+are\s+you(?:\s+doing)?|how(?:'s|\s+is)\s+it\s+going|what(?:'s|\s+is)\s+up|good\s+(?:morning|afternoon|evening))(?:\s+\u064A\u0627\s+\S+|\s+(?:there|everyone))?$/i;
+  /^(?:(?:\u0627\u0644\u0633\u0644\u0627\u0645\s*\u0639\u0644\u064A\u0643\u0645|\u0639\u0627\u0645\u0644(?:\u0629)?\s*(?:\u0627\u064A\u0647|\u064A\u0647)|\u0627\u062E\u0628\u0627\u0631\u0643|\u0627\u0632\u064A\u0643|\u0635\u0628\u0627\u062D\s*\u0627\u0644\u062E\u064A\u0631|\u0645\u0633\u0627\u0621\s*\u0627\u0644\u062E\u064A\u0631|\u0627\u0647\u0644\u0627|\u0647\u0627\u064A)|hi|hey|hiya|hello|how\s+are\s+you(?:\s+doing)?|how(?:'s|\s+is)\s+it\s+going|what(?:'s|\s+is)\s+up|good\s+(?:morning|afternoon|evening))(?:\s+\u064A\u0627\s+\S+|\s+(?:there|everyone))?$/i;
 
 
 

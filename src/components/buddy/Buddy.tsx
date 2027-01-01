@@ -1242,6 +1242,8 @@ export function Buddy({ answer, context }: Props) {
     // An English question never gets an Arabic answer: if the retry did not fix it, the site answers itself.
     if (!/^[\u0600-\u06FF]/.test(q) && /[\u0600-\u06FF]/.test(base)) base = offline(q) || base;
     let fin = finaliseAnswer(q, base, /^[\u0600-\u06FF]/.test(q), offline(q) || "");
+    // TEMPORARY diagnostic (same deploy as above, removed next): what was finally shown.
+    try { const dbg = (window as unknown as { __hamoDebug?: Record<string, unknown> }).__hamoDebug; if (dbg) { dbg.base = base; dbg.fin = fin; dbg.ar = /^[\u0600-\u06FF]/.test(q); } } catch { /* ignore */ }
     // Last gate before anything is shown: an Arabic question never gets an English answer, whatever the worker returned.
     if (/[\u0600-\u06FF]/.test(q) && !/[\u0600-\u06FF]/.test(fin)) {
       fin = "أنا حمو، مساعد محمد على الموقع. أقدر أجاوبك عن مشاريعه أو خبرته أو مهاراته، ولو السؤال برة السجل بقول ماعنديش الإجابة.";

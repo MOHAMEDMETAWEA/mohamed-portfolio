@@ -205,7 +205,7 @@ function useI18n() {
   // Project titles: the Arabic title is its own short string, not a translation of the English one,
   // because AR[title] is the Arabic description paragraph.
   const TT = (p: { title: string; titleAr?: string }) => (arMode ? iso(p.titleAr ?? p.title) : p.title)
-  return { T, TTAG, L2, TT }
+  return { T, TTAG, L2, TT, arMode }
 }
 
 // Arabic copy for /ar. The page is the same component either way: same sections,
@@ -433,7 +433,7 @@ function summariseGithub(user: { public_repos?: number; followers?: number }, re
 }
 
 function GitHubStats() {
-  const { L2 } = useI18n()
+  const { L2, arMode } = useI18n()
   const [stats, setStats] = useState(() => summariseGithub(BAKED_GH.user, BAKED_GH.repos))
   const [loading, setLoading] = useState(false)
 
@@ -464,10 +464,10 @@ function GitHubStats() {
   if (!stats) return null
 
   const statItems = [
-    { icon: GitBranch, value: ar ? `${toArDigits(stats.totalRepos)}+` : `${stats.totalRepos}+`, label: L2("Repositories", "المستودعات"), gradient: "from-emerald-500/10 to-teal-500/10", border: "border-emerald-500/20", iconColor: "text-emerald-400" },
-    { icon: Star, value: ar ? toArDigits(stats.totalStars) : String(stats.totalStars), label: L2("Stars Earned", "النجوم"), gradient: "from-amber-500/10 to-orange-500/10", border: "border-amber-500/20", iconColor: "text-amber-400" },
-    { icon: GitFork, value: ar ? toArDigits(stats.totalForks) : String(stats.totalForks), label: L2("Forks", "التفرعات"), gradient: "from-blue-500/10 to-indigo-500/10", border: "border-blue-500/20", iconColor: "text-blue-400" },
-    { icon: Users, value: ar ? toArDigits(stats.followers) : String(stats.followers), label: L2("Followers", "المتابعون"), gradient: "from-emerald-500/10 to-teal-500/10", border: "border-emerald-500/20", iconColor: "text-emerald-400" },
+    { icon: GitBranch, value: arMode ? `${toArDigits(stats.totalRepos)}+` : `${stats.totalRepos}+`, label: L2("Repositories", "المستودعات"), gradient: "from-emerald-500/10 to-teal-500/10", border: "border-emerald-500/20", iconColor: "text-emerald-400" },
+    { icon: Star, value: arMode ? toArDigits(stats.totalStars) : String(stats.totalStars), label: L2("Stars Earned", "النجوم"), gradient: "from-amber-500/10 to-orange-500/10", border: "border-amber-500/20", iconColor: "text-amber-400" },
+    { icon: GitFork, value: arMode ? toArDigits(stats.totalForks) : String(stats.totalForks), label: L2("Forks", "التفرعات"), gradient: "from-blue-500/10 to-indigo-500/10", border: "border-blue-500/20", iconColor: "text-blue-400" },
+    { icon: Users, value: arMode ? toArDigits(stats.followers) : String(stats.followers), label: L2("Followers", "المتابعون"), gradient: "from-emerald-500/10 to-teal-500/10", border: "border-emerald-500/20", iconColor: "text-emerald-400" },
   ]
 
   return (

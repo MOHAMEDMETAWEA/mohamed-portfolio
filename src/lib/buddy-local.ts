@@ -301,14 +301,21 @@ function projectAnswer(q: string): { en: string; ar: string } | null {
   const status = p.caseStudy?.status ?? "";
   const role = p.caseStudy?.role ?? "";
   const live = p.demoLink?.url ?? "";
+  // "Who built this" is answered by the sentence that says so, not by whichever sentence comes first:
+  // MedAgent's role line opens with the scope ("Product direction, scope and the accuracy bar...") and
+  // only later says "Built end to end: the ReAct agent, the retrieval layer and the safety checks."
+  const builtSentence = (text: string) => {
+    const parts = text.split(/(?<=\.)\s+/).filter(Boolean);
+    return parts.find((x) => /\bbuilt\b|\bmade\b|بنيت|بناه|عملت|طورت/i.test(x)) ?? parts[0] ?? text;
+  };
 
   if (/(who (built|made|developed|created|wrote|coded|designed)|who'?s behind|built by|\bwhose\b|مين (اللي )?(عمل|عمله|بنى|بناه|برمج|طور|طوره|كتب|كتبه|صمم|صممه|اشتغل عليه)|مين صاحب)/i.test(q)) {
     return {
       en: role
-        ? `${name}: ${firstSentence(role)}`
+        ? `${name}: ${builtSentence(role)}`
         : `${name}: ${status || "It is his own work; the project page says what part of it was his."}`,
       ar: role
-        ? `${arName}: ${firstSentence(AR[role] ?? role)}`
+        ? `${arName}: ${builtSentence(AR[role] ?? role)}`
         : status
           ? `${arName}: ${firstSentence(AR[status] ?? status)}`
           : `${arName}: ده شغله هو، وصفحة المشروع بتقول دوره فيه.`,

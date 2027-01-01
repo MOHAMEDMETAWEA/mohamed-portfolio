@@ -44,7 +44,7 @@ export default function ProjectsIndex() {
                 <span>
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold text-slate-200 group-hover:text-emerald-400">{p.title}</span>
-                    <span className="rounded-full border border-white/10 px-2 py-0.5 text-[11px] text-slate-400">{p.category}</span>
+                    <span className="rounded-full border border-white/10 px-2 py-0.5 text-xs text-slate-400">{p.category}</span>
                   </span>
                   <span className="mt-1 block text-sm text-slate-500">{p.result}</span>
                 </span>

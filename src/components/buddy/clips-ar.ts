@@ -20,7 +20,7 @@ export const CLIPS_AR: Record<string, string> = {
   "بفتحلك حجز مكالمة الربع ساعة.": "/media/clips-ar/ar-12.mp3",
   "تاني.": "/media/clips-ar/ar-13.mp3",
   "تحت، قسم التواصل.": "/media/clips-ar/ar-14.mp3",
-  "تدريب في تعلّم الآلة في Cellula Technologies، من فبراير لمارس 2025.": "/media/clips-ar/ar-15.mp3",
+  "تدريب في تعلّم الآلة في Cellula Technologies، من فبراير لمارس ٢٠٢٥.": "/media/clips-ar/ar-15.mp3",
   "تمام.": "/media/clips-ar/ar-16.mp3",
   "ثانية واحدة.": "/media/clips-ar/ar-17.mp3",
   "دي الشهادات.": "/media/clips-ar/ar-18.mp3",
@@ -31,6 +31,6 @@ export const CLIPS_AR: Record<string, string> = {
   "رجعت لفوق.": "/media/clips-ar/ar-23.mp3",
   "رقمه تحت في قسم التواصل، معلّم عليه.": "/media/clips-ar/ar-24.mp3",
   "عايز تتكلم مع محمد؟ اللينكات هنا.": "/media/clips-ar/ar-25.mp3",
-  "محمد مهندس ذكاء اصطناعي، بكالوريوس هندسة اتصالات وإلكترونيات من جامعة أكتوبر 6 بتقدير 3.44 من 4.": "/media/clips-ar/ar-26.mp3",
+  "محمد مهندس ذكاء اصطناعي، بكالوريوس هندسة اتصالات وإلكترونيات من جامعة أكتوبر ٦ بتقدير 3.44 من 4.": "/media/clips-ar/ar-26.mp3",
   "مشاريع بكود حقيقي، والمشاريع الجماعية مكتوب عليها إنها جماعية.": "/media/clips-ar/ar-27.mp3"
 };

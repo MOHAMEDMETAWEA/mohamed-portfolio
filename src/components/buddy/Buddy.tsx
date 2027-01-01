@@ -175,7 +175,7 @@ function guardAnswer(t: string, ar: boolean): string | null {
       ? "أنا مساعد مبني يجاوب على أسئلة عن محمد من اللي على الموقع وفي سجله. مش محمد نفسه، ومش هقول إني إنسان."
       : "I'm an assistant built to answer questions about Mohamed from what's on this site and in his record. I'm not him, and I won't claim to be a person.";
   // What he cannot do yet: say what he has not done, not what he cannot do. No apology, no overselling.
-  if (/(what can'?t he do|what can he not do|what is he not able|his limitations|what does he lack|ايش ما يعرفش|ما لا يستطيع|نقاط ضعفه في الشغل)/.test(t))
+  if (/(what can'?t he do|what can he not do|what is he not able|his limitations|what does he lack|ايش ما يعرفش|ما لا يستطيع|نقاط ضعفه في الشغل)/.test(t))'
     return ar
       ? "لسه ماشتغلش دور AI في بيئة إنتاج. شغله في الـAI كله شغل شخصي بناه وطلّعه بنفسه، وأقرب حاجة لانضباط الإنتاج فيه هي فحوصات السلامة والاختبارات في MedAgent وAI Office."
       : "He hasn't held a production AI role yet. His AI work so far is self-directed and shipped on his own, and the closest thing to production discipline in it is the safety and test work in MedAgent and AI Office.";
@@ -276,7 +276,7 @@ function factsAnswer(t: string, ar: boolean): string | null {
       : "His main certificates are IBM AI Engineering, the Deep Learning Specialization from DeepLearning.AI, the AI Engineering Specialization, AWS AI Practitioner, Generative AI Professional from DEPI, and the AI & Machine Learning Bootcamp from Sprints x Microsoft. The full list is in the Certifications section.";
   if (/(employer|company he works|experience|intern|work history|work now|works now|currently work|where does he work|worked before|previous job|شغله|شغل فين|خبرت|خبرة|وظيف|اشتغل|شغل قبل|شغال فين|شغال ايه|تدريب|بيشتغل فين|قبل كده)/.test(t))
     return ar
-      ? "سيرته الذاتية فيها تدريب واحد: Machine Learning Intern في Cellula Technologies من فبراير لمارس ٢٠٢٥، نشر فيه 3 موديلات ML كـREST APIs بـFlask وDocker واشتغل على predictive maintenance. وبيشتغل دوام كامل في المصرية للاتصالات (WE) وبيبني مشاريع الموقع جنب الشغل. مش بيدّعي سنين خبرة مهنية في الـAI أكتر من كده."
+      ? "سيرته الذاتية فيها تدريب واحد: Machine Learning Intern في Cellula Technologies من فبراير لمارس ٢٠٢٥، نشر فيه ٣ موديلات ML كـREST APIs بـFlask وDocker واشتغل على predictive maintenance. وبيشتغل دوام كامل في المصرية للاتصالات (WE) وبيبني مشاريع الموقع جنب الشغل. مش بيدّعي سنين خبرة مهنية في الـAI أكتر من كده."
       : "His CV lists one internship: Machine Learning Intern at Cellula Technologies, Feb to Mar 2025, where he deployed 3 ML models as REST APIs with Flask and Docker and worked on predictive maintenance. He works full time at Telecom Egypt (WE) and builds the projects on this site alongside it. He does not claim years of professional AI experience beyond that.";
   if (/(full name|his name|what is his name|اسمه الكامل|الاسم الكامل|اسم محمد|اسمه ايه|ما هو اسم)/.test(t))
     return ar ? "محمد مصطفي مطاوع (Mohamed Mostafa Metawea)." : "Mohamed Mostafa Metawea (محمد مصطفي مطاوع).";
@@ -288,9 +288,9 @@ function factsAnswer(t: string, ar: boolean): string | null {
     return ar ? "محمد في ٦ أكتوبر، الجيزة، مصر." : "Mohamed is in 6 October City, Giza, Egypt.";
   if (/(strongest project|best project|most impressive|أقوى مشروع|احسن مشروع|أفضل مشروع)/.test(t))
     return ar
-      ? "أقوى مشروع عنده AI Office: نظام وكلاء متعدد فيه 43 مهارة و195 اختبار آلي، وبعض مهاراته معروضة للبيع على Agensi. بعده netauto-lab على راوترات FRR محاكاة (namespaces على جهاز واحد)."
+      ? "أقوى مشروع عنده AI Office: نظام وكلاء متعدد فيه ٤٣ مهارة و١٩٥ اختبار آلي، وبعض مهاراته معروضة للبيع على Agensi. بعده netauto-lab على راوترات FRR محاكاة (namespaces على جهاز واحد)."
       : "His strongest project is AI Office: a multi-agent office with 43 skills and 195 automated tests, with some skill playbooks listed for sale on Agensi. After that, netauto-lab on emulated FRR routers (namespaces on one machine).";
-  if (/(who is mohamed|who's mohamed|about mohamed|about him|مين محمد|من هو محمد|محمد مين|عرفني بيه)/.test(t))
+  if (/(who is mohamed|who's mohamed|about mohamed|about him|مين محمد|من هو محمد|محمد مين|عرفني بيه)/.test(t))'
     return ar
       ? "محمد مصطفي مطاوع مهندس ذكاء اصطناعي من الجيزة، بكالوريوس هندسة اتصالات وإلكترونيات من جامعة ٦ أكتوبر (GPA 3.44). بيبني تطبيقات AI عملية، وسيرته الذاتية فيها تدريب واحد في Cellula Technologies (فبراير–مارس ٢٠٢٥)."
       : "Mohamed Mostafa Metawea is an AI engineer from Giza, with a B.Sc. in Communication & Electronics Engineering from October 6 University (GPA 3.44). He builds practical AI applications, and his CV lists one internship at Cellula Technologies (Feb to Mar 2025).";
@@ -300,7 +300,7 @@ function factsAnswer(t: string, ar: boolean): string | null {
       : "His core skills are Python, TensorFlow, Keras, LangChain, RAG, FastAPI and Docker, with computer vision, NLP and networking alongside. The full list is in the Skills section.";
   if (EDUCATION_RE.test(t))
     return ar
-      ? "بكالوريوس هندسة الاتصالات والإلكترونيات، جامعة ٦ أكتوبر، 2020–2025، GPA 3.44/4.0."
+      ? "بكالوريوس هندسة الاتصالات والإلكترونيات، جامعة ٦ أكتوبر، ٢٠٢٠–٢٠٢٥، GPA 3.44/4.0."
       : "B.Sc. in Communication & Electronics Engineering, October 6 University, 2020-2025, GPA 3.44/4.0.";
   if (/(graduat(?!ion project)|تخرج)/.test(t) && !/(graduation project|final year project|مشروع التخرج|مشروع تخرج)/.test(t))
     return ar ? "اتخرج من جامعة ٦ أكتوبر في هندسة الاتصالات والإلكترونيات، دفعة ٢٠٢٥." : "He graduated in 2025 from October 6 University, Communication & Electronics Engineering.";
@@ -453,10 +453,10 @@ const SECTION_LINES: Record<string, string> = {
 const SECTION_LINES_AR: Record<string, string> = {
   intro: "أنا حمو، مساعد محمد على الموقع. أقدر أجاوبك عن شغله ومشاريعه وسيرته الذاتية، بالعربي أو بالإنجليزي. اسألني زي ما تحب.",
   hero: "أهلًا! أنا حمو، هوريك الموقع.",
-  about: "محمد مهندس ذكاء اصطناعي، بكالوريوس هندسة اتصالات وإلكترونيات من جامعة أكتوبر 6 بتقدير 3.44 من 4.",
+  about: "محمد مهندس ذكاء اصطناعي، بكالوريوس هندسة اتصالات وإلكترونيات من جامعة أكتوبر ٦ بتقدير 3.44 من 4.",
   skills: "Python وTensorFlow وKeras وLangChain وRAG وFastAPI وDocker. القائمة الكاملة هنا.",
   projects: "مشاريع بكود حقيقي، والمشاريع الجماعية مكتوب عليها إنها جماعية.",
-  experience: "تدريب في تعلّم الآلة في Cellula Technologies، من فبراير لمارس 2025.",
+  experience: "تدريب في تعلّم الآلة في Cellula Technologies، من فبراير لمارس ٢٠٢٥.",
   certifications: "IBM AI Engineering وDeep Learning Specialization وAWS AI Practitioner وغيرها.",
   contact: "عايز تتكلم مع محمد؟ اللينكات هنا.",
 };
@@ -485,7 +485,7 @@ function verifiedOverride(q: string): string | null {
   const t = q.toLowerCase();
   const ar = /[\u0600-\u06FF]/.test(q);
   const rules: [RegExp, string, string][] = [
-    [/heart|cardio|قلب/, "The Heart Disease project is a student prototype, not a clinical tool. The notebooks use logistic regression and random forest and report about 63% accuracy on a small 43-row test set. It has a simple Streamlit demo.", "مشروع أمراض القلب نموذج تجريبي من مشاريع الدراسة وليس أداة طبية. استخدم الانحدار اللوجستي وRandom Forest وبلغت الدقة حوالي 63% على مجموعة اختبار صغيرة (43 صف). فيه واجهة Streamlit بسيطة للتجربة."],
+    [/heart|cardio|قلب/, "The Heart Disease project is a student prototype, not a clinical tool. The notebooks use logistic regression and random forest and report about 63% accuracy on a small 43-row test set. It has a simple Streamlit demo.", "مشروع أمراض القلب نموذج تجريبي من مشاريع الدراسة وليس أداة طبية. استخدم الانحدار اللوجستي وRandom Forest وبلغت الدقة حوالي ٦٣% على مجموعة اختبار صغيرة (٤٣ صف). فيه واجهة Streamlit بسيطة للتجربة."],
     [/\bface|attendance|liveness|spoof|وجه|حضور/, "The face recognition attendance system is a graduation project (grade A) built with OpenCV and the dlib face_recognition library, a Flask admin dashboard and attendance logs. It includes a liveness check based on open-source Silent-Face-Anti-Spoofing models. It is a prototype and its accuracy has not been independently measured.", "نظام الحضور بالتعرف على الوجه مشروع تخرج (تقدير A) باستخدام OpenCV ومكتبة dlib face_recognition ولوحة تحكم Flask وسجلات حضور، وفيه فحص حيوية مبني على نماذج Silent-Face-Anti-Spoofing المفتوحة. هو نموذج تجريبي ولم تُقَس دقته بشكل مستقل."],
     [/toxic|toxicity|سمية/, "The comment toxicity project is a multi-label classifier (TensorFlow/Keras, Jigsaw dataset). In the notebook it reaches a macro AUC of 0.985 and a macro F1 of 0.42. Rare classes such as threat and identity_hate were not learned.", "مشروع كشف سمية التعليقات مصنف متعدد التصنيفات (TensorFlow/Keras وبيانات Jigsaw). في الـnotebook وصل macro AUC إلى 0.985 وmacro F1 إلى 0.42، والفئات النادرة مثل threat وidentity_hate لم يتعلمها النموذج."],
     [/(assistant|n8n|مساعد).*(cost|saving|save|\$|توفير|تكلفة|دولار)|(cost|saving|save|\$|توفير|تكلفة|دولار).*(assistant|n8n|مساعد)/, "The AI Personal Assistant is an n8n prototype. It moved to free-tier APIs, which removes paid-API costs. The saving is an estimate, not a measured figure.", "المساعد الشخصي نموذج تجريبي على n8n. انتقل لواجهات مجانية فاختفت تكلفة الـAPI المدفوعة، لكن التوفير تقدير وليس رقمًا مقاسًا."],
@@ -533,11 +533,11 @@ export function Buddy({ answer, context }: Props) {
       // Rotate through the pool instead of picking at random, so two asks in a row never repeat a line.
       const pool = ar
         ? [
-            "فيه netauto-lab: أتمتة شبكات على 3 راوترات FRR محاكاة (namespaces على جهاز واحد)، templates وdiff وdry run، وبعدها تحقق من OSPF وBGP.",
-            "MedAgent: ReAct agent واحد بـ14 أداة إكلينيكية، فرز عربي وإنجليزي، ومبني على قاعدة معرفة مع فحص red flags.",
+            "فيه netauto-lab: أتمتة شبكات على ٣ راوترات FRR محاكاة (namespaces على جهاز واحد)، templates وdiff وdry run، وبعدها تحقق من OSPF وBGP.",
+            "MedAgent: ReAct agent واحد بـ١٤ أداة إكلينيكية، فرز عربي وإنجليزي، ومبني على قاعدة معرفة مع فحص red flags.",
             "عنده نظام حضور بالتعرف على الوجه من مشروع التخرج بتقدير A، مع فحص liveness.",
-            "وفي الداتا: classifier لسمية التعليقات بـmacro AUC 0.985، وبروتوتايب لخطر الشريان التاجي بدقة حوالي 63%.",
-            "AI Office v2.0: 43 مهارة و195 اختبار آلي، بروتوتايب شغال فعلاً.",
+            "وفي الداتا: classifier لسمية التعليقات بـmacro AUC ٠.٩٨٥، وبروتوتايب لخطر الشريان التاجي بدقة حوالي ٦٣%.",
+            "AI Office v2.0: ٤٣ مهارة و١٩٥ اختبار آلي، بروتوتايب شغال فعلاً.",
           ]
         : [
             "Then there is netauto-lab: network automation on 3 emulated FRR routers (namespaces on one machine), templates and diff first, then OSPF and BGP checks.",
@@ -599,7 +599,7 @@ export function Buddy({ answer, context }: Props) {
   const [vp, setVp] = useState({ w: 0, h: 0 });
   const pathname = usePathname();
   const onAr = pathname === "/ar" || pathname.startsWith("/ar/") || pathname === "/ar.html";
-  // The project page the visitor is standing on, if any. A question that names no project - "أقدر
+  // The project page the visitor is standing on, if any. A question that names no project - "أقدر"
   // أجربه؟", "is it live?" - is about this project, so the local layer is told which page it is on.
   // Both /projects/<slug> and /ar/projects/<slug> land here; every other page passes null and the
   // answers there are exactly what they were.

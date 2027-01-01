@@ -599,6 +599,14 @@ export function Buddy({ answer, context }: Props) {
   const [vp, setVp] = useState({ w: 0, h: 0 });
   const pathname = usePathname();
   const onAr = pathname === "/ar" || pathname.startsWith("/ar/") || pathname === "/ar.html";
+  // The project page the visitor is standing on, if any. A question that names no project - "أقدر
+  // أجربه؟", "is it live?" - is about this project, so the local layer is told which page it is on.
+  // Both /projects/<slug> and /ar/projects/<slug> land here; every other page passes null and the
+  // answers there are exactly what they were.
+  const pageProjectSlug = (() => {
+    const m = (pathname || "").match(/\/projects\/([a-z0-9-]+)/i);
+    return m ? m[1] : null;
+  })();
   const elseTurnRef = useRef(0);
   const phoneRef = useRef(false);
   const [caption, setCaption] = useState<string | null>(null);
@@ -1168,7 +1176,7 @@ export function Buddy({ answer, context }: Props) {
     setTyped("…");
     // Before any model call: the safety guard and small talk. Everything else, including what counts
     // as on-topic, belongs to the worker; the keyword router is only the offline fallback.
-    const guarded = guard(q) ?? buddyLocalAnswer(q);
+    const guarded = guard(q) ?? buddyLocalAnswer(q, pageProjectSlug);
     const st = guarded ? null : smallTalk(q);
     // "Where did he study?" in Arabic ("فين درس؟") is answered here, from the audited education fact, so the
     // worker never gets the chance to read "درس" as "lesson".

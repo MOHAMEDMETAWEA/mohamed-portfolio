@@ -14,7 +14,7 @@ export const education = {
 }
 
 export const CALL_MINUTES = 15
-export const CALL_LABEL = `Book a ${CALL_MINUTES}-minute call`
+export const CALL_LABEL = `Message me on WhatsApp`
 export const CALL_TEXT = `Hi Mohamed, I saw your portfolio and I'd like to book a ${CALL_MINUTES}-minute call.`
 
 // The Cellula internship: the page timeline and Hamo's job answer read it here.

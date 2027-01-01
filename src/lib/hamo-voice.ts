@@ -210,7 +210,7 @@ const BARE_CV = /^(cv|resume|the cv|his cv|السيره|سيره|السره|سر
 const CONTACT_TARGETS: { focus: ContactFocus; re: RegExp; sayEn: string; sayAr: string; openEn: string; openAr: string }[] = [
   { focus: "whatsapp", re: /واتس|واتساب|\bwhatsapp\b/, sayEn: `His WhatsApp is ${CONTACT_PHONE.display}, in the contact section.`, sayAr: `الواتساب ${CONTACT_PHONE.display}، وتحت في قسم التواصل.`, openEn: "Opening WhatsApp.", openAr: "بفتحلك واتساب." },
   { focus: "email", re: /ايميل|اميل|ايمل|امل|ميل|\bemail\b|\bmail\b|\bmeal\b/, sayEn: `His email is ${CONTACT_EMAIL}.`, sayAr: `الإيميل ${CONTACT_EMAIL}.`, openEn: "Opening his email.", openAr: "بفتحلك الإيميل." },
-  { focus: "phone", re: /رقم|ركم|نمرته|نمرت|تليفونه|تلفون|موبايله|موبايل|\bphone\b|\bnumber\b|\bcall him\b/, sayEn: `His number is ${CONTACT_PHONE.display}.`, sayAr: `رقمه ${CONTACT_PHONE.display}.`, openEn: "Calling his number.", openAr: "بتصل برقمه." },
+  { focus: "phone", re: /رقم|ركم|نمرته|نمرت|تليفونه|تلفون|موبايله|موبايل|أكلمه|اكلمه|أكلم|اكلم|\bphone\b|\bnumber\b|\bcall (him|mohamed)\b/, sayEn: `His number is ${CONTACT_PHONE.display}.`, sayAr: `رقمه ${CONTACT_PHONE.display}.`, openEn: "Calling his number.", openAr: "بتصل برقمه." },
   { focus: "linkedin", re: /لينكد|لينكدان|لنكد|\blinkedin\b/, sayEn: "His LinkedIn is in the contact section.", sayAr: "اللينكد إن تحت في قسم التواصل.", openEn: "Opening his LinkedIn.", openAr: "بفتحلك لينكد إن." },
   { focus: "github", re: /جيت\s?هاب|جيثب|جثب|جتب|جت\s?هاب|جيتهاب|بيت\s?هام|جت\s?هام|\bgithub\b/, sayEn: "His GitHub is in the contact section.", sayAr: "الجيت هاب تحت في قسم التواصل.", openEn: "Opening his GitHub.", openAr: "بفتحلك جيت هاب." },
 ];
@@ -402,7 +402,7 @@ export function routeAction(question: string, ar: boolean): VoiceAction | null {
       if (c.re.test(t)) {
         // "افتح واتساب" means open it; "وريني رقمه" means show me where it is. The handler uses this to
         // decide whether to follow the link or to mark the button and wait for a tap.
-        const open = /افتح|افتحلي|open|كلمه|call him|ابعت|نبعت|بعت|ارسل|راسل|send|write|email him|whatsapp him/i.test(folded);
+        const open = /افتح|افتحلي|open|كلمه|call him|ابعت|نبعت|بعت|ارسل|راسل|send|write|email (him|mohamed)|mail (him|mohamed)|whatsapp him/i.test(folded);
         // "ابعت له رسالة على الواتساب" wants the chat with the words in it, not just the chat.
         const compose = c.focus === "whatsapp" && /رسال|رساله|رسالة|ميسدج|مسج|\bmessage\b|\btext him\b|ابعت|بعتل|قول له|كلّمه|كلمه/i.test(folded);
         return { kind: "contact", id: "contact", focus: c.focus, open, compose, sayEn: open ? c.openEn : c.sayEn, sayAr: open ? c.openAr : c.sayAr };

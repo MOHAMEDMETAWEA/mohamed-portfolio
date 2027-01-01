@@ -160,6 +160,13 @@ const RULES: Rule[] = [
     en: `He is available now, on a ${NOTICE_PERIOD} notice period, for AI/ML, data or networking roles in Egypt - on-site, hybrid or remote. For anything outside Egypt, ask him directly.`,
     ar: `متاح للعمل الآن، ومدة الإشعار ${NOTICE_PERIOD_AR}، لأدوار AI/ML أو بيانات أو شبكات في مصر: من المكتب أو هايبرد أو ريموت. ولو الفرصة برة مصر، اسأله هو.`,
   },
+  // What he is looking for, which is not the same question as what he does now: "بيدور على إيه" was
+  // answered with his current job. The site's own position, worded for the search.
+  {
+    re: /(what (is|kind of) (he|mohamed) looking for|what (role|job|position)s? (is|does) he (want|look)|what is he after|بيدور على إيه|بيدور على ايه|بيدور علي ايه|بيدور على شغل إيه|بيدور على وظيفة إيه|عايز شغل إيه|بيدور على ايه في الشغل)/i,
+    en: `He is looking for AI/ML, data or networking roles in Egypt, on-site, hybrid or remote, on a ${NOTICE_PERIOD} notice period. For anything outside Egypt, ask him directly.`,
+    ar: `بيدور على دور في AI/ML أو بيانات أو شبكات في مصر، من المكتب أو هايبرد أو ريموت، ومدة الإشعار ${NOTICE_PERIOD_AR}. ولو الفرصة برة مصر، اسأله هو.`,
+  },
   // Why hire him: the same judgement in both languages, so the Arabic answer is not a thin echo.
   {
     re: /(why (should|would) (we|i|you) (hire|take|consider)|why hire|ليه نشغله|ليه أشغله|ليه اجيبه|إيه اللي يخليه مميز)/i,
@@ -207,6 +214,13 @@ const RULES: Rule[] = [
     re: /((what|which) projects|his projects|list (the |his )?projects|tell me about (his )?projects|مشاريعه|المشاريع|ايه المشاريع|إيه المشاريع)/,
     en: `${PROJECT_LINES.length} projects are on the site, each with its own page: ${PROJECT_LINES.slice(0, 6).map((l) => l.split(":")[0]).join(", ")}, and the rest. The Projects section lists them all.`,
     ar: `${PROJECT_LINES.length} مشروع على الموقع، كل واحد ليه صفحة: ${PROJECT_LINES.slice(0, 6).map((l) => l.split(":")[0]).join("، ")}، وغيرهم. قسم Projects فيه القائمة كلها.`,
+  },
+  // Reaching him by phone: the number itself. "إزاي أكلمه" used to fall to the contact rule below and
+  // come back with the email, which is not what the question asked for.
+  {
+    re: /(how (do|can) i (call|phone|ring) (him|mohamed)|(call|phone) (him|mohamed)|his (phone |mobile )?number|what('s| is) his (phone |mobile )?number|إزاي أكلمه|ازاي اكلمه|أكلمه إزاي|اكلمه ازاي|أكلمه|اكلمه|رقمه إيه|إيه رقمه|ايه رقمه|نمرته إيه|تليفونه إيه)/i,
+    en: `His number is ${PHONE}. WhatsApp is on the same number, and the Contact section has it as a button.`,
+    ar: `رقمه ${PHONE}. والواتساب على نفس الرقم، وقسم Contact فيه الزرار.`,
   },
   {
     re: /(how (do|can) i (contact|reach|get in touch)|his email|email him|contact (him|info)|ايميله|إيميله|ازاي اتواصل|إزاي أتواصل|التواصل)/,
@@ -291,7 +305,22 @@ function projectAnswer(q: string, pageSlug?: string | null): { en: string; ar: s
   // answered with the project's description.
   const named = matchProjectSlug(q);
   const slug = named ?? pageSlug ?? null;
-  if (!slug) return null;
+  if (!slug) {
+    // No project named and no project page: a try-it or is-it-live question needs a project to answer,
+    // so ask which one. Left to the model this is the one path that fails visibly - a visitor read
+    // "I could not reach the assistant just now" on the home page.
+    const needsProject = /(can i (try|use|test|see|run)|is there (a )?(demo|trial|link)|any (demo|trial)|trial version|try it|أجربه|اجربه|أجربها|اجربها|أجرب|اجرب|ديمو|نسخة تجريبية|لينك تجربة|تجربة|is (it|this|that) (live|deployed|shipped|online)|(live|deployed) yet|شغال|شغاله|شغالة|لايف|منشور)/i.test(q);
+    // A question about him rather than about a project stays with the model.
+    const aboutHim = /(بيشتغل|بتشتغل|هو شغال|his job|his work|does he work)/i.test(q);
+    if (needsProject && !aboutHim) {
+      const names = PROJECTS.filter((p) => p.featured).map((p) => p.shortTitle || p.title.split(/[:—]/)[0].trim()).slice(0, 4);
+      return {
+        en: `Which project? I can answer that for any of them - ${names.join(", ")}, or another one you name.`,
+        ar: `أنهي مشروع؟ أقدر أجاوب على ده لأي واحد فيهم - ${names.join("، ")}، أو أي مشروع تسميه.`,
+      };
+    }
+    return null;
+  }
   const p = PROJECTS.find((x) => x.slug === slug);
   if (!p) return null;
   const name = p.title.split(/[:—]/)[0].trim();

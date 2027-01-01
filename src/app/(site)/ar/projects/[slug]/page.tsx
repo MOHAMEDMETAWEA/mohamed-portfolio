@@ -104,7 +104,7 @@ export default async function ArabicProjectPage({ params }: { params: Promise<{ 
             className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-3 py-1.5 text-sm font-semibold text-slate-950 hover:bg-emerald-300"
           >
             <Calendar className="h-4 w-4" />
-            احجز مكالمة 15 دقيقة
+            كلمني على واتساب
           </a>
           </div>
         </div>

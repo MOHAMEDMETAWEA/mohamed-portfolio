@@ -1177,9 +1177,6 @@ export function Buddy({ answer, context }: Props) {
     // Before any model call: the safety guard and small talk. Everything else, including what counts
     // as on-topic, belongs to the worker; the keyword router is only the offline fallback.
     const guarded = guard(q) ?? buddyLocalAnswer(q, pageProjectSlug);
-    // TEMPORARY diagnostic, removed in the next deploy: records the question and the local answer this
-    // widget computed for it, and nothing else - no visitor, page or session detail.
-    try { (window as unknown as { __hamoDebug?: { q: string; guarded: string | null } }).__hamoDebug = { q, guarded }; } catch { /* ignore */ }
     const st = guarded ? null : smallTalk(q);
     // "Where did he study?" in Arabic ("فين درس؟") is answered here, from the audited education fact, so the
     // worker never gets the chance to read "درس" as "lesson".
@@ -1240,10 +1237,12 @@ export function Buddy({ answer, context }: Props) {
     const localAns = capped ? offline(q) : null;
     let base = localAns || a || offline(q);
     // An English question never gets an Arabic answer: if the retry did not fix it, the site answers itself.
-    if (!/^[\u0600-\u06FF]/.test(q) && /[\u0600-\u06FF]/.test(base)) base = offline(q) || base;
-    let fin = finaliseAnswer(q, base, /^[\u0600-\u06FF]/.test(q), offline(q) || "");
-    // TEMPORARY diagnostic (same deploy as above, removed next): what was finally shown.
-    try { const dbg = (window as unknown as { __hamoDebug?: Record<string, unknown> }).__hamoDebug; if (dbg) { dbg.base = base; dbg.fin = fin; dbg.ar = /^[\u0600-\u06FF]/.test(q); } } catch { /* ignore */ }
+    // The test is whether the question contains Arabic, not whether it starts with it: "MedAgent شغال؟"
+    // opens with a Latin project name, so a starts-with test called it English and replaced its Arabic
+    // answer with the offline block.
+    const qIsArabic = /[\u0600-\u06FF]/.test(q);
+    if (!qIsArabic && /[\u0600-\u06FF]/.test(base)) base = offline(q) || base;
+    let fin = finaliseAnswer(q, base, qIsArabic, offline(q) || "");
     // Last gate before anything is shown: an Arabic question never gets an English answer, whatever the worker returned.
     if (/[\u0600-\u06FF]/.test(q) && !/[\u0600-\u06FF]/.test(fin)) {
       fin = "أنا حمو، مساعد محمد على الموقع. أقدر أجاوبك عن مشاريعه أو خبرته أو مهاراته، ولو السؤال برة السجل بقول ماعنديش الإجابة.";

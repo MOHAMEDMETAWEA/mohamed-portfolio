@@ -295,7 +295,7 @@ export const PROJECTS: ProjectData[] = [
     "slug": "netauto-lab",
     "titleAr": "netauto-lab: منصة أتمتة شبكات على موجهات FRR محاكاة",
     "shortTitle": "netauto-lab",
-    "result": "3 emulated FRR routers under OSPF and iBGP; every change diffed, validated and rollback-ready before it touches the network."
+    "result": "3 emulated FRR routers under OSPF and iBGP."
   },
   {
     "id": 2,
@@ -355,7 +355,7 @@ export const PROJECTS: ProjectData[] = [
     "slug": "face-recognition-attendance",
     "titleAr": "نظام حضور بالتعرف على الوجه",
     "shortTitle": "Face Recognition Attendance",
-    "result": "Webcam attendance prototype with an open-source liveness check and date-wise logs in an admin dashboard. No accuracy evaluation."
+    "result": "Open-source liveness check, and no accuracy evaluation claimed."
   },
   {
     "id": 6,
@@ -434,7 +434,7 @@ export const PROJECTS: ProjectData[] = [
     "slug": "restaurant-n8n-agent",
     "titleAr": "وكيل ذكاء اصطناعي لإدارة المطاعم على n8n",
     "shortTitle": "Restaurant n8n Agent",
-    "result": "Menu questions answered from the restaurant's own PDFs, and every order tracked from Telegram to the daily sales report."
+    "result": "Menu answers come from the restaurant's own PDFs."
   },
   {
     "id": 4,

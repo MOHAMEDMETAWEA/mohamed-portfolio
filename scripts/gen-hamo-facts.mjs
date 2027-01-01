@@ -27,7 +27,9 @@ const pickContact = (re, what) => {
   return m[1];
 };
 
-const certCount = (certs.match(/^    title: "/gm) ?? []).length;
+const certTotal = (certs.match(/^    title: "/gm) ?? []).length;
+// A specialisation and its five courses are one credential, not six: courses carry a group field.
+const certCount = certTotal - (certs.match(/^    group: "/gm) ?? []).length;
 const gpa = pick(/gpa: "([^"]+)"/, "gpa");
 const period = pick(/period: "([^"]+)"/, "education period");
 const [eduStart, eduEnd] = period.split("-").map((v) => v.trim());
@@ -133,18 +135,19 @@ const phoneCountry = pickContact(/const COUNTRY = "(\d+)"/, "phone country code"
 const phoneNational = pickContact(/const NATIONAL = "(\d+)"/, "phone national number");
 const PHONE = `+${phoneCountry} ${phoneNational.slice(0, 3)} ${phoneNational.slice(3, 6)} ${phoneNational.slice(6)}`;
 const IBM_COURSES = 13;
-const FACTS_TEXT = `Verified facts about Mohamed Mostafa Metawea, generated from this site at build time; where anything else disagrees with this block, this block wins. Current role: ${roleTitle} at ${roleCompany}, ${rolePeriod}. That job is not AI work. Before it: Machine Learning Intern at Cellula Technologies, ${expStart} to ${expEnd} ${expYear}. Education: ${university}, ${eduStart} to June ${eduEnd}, GPA ${gpa}. The site lists ${certCount} certifications and ${projectList.length} projects. Notice period: ${noticePeriod}. Contact: ${contactEmail}, ${contactLinkedIn.replace(/^https?:\/\//, "")}, ${contactGitHub.replace(/^https?:\/\//, "")}, based in ${contactLocation}. AI Office: ${tests} automated tests, ${skillPlaybooks} skill playbooks, demo ${demoLength} in ${demoMode} mode. The intro call is ${callMinutes} minutes. His age and birth year are not on the site and are never stated. Based in ${contactLocation}; open to on-site, hybrid or remote roles in Egypt, and for relocation ask him by email. The CV and this site list the same projects and skills. Phone: ${PHONE}. He has not held a production AI role: his paid work is technical support at ${roleCompany}, and before it a two-month machine-learning internship at Cellula Technologies. The IBM AI Engineering Professional Certificate is ${IBM_COURSES} courses. MedAgent: he built it end to end, the ReAct agent, the retrieval layer and the safety checks; it is a research preview, not a product, clinical sign-off and a real-clinic pilot are not done, the safety layer is a deterministic rule floor for anything numeric with a semantic layer on top that catches phrasings the rules miss, and response time is about 10 seconds p50 in-process and 52 seconds on the recorded demo. What he is building right now: AI Office, MedAgent, TryOn Studio and ${newest.shortTitle}.${NEWEST_TEXT} He does not put a salary number in public; for money questions say he would rather discuss it directly and point to the email. If a fact is not here or in the section the question needs, say you do not have it in one short sentence, and only mention the email when the question is about reaching him.`;
+const FACTS_TEXT = `Verified facts about Mohamed Mostafa Metawea, generated from this site at build time; where anything else disagrees with this block, this block wins. Current role: ${roleTitle} at ${roleCompany}, ${rolePeriod}. That job is not AI work. Before it: Machine Learning Intern at Cellula Technologies, ${expStart} to ${expEnd} ${expYear}. Education: ${university}, ${eduStart} to June ${eduEnd}, GPA ${gpa}. The site lists ${certCount} credentials across ${certTotal} certificates, where a specialisation counts once and its courses are listed inside it, and ${projectList.length} projects. Notice period: ${noticePeriod}. Contact: ${contactEmail}, ${contactLinkedIn.replace(/^https?:\/\//, "")}, ${contactGitHub.replace(/^https?:\/\//, "")}, based in ${contactLocation}. AI Office: ${tests} automated tests, ${skillPlaybooks} skill playbooks, demo ${demoLength} in ${demoMode} mode. The intro call is ${callMinutes} minutes. His age and birth year are not on the site and are never stated. Based in ${contactLocation}; open to on-site, hybrid or remote roles in Egypt, and for relocation ask him by email. The CV and this site list the same projects and skills. Phone: ${PHONE}. He has not held a production AI role: his paid work is technical support at ${roleCompany}, and before it a two-month machine-learning internship at Cellula Technologies. The IBM AI Engineering Professional Certificate is ${IBM_COURSES} courses. MedAgent: he built it end to end, the ReAct agent, the retrieval layer and the safety checks; it is a research preview, not a product, clinical sign-off and a real-clinic pilot are not done, the safety layer is a deterministic rule floor for anything numeric with a semantic layer on top that catches phrasings the rules miss, and response time is about 10 seconds p50 in-process and 52 seconds on the recorded demo. What he is building right now: AI Office, MedAgent, TryOn Studio and ${newest.shortTitle}.${NEWEST_TEXT} He does not put a salary number in public; for money questions say he would rather discuss it directly and point to the email. If a fact is not here or in the section the question needs, say you do not have it in one short sentence, and only mention the email when the question is about reaching him.`;
 // Sections the widget adds only when the question asks for them: the base block stays
 // small so a visitor's fifth question in a row does not meet a rate limit.
 const PROJECT_INDEX_TEXT = `\n\nAll ${projectList.length} projects on the site: ${PROJECT_INDEX}.`;
 const SKILLS_TEXT = `\n\nSkills on the site: ${SKILL_LINES.join("; ")}.`;
-const CERTS_TEXT = `\n\nCertifications on the site (${certCount}): ${CERT_LINES.join("; ")}.`;
+const CERTS_TEXT = `\n\nCertifications on the site (${certCount} credentials, ${certTotal} certificates): ${CERT_LINES.join("; ")}.`;
 const LEADERSHIP_TEXT = `\n\nLeadership: ${LEADERSHIP_LINES.join("; ")}.`;
 
 const out = `// Generated by scripts/gen-hamo-facts.mjs from src/lib/certifications.ts and
 // src/lib/portfolio-data.ts. Do not edit: the build rewrites it, and
 // predeploy-check fails when Hamo's answers and these numbers disagree.
 export const CERT_COUNT = ${certCount}
+export const CERT_TOTAL = ${certTotal}
 export const GPA = "${gpa}"
 export const EDU_START = "${eduStart}"
 export const EDU_END = "${eduEnd}"

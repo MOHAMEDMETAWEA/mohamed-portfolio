@@ -358,7 +358,7 @@ function projectAnswer(q: string, pageSlug?: string | null): { en: string; ar: s
     };
   }
 
-  if (/(is (it|this|that|he) (live|deployed|shipped|online|working|ready|finished|done|out)|is [^?]{0,40}\b(live|deployed|shipped|online|working|ready|finished|done)\b|does it (work|run)|(live|deployed) yet|شغال|شغاله|شغالة|شغلان|لايف|منشور|متاح للجمهور|خلص|وصل لفين)/i.test(q)) {
+  if (/(is (it|this|that|he) (live|deployed|shipped|online|working|ready|finished|done|out)|is [^?]{0,40}\b(live|deployed|shipped|online|working|ready|finished|done)\b|does it (work|run)|(live|deployed) yet|شغال|شغاله|شغالة|شغلان|لايف|منشور|متاح|متاحة|خلص|وصل لفين)/i.test(q)) {
     return {
       en: status
         ? `${name}: ${firstSentence(status)}`
@@ -509,6 +509,13 @@ export function buddyLocalAnswer(q: string, pageSlug?: string | null): string | 
   const t = norm(q);
   if (!t) return null;
   const ar = isAr(q);
+  // A question that names a project and asks about its state, its authorship or trying it is about the
+  // project. The general rules below read the same words differently - "متاح" is availability for work,
+  // "شغال" is where he works - so the project's own answer is taken first when there is one.
+  if (matchProjectSlug(q) && /(شغال|شغاله|شغالة|لايف|منشور|متاح|أجربه|اجربه|أجرب|ديمو|تجربة|\blive\b|deployed|shipped|online|\btry\b|demo|trial|who (built|made|developed|created|wrote|coded))/i.test(q)) {
+    const st = projectAnswer(q, pageSlug);
+    if (st) return ar ? st.ar : st.en;
+  }
   for (const r of RULES) if (r.re.test(t)) return ar ? r.ar : r.en;
   const dyn = compareAnswer(q) ?? projectAnswer(q, pageSlug) ?? certAnswer(q);
   return dyn ? (ar ? dyn.ar : dyn.en) : null;

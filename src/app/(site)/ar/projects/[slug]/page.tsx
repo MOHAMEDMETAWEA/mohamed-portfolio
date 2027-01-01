@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${p.titleAr ?? p.title} — محمد مصطفي مطاوع`,
     description: T(p.result),
-    alternates: { canonical: `/ar/projects/${p.slug}` },
+    alternates: { canonical: `/ar/projects/${p.slug}`, languages: { en: `/projects/${p.slug}`, ar: `/ar/projects/${p.slug}` } },
   }
 }
 

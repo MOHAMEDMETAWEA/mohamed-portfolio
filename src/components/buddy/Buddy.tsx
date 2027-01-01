@@ -2167,7 +2167,7 @@ export function Buddy({ answer, context }: Props) {
   if (!booted) return null;
 
   return (
-    <div ref={rootRef} onPointerEnter={maybeWelcome} data-phone={String(phone)} className={`buddy-root fixed z-[60] transition-opacity duration-300${compact ? " buddy-compact" : ""}`} style={{
+    <div ref={rootRef} onPointerEnter={maybeWelcome} data-phone={String(phone)} className={`buddy-root fixed z-[60] transition-opacity duration-300${compact ? " buddy-compact" : ""}${phone && open ? " buddy-open" : ""}`} style={{
         left: phone && open ? 0 : pos.x,
         top: phone && open ? 0 : pos.y,
         width: phone && open ? "100vw" : undefined,
@@ -2363,7 +2363,7 @@ export function Buddy({ answer, context }: Props) {
               data-state={orbState}
               title={onAr ? "اتكلم مع حمو" : "Talk to Hamo"}
               className={`buddy-mic absolute bottom-0 right-0 grid place-items-center shadow-md transition-all ${orbState === "listening" ? "is-listen bg-rose-500 text-white" : orbState === "thinking" ? "is-think bg-amber-400 text-slate-900" : orbState === "talking" ? "is-talk bg-emerald-300 text-slate-900" : orbState === "failed" ? "is-fail bg-rose-400 text-white" : "bg-emerald-500 text-slate-900 hover:bg-emerald-400"}`}
-              style={{ pointerEvents: "auto", zIndex: 3, width: 26, height: 26 }}
+              style={{ pointerEvents: "auto", zIndex: 3, width: 34, height: 34 }}
             >
               {orbState === "listening" ? (
                 /* listening: the button is a stop square, so the thing he pressed says what pressing it again does */

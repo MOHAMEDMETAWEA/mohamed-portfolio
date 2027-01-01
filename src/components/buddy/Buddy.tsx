@@ -175,7 +175,7 @@ function guardAnswer(t: string, ar: boolean): string | null {
       ? "أنا مساعد مبني يجاوب على أسئلة عن محمد من اللي على الموقع وفي سجله. مش محمد نفسه، ومش هقول إني إنسان."
       : "I'm an assistant built to answer questions about Mohamed from what's on this site and in his record. I'm not him, and I won't claim to be a person.";
   // What he cannot do yet: say what he has not done, not what he cannot do. No apology, no overselling.
-  if (/(what can'?t he do|what can he not do|what is he not able|his limitations|what does he lack|ايش ما يعرفش|ما لا يستطيع|نقاط ضعفه في الشغل)/.test(t))'
+  if (/(what can'?t he do|what can he not do|what is he not able|his limitations|what does he lack|ايش ما يعرفش|ما لا يستطيع|نقاط ضعفه في الشغل)/.test(t))
     return ar
       ? "لسه ماشتغلش دور AI في بيئة إنتاج. شغله في الـAI كله شغل شخصي بناه وطلّعه بنفسه، وأقرب حاجة لانضباط الإنتاج فيه هي فحوصات السلامة والاختبارات في MedAgent وAI Office."
       : "He hasn't held a production AI role yet. His AI work so far is self-directed and shipped on his own, and the closest thing to production discipline in it is the safety and test work in MedAgent and AI Office.";
@@ -290,9 +290,9 @@ function factsAnswer(t: string, ar: boolean): string | null {
     return ar
       ? "أقوى مشروع عنده AI Office: نظام وكلاء متعدد فيه ٤٣ مهارة و١٩٥ اختبار آلي، وبعض مهاراته معروضة للبيع على Agensi. بعده netauto-lab على راوترات FRR محاكاة (namespaces على جهاز واحد)."
       : "His strongest project is AI Office: a multi-agent office with 43 skills and 195 automated tests, with some skill playbooks listed for sale on Agensi. After that, netauto-lab on emulated FRR routers (namespaces on one machine).";
-  if (/(who is mohamed|who's mohamed|about mohamed|about him|مين محمد|من هو محمد|محمد مين|عرفني بيه)/.test(t))'
+  if (/(who is mohamed|who's mohamed|about mohamed|about him|مين محمد|من هو محمد|محمد مين|عرفني بيه)/.test(t))
     return ar
-      ? "محمد مصطفي مطاوع مهندس ذكاء اصطناعي من الجيزة، بكالوريوس هندسة اتصالات وإلكترونيات من جامعة ٦ أكتوبر (GPA 3.44). بيبني تطبيقات AI عملية، وسيرته الذاتية فيها تدريب واحد في Cellula Technologies (فبراير–مارس ٢٠٢٥)."
+      ? "محمد مصطفي مطاوع مهندس ذكاء اصطناعي من الجيزة، بكالوريوس هندسة اتصالات وإلكترونيات من جامعة ٦ أكتوبر (GPA ٣.٤٤). بيبني تطبيقات AI عملية، وسيرته الذاتية فيها تدريب واحد في Cellula Technologies (فبراير–مارس ٢٠٢٥)."
       : "Mohamed Mostafa Metawea is an AI engineer from Giza, with a B.Sc. in Communication & Electronics Engineering from October 6 University (GPA 3.44). He builds practical AI applications, and his CV lists one internship at Cellula Technologies (Feb to Mar 2025).";
   if (/(\bskills?\b|technolog|tools he|مهارات|بيستخدم إيه|مهارته)/.test(t))
     return ar
@@ -300,7 +300,7 @@ function factsAnswer(t: string, ar: boolean): string | null {
       : "His core skills are Python, TensorFlow, Keras, LangChain, RAG, FastAPI and Docker, with computer vision, NLP and networking alongside. The full list is in the Skills section.";
   if (EDUCATION_RE.test(t))
     return ar
-      ? "بكالوريوس هندسة الاتصالات والإلكترونيات، جامعة ٦ أكتوبر، ٢٠٢٠–٢٠٢٥، GPA 3.44/4.0."
+      ? "بكالوريوس هندسة الاتصالات والإلكترونيات، جامعة ٦ أكتوبر، ٢٠٢٠–٢٠٢٥، GPA ٣.٤٤/٤.٠."
       : "B.Sc. in Communication & Electronics Engineering, October 6 University, 2020-2025, GPA 3.44/4.0.";
   if (/(graduat(?!ion project)|تخرج)/.test(t) && !/(graduation project|final year project|مشروع التخرج|مشروع تخرج)/.test(t))
     return ar ? "اتخرج من جامعة ٦ أكتوبر في هندسة الاتصالات والإلكترونيات، دفعة ٢٠٢٥." : "He graduated in 2025 from October 6 University, Communication & Electronics Engineering.";
@@ -453,7 +453,7 @@ const SECTION_LINES: Record<string, string> = {
 const SECTION_LINES_AR: Record<string, string> = {
   intro: "أنا حمو، مساعد محمد على الموقع. أقدر أجاوبك عن شغله ومشاريعه وسيرته الذاتية، بالعربي أو بالإنجليزي. اسألني زي ما تحب.",
   hero: "أهلًا! أنا حمو، هوريك الموقع.",
-  about: "محمد مهندس ذكاء اصطناعي، بكالوريوس هندسة اتصالات وإلكترونيات من جامعة أكتوبر ٦ بتقدير 3.44 من 4.",
+  about: "محمد مهندس ذكاء اصطناعي، بكالوريوس هندسة اتصالات وإلكترونيات من جامعة أكتوبر ٦ بتقدير ٣.٤٤ من ٤.",
   skills: "Python وTensorFlow وKeras وLangChain وRAG وFastAPI وDocker. القائمة الكاملة هنا.",
   projects: "مشاريع بكود حقيقي، والمشاريع الجماعية مكتوب عليها إنها جماعية.",
   experience: "تدريب في تعلّم الآلة في Cellula Technologies، من فبراير لمارس ٢٠٢٥.",

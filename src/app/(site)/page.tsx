@@ -32,6 +32,11 @@ import { useMagnetic } from "@/hooks/use-magnetic"
 import { TiltCard } from "@/components/animations/tilt-card"
 import { CustomCursor } from "@/components/animations/custom-cursor"
 import { KineticHeading } from "@/components/buddy/KineticHeading"
+
+// Arabic-Indic digits for numbers that sit inside Arabic prose; English leaves them as they are.
+const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+const toArDigits = (v: number | string) => String(v).replace(/[0-9]/g, (d) => AR_DIGITS[Number(d)]);
+
 // Project screenshots and demo clips load in separate chunks after the page is interactive.
 const MEDIA: Record<string, string> = {}
 const posterFor = (src?: string) => {
@@ -459,10 +464,10 @@ function GitHubStats() {
   if (!stats) return null
 
   const statItems = [
-    { icon: GitBranch, value: `${stats.totalRepos}+`, label: L2("Repositories", "المستودعات"), gradient: "from-emerald-500/10 to-teal-500/10", border: "border-emerald-500/20", iconColor: "text-emerald-400" },
-    { icon: Star, value: stats.totalStars, label: L2("Stars Earned", "النجوم"), gradient: "from-amber-500/10 to-orange-500/10", border: "border-amber-500/20", iconColor: "text-amber-400" },
-    { icon: GitFork, value: stats.totalForks, label: L2("Forks", "التفرعات"), gradient: "from-blue-500/10 to-indigo-500/10", border: "border-blue-500/20", iconColor: "text-blue-400" },
-    { icon: Users, value: stats.followers, label: L2("Followers", "المتابعون"), gradient: "from-emerald-500/10 to-teal-500/10", border: "border-emerald-500/20", iconColor: "text-emerald-400" },
+    { icon: GitBranch, value: ar ? `${toArDigits(stats.totalRepos)}+` : `${stats.totalRepos}+`, label: L2("Repositories", "المستودعات"), gradient: "from-emerald-500/10 to-teal-500/10", border: "border-emerald-500/20", iconColor: "text-emerald-400" },
+    { icon: Star, value: ar ? toArDigits(stats.totalStars) : String(stats.totalStars), label: L2("Stars Earned", "النجوم"), gradient: "from-amber-500/10 to-orange-500/10", border: "border-amber-500/20", iconColor: "text-amber-400" },
+    { icon: GitFork, value: ar ? toArDigits(stats.totalForks) : String(stats.totalForks), label: L2("Forks", "التفرعات"), gradient: "from-blue-500/10 to-indigo-500/10", border: "border-blue-500/20", iconColor: "text-blue-400" },
+    { icon: Users, value: ar ? toArDigits(stats.followers) : String(stats.followers), label: L2("Followers", "المتابعون"), gradient: "from-emerald-500/10 to-teal-500/10", border: "border-emerald-500/20", iconColor: "text-emerald-400" },
   ]
 
   return (
@@ -1423,6 +1428,8 @@ export default function Portfolio() {
   const ar = pathname === "/ar" || pathname === "/ar.html" || pathname.startsWith("/ar/")
   const P = ar ? AR_INFO : personalInfo
   const L = (en: string, arText: string) => (ar ? iso(arText) : en)
+  // A number inside an Arabic sentence is written with Arabic-Indic digits; in English it is left alone.
+  const num = (v: number | string) => (ar ? String(v).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]) : String(v))
   const T = (text?: string | null): string => (text == null ? "" : ar ? iso(AR[text] ?? text) : text)
   const TTAG = (text: string): string => (ar ? iso(AR_TAGS[text] ?? text) : text)
   const TT = (p: { title: string; titleAr?: string }) => (ar ? iso(p.titleAr ?? p.title) : p.title)
@@ -2010,7 +2017,7 @@ export default function Portfolio() {
             <KineticHeading className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4" lead={L('My', 'مشاريعي')} accent={L('Projects', 'المختارة')} accentClassName="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent" />
             <p className="text-slate-600 max-w-2xl mx-auto">
               {L(`${projects.length} projects across AI, machine learning, computer vision, NLP and automation`,
-                 `${projects.length} مشروعًا في الذكاء الاصطناعي وتعلّم الآلة والرؤية الحاسوبية ومعالجة اللغة والأتمتة`)}
+                 `${num(projects.length)} مشروعًا في الذكاء الاصطناعي وتعلّم الآلة والرؤية الحاسوبية ومعالجة اللغة والأتمتة`)}
             </p>
           </AnimatedSection>
 
@@ -2238,7 +2245,7 @@ export default function Portfolio() {
               {L('Credentials', 'الشهادات')}
             </Badge>
             <KineticHeading className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4" lead={L('Professional', 'الشهادات')} accent={L('Certifications', 'المهنية')} accentClassName="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent" />
-            <p className="text-slate-600">{L(`${certifications.filter((c) => !(c as { group?: string }).group).length} credentials across ${certifications.length} certificates: specialisations count once, and their individual course certificates are listed inside them.`, `${certifications.filter((c) => !(c as { group?: string }).group).length} شهادة رئيسية ضمن ${certifications.length} شهادة إجمالًا: التخصصات محسوبة مرة واحدة، وشهادات كورساتها مذكورة جواها.`)}</p>
+            <p className="text-slate-600">{L(`${certifications.filter((c) => !(c as { group?: string }).group).length} credentials across ${certifications.length} certificates: specialisations count once, and their individual course certificates are listed inside them.`, `${num(certifications.filter((c) => !(c as { group?: string }).group).length)} شهادة رئيسية ضمن ${num(certifications.length)} شهادة إجمالًا: التخصصات محسوبة مرة واحدة، وشهادات كورساتها مذكورة جواها.`)}</p>
           </AnimatedSection>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -2341,7 +2348,7 @@ export default function Portfolio() {
                 aria-expanded={showAllCerts}
                 className="border-emerald-300 text-emerald-700 hover:bg-emerald-50"
               >
-                {showAllCerts ? L('Show fewer certifications', 'عرض عدد أقل من الشهادات') : L(`Show all ${certifications.length} certificates`, `عرض كل ${certifications.length} شهادة`)}
+                {showAllCerts ? L('Show fewer certifications', 'عرض عدد أقل من الشهادات') : L(`Show all ${certifications.length} certificates`, `عرض كل ${num(certifications.length)} شهادة`)}
               </Button>
             </div>
           )}

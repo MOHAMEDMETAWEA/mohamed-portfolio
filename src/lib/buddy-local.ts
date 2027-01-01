@@ -6,7 +6,7 @@ const norm = (q: string) =>
   q.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[\u061F?!.,،:;"“”]/g, " ").replace(/\s+/g, " ").trim();
 const isAr = (q: string) => /[\u0600-\u06FF]/.test(q);
 const EMAIL = CONTACT_EMAIL;
-import { TESTS, SKILL_PLAYBOOKS, DEMO_LENGTH, DEMO_MODE, CERT_COUNT, GPA, UNIVERSITY, EDU_START, EDU_END, CALL_MINUTES, EXP_START, EXP_END, EXP_YEAR, ROLE_TITLE, ROLE_COMPANY, ROLE_PERIOD, CONTACT_EMAIL, PROJECT_LINES } from "./hamo-facts.generated"
+import { TESTS, SKILL_PLAYBOOKS, DEMO_LENGTH, DEMO_MODE, CERT_COUNT, CERT_TOTAL, GPA, UNIVERSITY, EDU_START, EDU_END, CALL_MINUTES, EXP_START, EXP_END, EXP_YEAR, ROLE_TITLE, ROLE_COMPANY, ROLE_PERIOD, CONTACT_EMAIL, PROJECT_LINES } from "./hamo-facts.generated"
 import { PROJECTS } from "./projects"
 import { PHONE, NOTICE_PERIOD, NOTICE_PERIOD_AR, BIRTH_YEAR } from "./portfolio-data"
 import { AR } from "./ar"
@@ -41,8 +41,8 @@ const RULES: Rule[] = [
   },
   {
     re: /(how many (certificat|certificate|course)s?|number of certifications|عدد الشهادات|كام شهادة)/,
-    en: `He lists ${CERT_COUNT} certifications, all in the Certifications section.`,
-    ar: `عنده ${CERT_COUNT} شهادة، كلها في قسم الشهادات.`,
+    en: `He lists ${CERT_COUNT} credentials across ${CERT_TOTAL} certificates, all in the Certifications section; a specialisation counts once and its courses sit inside it.`,
+    ar: `عنده ${CERT_COUNT} شهادة رئيسية ضمن ${CERT_TOTAL} شهادة، كلها في قسم الشهادات؛ التخصص محسوب مرة واحدة وكورساته جواه.`,
   },
   // The project count is read off the array the pages render. A model counting a list in prose is how
   // the same question came back 23 once and 24 once on the same day.
@@ -496,8 +496,8 @@ function certAnswer(q: string): { en: string; ar: string } | null {
   if (GENERAL_CERT.test(q)) {
     const names = CERT_LINES.slice(0, 4).map((l) => l.split(" (")[0]);
     return {
-      en: `He holds ${CERT_COUNT} certifications. The main ones are ${names.slice(0, 3).join(", ")}, and the rest are in the Certifications section.`,
-      ar: `عنده ${CERT_COUNT} شهادة. أهمهم ${names.slice(0, 3).join("، ")}، والباقي في قسم الشهادات.`,
+      en: `He holds ${CERT_COUNT} credentials across ${CERT_TOTAL} certificates. The main ones are ${names.slice(0, 3).join(", ")}, and the rest are in the Certifications section.`,
+      ar: `عنده ${CERT_COUNT} شهادة رئيسية ضمن ${CERT_TOTAL} شهادة. أهمهم ${names.slice(0, 3).join("، ")}، والباقي في قسم الشهادات.`,
     };
   }
   // Words, not the squashed form: a certificate name is matched on its distinctive words, so an
@@ -573,8 +573,8 @@ function certAnswer(q: string): { en: string; ar: string } | null {
   }
   if (/\bccna\b|azure|cisco/i.test(q)) return null; // answered with more care by the rules below
   return {
-    en: `That one is not on the list. He holds ${CERT_COUNT} certifications, all in the Certifications section.`,
-    ar: `الشهادة دي مش في القائمة. عنده ${CERT_COUNT} شهادة، كلها في قسم الشهادات.`,
+    en: `That one is not on the list. He holds ${CERT_COUNT} credentials across ${CERT_TOTAL} certificates, all in the Certifications section.`,
+    ar: `الشهادة دي مش في القائمة. عنده ${CERT_COUNT} شهادة رئيسية ضمن ${CERT_TOTAL} شهادة، كلها في قسم الشهادات.`,
   };
 }
 

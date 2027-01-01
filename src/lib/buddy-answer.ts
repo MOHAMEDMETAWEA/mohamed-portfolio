@@ -1,6 +1,6 @@
 import { CONTACT_EMAIL } from "./contact"
 import { PROJECTS } from "./projects"
-import { CERT_COUNT, GPA, EDU_START, EDU_END, UNIVERSITY, UNIVERSITY_AR, CALL_MINUTES, EXP_START, EXP_END, EXP_YEAR } from "./hamo-facts.generated"
+import { CERT_COUNT, CERT_TOTAL, GPA, EDU_START, EDU_END, UNIVERSITY, UNIVERSITY_AR, CALL_MINUTES, EXP_START, EXP_END, EXP_YEAR } from "./hamo-facts.generated"
 
 // Hamo's offline answers. Short, accurate, and only what his site and his repos back.
 // Anything not covered here gets the unavailable line. Never answer a fact from this file
@@ -24,8 +24,8 @@ const OFFLINE = {
     ar: "هو شغال دلوقتي ومفتوح لأدوار جديدة في مصر، من المكتب أو هايبرد أو ريموت، ولو الموضوع سفر اسأله بالإيميل. وقبل كده كان Machine Learning Intern في Cellula Technologies (فبراير–مارس ٢٠٢٥)، ومشاريع الـAI اللي على الموقع ده شغله هو من الأول للآخر.",
   },
   certifications: {
-    en: `${CERT_COUNT} certifications on his site, including IBM AI Engineering, the Deep Learning Specialization, the AI Engineering Specialization, AWS AI Practitioner, Generative AI Professional from DEPI, and the AI & Machine Learning Bootcamp from Sprints x Microsoft. The full list is in the Certifications section.`,
-    ar: `${CERT_COUNT} شهادة على الموقع، منها IBM AI Engineering وDeep Learning Specialization وAI Engineering Specialization وAWS AI Practitioner وGenerative AI Professional من DEPI وAI & Machine Learning Bootcamp من Sprints × Microsoft. القائمة الكاملة في قسم الشهادات.`,
+    en: `${CERT_COUNT} credentials across ${CERT_TOTAL} certificates on his site, including IBM AI Engineering, the Deep Learning Specialization, the AI Engineering Specialization, AWS AI Practitioner, Generative AI Professional from DEPI, and the AI & Machine Learning Bootcamp from Sprints x Microsoft. The full list is in the Certifications section.`,
+    ar: `${CERT_COUNT} شهادة رئيسية ضمن ${CERT_TOTAL} شهادة على الموقع، منها IBM AI Engineering وDeep Learning Specialization وAI Engineering Specialization وAWS AI Practitioner وGenerative AI Professional من DEPI وAI & Machine Learning Bootcamp من Sprints × Microsoft. القائمة الكاملة في قسم الشهادات.`,
   },
   tests: {
     en: `AI Office has ${TESTS} automated tests, and the public demo runs in ${DEMO_MODE} mode.`,

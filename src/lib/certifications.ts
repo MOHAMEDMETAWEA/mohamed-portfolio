@@ -1,7 +1,19 @@
 // Every certificate on the site. One list: the page renders it and Hamo counts it.
 import { Award, Bot, Brain, Cloud, Code, Cog, Cpu, Database, Eye, Gauge, Layers, MessageSquare, Rocket, Sparkles, TrendingUp, Workflow } from "lucide-react"
 
-export const certifications = [
+export type Certification = {
+  title: string
+  issuer: string
+  period: string
+  description: string
+  icon: typeof Award
+  certificateUrl: string | null
+  verifyUrl: string | null
+  /** Set on a course that is one module of a specialisation or professional certificate above it. */
+  group?: string
+}
+
+export const certifications: Certification[] = [
   // ═══════ Flagship Professional Certificates ═══════
   {
     title: "IBM AI Engineering Professional Certificate",
@@ -16,9 +28,9 @@ export const certifications = [
     title: "Generative AI Professional Program",
     issuer: "DEPI",
     period: "Nov 2025 - Jun 2026",
-    description: "Industry-focused program covering LLMs, RAG systems, agentic AI, prompt engineering, and end-to-end production deployment of generative AI applications.",
+    description: "DEPI program covering LLMs, RAG systems, agentic AI, prompt engineering, and end-to-end production deployment of generative AI applications. No DEPI certificate document is held for this program, so there is no certificate link.",
     icon: Brain,
-    certificateUrl: "/generative-ai-applications-specialist.png",
+    certificateUrl: null,
     verifyUrl: null
   },
   {
@@ -40,10 +52,10 @@ export const certifications = [
     verifyUrl: "https://coursera.org/verify/specialization/KA9W2QX9ME4U"
   },
   {
-    title: "AWS AI Practitioner",
-    issuer: "Amazon Web Services",
-    period: "2025",
-    description: "Foundational certification validating knowledge of AWS AI/ML services, responsible AI, and model selection best practices on the AWS cloud platform.",
+    title: "AWS AI Practitioner Certificate",
+    issuer: "Manara",
+    period: "Feb 2026",
+    description: "Manara certificate of completion for the AWS AI Practitioner learning path, dated 21 February 2026. A learning-path completion, not an AWS-issued certification exam.",
     icon: Cloud,
     certificateUrl: "/AWS_AIPractitionerCertificate.png",
     verifyUrl: null
@@ -61,6 +73,7 @@ export const certifications = [
   },
   {
     title: "Neural Networks and Deep Learning",
+    group: "Deep Learning Specialization",
     issuer: "DeepLearning.AI / Coursera",
     period: "May 2026",
     description: "Foundational deep learning course covering neural network architecture, forward and backpropagation, and vectorized implementation from scratch.",
@@ -70,6 +83,7 @@ export const certifications = [
   },
   {
     title: "Improving Deep Neural Networks: Hyperparameter Tuning, Regularization & Optimization",
+    group: "Deep Learning Specialization",
     issuer: "DeepLearning.AI / Coursera",
     period: "May 2026",
     description: "Advanced techniques for tuning, regularizing, and optimizing deep neural networks, including initialization, batch normalization, and Adam optimization.",
@@ -79,6 +93,7 @@ export const certifications = [
   },
   {
     title: "Structuring Machine Learning Projects",
+    group: "Deep Learning Specialization",
     issuer: "DeepLearning.AI / Coursera",
     period: "May 2026",
     description: "Strategic course on building production ML systems - train/dev/test splits, error analysis, data distribution mismatch, and end-to-end learning workflows.",
@@ -88,6 +103,7 @@ export const certifications = [
   },
   {
     title: "Convolutional Neural Networks",
+    group: "Deep Learning Specialization",
     issuer: "DeepLearning.AI / Coursera",
     period: "June 2026",
     description: "Hands-on CNN course covering visual recognition, residual networks, object detection, face recognition, and neural style transfer for computer vision.",
@@ -97,6 +113,7 @@ export const certifications = [
   },
   {
     title: "Sequence Models",
+    group: "Deep Learning Specialization",
     issuer: "DeepLearning.AI / Coursera",
     period: "June 2026",
     description: "Deep learning for sequential data - RNNs, GRUs, LSTMs, attention mechanisms, and the Transformer architecture that powers modern LLMs.",
@@ -108,6 +125,7 @@ export const certifications = [
   // ═══════ IBM Generative AI & Deep Learning Courses ═══════
   {
     title: "Machine Learning with Python",
+    group: "IBM AI Engineering Professional Certificate",
     issuer: "IBM / Coursera",
     period: "Apr 2026",
     description: "Comprehensive course covering supervised and unsupervised machine learning algorithms, classification, regression, and clustering using Python and Scikit-learn.",
@@ -117,6 +135,7 @@ export const certifications = [
   },
   {
     title: "Introduction to Deep Learning & Neural Networks with Keras",
+    group: "IBM AI Engineering Professional Certificate",
     issuer: "IBM / Coursera",
     period: "Apr 2026",
     description: "Foundational course on deep learning concepts, neural network architectures, and building trainable models using the Keras API.",
@@ -126,6 +145,7 @@ export const certifications = [
   },
   {
     title: "Introduction to Neural Networks and PyTorch",
+    group: "IBM AI Engineering Professional Certificate",
     issuer: "IBM / Coursera",
     period: "May 2026",
     description: "Hands-on course covering neural network fundamentals and practical model implementation using the PyTorch framework for AI research.",
@@ -135,6 +155,7 @@ export const certifications = [
   },
   {
     title: "Deep Learning with PyTorch",
+    group: "IBM AI Engineering Professional Certificate",
     issuer: "IBM / Coursera",
     period: "May 2026",
     description: "Advanced deep learning techniques and production-grade model building using PyTorch, including custom datasets and transfer learning workflows.",
@@ -144,6 +165,7 @@ export const certifications = [
   },
   {
     title: "Deep Learning with Keras and TensorFlow",
+    group: "IBM AI Engineering Professional Certificate",
     issuer: "IBM / Coursera",
     period: "May 2026",
     description: "Comprehensive course on building and training deep learning models using the Keras and TensorFlow frameworks for scalable AI systems.",
@@ -153,6 +175,7 @@ export const certifications = [
   },
   {
     title: "AI Capstone Project with Deep Learning",
+    group: "IBM AI Engineering Professional Certificate",
     issuer: "IBM / Coursera",
     period: "May 2026",
     description: "Capstone project applying deep learning skills end-to-end to solve a real-world AI challenge, from data pipeline to trained and evaluated model.",
@@ -162,6 +185,7 @@ export const certifications = [
   },
   {
     title: "Generative AI Foundational Models for NLP & Language Understanding",
+    group: "IBM AI Engineering Professional Certificate",
     issuer: "IBM / Coursera",
     period: "May 2026",
     description: "Course on foundational generative AI models for natural language processing, language representation, and transformer-based understanding.",
@@ -171,6 +195,7 @@ export const certifications = [
   },
   {
     title: "Generative AI Language Modeling with Transformers",
+    group: "IBM AI Engineering Professional Certificate",
     issuer: "IBM / Coursera",
     period: "May 2026",
     description: "Advanced course on generative AI language modeling techniques using transformer architectures for text generation and understanding.",
@@ -180,6 +205,7 @@ export const certifications = [
   },
   {
     title: "Generative AI and LLMs: Architecture and Data Preparation",
+    group: "IBM AI Engineering Professional Certificate",
     issuer: "IBM / Coursera",
     period: "May 2026",
     description: "In-depth course on large language model architectures, training data pipelines, and generative AI system design for production.",
@@ -189,6 +215,7 @@ export const certifications = [
   },
   {
     title: "Generative AI Engineering and Fine-Tuning Transformers",
+    group: "IBM AI Engineering Professional Certificate",
     issuer: "IBM / Coursera",
     period: "May 2026",
     description: "Practical course on engineering generative AI solutions and fine-tuning transformer models for domain-specific applications.",
@@ -198,6 +225,7 @@ export const certifications = [
   },
   {
     title: "Generative AI Advanced Fine-Tuning for LLMs",
+    group: "IBM AI Engineering Professional Certificate",
     issuer: "IBM / Coursera",
     period: "May 2026",
     description: "Advanced techniques for fine-tuning large language models, including Parameter-Efficient Fine-Tuning (PEFT), LoRA, and RLHF methods.",
@@ -207,6 +235,7 @@ export const certifications = [
   },
   {
     title: "Fundamentals of AI Agents Using RAG and LangChain",
+    group: "IBM AI Engineering Professional Certificate",
     issuer: "IBM / Coursera",
     period: "May 2026",
     description: "Course on building autonomous AI agents using Retrieval-Augmented Generation pipelines and the LangChain framework for tool-using LLMs.",
@@ -216,6 +245,7 @@ export const certifications = [
   },
   {
     title: "Project: Generative AI Applications with RAG and LangChain",
+    group: "IBM AI Engineering Professional Certificate",
     issuer: "IBM / Coursera",
     period: "May 2026",
     description: "Hands-on capstone building a production generative AI application using a complete RAG pipeline and LangChain orchestration.",
@@ -227,6 +257,7 @@ export const certifications = [
   // ═══════ Andrew Ng ML Specialization Courses ═══════
   {
     title: "Advanced Learning Algorithms",
+    group: "Machine Learning Specialization",
     issuer: "DeepLearning.AI / Stanford",
     period: "Oct 2025",
     description: "Course covering neural networks, decision trees, and best practices for building, training, and tuning machine learning models.",
@@ -236,6 +267,7 @@ export const certifications = [
   },
   {
     title: "Unsupervised Learning, Recommenders & Reinforcement Learning",
+    group: "Machine Learning Specialization",
     issuer: "DeepLearning.AI / Stanford",
     period: "Oct 2025",
     description: "Advanced ML course covering clustering, anomaly detection, recommender systems, and reinforcement learning techniques.",
@@ -245,6 +277,7 @@ export const certifications = [
   },
   {
     title: "Supervised Machine Learning: Regression and Classification",
+    group: "Machine Learning Specialization",
     issuer: "DeepLearning.AI / Stanford",
     period: "Sep 2025",
     description: "Foundational machine learning course covering linear and logistic regression, gradient descent, regularization and classification, the first course of the Machine Learning Specialization.",
@@ -256,6 +289,7 @@ export const certifications = [
   // ═══════ Scrimba AI Engineering Specialization Courses ═══════
   {
     title: "Learn AI Agents",
+    group: "AI Engineering Specialization",
     issuer: "Scrimba / Coursera",
     period: "Mar 2026",
     description: "Comprehensive course on designing and building autonomous AI agents with modern frameworks, tool use, and multi-step reasoning.",
@@ -265,6 +299,7 @@ export const certifications = [
   },
   {
     title: "Build AI Apps with LangChain.js",
+    group: "AI Engineering Specialization",
     issuer: "Scrimba / Coursera",
     period: "Mar 2026",
     description: "Practical course on building production AI applications using the LangChain.js framework for chaining LLMs, tools, and memory.",
@@ -274,6 +309,7 @@ export const certifications = [
   },
   {
     title: "Learn OpenAI's Assistant API",
+    group: "AI Engineering Specialization",
     issuer: "Scrimba / Coursera",
     period: "Mar 2026",
     description: "Hands-on training with OpenAI's Assistant API for building intelligent conversational agents with function calling and code execution.",
@@ -283,6 +319,7 @@ export const certifications = [
   },
   {
     title: "Intro to DALL.E and GPT Vision",
+    group: "AI Engineering Specialization",
     issuer: "Scrimba / Coursera",
     period: "Mar 2026",
     description: "Course covering DALL.E image generation and GPT Vision for building multimodal AI applications that understand images and text.",
@@ -292,6 +329,7 @@ export const certifications = [
   },
   {
     title: "Intro to Model Context Protocol (MCP)",
+    group: "AI Engineering Specialization",
     issuer: "Scrimba / Coursera",
     period: "Mar 2026",
     description: "Introduction to the Model Context Protocol for securely connecting AI models with external tools, data sources, and services.",
@@ -301,6 +339,7 @@ export const certifications = [
   },
   {
     title: "RAG with Embeddings & Vector Databases",
+    group: "AI Engineering Specialization",
     issuer: "Scrimba / Coursera",
     period: "Mar 2026",
     description: "Comprehensive course on Retrieval-Augmented Generation, embeddings, and vector databases for building accurate, knowledge-grounded AI.",
@@ -310,6 +349,7 @@ export const certifications = [
   },
   {
     title: "Intro to AI Engineering",
+    group: "AI Engineering Specialization",
     issuer: "Scrimba / Coursera",
     period: "Mar 2026",
     description: "Foundational course introducing AI engineering concepts, the modern toolchain, and best practices for building AI-powered applications.",
@@ -319,6 +359,7 @@ export const certifications = [
   },
   {
     title: "Open-source AI Models",
+    group: "AI Engineering Specialization",
     issuer: "Scrimba / Coursera",
     period: "Mar 2026",
     description: "Course covering open-source AI models - selection, deployment, and integration into production applications as cost-effective alternatives.",
@@ -328,6 +369,7 @@ export const certifications = [
   },
   {
     title: "Deploy AI Apps with Cloudflare",
+    group: "AI Engineering Specialization",
     issuer: "Scrimba / Coursera",
     period: "Mar 2026",
     description: "Practical course on deploying AI applications using Cloudflare's edge computing platform and serverless functions for low-latency inference.",

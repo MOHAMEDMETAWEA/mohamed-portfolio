@@ -158,7 +158,7 @@ const personalInfo = {
   whatsapp: whatsappUrl("Hi Mohamed, I saw your portfolio and wanted to reach out."),
   // 15-minute intro call: a WhatsApp click-to-chat link, no booking account needed.
   bookCall: whatsappUrl(CALL_TEXT),
-  bio: "I build practical AI applications that connect data, models, and usable software—from machine learning pipelines to RAG and multi-agent systems. My engineering background informs a careful focus on reliable, real-world solutions."
+  bio: "I build practical AI applications that connect data, models, and usable software, from machine learning pipelines to RAG and multi-agent systems. I studied communications and electronics engineering, so I care first that the thing runs in the real world, not that it demos well."
 }
 
 
@@ -1170,7 +1170,7 @@ function toProjectRepo(repo: GhRepo): GitHubRepo {
   }
 }
 
-const bakedRepos = () => BAKED_GH.repos.filter((r) => !r.name.startsWith('.')).slice(0, 6).map(toProjectRepo)
+const bakedRepos = () => BAKED_GH.repos.filter((r) => !r.name.startsWith('.') && r.description).slice(0, 6).map(toProjectRepo)
 
 function GitHubRepos() {
   const { L2 } = useI18n()
@@ -1184,7 +1184,7 @@ function GitHubRepos() {
     })
       .then(res => res.ok ? res.json() : Promise.reject())
       .then((repoList: GhRepo[]) => {
-        setRepos(repoList.filter(repo => !repo.name.startsWith('.')).slice(0, 6).map(toProjectRepo))
+        setRepos(repoList.filter(repo => !repo.name.startsWith('.') && repo.description).slice(0, 6).map(toProjectRepo))
       })
       .catch(() => {})
   }, [])
@@ -2009,8 +2009,8 @@ export default function Portfolio() {
             </Badge>
             <KineticHeading className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4" lead={L('My', 'مشاريعي')} accent={L('Projects', 'المختارة')} accentClassName="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent" />
             <p className="text-slate-600 max-w-2xl mx-auto">
-              {L("A collection of 15+ projects showcasing expertise in AI, Machine Learning, Computer Vision, NLP, and n8n Automation",
-                 "مجموعة من أكثر من 15 مشروعًا في الذكاء الاصطناعي وتعلّم الآلة والرؤية الحاسوبية ومعالجة اللغة وأتمتة n8n")}
+              {L(`${projects.length} projects across AI, machine learning, computer vision, NLP and automation`,
+                 `${projects.length} مشروعًا في الذكاء الاصطناعي وتعلّم الآلة والرؤية الحاسوبية ومعالجة اللغة والأتمتة`)}
             </p>
           </AnimatedSection>
 

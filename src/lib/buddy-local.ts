@@ -517,7 +517,7 @@ export function buddyLocalAnswer(q: string, pageSlug?: string | null): string | 
   // The project's state, answered straight from the project's own status line. This is the one answer
   // that has to be identical in every phrasing ("MedAgent شغال؟", "شغال MedAgent؟", "medagent status"),
   // so it is built here rather than through the question-shape branches below.
-  if (projectForState && /(شغال|شغاله|شغالة|لايف|منشور|متاح|متاحة|\blive\b|deployed|shipped|online|status|ready)/i.test(q)) {
+  if (projectForState && /(شغال|شغاله|شغالة|لايف|منشور|متاح|متاحة|\blive\b|deployed|shipped|online|status|ready)/i.test(t)) {
     const st = projectForState.caseStudy?.status ?? "";
     const nm = projectForState.shortTitle || projectForState.title.split(/[:—]/)[0].trim();
     const stAr = st ? (AR[st] ?? st) : "";
@@ -525,7 +525,7 @@ export function buddyLocalAnswer(q: string, pageSlug?: string | null): string | 
       ? `${nm}: ${firstSentence(stAr) || "مفيش نسخة لايف، وصفحة المشروع بتقول هو وصل لفين."}`
       : `${nm}: ${firstSentence(st) || "no live instance; the project page says where it got to."}`;
   }
-  if (slugForState && /(أجربه|اجربه|أجرب|أجربها|اجربها|ديمو|تجربة|\btry\b|demo|trial|who (built|made|developed|created|wrote|coded))/i.test(q)) {
+  if (slugForState && /(أجربه|اجربه|أجرب|أجربها|اجربها|ديمو|تجربة|\btry\b|demo|trial|who (built|made|developed|created|wrote|coded))/i.test(t)) {
     const st = projectAnswer(q, pageSlug);
     if (st) return ar ? st.ar : st.en;
   }

@@ -95,6 +95,12 @@ const CASES = [
   { q: "Does he have a Hikvision certificate?", must: [/hikvision/i], label: "Hikvision entry" },
   { q: "Which certifications does he have from NTI or Hikvision?", must: [/NTI|National Telecommunication Institute/i, /hikvision/i], label: "NTI and Hikvision together" },
   { q: "Does he have NTI, CCNA or Hikvision certifications?", must: [/NTI|National Telecommunication Institute/i, /hikvision/i], mustNot: [/(has|holds|earned|obtained)\s+(a\s+|an\s+)?ccna/i], label: "the three-part question" },
+
+  // "شغال" is ordinary Arabic for working. A duration or still-verb question about his job was
+  // being claimed by the project-state branch and answered with the project menu; these pin the
+  // employment answer. A project-state answer requires a project name.
+  { q: "\u0628\u0642\u0627\u0644\u0647 \u0642\u062f \u0625\u064a\u0647 \u0634\u063a\u0627\u0644 \u0641\u064a WE\u061f", must: [/Telecom Egypt|WE/i], mustNot: [/\u0623\u0646\u0647\u064a \u0645\u0634\u0631\u0648\u0639/], label: "duration at WE" },
+  { q: "\u0644\u0633\u0647 \u0634\u063a\u0627\u0644 \u0641\u064a WE\u061f", must: [/Telecom Egypt|WE/i], mustNot: [/\u0623\u0646\u0647\u064a \u0645\u0634\u0631\u0648\u0639/], label: "still working at WE" },
 ];
 
 const failures = [];

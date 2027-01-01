@@ -1705,7 +1705,7 @@ export default function Portfolio() {
                   >
                     <a href={P.bookCall} target="_blank" rel="noopener noreferrer">
                       <Calendar className="mr-2 h-5 w-5" />
-                      {L(CALL_LABEL, 'احجز مكالمة ١٥ دقيقة')}
+                      {L(CALL_LABEL, 'كلمني على واتساب')}
                     </a>
                   </Button>
                 </MagneticButton>
@@ -2027,7 +2027,7 @@ export default function Portfolio() {
               viewport={{ once: true, margin: "-50px" }}
               className="grid md:grid-cols-2 gap-6"
             >
-              {[19, 1, 22, 21, 2, 3].map((id) => projects.find(p => p.id === id)!).map((project) => (
+              {projects.filter((p) => p.featured).map((project) => (
                 <ProjectCard key={project.id} project={project} isFeatured ar={ar} />
               ))}
             </motion.div>
@@ -2425,7 +2425,7 @@ export default function Portfolio() {
               <Button size="lg" className="bg-white/10 text-white border border-emerald-400/40 hover:bg-white/20 backdrop-blur-sm" asChild>
                 <a href={P.bookCall} target="_blank" rel="noopener noreferrer">
                   <Calendar className="mr-2 h-5 w-5" />
-                  {L(CALL_LABEL, "احجز مكالمة ١٥ دقيقة")}
+                  {L(CALL_LABEL, "كلمني على واتساب")}
                 </a>
               </Button>
             </motion.div>

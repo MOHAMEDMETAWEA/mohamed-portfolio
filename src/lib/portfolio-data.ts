@@ -3,7 +3,7 @@ import { CONTACT_EMAIL, CONTACT_PHONE } from "./contact"
 export const education = {
   degree: "B.Sc. Communication & Electronics Engineering",
   university: "October 6 University",
-  universityAr: "جامعة 6 أكتوبر",
+  universityAr: "جامعة ٦ أكتوبر",
   period: "2020-2025",
   gpa: "3.44/4.0",
   highlights: [

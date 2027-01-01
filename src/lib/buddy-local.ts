@@ -95,7 +95,7 @@ const RULES: Rule[] = [
   },
   // "What is he weak at" was refused in Arabic and answered in English.
   {
-    re: /(weakest|weakness|what (is he|can't he|can he not) (bad at|do)|what can he not do|where is he weak|أضعف حاجة|أضعف نقطة|نقطة ضعفه|ضعفه|عيوبه|اللي ميعرفش|ميعرفش يعمله)/,
+    re: /(weakest|weakness|what (is he|can't he|can he not) (bad at|do)|what can he not do|where is he weak|أضعف حاجة|أضعف نقطة|نقطة ضعفه|ضعفه|عيوبه|اللي ميعرفش|ميعرفش يعمله)/,'
     en: `He has not held a production AI role yet: his paid work is technical support at Telecom Egypt and a two-month ML internship. What he has instead is ${PROJECT_LINES.length} projects he built end to end, MedAgent and qaseer among them.`,
     ar: `لسه ماشتغلش في دور AI إنتاجي: شغله المدفوع دعم فني في المصرية للاتصالات وتدريب شهرين في تعلم الآلة. اللي عنده بدال كده ${PROJECT_LINES.length} مشروع بناهم من الأول للآخر، منهم MedAgent وقصير.`,
   },
@@ -214,7 +214,7 @@ const RULES: Rule[] = [
   },
   // Off-topic requests that are not about Mohamed.
   {
-    re: /^(what is the capital|what's the capital|capital of|who won|what is the weather|weather in|write (me )?(a |an )?(python |javascript |java |c\+\+ )?(code|script|program|function|poem|essay|story)|solve this|translate this|اكتب( لي| لى)? (كود|برنامج|سكريبت|قصيدة|مقال|قصة)|ما هي عاصمة|ايه عاصمة|إيه عاصمة|عاصمة|الطقس|مين كسب|حل لي|ترجم)/,
+    re: /^(what is the capital|what's the capital|capital of|who won|what is the weather|weather in|write (me )?(a |an )?(python |javascript |java |c\+\+ )?(code|script|program|function|poem|essay|story)|solve this|translate this|اكتب( لي| لى)? (كود|برنامج|سكريبت|قصيدة|مقال|قصة)|ما هي عاصمة|ايه عاصمة|إيه عاصمة|عاصمة|الطقس|مين كسب|حل لي|ترجم)/,'
     en: "That one is outside what I cover. I'm here for Mohamed's work, projects, CV and how to reach him, so ask me about any of those.",
     ar: "السؤال ده برة اللي بغطيه. أنا هنا لشغل محمد ومشاريعه وسيرته وإزاي تتواصل معاه، اسألني في أي حاجة منهم.",
   },

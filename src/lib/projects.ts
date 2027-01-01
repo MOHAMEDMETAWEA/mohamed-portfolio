@@ -513,7 +513,7 @@ export const PROJECTS: ProjectData[] = [
     "id": 7,
     "title": "FashionGAN - Generative Fashion",
     "featured": false,
-    "description": "A Generative Adversarial Network for creating synthetic fashion images. Personal deep learning project.",
+    "description": "A small GAN that generates 28x28 grayscale clothing images, trained on Fashion-MNIST with the Keras Sequential API.",
     "tech": [
       "Python",
       "TensorFlow",
@@ -529,13 +529,13 @@ export const PROJECTS: ProjectData[] = [
     "slug": "fashiongan",
     "titleAr": "FashionGAN — أزياء توليدية",
     "shortTitle": "FashionGAN",
-    "result": "A GAN trained from scratch to generate synthetic fashion images."
+    "result": "Learning project: no quantitative evaluation; the output is judged from the generated samples."
   },
   {
     "id": 11,
     "title": "Deep CNN Emotion Recognition",
     "featured": false,
-    "description": "Facial emotion recognition using a deep convolutional neural network.",
+    "description": "A TensorFlow/Keras notebook that classifies face images as happy or sad, using a MobileNetV2 base with data augmentation and a small classifier head.",
     "tech": [
       "Python",
       "Keras",
@@ -551,7 +551,7 @@ export const PROJECTS: ProjectData[] = [
     "slug": "emotion-recognition",
     "titleAr": "التعرف على المشاعر بشبكة CNN عميقة",
     "shortTitle": "Emotion Recognition",
-    "result": "A CNN reading facial emotion from a live webcam feed."
+    "result": "Two classes of about 100 images each, so validation accuracy near 1.0 in the logs is not a real-world measure."
   },
   {
     "id": 9,
@@ -583,7 +583,7 @@ export const PROJECTS: ProjectData[] = [
     "id": 10,
     "title": "Iris Detection System",
     "featured": false,
-    "description": "Eye and iris tracking project: captures and annotates webcam images, augments the data, and trains a ResNet50V2-based CNN to predict iris position, with a real-time webcam demo.",
+    "description": "Eye and iris tracking project: captures and annotates webcam images, augments the data, and trains a CNN to predict the iris position, with a real-time webcam demo.",
     "tech": [
       "Python",
       "TensorFlow",
@@ -600,13 +600,13 @@ export const PROJECTS: ProjectData[] = [
     "slug": "iris-detection",
     "titleAr": "نظام كشف القزحية وتتبعها",
     "shortTitle": "Iris Detection",
-    "result": "ResNet50V2 predicting iris position in real time from a webcam."
+    "result": "A CNN predicting iris position in real time from a webcam."
   },
   {
     "id": 8,
     "title": "Deep Audio Classification",
     "featured": false,
-    "description": "A deep learning system for classifying audio files into different categories. Personal deep learning project.",
+    "description": "A TensorFlow notebook that detects capuchin bird calls in audio clips, by turning them into spectrograms and classifying them with a small CNN.",
     "tech": [
       "Python",
       "TensorFlow",
@@ -621,14 +621,14 @@ export const PROJECTS: ProjectData[] = [
     "slug": "deep-audio-classification",
     "titleAr": "تصنيف الصوت بالتعلم العميق",
     "shortTitle": "Deep Audio Classification",
-    "result": "Audio files classified into categories by a CNN trained on spectrograms."
+    "result": "Learning project: the dataset is not in the repo, and no final accuracy figure is documented."
   },
   {
     "id": 17,
     "title": "Dream AI Analyses Project",
     "featured": false,
     "isNew": true,
-    "description": "Comprehensive AI analyses project exploring data-driven insights through generative AI applications.",
+    "description": "A Flask web app where you record a dream by text or voice and get it labelled fear, stress, sadness, happiness or neutral, with the top keywords kept and recurring symbols tracked across your history.",
     "tech": [
       "Python",
       "Generative AI",
@@ -644,7 +644,7 @@ export const PROJECTS: ProjectData[] = [
     "slug": "dream-ai-analyses",
     "titleAr": "مشروع تحليل الأحلام بالذكاء الاصطناعي",
     "shortTitle": "Dream AI Analyses",
-    "result": "Free-text dream reports turned into structured analysis output, with no manual write-up."
+    "result": "Dashboard with total dreams, top emotion, a doughnut chart, a 14-day activity chart and symbol tags; 20 backend tests."
   },
   {
     "id": 13,

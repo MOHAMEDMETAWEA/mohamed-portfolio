@@ -131,7 +131,8 @@ export const withProjectNames = (q: string) => {
   if (exact !== q) return exact;
   // Fuzzy matching is for a short question that is mostly a project name ("ميدجنت شغال؟"). A full
   // sentence - "do you think he is better than other engineers?" - was being fuzzy-matched to TryOn.
-  const fuzzy = nq.split(" ").length <= 6 ? fuzzyProject(q) : null;
+  const words = q.trim().split(/\s+/).filter(Boolean).length;
+  const fuzzy = words <= 6 ? fuzzyProject(q) : null;
   return fuzzy ? `${q} (${fuzzy})` : q;
 };
 

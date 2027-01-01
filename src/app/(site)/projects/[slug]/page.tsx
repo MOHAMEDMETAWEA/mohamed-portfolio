@@ -132,7 +132,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             >
               <Calendar className="h-4 w-4 shrink-0" />
               {/* On a phone the full label wrapped onto two lines and took half the header. */}
-              <span className="hidden sm:inline">Book a 15-minute call</span>
+              <span className="hidden sm:inline">Message me on WhatsApp</span>
               <span className="sm:hidden">Book a call</span>
             </a>
           </div>
@@ -452,7 +452,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 className="min-h-[44px] inline-flex items-center gap-2 rounded-lg bg-emerald-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-300"
               >
                 <Calendar className="h-4 w-4" />
-                Book a 15-minute call
+                Message me on WhatsApp
               </a>
               <a
                 href={MAILTO_HREF}

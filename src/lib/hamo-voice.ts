@@ -232,7 +232,7 @@ const SECTIONS: Section[] = [
   { id: "contact", re: /التواصل|تواصل|الكونتاكت|كونتاكت|كلمه|اتواصل|تاصل|contact|get in touch/, sayEn: "Opening his contact section.", sayAr: "تحت، قسم التواصل." },
   // The page has no education section of its own and his education is written in About, so a visitor
   // who asks to be taken to it lands there instead of being told the page cannot do it.
-  { id: "about", re: /اباوت|الاباوت|التعليم|تعليم|education|عن\s?محمد|نبذه|نبذة|نبذ|\babout\b/, sayEn: "Here is the short version of him.", sayAr: "دي نبذه عنه." },
+  { id: "about", re: /اباوت|الاباوت|التعليم|تعليم|education|عن\s?محمد|نبذه|نبذة|نبذ|\babout\b/, sayEn: "Mohamed is an AI engineer. B.Sc. in Communication & Electronics Engineering, October 6 University, GPA 3.44/4.0.", sayAr: "\u0645\u062d\u0645\u062f \u0645\u0647\u0646\u062f\u0633 \u0630\u0643\u0627\u0621 \u0627\u0635\u0637\u0646\u0627\u0639\u064a\u060c \u0628\u0643\u0627\u0644\u0648\u0631\u064a\u0648\u0633 \u0647\u0646\u062f\u0633\u0629 \u0627\u062a\u0635\u0627\u0644\u0627\u062a \u0648\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a\u0627\u062a \u0645\u0646 \u062c\u0627\u0645\u0639\u0629 \u0623\u0643\u062a\u0648\u0628\u0631 6 \u0628\u062a\u0642\u062f\u064a\u0631 3.44 \u0645\u0646 4." },
   { id: "hero", re: /فوق|البدايه|البداية|البداه|البداة|البذايه|البذاية|\btop\b|\bstart\b|\bbeginning\b/, sayEn: "Back to the top.", sayAr: "رجعت لفوق." },
 ];
 

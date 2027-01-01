@@ -808,7 +808,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
           </div>
           
           <p className={`text-sm text-slate-600 mb-3 ${cs ? 'line-clamp-3' : 'line-clamp-2'}`}>
-            {cs ? T(cs.solution) : T(project.description)}
+            {cs?.solution ? T(cs.solution) : T(project.description)}
           </p>
           <div className="proj-result mb-3 flex items-start gap-2 rounded-lg border px-3 py-2">
             <TrendingUp className="h-3.5 w-3.5 text-emerald-600 mt-0.5 shrink-0" />

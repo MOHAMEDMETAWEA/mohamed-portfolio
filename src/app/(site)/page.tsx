@@ -462,7 +462,7 @@ function GitHubStats() {
     { icon: GitBranch, value: `${stats.totalRepos}+`, label: L2("Repositories", "المستودعات"), gradient: "from-emerald-500/10 to-teal-500/10", border: "border-emerald-500/20", iconColor: "text-emerald-400" },
     { icon: Star, value: stats.totalStars, label: L2("Stars Earned", "النجوم"), gradient: "from-amber-500/10 to-orange-500/10", border: "border-amber-500/20", iconColor: "text-amber-400" },
     { icon: GitFork, value: stats.totalForks, label: L2("Forks", "التفرعات"), gradient: "from-blue-500/10 to-indigo-500/10", border: "border-blue-500/20", iconColor: "text-blue-400" },
-    { icon: Users, value: stats.followers, label: L2("Followers", "المتابعون"), gradient: "from-purple-500/10 to-pink-500/10", border: "border-purple-500/20", iconColor: "text-purple-400" },
+    { icon: Users, value: stats.followers, label: L2("Followers", "المتابعون"), gradient: "from-emerald-500/10 to-teal-500/10", border: "border-emerald-500/20", iconColor: "text-emerald-400" },
   ]
 
   return (

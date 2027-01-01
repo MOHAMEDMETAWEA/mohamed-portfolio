@@ -109,7 +109,7 @@ CASES.push({ q: "what do you charge?", must: [/discuss|directly/i], label: "char
 // "can you work with me" is a client question; the answer points at Mohamed, never a flat no.
 CASES.push({ q: "can you work with me?", must: [/Mohamed|contact|email|WhatsApp/i], mustNot: [/not able to work with you/i], label: "work-with-me is not a flat no" });
 // An Arabic "tell me more" must come back as a body, not the label of a clip.
-CASES.push({ q: "\u0639\u0627\u064a\u0632 \u0623\u0639\u0631\u0641 \u0623\u0643\u062a\u0631 \u0639\u0646 \u0645\u062d\u0645\u062f", mustNot: [/^\u062f\u064a \u0646\u0628\u0630\u0647 \u0639\u0646\u0647\.?$/], label: "Arabic about-me is a body" });
+CASES.push({ q: "\u0639\u0627\u064a\u0632 \u0623\u0639\u0631\u0641 \u0623\u0643\u062a\u0631 \u0639\u0646 \u0645\u062d\u0645\u062f", must: [/3\.44|\u062c\u0627\u0645\u0639\u0629|\u0628\u0643\u0627\u0644\u0648\u0631\u064a\u0648\u0633/], mustNot: [/^\u062f\u064a \u0646\u0628\u0630\u0647 \u0639\u0646\u0647\.?$/], label: "Arabic about-me is a body" });
 
 const failures = [];
 const skipped = [];

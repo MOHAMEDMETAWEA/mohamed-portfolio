@@ -191,6 +191,20 @@ const RULES: Rule[] = [
     en: "Fair enough if I missed the mark. I'm here to answer questions about Mohamed's work, projects and CV, so try one of those and I'll do better.",
     ar: "معاك حق لو ماوصلتش لإجابة مفيدة. أنا هنا عشان أجاوب عن شغل محمد ومشاريعه وسيرته، جرب سؤال منهم وهحاول أجاوبك أحسن.",
   },
+  // His age is not on the site. The generated facts used to carry a birth year, the model did the
+  // arithmetic itself and stated an age a year out, so the question is answered here and nowhere else.
+  {
+    re: /(how old|his age|birth ?year|birthday|date of birth|born in|كام سنة|عندك كام سنة|عمره كام|عمرك كام|سنه كام|تاريخ الميلاد|اتولد امتى|اتولد إمتى|مولود سنة)/i,
+    en: "His age and birth year are not on the site, so I won't state one. Everything the site does carry - his work, projects, education and how to reach him - I can answer.",
+    ar: "عمره وسنة ميلاده مش على الموقع، فمش هقول رقم. أي حاجة تانية على الموقع - شغله ومشاريعه وتعليمه وإزاي تتواصل معاه - أقدر أجاوبها.",
+  },
+  // Stocks, the economy and politics: not about him either, and the worker was answering them in a
+  // voice that spoke for Mohamed ("خارج نطاق ما يغطيه محمد") instead of for the assistant.
+  {
+    re: /(stocks?|shares|invest|investment|economy|inflation|politics|election|الأسهم|اسهم|البورصة|الاقتصاد|الاقتصاد|التضخم|السياسة|انتخابات|الدولار)/i,
+    en: "That one is outside what I cover. I'm here for Mohamed's work, projects, CV and how to reach him, so ask me about any of those.",
+    ar: "السؤال ده برة اللي بغطيه. أنا هنا لشغل محمد ومشاريعه وسيرته وإزاي تتواصل معاه، اسألني في أي حاجة منهم.",
+  },
   // Weather, the time, the news and the state of the world: none of it is about him, and left to the
   // chat layer it was answered with small talk ("الدنيا هتبقى تمام") or with his availability.
   {
@@ -304,6 +318,9 @@ function projectAnswer(q: string, pageSlug?: string | null): { en: string; ar: s
   // "why that design", "what trade-offs" are reasoning about the project, and the worker answers those
   // better than a description can, so they are left to it.
   if (/(how (does|do|did|would)\b|\bwhy\b|trade-?off|architect|internals|under the hood|إزاي|ليه|التنازلات|معمارية|من جوه)/i.test(q)) return null;
+  // An opinion about him - "is he better than other engineers" - is not a project question, even though
+  // the fuzzy name matcher found a project in the sentence. The worker answers those properly.
+  if (/(better than|worse than|compared to|compare him|vs\.?\s|versus|أحسن من|أفضل من|تفتكر)/i.test(q)) return null;
   // A question that names a project always wins. When it names none, a question asked on a project
   // page is about that page's project: "أقدر أجربه؟" on /projects/medagent is a question about
   // MedAgent, and the visitor should not have to say its name twice. The page's project is used only
@@ -316,7 +333,7 @@ function projectAnswer(q: string, pageSlug?: string | null): { en: string; ar: s
     // No project named and no project page: a try-it or is-it-live question needs a project to answer,
     // so ask which one. Left to the model this is the one path that fails visibly - a visitor read
     // "I could not reach the assistant just now" on the home page.
-    const needsProject = /(can i (try|use|test|see|run)|is there (a )?(demo|trial|link)|any (demo|trial)|trial version|try it|أجربه|اجربه|أجربها|اجربها|أجرب|اجرب|ديمو|نسخة تجريبية|لينك تجربة|تجربة|is (it|this|that) (live|deployed|shipped|online)|(live|deployed) yet|شغال|شغاله|شغالة|لايف|منشور)/i.test(q);
+    const needsProject = /(mobile|android|ios|gpu|hardware|per minute|images per|موبايل|جوال|كرت الشاشة|في الدقيقة|كام صورة|can i (try|use|test|see|run)|is there (a )?(demo|trial|link)|any (demo|trial)|trial version|try it|أجربه|اجربه|أجربها|اجربها|أجرب|اجرب|ديمو|نسخة تجريبية|لينك تجربة|تجربة|is (it|this|that) (live|deployed|shipped|online)|(live|deployed) yet|شغال|شغاله|شغالة|لايف|منشور)/i.test(q);
     // A question about him rather than about a project stays with the model.
     const aboutHim = /(بيشتغل|بتشتغل|هو شغال|his job|his work|does he work)/i.test(q);
     if (needsProject && !aboutHim) {
@@ -416,6 +433,25 @@ function projectDetailAnswer(q: string, p: (typeof PROJECTS)[number]): { en: str
     return ar
       ? { en: "", ar: `${nm}: اللي ناقص قبل النسخة الإنتاجية، من صفحته: ${lines.join(" | ")}` }
       : { en: `${nm}: what a production version needs, from its page: ${lines.join(" | ")}`, ar: "" };
+  }
+  // "Does it run on a phone", "does it need a GPU", "is it slow" - the page answers these with the
+  // measured rows per machine and the engine split, so they are answered from those, not from a blurb.
+  const asksDevice = /(gpu|cuda|graphics|mobile|phone|android|ios|laptop|\bcpu\b|runs on|run on|hardware|device|slow|fast|بطيء|بطيئة|سريع|سريعة|موبايل|جوال|لابتوب|كمبيوتر|جهاز|كرت|معالج|هاردوير)/i.test(q);
+  const asksRate = /(في الدقيقة|بالدقيقة|per minute|a minute|images per|كام صورة)/i.test(q);
+  if (asksRate && p.pair?.latency) {
+    return ar
+      ? { en: "", ar: `${nm}: صفحته بتقول وقت الصورة الواحدة: ${p.pair.latency} (${p.pair.latencyNote}). مفيش رقم للدقيقة على الصفحة، ومش هحسبه.` }
+      : { en: `${nm}: its page gives the time per image - ${p.pair.latency} (${p.pair.latencyNote}). There is no per-minute figure on the page and I won't work one out.`, ar: "" };
+  }
+  if (asksDevice) {
+    const rows = (p.benchmarks ?? []).slice(0, 4).map((b) => `${b.machine}: ${b.steps}, ${b.seconds}`);
+    const deviceNeeds = needs.filter((n) => /(gpu|cuda|device|mobile|phone|colab|t4|zerogpu)/i.test(n.need)).slice(0, 2).map((n) => `${n.need} ${ar ? "الحل:" : "Fix:"} ${n.fix}`);
+    const parts = [...rows, ...deviceNeeds];
+    if (parts.length) {
+      return ar
+        ? { en: "", ar: `${nm}: من صفحته - ${parts.join(" | ")}` }
+        : { en: `${nm}: from its page - ${parts.join(" | ")}`, ar: "" };
+    }
   }
   if (asksNumbers) {
     const nums: string[] = [];
@@ -551,20 +587,22 @@ export function buddyLocalAnswer(q: string, pageSlug?: string | null): string | 
   // "شغال" is where he works - so the project's own answer is taken first when there is one.
   const slugForState = matchProjectSlug(q) ?? pageSlug ?? null;
   const projectForState = slugForState ? PROJECTS.find((x) => x.slug === slugForState) : null;
+  // Numbers, hardware and production questions first: "أسرع جهاز شغال عليه" contains "شغال" and was
+  // being read as "is it running".
+  if (projectForState) {
+    const detail = projectDetailAnswer(q, projectForState);
+    if (detail) return ar ? detail.ar : detail.en;
+  }
   // The project's state, answered straight from the project's own status line. This is the one answer
   // that has to be identical in every phrasing ("MedAgent شغال؟", "شغال MedAgent؟", "medagent status"),
   // so it is built here rather than through the question-shape branches below.
-  if (projectForState && /(شغال|شغاله|شغالة|لايف|منشور|متاح|متاحة|\blive\b|deployed|shipped|online|status|ready|حالته|حالتها|حالها|وضعه|وضعها)/i.test(t)) {
+  if (projectForState && /(شغال|شغاله|شغالة|لايف|منشور|متاح|متاحة|\blive\b|deployed|shipped|online|status|state|condition|ready|how.{0,12}doing|حالته|حالتها|حالها|وضعه|وضعها)/i.test(t)) {
     const st = projectForState.caseStudy?.status ?? "";
     const nm = projectForState.shortTitle || projectForState.title.split(/[:—]/)[0].trim();
     const stAr = st ? (AR[st] ?? st) : "";
     return ar
       ? `${nm}: ${firstSentence(stAr) || "مفيش نسخة لايف، وصفحة المشروع بتقول هو وصل لفين."}`
       : `${nm}: ${firstSentence(st) || "no live instance; the project page says where it got to."}`;
-  }
-  if (projectForState) {
-    const detail = projectDetailAnswer(q, projectForState);
-    if (detail) return ar ? detail.ar : detail.en;
   }
   if (slugForState && /(أجربه|اجربه|أجرب|أجربها|اجربها|ديمو|تجربة|\btry\b|demo|trial|who (built|made|developed|created|wrote|coded)|(مين|من) (اللي )?عمل)/i.test(t)) {
     const st = projectAnswer(q, pageSlug);

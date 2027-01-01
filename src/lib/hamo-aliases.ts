@@ -129,7 +129,9 @@ function fuzzyProject(q: string): string | null {
 export const withProjectNames = (q: string) => {
   const exact = AR_PROJECT_NAMES.reduce((s, [re, to]) => s.replace(re, to), q);
   if (exact !== q) return exact;
-  const fuzzy = fuzzyProject(q);
+  // Fuzzy matching is for a short question that is mostly a project name ("ميدجنت شغال؟"). A full
+  // sentence - "do you think he is better than other engineers?" - was being fuzzy-matched to TryOn.
+  const fuzzy = nq.split(" ").length <= 6 ? fuzzyProject(q) : null;
   return fuzzy ? `${q} (${fuzzy})` : q;
 };
 

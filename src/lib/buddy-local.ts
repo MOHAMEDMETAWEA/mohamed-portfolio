@@ -278,12 +278,19 @@ const firstSentence = (s: string) => {
 
 // Every project, answered from the project's own data: the same description its page prints, in the
 // visitor's language. A name a letter or two off resolves to the same project.
-function projectAnswer(q: string): { en: string; ar: string } | null {
+function projectAnswer(q: string, pageSlug?: string | null): { en: string; ar: string } | null {
   // "What is it" and "tell me about it" are answered from the project's own page. "How does it work",
   // "why that design", "what trade-offs" are reasoning about the project, and the worker answers those
   // better than a description can, so they are left to it.
   if (/(how (does|do|did|would)\b|\bwhy\b|trade-?off|architect|internals|under the hood|إزاي|ليه|التنازلات|معمارية|من جوه)/i.test(q)) return null;
-  const slug = matchProjectSlug(q);
+  // A question that names a project always wins. When it names none, a question asked on a project
+  // page is about that page's project: "أقدر أجربه؟" on /projects/medagent is a question about
+  // MedAgent, and the visitor should not have to say its name twice. The page's project is used only
+  // by the three questions below - who built it, whether it is live, whether it can be tried - and
+  // never by the description fallback, so a question with nothing to do with the project is not
+  // answered with the project's description.
+  const named = matchProjectSlug(q);
+  const slug = named ?? pageSlug ?? null;
   if (!slug) return null;
   const p = PROJECTS.find((x) => x.slug === slug);
   if (!p) return null;
@@ -347,6 +354,8 @@ function projectAnswer(q: string): { en: string; ar: string } | null {
         : `${arName}: مفيش حاجة تتجرب دلوقتي، هو مش منشور، وصفحة المشروع فيها المعاينة والفيديو المسجل بس.`,
     };
   }
+
+  if (!named) return null;
 
   return {
     en: `${name} - ${descEn} It has its own page under Projects.`,
@@ -467,11 +476,11 @@ function certAnswer(q: string): { en: string; ar: string } | null {
   };
 }
 
-export function buddyLocalAnswer(q: string): string | null {
+export function buddyLocalAnswer(q: string, pageSlug?: string | null): string | null {
   const t = norm(q);
   if (!t) return null;
   const ar = isAr(q);
   for (const r of RULES) if (r.re.test(t)) return ar ? r.ar : r.en;
-  const dyn = compareAnswer(q) ?? projectAnswer(q) ?? certAnswer(q);
+  const dyn = compareAnswer(q) ?? projectAnswer(q, pageSlug) ?? certAnswer(q);
   return dyn ? (ar ? dyn.ar : dyn.en) : null;
 }

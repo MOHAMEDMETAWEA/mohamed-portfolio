@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "Projects — Mohamed Mostafa Metawea",
   description:
     "Every project on Mohamed Mostafa Metawea's portfolio with its own link: AI agents, network automation, RAG, computer vision and machine learning.",
-  alternates: { canonical: "/projects" },
+  alternates: { canonical: "/projects", languages: { en: "/projects", ar: "/ar/projects" } },
   openGraph: {
     title: "Projects — Mohamed Mostafa Metawea",
     description: "AI agents, network automation, RAG, computer vision and machine learning projects, each with its own page.",

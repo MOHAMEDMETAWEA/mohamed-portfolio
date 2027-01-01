@@ -1177,6 +1177,9 @@ export function Buddy({ answer, context }: Props) {
     // Before any model call: the safety guard and small talk. Everything else, including what counts
     // as on-topic, belongs to the worker; the keyword router is only the offline fallback.
     const guarded = guard(q) ?? buddyLocalAnswer(q, pageProjectSlug);
+    // TEMPORARY diagnostic, removed in the next deploy: records the question and the local answer this
+    // widget computed for it, and nothing else - no visitor, page or session detail.
+    try { (window as unknown as { __hamoDebug?: { q: string; guarded: string | null } }).__hamoDebug = { q, guarded }; } catch { /* ignore */ }
     const st = guarded ? null : smallTalk(q);
     // "Where did he study?" in Arabic ("فين درس؟") is answered here, from the audited education fact, so the
     // worker never gets the chance to read "درس" as "lesson".

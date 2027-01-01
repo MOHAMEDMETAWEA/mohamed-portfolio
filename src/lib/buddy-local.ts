@@ -512,7 +512,20 @@ export function buddyLocalAnswer(q: string, pageSlug?: string | null): string | 
   // A question that names a project and asks about its state, its authorship or trying it is about the
   // project. The general rules below read the same words differently - "متاح" is availability for work,
   // "شغال" is where he works - so the project's own answer is taken first when there is one.
-  if (matchProjectSlug(q) && /(شغال|شغاله|شغالة|لايف|منشور|متاح|أجربه|اجربه|أجرب|ديمو|تجربة|\blive\b|deployed|shipped|online|\btry\b|demo|trial|who (built|made|developed|created|wrote|coded))/i.test(q)) {
+  const slugForState = matchProjectSlug(q) ?? pageSlug ?? null;
+  const projectForState = slugForState ? PROJECTS.find((x) => x.slug === slugForState) : null;
+  // The project's state, answered straight from the project's own status line. This is the one answer
+  // that has to be identical in every phrasing ("MedAgent شغال؟", "شغال MedAgent؟", "medagent status"),
+  // so it is built here rather than through the question-shape branches below.
+  if (projectForState && /(شغال|شغاله|شغالة|لايف|منشور|متاح|متاحة|\blive\b|deployed|shipped|online|status|ready)/i.test(q)) {
+    const st = projectForState.caseStudy?.status ?? "";
+    const nm = projectForState.shortTitle || projectForState.title.split(/[:—]/)[0].trim();
+    const stAr = st ? (AR[st] ?? st) : "";
+    return ar
+      ? `${nm}: ${firstSentence(stAr) || "مفيش نسخة لايف، وصفحة المشروع بتقول هو وصل لفين."}`
+      : `${nm}: ${firstSentence(st) || "no live instance; the project page says where it got to."}`;
+  }
+  if (slugForState && /(أجربه|اجربه|أجرب|أجربها|اجربها|ديمو|تجربة|\btry\b|demo|trial|who (built|made|developed|created|wrote|coded))/i.test(q)) {
     const st = projectAnswer(q, pageSlug);
     if (st) return ar ? st.ar : st.en;
   }

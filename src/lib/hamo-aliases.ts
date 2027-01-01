@@ -28,7 +28,7 @@ export const AR_PROJECT_NAMES: [RegExp, string][] = [
 const PROJECT_NAMES: { canonical: string; slug: string; aliases: string[] }[] = [
   { canonical: "AI Office", slug: "ai-office", aliases: ["AI Office", "مكتب افتراضي", "فريق موظفي ذكاء اصطناعي"] },
   { canonical: "MedAgent", slug: "medagent", aliases: ["MedAgent", "ميد اجنت", "ميد إجنت", "مساعد فرز سريري"] },
-  { canonical: "TryOn Studio", slug: "tryon-studio", aliases: ["TryOn Studio", "استوديو القياس الافتراضي", "تراي أون"] },
+  { canonical: "TryOn Studio", slug: "tryon-studio", aliases: ["TryOn Studio", "TryOn", "Try On", "Try-On", "tryon", "استوديو القياس الافتراضي", "تراي أون"] },
   { canonical: "netauto-lab", slug: "netauto-lab", aliases: ["netauto-lab", "أتمتة شبكات"] },
   { canonical: "AI Personal Assistant", slug: "ai-personal-assistant", aliases: ["AI Personal Assistant", "مساعد شخصي بالذكاء الاصطناعي"] },
   { canonical: "Face Recognition Attendance", slug: "face-recognition-attendance", aliases: ["Face Recognition Attendance", "التعرف على الوجه", "نظام حضور"] },

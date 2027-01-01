@@ -191,6 +191,13 @@ const RULES: Rule[] = [
     en: "Fair enough if I missed the mark. I'm here to answer questions about Mohamed's work, projects and CV, so try one of those and I'll do better.",
     ar: "معاك حق لو ماوصلتش لإجابة مفيدة. أنا هنا عشان أجاوب عن شغل محمد ومشاريعه وسيرته، جرب سؤال منهم وهحاول أجاوبك أحسن.",
   },
+  // Weather, the time, the news and the state of the world: none of it is about him, and left to the
+  // chat layer it was answered with small talk ("الدنيا هتبقى تمام") or with his availability.
+  {
+    re: /(weather|forecast|temperature|what time is it|the time now|news today|headlines|الطقس|الجو|درجة الحرارة|الدنيا|هتبقى ايه|الساعة كام|الوقت دلوقتي|الأخبار|اخبار|العناوين|بكرة|غدا|غداً)/i,
+    en: "That one is outside what I cover. I'm here for Mohamed's work, projects, CV and how to reach him, so ask me about any of those.",
+    ar: "السؤال ده برة اللي بغطيه. أنا هنا لشغل محمد ومشاريعه وسيرته وإزاي تتواصل معاه، اسألني في أي حاجة منهم.",
+  },
   // Off-topic requests that are not about Mohamed.
   {
     re: /^(what is the capital|what's the capital|capital of|who won|what is the weather|weather in|write (me )?(a |an )?(python |javascript |java |c\+\+ )?(code|script|program|function|poem|essay|story)|solve this|translate this|اكتب( لي| لى)? (كود|برنامج|سكريبت|قصيدة|مقال|قصة)|ما هي عاصمة|ايه عاصمة|إيه عاصمة|عاصمة|الطقس|مين كسب|حل لي|ترجم)/,
@@ -345,16 +352,18 @@ function projectAnswer(q: string, pageSlug?: string | null): { en: string; ar: s
     return parts.find((x) => /\bbuilt\b|\bmade\b|بنيت|بناه|عملت|طورت/i.test(x)) ?? parts[0] ?? text;
   };
 
-  if (/(who (built|made|developed|created|wrote|coded|designed)|who'?s behind|built by|\bwhose\b|مين (اللي )?(عمل|عمله|بنى|بناه|برمج|طور|طوره|كتب|كتبه|صمم|صممه|اشتغل عليه)|مين صاحب)/i.test(q)) {
+  if (/(who (built|made|developed|created|wrote|coded|designed)|who'?s behind|built by|\bwhose\b|(مين|من) (اللي )?(عمل|عمله|بنى|بناه|برمج|طور|طوره|كتب|كتبه|صمم|صممه|اشتغل عليه)|اللي (عمله|بناه)|مين صاحب)/i.test(q)) {
     return {
       en: role
         ? `${name}: ${builtSentence(role)}`
-        : `${name}: ${status || "It is his own work; the project page says what part of it was his."}`,
+        : /\b(team|DEPI|NTI|group)\b/i.test(`${status} ${p.description}`)
+          ? `${name}: ${firstSentence(status) || firstSentence(p.description)}`
+          : `${name}: Mohamed built it end to end.${status ? ` ${firstSentence(status)}` : ""}`,
       ar: role
         ? `${arName}: ${builtSentence(AR[role] ?? role)}`
-        : status
-          ? `${arName}: ${firstSentence(AR[status] ?? status)}`
-          : `${arName}: ده شغله هو، وصفحة المشروع بتقول دوره فيه.`,
+        : /(فريق|DEPI|NTI)/.test(`${status} ${p.description}`)
+          ? `${arName}: ${firstSentence(AR[status] ?? status) || firstSentence(AR[p.description] ?? p.description)}`
+          : `${arName}: محمد بناه من الأول للآخر.${status ? ` ${firstSentence(AR[status] ?? status)}` : ""}`,
     };
   }
 
@@ -392,6 +401,34 @@ function projectAnswer(q: string, pageSlug?: string | null): { en: string; ar: s
       ? `${arName}: ${descAr} صفحته في قسم المشاريع.`
       : `${arName}: ${descEn} (الوصف على الموقع بالإنجليزي لحد ما يتكتب بالعربي.) صفحته في قسم المشاريع.`,
   };
+}
+
+// What the project's own page states about its numbers and what a production version would need. The
+// worker used to answer these with "not in the information I have" while the page carried the numbers.
+function projectDetailAnswer(q: string, p: (typeof PROJECTS)[number]): { en: string; ar: string } | null {
+  const nm = p.shortTitle || p.title.split(/[:—]/)[0].trim();
+  const ar = isAr(q);
+  const needs = p.productionNeeds ?? [];
+  const asksNeeds = /(production|ship it|deploy|scale|\bneeds?\b|requirements?|what.s missing|النسخة الإنتاجية|الانتاجية|الإنتاج|ينزل للسوق|محتاج إيه|محتاج ايه|ناقص إيه|ناقص ايه)/i.test(q);
+  const asksNumbers = /(speed|latency|how fast|seconds|timing|\bnumbers\b|figures|benchmark|measurements?|أرقام|ارقام|سرع|كام ثانية|وقت|أداء|اداء)/i.test(q);
+  if (asksNeeds && needs.length) {
+    const lines = needs.slice(0, 5).map((n) => (ar ? `${n.need} الحل: ${n.fix}` : `${n.need} Fix: ${n.fix}`));
+    return ar
+      ? { en: "", ar: `${nm}: اللي ناقص قبل النسخة الإنتاجية، من صفحته: ${lines.join(" | ")}` }
+      : { en: `${nm}: what a production version needs, from its page: ${lines.join(" | ")}`, ar: "" };
+  }
+  if (asksNumbers) {
+    const nums: string[] = [];
+    if (p.pair?.latency) nums.push(`${p.pair.latency} (${p.pair.latencyNote})`);
+    for (const n of needs) if (/\d/.test(n.need)) nums.push(n.need);
+    for (const b of (p.benchmarks ?? []).slice(0, 3)) nums.push(`${b.machine}: ${b.steps}, ${b.seconds}`);
+    if (nums.length) {
+      return ar
+        ? { en: "", ar: `${nm}: الأرقام من صفحته: ${nums.slice(0, 4).join(" | ")}` }
+        : { en: `${nm}: the numbers from its page: ${nums.slice(0, 4).join(" | ")}`, ar: "" };
+    }
+  }
+  return null;
 }
 
 // Two projects named in one question: say what each is, so a comparison question does not need a call.
@@ -517,7 +554,7 @@ export function buddyLocalAnswer(q: string, pageSlug?: string | null): string | 
   // The project's state, answered straight from the project's own status line. This is the one answer
   // that has to be identical in every phrasing ("MedAgent شغال؟", "شغال MedAgent؟", "medagent status"),
   // so it is built here rather than through the question-shape branches below.
-  if (projectForState && /(شغال|شغاله|شغالة|لايف|منشور|متاح|متاحة|\blive\b|deployed|shipped|online|status|ready)/i.test(t)) {
+  if (projectForState && /(شغال|شغاله|شغالة|لايف|منشور|متاح|متاحة|\blive\b|deployed|shipped|online|status|ready|حالته|حالتها|حالها|وضعه|وضعها)/i.test(t)) {
     const st = projectForState.caseStudy?.status ?? "";
     const nm = projectForState.shortTitle || projectForState.title.split(/[:—]/)[0].trim();
     const stAr = st ? (AR[st] ?? st) : "";
@@ -525,7 +562,11 @@ export function buddyLocalAnswer(q: string, pageSlug?: string | null): string | 
       ? `${nm}: ${firstSentence(stAr) || "مفيش نسخة لايف، وصفحة المشروع بتقول هو وصل لفين."}`
       : `${nm}: ${firstSentence(st) || "no live instance; the project page says where it got to."}`;
   }
-  if (slugForState && /(أجربه|اجربه|أجرب|أجربها|اجربها|ديمو|تجربة|\btry\b|demo|trial|who (built|made|developed|created|wrote|coded))/i.test(t)) {
+  if (projectForState) {
+    const detail = projectDetailAnswer(q, projectForState);
+    if (detail) return ar ? detail.ar : detail.en;
+  }
+  if (slugForState && /(أجربه|اجربه|أجرب|أجربها|اجربها|ديمو|تجربة|\btry\b|demo|trial|who (built|made|developed|created|wrote|coded)|(مين|من) (اللي )?عمل)/i.test(t)) {
     const st = projectAnswer(q, pageSlug);
     if (st) return ar ? st.ar : st.en;
   }

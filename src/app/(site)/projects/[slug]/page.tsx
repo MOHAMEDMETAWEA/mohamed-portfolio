@@ -152,6 +152,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
         <h1 className="mb-4 text-3xl font-bold leading-tight text-slate-100 sm:text-4xl">{project.title}</h1>
 
+        <p className="mb-4 max-w-3xl leading-relaxed text-slate-300">{project.description}</p>
+
         <div className="mb-6 flex items-start gap-3 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3">
           <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
           <p className="text-sm leading-relaxed text-emerald-100">{project.result}</p>
@@ -203,36 +205,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <section className="mb-8">
             <h2 className="mb-2 text-lg font-semibold text-slate-100">How it works</h2>
             <p className="leading-relaxed text-slate-300">{c.how}</p>
-          </section>
-        )}
-
-        {(project as any).productionNeeds && (
-          <section className="mb-8">
-            <h2 className="mb-3 text-lg font-semibold text-slate-100">What a production version would need</h2>
-            <div className="overflow-x-auto rounded-xl border border-white/10">
-              <table className="w-full border-collapse text-left text-xs">
-                <thead className="bg-white/5 text-slate-300">
-                  <tr>
-                    <th className="px-3 py-2 font-medium">Today</th>
-                    <th className="px-3 py-2 font-medium">What solves it</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(project as any).productionNeeds.map((n: { need: string; fix: string }) => (
-                    <tr key={n.need} className="border-t border-white/10 align-top text-slate-400">
-                      <td className="px-3 py-2">{n.need}</td>
-                      <td className="px-3 py-2 text-slate-300">{n.fix}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {(project as any).productionNote && (
-              <p className="mt-3 text-xs leading-relaxed text-slate-500">{(project as any).productionNote}</p>
-            )}
-            {c.compositeCheck && (
-              <p className="mt-2 text-xs leading-relaxed text-slate-500">{c.compositeCheck}</p>
-            )}
           </section>
         )}
 
@@ -366,12 +338,6 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             </section>
           )}
 
-          {!c.solution && (
-            <section>
-              <h2 className="mb-2 text-lg font-semibold text-slate-100">What it does</h2>
-              <p className="leading-relaxed">{project.description}</p>
-            </section>
-          )}
 
           {c.role && (
             <section>
@@ -384,6 +350,35 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <section>
               <h2 className="mb-2 text-lg font-semibold text-slate-100">Status</h2>
               <p className="leading-relaxed text-slate-400">{c.status}</p>
+            </section>
+          )}
+          {(project as any).productionNeeds && (
+            <section className="mb-8">
+              <h2 className="mb-3 text-lg font-semibold text-slate-100">Limits, and what a production version would need</h2>
+              <div className="overflow-x-auto rounded-xl border border-white/10">
+                <table className="w-full border-collapse text-left text-xs">
+                  <thead className="bg-white/5 text-slate-300">
+                    <tr>
+                      <th className="px-3 py-2 font-medium">Today</th>
+                      <th className="px-3 py-2 font-medium">What solves it</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(project as any).productionNeeds.map((n: { need: string; fix: string }) => (
+                      <tr key={n.need} className="border-t border-white/10 align-top text-slate-400">
+                        <td className="px-3 py-2">{n.need}</td>
+                        <td className="px-3 py-2 text-slate-300">{n.fix}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {(project as any).productionNote && (
+                <p className="mt-3 text-xs leading-relaxed text-slate-500">{(project as any).productionNote}</p>
+              )}
+              {c.compositeCheck && (
+                <p className="mt-2 text-xs leading-relaxed text-slate-500">{c.compositeCheck}</p>
+              )}
             </section>
           )}
         </div>

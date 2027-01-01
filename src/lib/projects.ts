@@ -588,7 +588,7 @@ export const PROJECTS: ProjectData[] = [
       "Python",
       "TensorFlow",
       "OpenCV",
-      "ResNet50V2",
+      "CNN",
       "Data Augmentation"
     ],
     "category": "Computer Vision",
@@ -796,7 +796,7 @@ export const PROJECTS: ProjectData[] = [
       "problem": "A long video has to become a vertical short in Arabic, with a script written for the length of the short and captions that sit exactly on the words. Done by hand that means retiming every caption and re-recording every line, for every video, in a language where one caption word out of place reads as wrong.",
       "solution": "One long video in, one 1080x1920 short out. The speech is transcribed, the script is written as six beats (a hook, the clip's context, the analysis, a closing opinion) for the length you pick, each line is spoken by a cloned voice, clips are cut from the source (to the speaker's face when there is one), and Arabic captions are burned in and timed from the rendered narration. It runs on the machine it is installed on, so the footage and the voice stay there.",
       "how": "Six stages behind one command: transcription with Whisper, the script and its six-beat gate, voice lines rendered one per beat, a footage gate that picks frames from the source, verbatim captions timed against the rendered audio, then the 1080x1920 render. The script stops at a review screen first, so a line can be edited before anything is spoken. Ingest tries the video's own captions first, then downloads with yt-dlp, and retries the download instead of dropping it. When the script misses the structure gate the run says so in Arabic and rescues the hook rather than failing. A QA pass reports duration, resolution, word and caption counts, and rejects a render that misses the length floor.",
-      "status": "Working prototype, built for one client's Arabic channel. A YouTube link works from a normal connection: the walkthrough here is a link run on his machine. From a datacenter IP YouTube blocks the download, which is why a link can fail on a server, and an uploaded file is still accepted as the fallback. Two voice engines: a stock Iraqi voice (edge-tts, seconds on any machine) or the client's cloned voice (Habibi-TTS IRQ, seconds on a GPU and minutes per line on a CPU). Whisper's medium model needs about 1.5 GB of memory and a machine that can hold it; when it does not fit, the run falls back to the small model and the transcript carries more word errors."
+      "status": "Working prototype, built for one client's Arabic channel. A YouTube link works from a normal connection: the walkthrough here is a link run on my machine. From a datacenter IP YouTube blocks the download, which is why a link can fail on a server, and an uploaded file is still accepted as the fallback. Two voice engines: a stock Iraqi voice (edge-tts, seconds on any machine) or the client's cloned voice (Habibi-TTS IRQ, seconds on a GPU and minutes per line on a CPU). Whisper's medium model needs about 1.5 GB of memory and a machine that can hold it; when it does not fit, the run falls back to the small model and the transcript carries more word errors."
     },
     "productionNeeds": [
       {
@@ -812,13 +812,13 @@ export const PROJECTS: ProjectData[] = [
         "fix": "On CPU the cloned voice takes minutes per line, which is why an earlier run rendered it outside the pipeline. On a machine with a GPU the same stage runs inline, in the same command."
       }
     ],
-    "productionNote": "The walkthrough and the short were both recorded on his own machine from a YouTube link. No GPU was needed for the stock voice engine.",
+    "productionNote": "The walkthrough and the short were both recorded on my own machine from a YouTube link. No GPU was needed for the stock voice engine.",
     "slug": "qaseer",
     "titleAr": "قصير — من فيديو طويل لشورت عربي رأسي",
     "shortTitle": "qaseer",
     "result": "One long video in, a 1080x1920 Arabic short out: a six-beat script, a cloned voice, and captions timed from the narration itself.",
     "image": "/media/qaseer-hero.jpg",
-    "caption": "The tool on his machine, running from a YouTube link: all six stages green at 100% and the finished 32-second short playing with a download button.",
+    "caption": "The tool on my machine, running from a YouTube link: all six stages green at 100% and the finished 32-second short playing with a download button.",
     "video3": "/media/qaseer-short.mp4",
     "video3Poster": "/media/qaseer-short-poster.jpg",
     "outputCaption": "The finished short from that run: 32.8s, 1080x1920, Arabic captions burned in, the cloned voice.",
@@ -843,7 +843,7 @@ const PROJECT_STATUS: Record<string, string> = {
   "fashiongan": "Learning project. A GAN experiment for synthetic fashion images, not used in production.",
   "deep-audio-classification": "Learning project. A deep learning experiment for audio classification, with no benchmark results claimed.",
   "potato-disease": "Course project. A CNN trained on PlantVillage potato images with a FastAPI model server and web and mobile clients; no field validation.",
-  "iris-detection": "Learning project. A ResNet50V2-based CNN with a real-time webcam demo; no accuracy figures claimed.",
+  "iris-detection": "Learning project. A CNN with a real-time webcam demo; no accuracy figures claimed.",
   "emotion-recognition": "Learning project. A deep CNN for facial emotion recognition, with no benchmark results claimed.",
   "healthcare-predictive-analytics": "DEPI team project. Exploratory analysis, model development and a Streamlit app, with no clinical validation.",
   "fastapi-projects": "Learning collection. Small FastAPI experiments and integrations, not a single product.",

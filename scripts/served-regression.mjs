@@ -53,7 +53,7 @@ const LAYOUT = [
   { label: "the assistant's bubble keeps clear of the bar and the first block on /projects", path: "/projects" },
   { label: "the assistant's bubble keeps clear of the bar and the first block on /ar/projects", path: "/ar/projects" },
 ];
-const WIDTHS = [320, 390, 1280];
+const SIZES = [[320, 640], [390, 844], [1280, 720]];
 
 function chrome() {
   const p = spawn("google-chrome", [
@@ -147,8 +147,8 @@ try {
 
   for (const layoutCase of LAYOUT) {
     if (ONLY && !layoutCase.label.includes(ONLY)) continue;
-    for (const width of WIDTHS) {
-      await c.send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false });
+    for (const [width, height] of SIZES) {
+      await c.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
       await c.send("Page.navigate", { url: `${BASE}${layoutCase.path}?cb=${Date.now()}` });
       await sleep(2600);
       let m;
@@ -172,7 +172,8 @@ try {
           let first = null;
           {
             const main = document.querySelector("main") || document.body;
-            const el = [...main.querySelectorAll("li, article, figure, h1, h2, p")].find((n) => {
+            const pick = (nodes) => [...nodes].find((n) => {
+              if (n.closest(".buddy-root")) return false;
               const r = n.getBoundingClientRect();
               if (r.width < 60 || r.height < 20) return false;
               if (r.bottom <= 0 || r.top >= innerHeight) return false;
@@ -180,6 +181,7 @@ try {
               const st = getComputedStyle(n);
               return st.visibility !== "hidden" && st.display !== "none";
             });
+            const el = pick(main.querySelectorAll("li, article, figure")) || pick(main.querySelectorAll("h1, h2, p"));
             if (el) {
               const box = el.closest("li, article, figure") || el;
               const r = box.getBoundingClientRect();
@@ -199,8 +201,8 @@ try {
         if (m.first && hits(bubble, m.first)) failures.push(`a bubble (${bubble.top}-${bubble.bottom}px, ${bubble.left}-${bubble.right}px) overlaps the first content block ${m.first.tag} (${m.first.top}-${m.first.bottom}px, ${m.first.left}-${m.first.right}px)`);
       }
       results.push({
-        label: `${layoutCase.label} @${width}`,
-        q: `${layoutCase.path} at ${width}px`,
+        label: `${layoutCase.label} @${width}x${height}`,
+        q: `${layoutCase.path} at ${width}x${height}`,
         reply: (m?.bubbles ?? []).length
           ? `bar ${m.header.top}-${m.header.bottom}px, first ${m.first ? `${m.first.tag} ${m.first.top}-${m.first.bottom}px x ${m.first.left}-${m.first.right}px` : "none"}, bubble ${m.bubbles.map((b) => `${b.top}-${b.bottom}px x ${b.left}-${b.right}px`).join(", ")}`
           : "no bubble rendered (nothing can overlap)",

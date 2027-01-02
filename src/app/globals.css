@@ -1189,6 +1189,9 @@ section[id] {
   #hero h1 { font-size: 1.35rem !important; line-height: 1.18 !important; margin-bottom: 0.4rem !important; }
   #hero p.accent-text { font-size: 0.82rem !important; margin-bottom: 0.4rem !important; }
   #hero p.text-slate-600 { font-size: 0.74rem !important; line-height: 1.4 !important; margin-bottom: 0.6rem !important; }
+  /* Three lines on a phone: the rest of the intro is in the About section, one scroll down. */
+  #hero .hero-copy > p.text-slate-600 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  #hero .flex.flex-wrap.gap-3 button, #hero .flex.flex-wrap.gap-3 a { padding-top: 0.35rem !important; padding-bottom: 0.35rem !important; }
   #hero .flex.flex-wrap.gap-3 { gap: 0.4rem !important; margin-bottom: 0.75rem !important; }
   #hero .flex.flex-wrap.gap-3 button, #hero .flex.flex-wrap.gap-3 a { font-size: 0.78rem !important; }
   #hero .grid { row-gap: 0.5rem !important; }

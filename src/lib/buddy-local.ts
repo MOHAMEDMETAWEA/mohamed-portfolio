@@ -446,6 +446,18 @@ function projectDetailAnswer(q: string, p: (typeof PROJECTS)[number]): { en: str
       ? { en: "", ar: `${nm}: صفحته بتقول وقت الصورة الواحدة: ${p.pair.latency} (${p.pair.latencyNote}). مفيش رقم للدقيقة على الصفحة، ومش هحسبه.` }
       : { en: `${nm}: its page gives the time per image - ${p.pair.latency} (${p.pair.latencyNote}). There is no per-minute figure on the page and I won't work one out.`, ar: "" };
   }
+  // A question about phones deserves a plain answer: either the page says something about mobile, or
+  // it does not and we say so. Dumping the per-machine timing table answered a different question.
+  const asksMobile = /(mobile|phone|android|ios|موبايل|جوال|تليفون)/i.test(q);
+  if (asksMobile) {
+    const saysMobile = [...(p.productionNeeds ?? []).map((n) => `${n.need} ${n.fix}`), p.description, p.caseStudy?.status ?? ""]
+      .some((text) => /(mobile|phone|android|ios|موبايل|جوال|responsive)/i.test(text));
+    if (!saysMobile) {
+      return ar
+        ? { en: "", ar: `${nm}: صفحته مابتقولش إنه بيشتغل على الموبايل، ومش هخمّن.` }
+        : { en: `${nm}: its page does not say whether it works on a phone, and I won't guess.`, ar: "" };
+    }
+  }
   if (asksDevice) {
     const rows = (p.benchmarks ?? []).slice(0, 4).map((b) => `${b.machine}: ${b.steps}, ${b.seconds}`);
     const deviceNeeds = needs.filter((n) => /(gpu|cuda|device|mobile|phone|colab|t4|zerogpu)/i.test(n.need)).slice(0, 2).map((n) => `${n.need} ${ar ? "الحل:" : "Fix:"} ${n.fix}`);

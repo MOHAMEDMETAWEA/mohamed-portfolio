@@ -1317,11 +1317,14 @@ export function Buddy({ answer, context }: Props) {
           setVoiceNote(ar ? "المتصفح مش سامح بالميكروفون. اسمح له من إعدادات الموقع." : "The browser blocked the microphone. Allow it in the site settings.");
         } else if (code === "no-mic") {
           setVoiceNote(ar ? "مفيش ميكروفون على الجهاز ده." : "There is no microphone on this device.");
-        } else if (code === "quota-out") {
-          setVoiceNote(ar ? "المايك خلص حصته النهاردة. اكتب سؤالك وأنا أجاوبك." : "The mic has used today's allowance. Type your question and I will answer it.");
-          inputRef.current?.focus();
-        } else if (code === "session-cap") {
-          setVoiceNote(ar ? "المايك وصل حده في الزيارة دي. اكتب سؤالك وأنا أجاوبك." : "That is the mic's limit for this visit. Type your question and I will answer it.");
+        } else if (code === "quota-out" || code === "session-cap") {
+          // Close the session before the sentence lands, so the page never shows a live microphone
+          // next to a message saying the microphone is not available. The message and the control
+          // have to agree, or the visitor reads it as a mic that listens and refuses to answer.
+          endHandsFree();
+          setVoiceNote(code === "quota-out"
+            ? ar ? "المايك خلص حصته النهاردة. اكتب سؤالك وأنا أجاوبك." : "The mic has used today's allowance. Type your question and I will answer it."
+            : ar ? "المايك وصل حده في الزيارة دي. اكتب سؤالك وأنا أجاوبك." : "That is the mic's limit for this visit. Type your question and I will answer it.");
           inputRef.current?.focus();
         } else if (code === "busy") {
           setVoiceNote(ar ? "السيرفر مشغول دلوقتي، بجرّب أسمعك تاني…" : "The transcriber is busy just now, trying again…");

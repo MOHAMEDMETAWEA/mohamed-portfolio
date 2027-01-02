@@ -1222,7 +1222,19 @@ function startRecorderSession(lang: Lang, handlers: SessionHandlers): Session | 
         text = await postClip(endpoint, clip.blob, clip.ms, lang);
       } catch (e) {
         const code = e instanceof Error ? e.message : "";
-        // Out of quota, or heard nothing: stay open rather than ending the conversation.
+        // A spent pool or a spent visit is the end of the session, not a stumble in it. Staying open
+        // would leave the page saying the mic has hit its limit while the button still shows a live
+        // recording, and the visitor reads that as a mic that listens and will not answer.
+        if (code === "quota-out" || code === "session-cap") {
+          handlers.onError?.(code);
+          on = false;
+          cancelled = true;
+          try { stream?.getTracks().forEach((t) => t.stop()); } catch { /* already stopped */ }
+          handlers.onState?.("off");
+          handlers.onEnd?.();
+          return;
+        }
+        // Anything else - busy, heard nothing - stays open rather than ending the conversation.
         handlers.onError?.(code === "busy" ? "busy" : code === "no-speech" || code === "empty-text" ? "no-speech" : code || "stt");
         paused = false;
         handlers.onState?.("listening");

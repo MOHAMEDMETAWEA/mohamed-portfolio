@@ -48,10 +48,10 @@ const CASES = [
 // Layout cases: the welcome card must not sit over the site header, at any width, on either listing
 // page. This is measured from the served page's boxes, not read off the CSS.
 const LAYOUT = [
-  { label: "the assistant's bubble keeps clear of the bar and the first block on /", path: "/" },
-  { label: "the assistant's bubble keeps clear of the bar and the first block on /ar", path: "/ar" },
-  { label: "the assistant's bubble keeps clear of the bar and the first block on /projects", path: "/projects" },
-  { label: "the assistant's bubble keeps clear of the bar and the first block on /ar/projects", path: "/ar/projects" },
+  { label: "the assistant and his launcher keep clear of the bar and the opening content on /", path: "/" },
+  { label: "the assistant and his launcher keep clear of the bar and the opening content on /ar", path: "/ar" },
+  { label: "the assistant and his launcher keep clear of the bar and the opening content on /projects", path: "/projects" },
+  { label: "the assistant and his launcher keep clear of the bar and the opening content on /ar/projects", path: "/ar/projects" },
 ];
 const SIZES = [[320, 640], [390, 844], [1280, 720]];
 
@@ -194,7 +194,14 @@ try {
             push(heads[1]);
             push(blocks[0]);
           }
-          return { header, bubbles: boxes, first };
+          // The launcher itself, not just the speech bubble.
+          const rootEl = document.querySelector(".buddy-root");
+          let orb = null;
+          if (rootEl) {
+            const r = rootEl.getBoundingClientRect();
+            if (r.width > 10 && r.height > 10) orb = { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) };
+          }
+          return { header, bubbles: boxes, first, orb };
         })()`);
       } catch (e) {
         m = { error: String(e.message || e) };
@@ -208,11 +215,18 @@ try {
           if (hits(bubble, block)) failures.push(`a bubble (${bubble.top}-${bubble.bottom}px, ${bubble.left}-${bubble.right}px) overlaps the first content block ${block.tag} (${block.top}-${block.bottom}px, ${block.left}-${block.right}px)`);
         }
       }
+      // The launcher gets the same treatment: it must not sit on the bar or the opening content.
+      if (m?.orb) {
+        if (hits(m.orb, m.header)) failures.push(`the launcher (${m.orb.top}-${m.orb.bottom}px, ${m.orb.left}-${m.orb.right}px) overlaps the header bar (${m.header.top}-${m.header.bottom}px)`);
+        for (const block of m.first ?? []) {
+          if (hits(m.orb, block)) failures.push(`the launcher (${m.orb.top}-${m.orb.bottom}px, ${m.orb.left}-${m.orb.right}px) overlaps the first content block ${block.tag} (${block.top}-${block.bottom}px, ${block.left}-${block.right}px)`);
+        }
+      }
       results.push({
         label: `${layoutCase.label} @${width}x${height}`,
         q: `${layoutCase.path} at ${width}x${height}`,
         reply: (m?.bubbles ?? []).length
-          ? `bar ${m.header.top}-${m.header.bottom}px, first ${(m.first ?? []).length ? m.first.map((b) => `${b.tag} ${b.top}-${b.bottom}px x ${b.left}-${b.right}px`).join(" | ") : "none"}, bubble ${m.bubbles.map((b) => `${b.top}-${b.bottom}px x ${b.left}-${b.right}px`).join(", ")}`
+          ? `bar ${m.header.top}-${m.header.bottom}px, first ${(m.first ?? []).length ? m.first.map((b) => `${b.tag} ${b.top}-${b.bottom}px x ${b.left}-${b.right}px`).join(" | ") : "none"}, orb ${m.orb ? `${m.orb.top}-${m.orb.bottom}px x ${m.orb.left}-${m.orb.right}px` : "none"}, bubble ${m.bubbles.length ? m.bubbles.map((b) => `${b.top}-${b.bottom}px x ${b.left}-${b.right}px`).join(", ") : "none"}`
           : "no bubble rendered (nothing can overlap)",
         failures,
       });

@@ -1196,6 +1196,9 @@ section[id] {
   #hero .flex.flex-wrap.gap-3 button, #hero .flex.flex-wrap.gap-3 a { font-size: 0.78rem !important; }
   #hero .grid { row-gap: 0.5rem !important; }
 
+  /* The floating tech icons around the portrait land on the badges at this width. Decoration, so they
+     go rather than crowd the words. */
+  #hero .fx-fa, #hero .fx-fb, #hero .fx-fc { display: none !important; }
   /* The two CV downloads step aside on a phone: the CV is one tap away in its own section, and the
      hero cannot fit portrait, name, tagline, intro and three buttons above the launcher. */
   #hero a[href="/api/cv"], #hero a[href="/api/cv-network"] { display: none !important; }

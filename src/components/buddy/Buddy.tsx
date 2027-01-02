@@ -791,6 +791,38 @@ export function Buddy({ answer, context }: Props) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [welcome]);
+  // The welcome card must never sit over the site header. Where it opens used to be guessed from the
+  // widget's own y position, which put it across the header on the listing pages; measure instead:
+  // open above the orb only when that clears the header, otherwise open below it, and if below would
+  // run off the bottom of the viewport, slide it up rather than flip back into the header.
+  const welcomeRef = useRef<HTMLDivElement | null>(null);
+  const [welcomeSide, setWelcomeSide] = useState<"above" | "below">("above");
+  const [welcomeShift, setWelcomeShift] = useState(0);
+  useLayoutEffect(() => {
+    if (!welcome || open || caption || phone) return;
+    const fit = () => {
+      const el = welcomeRef.current;
+      if (!el) return;
+      const header = document.querySelector("header");
+      const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
+      const rect = el.getBoundingClientRect();
+      if (welcomeSide === "above" && rect.top < headerBottom + 8) {
+        setWelcomeShift(0);
+        setWelcomeSide("below");
+        return;
+      }
+      if (welcomeSide === "below") {
+        const over = rect.bottom - (window.innerHeight - 8);
+        if (over > 0) setWelcomeShift((v) => v - over);
+      }
+    };
+    fit();
+    // The widget settles its own position a beat after the card opens, so measure once more then.
+    const t = window.setTimeout(fit, 350);
+    window.addEventListener("resize", fit);
+    return () => { window.clearTimeout(t); window.removeEventListener("resize", fit); };
+  }, [welcome, open, caption, phone, welcomeSide]);
+
   // Auto-dismiss the welcome card so it stops covering page content.
   useEffect(() => {
     if (!welcome) return;
@@ -2187,7 +2219,7 @@ export function Buddy({ answer, context }: Props) {
         {(onAr ? "حمو: " : "Hamo: ") + stateWord(orbState)}
       </span>
       {welcome && !open && !caption && !phone && (
-        <div className={`buddy-bubble absolute left-0 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed ${pos.y < 200 ? "top-full mt-3" : "bottom-full mb-3"}`} style={{ pointerEvents: "auto" }} role="region" aria-label="Meet Hamo">
+        <div ref={welcomeRef} className={`buddy-bubble absolute left-0 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed ${welcomeSide === "above" ? "bottom-full mb-3" : "top-full mt-3"}`} style={{ pointerEvents: "auto", transform: welcomeShift ? `translateY(${welcomeShift}px)` : undefined }} role="region" aria-label="Meet Hamo">
           <div className="mb-1.5 flex items-start justify-between gap-2">
             <p className="font-semibold text-slate-100">Meet Hamo | حمو</p>
             <button type="button" onClick={closeWelcome} className="rounded px-1.5 text-slate-300 hover:text-white" aria-label="Dismiss">×</button>

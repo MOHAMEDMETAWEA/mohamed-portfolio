@@ -81,12 +81,5 @@
         }
       ]
     }
-  ],
-  "redirects": [
-    {
-      "source": "/ar/projects",
-      "destination": "/ar",
-      "permanent": false
-    }
   ]
 }

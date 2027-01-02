@@ -154,10 +154,14 @@ try {
       let m;
       try {
         m = await evaluate(c, `(() => {
-          const hdr = document.querySelector("header");
-          if (!hdr) return { error: "no header on the page" };
-          const h = hdr.getBoundingClientRect();
-          const header = { top: Math.round(h.top), bottom: Math.round(h.bottom), left: Math.round(h.left), right: Math.round(h.right) };
+          // The bar at the top of the page: a <header> on the inner pages, a fixed <nav> on the home.
+          const bars = [...document.querySelectorAll("header, nav")].map((el) => {
+            const r = el.getBoundingClientRect();
+            if (r.height < 10) return null;
+            return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) };
+          }).filter(Boolean);
+          if (!bars.length) return { error: "no header bar on the page" };
+          const header = { top: Math.min(...bars.map((b) => b.top)), bottom: Math.max(...bars.map((b) => b.bottom)), left: Math.min(...bars.map((b) => b.left)), right: Math.max(...bars.map((b) => b.right)), count: bars.length };
           // Every bubble the assistant can show, not just the first one in the DOM.
           const boxes = [...document.querySelectorAll(".buddy-bubble")].map((el) => {
             const b = el.getBoundingClientRect();
@@ -179,7 +183,7 @@ try {
         label: `${layoutCase.label} @${width}`,
         q: `${layoutCase.path} at ${width}px`,
         reply: (m?.bubbles ?? []).length
-          ? `header ${m.header.top}-${m.header.bottom}px, bubble ${m.bubbles.map((b) => `${b.top}-${b.bottom}`).join(", ")}`
+          ? `bar ${m.header.top}-${m.header.bottom}px, bubble ${m.bubbles.map((b) => `${b.top}-${b.bottom}`).join(", ")}`
           : "no bubble rendered (nothing can overlap)",
         failures,
       });

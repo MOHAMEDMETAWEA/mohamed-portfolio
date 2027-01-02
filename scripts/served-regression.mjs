@@ -168,11 +168,12 @@ try {
             if (b.width < 2 || b.height < 2) return null;
             return { top: Math.round(b.top), bottom: Math.round(b.bottom), left: Math.round(b.left), right: Math.round(b.right) };
           }).filter(Boolean);
-          // The page's first content block, by the same definition the widget uses to avoid it.
-          let first = null;
+          // What a visitor reads first, by the same definition the widget avoids: the opening heading
+          // and paragraph, and the first row of cards.
+          const first = [];
           {
             const main = document.querySelector("main") || document.body;
-            const pick = (nodes) => [...nodes].find((n) => {
+            const ok = (n) => {
               if (n.closest(".buddy-root")) return false;
               const r = n.getBoundingClientRect();
               if (r.width < 60 || r.height < 20) return false;
@@ -180,13 +181,18 @@ try {
               if (r.width * r.height > innerWidth * innerHeight * 0.4) return false;
               const st = getComputedStyle(n);
               return st.visibility !== "hidden" && st.display !== "none";
-            });
-            const el = pick(main.querySelectorAll("li, article, figure")) || pick(main.querySelectorAll("h1, h2, p"));
-            if (el) {
-              const box = el.closest("li, article, figure") || el;
+            };
+            const push = (n) => {
+              if (!n) return;
+              const box = n.closest("li, article, figure") || n;
               const r = box.getBoundingClientRect();
-              first = { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), tag: box.tagName.toLowerCase() };
-            }
+              first.push({ top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), tag: box.tagName.toLowerCase() });
+            };
+            const heads = [...main.querySelectorAll("h1, h2, p")].filter(ok);
+            const blocks = [...main.querySelectorAll("li, article, figure")].filter(ok);
+            push(heads[0]);
+            push(heads[1]);
+            push(blocks[0]);
           }
           return { header, bubbles: boxes, first };
         })()`);
@@ -198,13 +204,15 @@ try {
       const hits = (box, r) => box.top < r.bottom && box.bottom > r.top && box.left < r.right && box.right > r.left;
       for (const bubble of m?.bubbles ?? []) {
         if (hits(bubble, m.header)) failures.push(`a bubble (${bubble.top}-${bubble.bottom}px, ${bubble.left}-${bubble.right}px) overlaps the header bar (${m.header.top}-${m.header.bottom}px)`);
-        if (m.first && hits(bubble, m.first)) failures.push(`a bubble (${bubble.top}-${bubble.bottom}px, ${bubble.left}-${bubble.right}px) overlaps the first content block ${m.first.tag} (${m.first.top}-${m.first.bottom}px, ${m.first.left}-${m.first.right}px)`);
+        for (const block of m.first ?? []) {
+          if (hits(bubble, block)) failures.push(`a bubble (${bubble.top}-${bubble.bottom}px, ${bubble.left}-${bubble.right}px) overlaps the first content block ${block.tag} (${block.top}-${block.bottom}px, ${block.left}-${block.right}px)`);
+        }
       }
       results.push({
         label: `${layoutCase.label} @${width}x${height}`,
         q: `${layoutCase.path} at ${width}x${height}`,
         reply: (m?.bubbles ?? []).length
-          ? `bar ${m.header.top}-${m.header.bottom}px, first ${m.first ? `${m.first.tag} ${m.first.top}-${m.first.bottom}px x ${m.first.left}-${m.first.right}px` : "none"}, bubble ${m.bubbles.map((b) => `${b.top}-${b.bottom}px x ${b.left}-${b.right}px`).join(", ")}`
+          ? `bar ${m.header.top}-${m.header.bottom}px, first ${(m.first ?? []).length ? m.first.map((b) => `${b.tag} ${b.top}-${b.bottom}px x ${b.left}-${b.right}px`).join(" | ") : "none"}, bubble ${m.bubbles.map((b) => `${b.top}-${b.bottom}px x ${b.left}-${b.right}px`).join(", ")}`
           : "no bubble rendered (nothing can overlap)",
         failures,
       });

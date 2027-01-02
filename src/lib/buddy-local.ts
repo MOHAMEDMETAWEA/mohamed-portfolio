@@ -611,7 +611,7 @@ export function buddyLocalAnswer(q: string, pageSlug?: string | null): string | 
         const nm = (x as { shortTitle?: string; title: string }).shortTitle || (x as { title: string }).title.split(/[:—]/)[0].trim();
         const role = (x as { caseStudy?: { role?: string } }).caseStudy?.role;
         return ar
-          ? `${nm}: ${role ?? "بناه من أوله لآخره."}`
+          ? `${nm}: ${role ? AR[role] ?? "بناه من أوله لآخره." : "بناه من أوله لآخره."}`
           : `${nm}: ${role ?? "he built it end to end."}`;
       });
     if (parts.length > 1) return parts.join(" ");

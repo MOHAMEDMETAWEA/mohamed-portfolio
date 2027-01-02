@@ -1723,50 +1723,32 @@ export function Buddy({ answer, context }: Props) {
     const dialogs = dialogRef.current;
     const controls = [...avoidRef.current];
     const headers: Rect[] = [];
-    // The first block of the page's own content. A bubble that lands on it reads as a bug even when
-    // the header is clear, so it is off limits too, the same way the bar is.
+    // What a visitor reads first: the opening heading and paragraph, and the first row of cards.
+    // A bubble on any of them reads as a bug even when the bar is clear, so they are off limits too.
     const content: Rect[] = [];
     {
       const main = document.querySelector("main") || document.body;
-      // The first thing a reader reads on the page: the first card or row when there is one, and
-      // otherwise the first heading or paragraph.
-      const pick = (nodes: NodeListOf<HTMLElement>) => Array.from(nodes).find((el) => {
+      const ok = (el: HTMLElement) => {
         if (root?.contains(el)) return false;
         const r = el.getBoundingClientRect();
         if (r.width < 60 || r.height < 20) return false;
         if (r.bottom <= 0 || r.top >= vh) return false;
-        // A section that fills the viewport is a container, not a block: its own words are found below.
         if (r.width * r.height > vw * vh * 0.4) return false;
         const st = window.getComputedStyle(el);
         return st.visibility !== "hidden" && st.display !== "none";
-      });
-      // A row of cards first; if every one of them is below the fold, the first heading or paragraph.
-      const first = pick(main.querySelectorAll<HTMLElement>("li, article, figure")) || pick(main.querySelectorAll<HTMLElement>("h1, h2, p"));
-      if (first) {
-        const box = first.closest<HTMLElement>("li, article, figure") ?? first;
+      };
+      const push = (el?: HTMLElement) => {
+        if (!el) return;
+        const box = el.closest<HTMLElement>("li, article, figure") ?? el;
         const r = box.getBoundingClientRect();
         content.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
-      }
+      };
+      const heads = Array.from(main.querySelectorAll<HTMLElement>("h1, h2, p")).filter(ok);
+      const blocks = Array.from(main.querySelectorAll<HTMLElement>("li, article, figure")).filter(ok);
+      push(heads[0]);
+      push(heads[1]);
+      push(blocks[0]);
     }
-    const texts = textRects();
-    document.querySelectorAll<HTMLElement>("h1, .hero-mask, .hero-badge, [class*='available']").forEach((el) => {
-      if (root?.contains(el)) return;
-      const r = el.getBoundingClientRect();
-      if (r.width > 20 && r.height > 10) texts.push({ l: r.left, t: r.top, r: r.right, b: r.bottom }, { l: r.left, t: r.top, r: r.right, b: r.bottom });
-    });
-    // The site header is a fixed bar inside a plain <header>, so check the header and its children:
-    // the whole bar is off limits (on /ar the menu button sits at the left edge, under his usual spot).
-    document.querySelectorAll<HTMLElement>("header, header > *, nav").forEach((el) => {
-      if (root?.contains(el)) return;
-      const st = window.getComputedStyle(el);
-      if (st.position !== "sticky" && st.position !== "fixed") return;
-      const r = el.getBoundingClientRect();
-      if (r.height > 10 && r.top < vh * 0.25) {
-        controls.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
-        // The header is not just a penalty: a bubble that sits on it is unusable, so it is off limits.
-        headers.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
-      }
-    });
     const headerBottom = headers.reduce((m, r) => Math.max(m, r.b), 0);
     const evaluate = (p: { x: number; y: number }, ignoreDialogs: boolean) => {
       const hamo: Rect = { l: p.x, t: p.y, r: p.x + d, b: p.y + d };

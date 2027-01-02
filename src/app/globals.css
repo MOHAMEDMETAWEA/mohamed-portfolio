@@ -1186,5 +1186,5 @@ section[id] {
    width, so it is the text that moves: the page keeps a gutter down the left that the launcher sits
    in, and no line ever passes under it, at any scroll position. Static, no measurement. */
 @media (max-width: 479px) {
-  main { padding-left: 92px !important; }
+  main { padding-left: 108px !important; }
 }

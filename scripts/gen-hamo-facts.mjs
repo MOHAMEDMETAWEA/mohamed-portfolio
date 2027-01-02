@@ -47,7 +47,6 @@ const num = (re, what) => {
   if (!m) throw new Error(`gen-hamo-facts: could not read ${what} from src/lib/projects.ts`);
   return m[1];
 };
-const tests = num(/"tests": (\d+)/, "ai-office tests");
 const skillPlaybooks = num(/"skills": (\d+)/, "ai-office skills");
 const demoLength = num(/"demoLength": "([^"]+)"/, "ai-office demo length");
 const demoMode = num(/"demoMode": "([^"]+)"/, "ai-office demo mode");
@@ -156,7 +155,6 @@ export const UNIVERSITY_AR = "${universityAr}"
 export const CALL_MINUTES = ${callMinutes}
 export const EXP_START = "${expStart}"
 export const EXP_END = "${expEnd}"
-export const TESTS = ${tests}
 export const SKILL_PLAYBOOKS = ${skillPlaybooks}
 export const DEMO_LENGTH = "${demoLength}"
 export const DEMO_MODE = "${demoMode}"

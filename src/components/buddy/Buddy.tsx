@@ -791,38 +791,6 @@ export function Buddy({ answer, context }: Props) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [welcome]);
-  // The welcome card must never sit over the site header. Where it opens used to be guessed from the
-  // widget's own y position, which put it across the header on the listing pages; measure instead:
-  // open above the orb only when that clears the header, otherwise open below it, and if below would
-  // run off the bottom of the viewport, slide it up rather than flip back into the header.
-  const welcomeRef = useRef<HTMLDivElement | null>(null);
-  const [welcomeSide, setWelcomeSide] = useState<"above" | "below">("above");
-  const [welcomeShift, setWelcomeShift] = useState(0);
-  useLayoutEffect(() => {
-    if (!welcome || open || caption || phone) return;
-    const fit = () => {
-      const el = welcomeRef.current;
-      if (!el) return;
-      const header = document.querySelector("header");
-      const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
-      const rect = el.getBoundingClientRect();
-      if (welcomeSide === "above" && rect.top < headerBottom + 8) {
-        setWelcomeShift(0);
-        setWelcomeSide("below");
-        return;
-      }
-      if (welcomeSide === "below") {
-        const over = rect.bottom - (window.innerHeight - 8);
-        if (over > 0) setWelcomeShift((v) => v - over);
-      }
-    };
-    fit();
-    // The widget settles its own position a beat after the card opens, so measure once more then.
-    const t = window.setTimeout(fit, 350);
-    window.addEventListener("resize", fit);
-    return () => { window.clearTimeout(t); window.removeEventListener("resize", fit); };
-  }, [welcome, open, caption, phone, welcomeSide]);
-
   // Auto-dismiss the welcome card so it stops covering page content.
   useEffect(() => {
     if (!welcome) return;
@@ -1754,6 +1722,7 @@ export function Buddy({ answer, context }: Props) {
     const { w: bw, h: bh } = bubbleSizeRef.current;
     const dialogs = dialogRef.current;
     const controls = [...avoidRef.current];
+    const headers: Rect[] = [];
     const texts = textRects();
     document.querySelectorAll<HTMLElement>("h1, .hero-mask, .hero-badge, [class*='available']").forEach((el) => {
       if (root?.contains(el)) return;
@@ -1767,8 +1736,13 @@ export function Buddy({ answer, context }: Props) {
       const st = window.getComputedStyle(el);
       if (st.position !== "sticky" && st.position !== "fixed") return;
       const r = el.getBoundingClientRect();
-      if (r.height > 10 && r.top < vh * 0.25) controls.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+      if (r.height > 10 && r.top < vh * 0.25) {
+        controls.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+        // The header is not just a penalty: a bubble that sits on it is unusable, so it is off limits.
+        headers.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+      }
     });
+    const headerBottom = headers.reduce((m, r) => Math.max(m, r.b), 0);
     const evaluate = (p: { x: number; y: number }, ignoreDialogs: boolean) => {
       const hamo: Rect = { l: p.x, t: p.y, r: p.x + d, b: p.y + d };
       if (!ignoreDialogs) for (const r of dialogs) if (hitRect(hamo, r)) return null;
@@ -1781,6 +1755,9 @@ export function Buddy({ answer, context }: Props) {
         if (rect.l < 8 || rect.t < vTop + 8 || rect.r > vw - 8 || rect.b > vh - 8) continue;
         let blocked = false;
         if (!ignoreDialogs) for (const r of dialogs) if (hitRect(rect, r)) { blocked = true; break; }
+        if (blocked) continue;
+        // A sticky or fixed header is a hard no: no candidate that touches it may be chosen.
+        if (!ignoreDialogs) for (const r of headers) if (hitRect(rect, r)) { blocked = true; break; }
         if (blocked) continue;
         let s = base;
         for (const r of controls) if (hitRect(rect, r)) s += 120;
@@ -1816,11 +1793,22 @@ export function Buddy({ answer, context }: Props) {
       clean = search(false);
       if (!clean) bubble.style.maxWidth = vw <= 480 ? `${Math.round(vw * 0.72)}px` : "18rem";
     }
-    if (clean) return { pos: clean.pos, place: clean.place, compact: false };
+    // Whatever was chosen, the bubble's own top is pushed clear of the header, then back inside the
+    // viewport if that push would have taken it off the bottom.
+    const clearOfHeader = (pos: { x: number; y: number }, place: { left: number; top: number; tail: string } | null) => {
+      if (!place || headerBottom <= 0) return place;
+      const limit = headerBottom + 8;
+      const topInView = pos.y + place.top;
+      if (topInView >= limit) return place;
+      const roomToMove = Math.max(0, vh - 8 - bh - pos.y - place.top);
+      const shift = Math.min(limit - topInView, roomToMove);
+      return shift > 0 ? { ...place, top: place.top + shift } : place;
+    };
+    if (clean) return { pos: clean.pos, place: clearOfHeader(clean.pos, clean.place), compact: false };
     // A dialog fills the screen: he becomes a small edge handle, but if he has been opened he still
     // answers, so the panel goes to the least-bad spot rather than not appearing at all.
     const fallback = openRef.current ? search(true) : null;
-    return { pos: fallback ? fallback.pos : start, place: fallback ? fallback.place : null, compact: true };
+    return { pos: fallback ? fallback.pos : start, place: fallback ? clearOfHeader(fallback.pos, fallback.place) : null, compact: true };
   };
 
   const applyPair = (x: number, y: number, force = false) => {
@@ -2219,7 +2207,7 @@ export function Buddy({ answer, context }: Props) {
         {(onAr ? "حمو: " : "Hamo: ") + stateWord(orbState)}
       </span>
       {welcome && !open && !caption && !phone && (
-        <div ref={welcomeRef} className={`buddy-bubble absolute left-0 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed ${welcomeSide === "above" ? "bottom-full mb-3" : "top-full mt-3"}`} style={{ pointerEvents: "auto", transform: welcomeShift ? `translateY(${welcomeShift}px)` : undefined }} role="region" aria-label="Meet Hamo">
+        <div className={`buddy-bubble absolute left-0 w-[min(18rem,calc(100vw-2rem))] rounded-2xl p-3.5 text-[13px] leading-relaxed ${pos.y < 200 ? "top-full mt-3" : "bottom-full mb-3"}`} style={{ pointerEvents: "auto" }} role="region" aria-label="Meet Hamo">
           <div className="mb-1.5 flex items-start justify-between gap-2">
             <p className="font-semibold text-slate-100">Meet Hamo | حمو</p>
             <button type="button" onClick={closeWelcome} className="rounded px-1.5 text-slate-300 hover:text-white" aria-label="Dismiss">×</button>

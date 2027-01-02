@@ -1186,8 +1186,10 @@ section[id] {
    here so the copy ends above that band: smaller portrait, smaller type, tighter gaps. Static. */
 @media (max-width: 479px) {
   #hero .hero-photo-wrap img { width: 6rem !important; height: 6rem !important; }
-  #hero h1 { font-size: 1.5rem !important; line-height: 1.2 !important; margin-bottom: 0.5rem !important; }
-  #hero p.accent-text { font-size: 0.9rem !important; margin-bottom: 0.5rem !important; }
-  #hero p.text-slate-600 { font-size: 0.8rem !important; line-height: 1.45 !important; margin-bottom: 0.75rem !important; }
+  #hero h1 { font-size: 1.35rem !important; line-height: 1.18 !important; margin-bottom: 0.4rem !important; }
+  #hero p.accent-text { font-size: 0.82rem !important; margin-bottom: 0.4rem !important; }
+  #hero p.text-slate-600 { font-size: 0.74rem !important; line-height: 1.4 !important; margin-bottom: 0.6rem !important; }
+  #hero .flex.flex-wrap.gap-3 { gap: 0.4rem !important; margin-bottom: 0.75rem !important; }
+  #hero .flex.flex-wrap.gap-3 button, #hero .flex.flex-wrap.gap-3 a { font-size: 0.78rem !important; }
   #hero .grid { row-gap: 0.5rem !important; }
 }

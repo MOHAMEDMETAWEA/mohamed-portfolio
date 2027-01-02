@@ -2092,8 +2092,20 @@ export function Buddy({ answer, context }: Props) {
       };
       raf = requestAnimationFrame(run);
     };
+    // The first placement can run before the hero has laid out, which leaves him resting on a line of
+    // text on a narrow screen. Settle once the page is there, and again a beat later.
+    const settle = () => {
+      if (stopped || dragRef.current || openRef.current) return;
+      refreshAvoid();
+      const p = posRef.current;
+      if (isFree(p.x, p.y)) return;
+      const alt = nearestFree(p.x, p.y);
+      if (alt) { posRef.current = { ...alt }; placeFast(alt.x, alt.y); }
+    };
+    const s1 = window.setTimeout(settle, 600);
+    const s2 = window.setTimeout(settle, 1800);
     schedule();
-    return () => { stopped = true; clear(); };
+    return () => { stopped = true; clear(); window.clearTimeout(s1); window.clearTimeout(s2); };
   }, [ready, pinned, open, caption]);
 
   // A continuous, slow drift on top of wherever he is resting, so he reads as alive rather than parked.
@@ -2121,7 +2133,8 @@ export function Buddy({ answer, context }: Props) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const busy = !!dragRef.current || openRef.current;
-      const target = busy ? 0 : Date.now() - hoverAt < 1600 ? 0.25 : 1;
+      const narrow = window.innerWidth < 480;
+      const target = busy || narrow ? 0 : Date.now() - hoverAt < 1600 ? 0.25 : 1;
       gain += (target - gain) * Math.min(1, dt * 1.7);
       if (!openRef.current) {
         const t = (now - t0) / 1000;

@@ -838,6 +838,48 @@ function captureClip(stream: MediaStream): Promise<{ blob: Blob; ms: number; hea
 }
 
 /** Sends one clip to the transcription route and returns what it heard. */
+// The transcription route runs on one shared free allowance: 100 clips a day for every visitor.
+// Three things keep that allowance from being spent by one person on a bad connection, and keep the
+// visitor from being lied to when it is gone.
+const STT_CACHE = "hamo-stt-cache";   // hash(audio + lang) -> transcript, this session
+const STT_USED = "hamo-stt-used";     // clips sent this session
+const STT_LEFT = "hamo-stt-left";     // what the route last said was left in the shared pool
+const STT_OUT = "hamo-stt-out";       // the pool is spent until this timestamp (ms)
+const SESSION_CAP = 6;
+
+const readNum = (k: string): number | null => {
+  try { const v = sessionStorage.getItem(k); return v === null ? null : Number(v); } catch { return null; }
+};
+const writeNum = (k: string, v: number) => { try { sessionStorage.setItem(k, String(v)); } catch { /* ignore */ } };
+const readCache = (): Record<string, string> => {
+  try { return JSON.parse(sessionStorage.getItem(STT_CACHE) || "{}") as Record<string, string>; } catch { return {}; }
+};
+const writeCache = (cache: Record<string, string>) => {
+  try { sessionStorage.setItem(STT_CACHE, JSON.stringify(cache)); } catch { /* ignore */ }
+};
+const clipKey = async (blob: Blob, lang: Lang): Promise<string> => {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  if (globalThis.crypto?.subtle) {
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    return [...new Uint8Array(digest)].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("") + "-" + lang;
+  }
+  // No SubtleCrypto (an old browser, or a page served over plain HTTP): a cheap checksum still keeps
+  // the repeat from costing a transcription.
+  let h = 2166136261;
+  for (let i = 0; i < bytes.length; i++) { h ^= bytes[i]; h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(16) + "-" + bytes.length + "-" + lang;
+};
+const poolIsOut = (): boolean => {
+  const until = readNum(STT_OUT);
+  return until !== null && Date.now() < until;
+};
+
+/** What the page knows about the shared allowance before it tries: null when nothing has been heard. */
+export const sttRemaining = (): number | null => (poolIsOut() ? 0 : readNum(STT_LEFT));
+/** How many clips this visit has spent, and the cap it is held to. */
+export const sttSessionUsed = (): number => readNum(STT_USED) ?? 0;
+export const STT_SESSION_CAP = SESSION_CAP;
+
 async function postClip(endpoint: string | null, blob: Blob, ms: number, lang: Lang): Promise<string> {
   const url = endpoint || sttEndpoint();
   if (!url) throw new Error("type-instead");
@@ -846,6 +888,13 @@ async function postClip(endpoint: string | null, blob: Blob, ms: number, lang: L
   // iPhone clip is handed over as a file the server thinks it cannot decode.
   const type = (blob.type || "").toLowerCase();
   const ext = type.includes("mp4") || type.includes("m4a") || type.includes("aac") ? "mp4" : type.includes("ogg") ? "ogg" : type.includes("wav") ? "wav" : "webm";
+  const key = await clipKey(blob, lang);
+  const cache = readCache();
+  if (cache[key]) return cache[key];
+  // A clip the page already knows the answer to costs nothing, so it is checked before the cap and
+  // before the pool: asking the same thing twice is one transcription, not two.
+  if (poolIsOut()) throw new Error("quota-out");
+  if ((readNum(STT_USED) ?? 0) >= SESSION_CAP) throw new Error("session-cap");
   const form = new FormData();
   form.append("audio", blob, `question.${ext}`);
   // How long the clip is, and which page it was spoken on. Neither decides the language of the
@@ -854,18 +903,31 @@ async function postClip(endpoint: string | null, blob: Blob, ms: number, lang: L
   // with the page's language, keeping whichever transcript is real.
   form.append("durationMs", String(ms));
   form.append("pageLang", lang);
+  writeNum(STT_USED, (readNum(STT_USED) ?? 0) + 1);
   const res = await fetch(url, { method: "POST", body: form });
+  // Groq reports what is left of the shared daily allowance in its rate-limit headers; the route
+  // passes them through. Holding that number here is what lets the page say it is out before it
+  // records, rather than after a visitor has spoken into a dead microphone.
+  const leftHeader = res.headers.get("x-ratelimit-remaining-requests") ?? res.headers.get("x-ratelimit-remaining");
+  if (leftHeader !== null && Number.isFinite(Number(leftHeader))) writeNum(STT_LEFT, Number(leftHeader));
+  if (res.status === 429) {
+    writeNum(STT_LEFT, 0);
+    writeNum(STT_OUT, Date.now() + 60 * 60 * 1000);
+    throw new Error("quota-out");
+  }
   if (!res.ok) {
     // 422 is the route saying it heard nothing usable; 429 is the worker's own rate limit. The
     // visitor gets a different sentence for each, because the fix is different.
     if (res.status === 422) throw new Error("no-speech");
-    if (res.status === 429 || res.status === 503) throw new Error("busy");
+    if (res.status === 503) throw new Error("busy");
     throw new Error(`stt-${res.status}`);
   }
   const data: unknown = await res.json();
   const text = typeof data === "object" && data !== null && typeof (data as { text?: unknown }).text === "string" ? (data as { text: string }).text : "";
   const clean = text.trim();
   if (!clean) throw new Error("empty-text");
+  cache[key] = clean;
+  writeCache(cache);
   return clean;
 }
 
@@ -1193,51 +1255,19 @@ function startRecorderSession(lang: Lang, handlers: SessionHandlers): Session | 
 }
 
 /**
- * Speak once and get the text, whatever happens to the transcription route.
+ * Speak once and get the text.
  *
- * The route is the good listener - it hears Arabic on a phone, which the browser's own recogniser
- * cannot - but it runs on a small daily quota, and when that quota is spent the microphone would
- * otherwise go dead on a live page. So the recorded path is tried first, and only if it reports
- * "busy" (the route is out of quota or down) does the browser's recogniser get a turn. Its Arabic is
- * poor on iOS, which is why it is the fallback and not the first choice.
+ * The route is the only listener. It hears Arabic on a phone, which the browser's own recogniser does
+ * not, and it runs on one shared free allowance for the whole day. When that allowance is spent the
+ * page says so in one line and puts the cursor in the typed box, because the browser recogniser's
+ * Egyptian Arabic is bad enough that a wrong answer looks like a broken site. A visitor who is told
+ * what happened is fine; a visitor who is quietly misheard is not.
  */
 export async function transcribeWithFallback(
   endpoint: string | null,
   lang: Lang,
   onState?: (recording: boolean) => void,
 ): Promise<string> {
-  if (!endpoint) return recordAndTranscribe("", lang, onState);
-  try {
-    return await recordAndTranscribe(endpoint, lang, onState);
-  } catch (e) {
-    const code = e instanceof Error ? e.message : "";
-    if (!/^(busy|stt-5\d\d)$/.test(code)) throw e;
-    // A browser with no recogniser at all (Firefox) cannot take this turn, and telling that visitor the
-    // server is busy is both untrue and useless: they are told to type, in the same words a browser
-    // with no microphone gets, and the typed path is untouched.
-    if (!speechInputSupported()) throw new Error("type-instead");
-    // The recogniser half has to look like the recorded half from the outside: the same listening
-    // state, raised when it starts and cleared when it ends, including when it ends in nothing.
-    const spoken = await new Promise<string | null>((resolve) => {
-      let settled = false;
-      const finish = (value: string | null) => {
-        if (settled) return;
-        settled = true;
-        onState?.(false);
-        resolve(value);
-      };
-      const l = listen(lang, {
-        onState: (on) => onState?.(on),
-        onFinal: (t) => finish(t),
-        onEmpty: () => finish(null),
-        onError: () => finish(null),
-      });
-      if (!l) {
-        settled = true;
-        resolve(null);
-      }
-    });
-    if (!spoken) throw e;
-    return spoken;
-  }
+  if (!endpoint) throw new Error("type-instead");
+  return recordAndTranscribe(endpoint, lang, onState);
 }

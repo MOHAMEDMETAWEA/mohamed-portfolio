@@ -605,11 +605,16 @@ export function buddyLocalAnswer(q: string, pageSlug?: string | null): string | 
   const allNamed = matchAllProjectSlugs(q);
   if (allNamed.length > 1 && /(مين بناه|مين بناهم|who built|who made|who wrote)/i.test(q)) {
     const parts = allNamed.slice(0, 3)
-      .map((slug) => projectAnswer(q, slug))
-      .filter((x): x is { en: string; ar: string } => Boolean(x));
-    if (parts.length > 1) {
-      return ar ? parts.map((x) => x.ar || x.en).join(" ") : parts.map((x) => x.en || x.ar).join(" ");
-    }
+      .map((slug) => PROJECTS.find((x) => x.slug === slug))
+      .filter(Boolean)
+      .map((x) => {
+        const nm = (x as { shortTitle?: string; title: string }).shortTitle || (x as { title: string }).title.split(/[:—]/)[0].trim();
+        const role = (x as { caseStudy?: { role?: string } }).caseStudy?.role;
+        return ar
+          ? `${nm}: ${role ?? "بناه من أوله لآخره."}`
+          : `${nm}: ${role ?? "he built it end to end."}`;
+      });
+    if (parts.length > 1) return parts.join(" ");
   }
   const slugForState = matchProjectSlug(q) ?? pageSlug ?? null;
   const projectForState = slugForState ? PROJECTS.find((x) => x.slug === slugForState) : null;

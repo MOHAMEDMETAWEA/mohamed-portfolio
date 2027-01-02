@@ -1172,3 +1172,13 @@ section[id] {
   .buddy-root:not(.buddy-open) .buddy-bubble { display: none !important; }
   body { padding-bottom: 84px; }
 }
+
+/* On a narrow screen the hero fills the first viewport, so any resting spot at the bottom lands on
+   the tagline. He docks under the bar instead, where the page has the hero image and no text. */
+@media (max-width: 479px) {
+  .buddy-root:not(.buddy-open) {
+    top: 4.5rem !important;
+    left: auto !important;
+    right: 8px !important;
+  }
+}

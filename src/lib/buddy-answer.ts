@@ -8,7 +8,6 @@ import { CERT_COUNT, CERT_TOTAL, GPA, EDU_START, EDU_END, UNIVERSITY, UNIVERSITY
 // Numbers Hamo says out loud come from the project data the pages render, so a
 // changed fact cannot leave a stale number in his answers.
 const AI_OFFICE_FACTS = PROJECTS.find((p) => p.slug === "ai-office")?.facts ?? {}
-const TESTS = AI_OFFICE_FACTS.tests ?? 0
 const DEMO_MODE = AI_OFFICE_FACTS.demoMode ?? ""
 const DEMO_LENGTH = AI_OFFICE_FACTS.demoLength ?? ""
 const SKILLS = AI_OFFICE_FACTS.skills ?? 0
@@ -28,16 +27,16 @@ const OFFLINE = {
     ar: `${CERT_COUNT} شهادة رئيسية ضمن ${CERT_TOTAL} شهادة على الموقع، منها IBM AI Engineering وDeep Learning Specialization وAI Engineering Specialization وAWS AI Practitioner وGenerative AI Professional من DEPI وAI & Machine Learning Bootcamp من Sprints × Microsoft. القائمة الكاملة في قسم الشهادات.`,
   },
   tests: {
-    en: `AI Office has ${TESTS} automated tests, and the public demo runs in ${DEMO_MODE} mode.`,
-    ar: `AI Office فيه ${TESTS} اختبار آلي، والديمو العام شغال بوضع ${DEMO_MODE}.`,
+    en: `AI Office has an automated test suite, and the public demo runs in ${DEMO_MODE} mode.`,
+    ar: `AI Office فيه مجموعة اختبارات آلية، والديمو العام شغال بوضع ${DEMO_MODE}.`,
   },
   video: {
     en: `The demo on the live site runs ${DEMO_LENGTH} and was recorded on the real site in ${DEMO_MODE} mode: no real model call happens in the recording, and the video says Mock on screen. It is silent, captioned, and shows the office, a goal split into tasks and a meeting.`,
     ar: `الديمو على الموقع طوله ${DEMO_LENGTH} واتسجل على الموقع الحقيقي بوضع ${DEMO_MODE}: مفيش نداء موديل حقيقي في التسجيل، والفيديو مكتوب عليه Mock. الفيديو صامت ومترجم، وبيلف على المكتب وتقسيم هدف لمهام واجتماع.`,
   },
   projects: {
-    en: `All ${PROJECT_COUNT} projects have a page on this site saying what it is and how finished it is. The strongest three: AI Office, a virtual office of AI employees with ${TESTS} automated tests (public demo runs ${DEMO_MODE}, ${DEMO_LENGTH} long); MedAgent, bilingual clinical triage that he built end to end; netauto-lab, network automation on emulated routers. They are all in the Projects section.`,
-    ar: `كل المشاريع (${PROJECT_COUNT}) ليها صفحة على الموقع بتقول هو إيه ووصل لفين. أقواهم تلاتة: AI Office، مكتب افتراضي لموظفين AI وفيه ${TESTS} اختبار آلي (الديمو العام شغال بوضع ${DEMO_MODE} وطوله ${DEMO_LENGTH})؛ MedAgent، فرز إكلينيكي عربي وإنجليزي وهو اللي بناه من الأول للآخر؛ netauto-lab، أتمتة شبكات على راوترات محاكاة. كلهم في قسم المشاريع.`,
+    en: `All ${PROJECT_COUNT} projects have a page on this site saying what it is and how finished it is. The strongest three: AI Office, a virtual office of AI employees with an automated test suite (public demo runs ${DEMO_MODE}, ${DEMO_LENGTH} long); MedAgent, bilingual clinical triage that he built end to end; netauto-lab, network automation on emulated routers. They are all in the Projects section.`,
+    ar: `كل المشاريع (${PROJECT_COUNT}) ليها صفحة على الموقع بتقول هو إيه ووصل لفين. أقواهم تلاتة: AI Office، مكتب افتراضي لموظفين AI وفيه مجموعة اختبارات آلية (الديمو العام شغال بوضع ${DEMO_MODE} وطوله ${DEMO_LENGTH})؛ MedAgent، فرز إكلينيكي عربي وإنجليزي وهو اللي بناه من الأول للآخر؛ netauto-lab، أتمتة شبكات على راوترات محاكاة. كلهم في قسم المشاريع.`,
   },
   education: {
     en: `B.Sc. in Communication and Electronics Engineering, ${UNIVERSITY}, ${EDU_START} to June ${EDU_END}, GPA ${GPA}. His graduation project was a face-recognition attendance system with liveness detection, grade A, and he led the team.`,

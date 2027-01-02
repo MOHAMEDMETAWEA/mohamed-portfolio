@@ -6,7 +6,7 @@ const norm = (q: string) =>
   q.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[\u061F?!.,،:;"“”]/g, " ").replace(/\s+/g, " ").trim();
 const isAr = (q: string) => /[\u0600-\u06FF]/.test(q);
 const EMAIL = CONTACT_EMAIL;
-import { TESTS, SKILL_PLAYBOOKS, DEMO_LENGTH, DEMO_MODE, CERT_COUNT, CERT_TOTAL, GPA, UNIVERSITY, EDU_START, EDU_END, CALL_MINUTES, EXP_START, EXP_END, EXP_YEAR, ROLE_TITLE, ROLE_COMPANY, ROLE_PERIOD, CONTACT_EMAIL, PROJECT_LINES } from "./hamo-facts.generated"
+import { SKILL_PLAYBOOKS, DEMO_LENGTH, DEMO_MODE, CERT_COUNT, CERT_TOTAL, GPA, UNIVERSITY, EDU_START, EDU_END, CALL_MINUTES, EXP_START, EXP_END, EXP_YEAR, ROLE_TITLE, ROLE_COMPANY, ROLE_PERIOD, CONTACT_EMAIL, PROJECT_LINES } from "./hamo-facts.generated"
 import { PROJECTS } from "./projects"
 import { PHONE, NOTICE_PERIOD, NOTICE_PERIOD_AR, BIRTH_YEAR } from "./portfolio-data"
 import { AR } from "./ar"
@@ -26,8 +26,8 @@ const RULES: Rule[] = [
   // model never gets a chance to quote an old count.
   {
     re: /(how many (automated )?tests|number of tests|tests count|كام (تست|اختبار)|عدد (التستات|الاختبارات))/,
-    en: `AI Office has ${TESTS} automated tests, and the public demo runs in ${DEMO_MODE} mode.`,
-    ar: `AI Office فيه ${TESTS} اختبار آلي، والديمو العام شغال بوضع ${DEMO_MODE}.`,
+    en: `AI Office has an automated test suite, and the public demo runs in ${DEMO_MODE} mode.`,
+    ar: `AI Office فيه مجموعة اختبارات آلية، والديمو العام شغال بوضع ${DEMO_MODE}.`,
   },
   {
     re: /((how long|length|duration).{0,25}(demo|video))|((demo|video).{0,25}(how long|length|duration))|طول (الفيديو|الديمو)|(الفيديو|الديمو) كام/,
@@ -299,8 +299,8 @@ const RULES: Rule[] = [
   },
   {
     re: /(best project|strongest project|favourite project|favorite project|which project (is|would be) (the )?(best|strongest)|أفضل مشروع|أقوى مشروع|احسن مشروع|أحسن مشروع)/i,
-    en: `The strongest is AI Office: a working multi-agent system with ${TESTS} automated tests and a live virtual office. MedAgent is the most ambitious - a bilingual clinical triage agent he built end to end, and he is careful to call it a research preview.`,
-    ar: `أقواهم AI Office: نظام متعدد الوكلاء شغال وفيه ${TESTS} اختبار آلي ومكتب افتراضي مباشر. وأطمحهم MedAgent، مساعد فرز إكلينيكي عربي وإنجليزي بناه من الأول للآخر، وهو حريص إنه يوصفه كنموذج بحثي.`,
+    en: `The strongest is AI Office: a working multi-agent system with an automated test suite and a live virtual office. MedAgent is the most ambitious - a bilingual clinical triage agent he built end to end, and he is careful to call it a research preview.`,
+    ar: `أقواهم AI Office: نظام متعدد الوكلاء شغال وفيه مجموعة اختبارات آلية ومكتب افتراضي مباشر. وأطمحهم MedAgent، مساعد فرز إكلينيكي عربي وإنجليزي بناه من الأول للآخر، وهو حريص إنه يوصفه كنموذج بحثي.`,
   },
 ];
 
@@ -335,7 +335,10 @@ function projectAnswer(q: string, pageSlug?: string | null): { en: string; ar: s
     // "I could not reach the assistant just now" on the home page.
     const needsProject = /(mobile|android|ios|gpu|hardware|per minute|images per|موبايل|جوال|كرت الشاشة|في الدقيقة|كام صورة|can i (try|use|test|see|run)|is there (a )?(demo|trial|link)|any (demo|trial)|trial version|try it|أجربه|اجربه|أجربها|اجربها|أجرب|اجرب|ديمو|نسخة تجريبية|لينك تجربة|تجربة|is (it|this|that) (live|deployed|shipped|online)|(live|deployed) yet|شغال|شغاله|شغالة|لايف|منشور)/i.test(q);
     // A question about him rather than about a project stays with the model.
-    const aboutHim = /(بيشتغل|بتشتغل|هو شغال|his job|his work|does he work)/i.test(q);
+    // A question about his job, not about a project: "بقاله قد إيه شغال في WE؟" carries the word
+    // شغال and used to be answered with "which project?". Anything naming his employer, or asking
+    // how long he has been working, belongs to the employment answer, not the project one.
+    const aboutHim = /(بيشتغل|بتشتغل|هو شغال|his job|his work|does he work|WE\b|المصرية للاتصالات|شغال في|بقاله|قد\s?ايه|لسه شغال|من امتى|since when|how long (has|did) he)/i.test(q);
     if (needsProject && !aboutHim) {
       const names = PROJECTS.filter((p) => p.featured).map((p) => p.shortTitle || p.title.split(/[:—]/)[0].trim()).slice(0, 4);
       return {

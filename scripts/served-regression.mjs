@@ -31,11 +31,16 @@ const CASES = [
   // Money questions refuse and point at the email rather than reciting the intro.
   { label: "rates refuse", q: "what are your rates?", must: [/discuss|directly|email/i], mustNot: [/I'?m Hamo|how can I help/i] },
   // A question that names two projects must answer about both, not just the first one it matches.
-  { label: "two-part question names both", q: "MedAgent و TryOn مين بناهم؟", must: [/MedAgent/i, /TryOn/i] },
-  // Follow-ups with no project in the sentence: the assistant has to remember the one under discussion.
-  { label: "follow-up keeps the project (1/3)", q: "TryOn بيشتغل إزاي؟", must: [/TryOn/i] },
-  { label: "follow-up keeps the project (2/3)", q: "كام صورة في الدقيقة؟", mustNot: [/أنهي مشروع|Which project/] },
-  { label: "follow-up keeps the project (3/3)", q: "ينفع على موبايل؟", mustNot: [/أنهي مشروع|Which project/] },
+  // Both projects named, in one Arabic answer: no English sentence may survive inside it.
+  { label: "two-part question names both", q: "MedAgent و TryOn مين بناهم؟", must: [/MedAgent/i, /TryOn/i], mustNot: [/[A-Za-z]{2,}\s+[A-Za-z]{2,}\s+[A-Za-z]{2,}/] },
+  // A follow-up in the same conversation: the project is not in the sentence, so the assistant has
+  // to remember the one under discussion. This is one session, three turns, asserted on the last.
+  { label: "follow-up keeps the project", turns: ["TryOn بيشتغل إزاي؟", "كام صورة في الدقيقة؟", "ينفع على موبايل؟"], must: [/TryOn|موبايل/], mustNot: [/أنهي مشروع|Which project/] },
+  // The Arabic page dropped its test count when the English page did; the assistant reads the same
+  // strings, so the Arabic answer must not carry a number the English one does not.
+  { label: "Arabic VideoTranscriber carries no test count", q: "كلمني عن VideoTranscriber", must: [/VideoTranscriber|فيديو|تفريغ/i], mustNot: [/٧٩|\b79\b/] },
+  // The same project asked as a status question: this is the answer path that recites the status line.
+  { label: "Arabic VideoTranscriber status has no test count", q: "VideoTranscriber شغال ولا لأ؟", must: [/VideoTranscriber|فيديو|الإصدار|اختبارات/i], mustNot: [/٧٩|\b79\b/] },
   // Not a flat no.
   { label: "work-with-me is not a flat no", q: "can you work with me?", must: [/Mohamed|contact|email|WhatsApp/i], mustNot: [/not able to work with you/i] },
 ];
@@ -135,8 +140,9 @@ try {
     await c.send("Page.navigate", { url: `${BASE}/?cb=${Date.now()}` });
     await sleep(2500);
     let out;
+    const turns = testCase.turns ?? [testCase.q];
     try {
-      out = await evaluate(c, askScript(testCase.q));
+      for (const turn of turns) out = await evaluate(c, askScript(turn));
     } catch (e) {
       out = { error: String(e.message || e) };
     }
@@ -157,7 +163,7 @@ try {
 for (const r of results) {
   const status = r.failures.length ? "FAIL" : "ok  ";
   console.log(`${status} ${r.label}  (${r.ms ?? "?"}ms)`);
-  console.log(`     Q: ${r.q}`);
+  console.log(`     Q: ${r.turns ? r.turns.join(" -> ") : r.q}`);
   console.log(`     A: ${r.reply || "(nothing)"}`);
   for (const f of r.failures) console.log(`     ! ${f}`);
 }

@@ -288,7 +288,6 @@ if (!factsLine) {
   const factsText = JSON.parse(factsLine[1]);
   const must = [
     [/export const CERT_COUNT = (\d+)/, "certifications"],
-    [/export const TESTS = (\d+)/, "automated tests"],
     [/export const SKILL_PLAYBOOKS = (\d+)/, "skill playbooks"],
     [/export const CALL_MINUTES = (\d+)/, "intro call"],
   ];

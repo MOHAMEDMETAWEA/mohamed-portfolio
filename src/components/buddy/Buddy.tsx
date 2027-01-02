@@ -1728,16 +1728,18 @@ export function Buddy({ answer, context }: Props) {
     const content: Rect[] = [];
     {
       const main = document.querySelector("main") || document.body;
-      const first = Array.from(main.querySelectorAll<HTMLElement>("li, article, section, figure, h1, h2, p")).find((el) => {
+      const first = Array.from(main.querySelectorAll<HTMLElement>("li, article, figure, h1, h2, p")).find((el) => {
         if (root?.contains(el)) return false;
         const r = el.getBoundingClientRect();
         if (r.width < 60 || r.height < 20) return false;
         if (r.bottom <= 0 || r.top >= vh) return false;
+        // A section that fills the viewport is a container, not a block: its own words are found below.
+        if (r.width * r.height > vw * vh * 0.4) return false;
         const st = window.getComputedStyle(el);
         return st.visibility !== "hidden" && st.display !== "none";
       });
       if (first) {
-        const box = first.closest<HTMLElement>("li, article, section, figure") ?? first;
+        const box = first.closest<HTMLElement>("li, article, figure") ?? first;
         const r = box.getBoundingClientRect();
         content.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
       }

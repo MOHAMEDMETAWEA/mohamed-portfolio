@@ -22,6 +22,9 @@ export const metadata: Metadata = {
 
 const T = (s: string) => AR[s] ?? s
 
+// Arabic prose counts in Arabic-Indic digits, the same rule the Arabic home page follows.
+const arDigits = (v: number | string) => String(v).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)])
+
 export default function ArabicProjectsIndex() {
   const list = [...PROJECTS].sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || b.id - a.id)
   return (
@@ -32,7 +35,7 @@ export default function ArabicProjectsIndex() {
             <ArrowRight className="h-4 w-4" />
             محمد مصطفي مطاوع
           </Link>
-          <span className="text-sm text-slate-400">{list.length} مشروع</span>
+          <span className="text-sm text-slate-400">{arDigits(list.length)} مشروع</span>
         </div>
       </header>
 

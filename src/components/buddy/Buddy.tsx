@@ -1723,6 +1723,25 @@ export function Buddy({ answer, context }: Props) {
     const dialogs = dialogRef.current;
     const controls = [...avoidRef.current];
     const headers: Rect[] = [];
+    // The first block of the page's own content. A bubble that lands on it reads as a bug even when
+    // the header is clear, so it is off limits too, the same way the bar is.
+    const content: Rect[] = [];
+    {
+      const main = document.querySelector("main") || document.body;
+      const first = Array.from(main.querySelectorAll<HTMLElement>("li, article, section, figure, h1, h2, p")).find((el) => {
+        if (root?.contains(el)) return false;
+        const r = el.getBoundingClientRect();
+        if (r.width < 60 || r.height < 20) return false;
+        if (r.bottom <= 0 || r.top >= vh) return false;
+        const st = window.getComputedStyle(el);
+        return st.visibility !== "hidden" && st.display !== "none";
+      });
+      if (first) {
+        const box = first.closest<HTMLElement>("li, article, section, figure") ?? first;
+        const r = box.getBoundingClientRect();
+        content.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+      }
+    }
     const texts = textRects();
     document.querySelectorAll<HTMLElement>("h1, .hero-mask, .hero-badge, [class*='available']").forEach((el) => {
       if (root?.contains(el)) return;
@@ -1758,6 +1777,9 @@ export function Buddy({ answer, context }: Props) {
         if (blocked) continue;
         // A sticky or fixed header is a hard no: no candidate that touches it may be chosen.
         if (!ignoreDialogs) for (const r of headers) if (hitRect(rect, r)) { blocked = true; break; }
+        if (blocked) continue;
+        // So is the page's first content block.
+        if (!ignoreDialogs) for (const r of content) if (hitRect(rect, r)) { blocked = true; break; }
         if (blocked) continue;
         let s = base;
         for (const r of controls) if (hitRect(rect, r)) s += 120;
@@ -1805,6 +1827,16 @@ export function Buddy({ answer, context }: Props) {
       return shift > 0 ? { ...place, top: place.top + shift } : place;
     };
     if (clean) return { pos: clean.pos, place: clearOfHeader(clean.pos, clean.place), compact: false };
+    // Nothing clean anywhere: stack the bubble under the orb, and lift the pair so the bubble fits on
+    // screen. Below him the page has room by construction, and the bar stays clear either way.
+    if (!openRef.current) {
+      const stacked = { left: 0, top: d + 12, tail: "top-left" };
+      const orbX = Math.max(8, Math.min(vw - d - 8, start.x));
+      let orbY = start.y;
+      if (orbY + stacked.top + bh > vh - 8) orbY = Math.max(headerBottom + 8, vh - 8 - bh - stacked.top);
+      orbY = Math.max(headerBottom + 8, Math.min(vh - d - 8, orbY));
+      return { pos: { x: orbX, y: orbY }, place: clearOfHeader({ x: orbX, y: orbY }, stacked), compact: compactRef.current };
+    }
     // A dialog fills the screen: he becomes a small edge handle, but if he has been opened he still
     // answers, so the panel goes to the least-bad spot rather than not appearing at all.
     const fallback = openRef.current ? search(true) : null;

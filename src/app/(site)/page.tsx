@@ -1897,7 +1897,6 @@ export default function Portfolio() {
                   </Button>
                 </motion.div>
               </div>
-              <GitHubStats />
             </motion.div>
           </AnimatedSection>
         </div>
@@ -2451,6 +2450,13 @@ export default function Portfolio() {
         </div>
       </section>
     </main>
+
+      {/* GitHub stats: kept, but out of the introduction. A visitor meets the work first. */}
+      <section className="lt-panel py-12 px-4 bg-slate-900 border-t border-slate-800">
+        <div className="max-w-5xl mx-auto">
+          <GitHubStats />
+        </div>
+      </section>
 
       {/* Footer */}
       <footer className="lt-panel lt-footer py-8 px-4 bg-slate-900 border-t border-slate-800 relative z-10">

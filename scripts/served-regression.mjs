@@ -45,6 +45,14 @@ const CASES = [
   { label: "work-with-me is not a flat no", q: "can you work with me?", must: [/Mohamed|contact|email|WhatsApp/i], mustNot: [/not able to work with you/i] },
 ];
 
+// Layout cases: the welcome card must not sit over the site header, at any width, on either listing
+// page. This is measured from the served page's boxes, not read off the CSS.
+const LAYOUT = [
+  { label: "welcome card clears the header on /projects", path: "/projects" },
+  { label: "welcome card clears the header on /ar/projects", path: "/ar/projects" },
+];
+const WIDTHS = [320, 390, 1280];
+
 function chrome() {
   const p = spawn("google-chrome", [
     "--headless=new", "--no-sandbox", "--disable-gpu", `--remote-debugging-port=${PORT}`,
@@ -134,6 +142,44 @@ try {
   await c.ready;
   await c.send("Page.enable");
   await c.send("Runtime.enable");
+
+  for (const layoutCase of LAYOUT) {
+    if (ONLY && !layoutCase.label.includes(ONLY)) continue;
+    for (const width of WIDTHS) {
+      await c.send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false });
+      await c.send("Page.navigate", { url: `${BASE}${layoutCase.path}?cb=${Date.now()}` });
+      await sleep(2600);
+      let m;
+      try {
+        m = await evaluate(c, `(() => {
+          const hdr = document.querySelector("header");
+          const bub = document.querySelector(".buddy-bubble");
+          if (!hdr) return { error: "no header on the page" };
+          const h = hdr.getBoundingClientRect();
+          const header = { top: Math.round(h.top), bottom: Math.round(h.bottom), left: Math.round(h.left), right: Math.round(h.right) };
+          if (!bub) return { header, bubble: null };
+          const b = bub.getBoundingClientRect();
+          return { header, bubble: { top: Math.round(b.top), bottom: Math.round(b.bottom), left: Math.round(b.left), right: Math.round(b.right) } };
+        })()`);
+      } catch (e) {
+        m = { error: String(e.message || e) };
+      }
+      const failures = [];
+      if (m?.error) failures.push(m.error);
+      if (m?.bubble) {
+        const overlaps = m.bubble.top < m.header.bottom && m.bubble.bottom > m.header.top && m.bubble.left < m.header.right && m.bubble.right > m.header.left;
+        if (overlaps) failures.push(`the welcome card (${m.bubble.top}-${m.bubble.bottom}px) overlaps the header (${m.header.top}-${m.header.bottom}px)`);
+      }
+      results.push({
+        label: `${layoutCase.label} @${width}`,
+        q: `${layoutCase.path} at ${width}px`,
+        reply: m?.bubble ? `header ${m.header.top}-${m.header.bottom}px, card ${m.bubble.top}-${m.bubble.bottom}px` : "no welcome card rendered (nothing can overlap)",
+        failures,
+      });
+      if (failures.length) code = 1;
+    }
+  }
+  await c.send("Emulation.clearDeviceMetricsOverride");
 
   for (const testCase of CASES) {
     if (ONLY && !testCase.label.includes(ONLY)) continue;

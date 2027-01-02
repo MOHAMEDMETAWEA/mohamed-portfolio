@@ -1212,7 +1212,7 @@ export function Buddy({ answer, context }: Props) {
         // a hand edit in the worker.
         const body = `${bodyRaw}\n\n[${FACTS_TEXT}${sectionsFor(bodyRaw, proj?.title)}]${hamoPrompt(arQ)}`;
         const ctl = new AbortController();
-        const to = setTimeout(() => ctl.abort(), 12000);
+        const to = setTimeout(() => ctl.abort(), 8000);
         try {
           const r = await fetch(HAMO_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: arQ ? `${body}\n(Reply in Arabic, in the same language as the question.)` : body, history: turnsRef.current.slice(-6) }), signal: ctl.signal });
           const d = await r.json();
@@ -1221,7 +1221,7 @@ export function Buddy({ answer, context }: Props) {
         } catch { return ""; } finally { clearTimeout(to); }
       };
       let got = await ask(brief);
-      for (let attempt = 0; attempt < 2 && !capped && (!got || /i (can ?not|can't|cannot) (comply|help with that)|i'm sorry, but i can/i.test(got)); attempt++) {
+      for (let attempt = 0; attempt < 1 && !capped && (!got || /i (can ?not|can't|cannot) (comply|help with that)|i'm sorry, but i can/i.test(got)); attempt++) {
         await new Promise((r) => setTimeout(r, 900));
         got = await ask(proj ? `About the project "${proj.title}": ${q2}` : q2);
       }

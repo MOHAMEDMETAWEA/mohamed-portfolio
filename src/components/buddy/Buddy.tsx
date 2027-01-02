@@ -1290,6 +1290,9 @@ export function Buddy({ answer, context }: Props) {
     if (sessionRef.current) return;
     const ar = onArabicPage();
     setVoiceNote(null);
+    // The route hears Arabic on a phone; the browser's own recogniser does not. So while a route is
+    // configured, hands-free runs on the recorder engine and the recogniser is never the engine - the
+    // comment above this function has said so all along, and the call was not doing it.
     const session = startSession(ar ? "ar" : "en", {
       onState: (state) => {
         if (state === "listening") { setListening(true); setThinking(false); }
@@ -1332,7 +1335,7 @@ export function Buddy({ answer, context }: Props) {
         setListening(false);
         setThinking(false);
       },
-    });
+    }, { engine: sttEndpoint() ? "recorder" : undefined });
     if (!session) {
       setVoiceNote(ar ? "المتصفح ده مش بيدعم الميكروفون. اكتب سؤالك عادي." : "This browser has no speech input. Type your question instead.");
       return;
@@ -1364,10 +1367,9 @@ export function Buddy({ answer, context }: Props) {
     const stt = sttEndpoint();
     if (stt) {
       setListening(true);
-      // transcribeWithFallback hands over to the browser recogniser when the route is busy or out of
-      // quota, so a spent daily allocation does not leave the mic dead. It is only called with a real
-      // endpoint: sttEndpoint() returning null means the record-and-send path is switched off, and the
-      // browser recogniser below is the path for that.
+      // The route is the only listener here. A spent allowance, or a visit that has used its share of
+      // it, comes back as a named error and the page says so in one line instead of handing the clip to
+      // the browser's recogniser, which mishears Arabic badly enough that a wrong answer looks broken.
       transcribeWithFallback(stt, ar ? "ar" : "en", (recording) => setListening(recording))
         .then((text) => {
           setListening(false);

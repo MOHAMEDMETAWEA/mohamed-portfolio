@@ -1192,4 +1192,9 @@ section[id] {
   #hero .flex.flex-wrap.gap-3 { gap: 0.4rem !important; margin-bottom: 0.75rem !important; }
   #hero .flex.flex-wrap.gap-3 button, #hero .flex.flex-wrap.gap-3 a { font-size: 0.78rem !important; }
   #hero .grid { row-gap: 0.5rem !important; }
+
+  /* The two CV downloads step aside on a phone: the CV is one tap away in its own section, and the
+     hero cannot fit portrait, name, tagline, intro and three buttons above the launcher. */
+  #hero a[href="/api/cv"], #hero a[href="/api/cv-network"] { display: none !important; }
+  #hero p.text-slate-600 { margin-bottom: 0.4rem !important; }
 }

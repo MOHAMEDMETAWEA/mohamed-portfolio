@@ -11,7 +11,6 @@ export const UNIVERSITY_AR = "جامعة ٦ أكتوبر"
 export const CALL_MINUTES = 15
 export const EXP_START = "Feb"
 export const EXP_END = "Mar"
-export const TESTS = 305
 export const SKILL_PLAYBOOKS = 43
 export const DEMO_LENGTH = "1m24s"
 export const DEMO_MODE = "scripted mock AI"

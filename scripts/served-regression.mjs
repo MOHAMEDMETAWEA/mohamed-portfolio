@@ -48,10 +48,10 @@ const CASES = [
 // Layout cases: the welcome card must not sit over the site header, at any width, on either listing
 // page. This is measured from the served page's boxes, not read off the CSS.
 const LAYOUT = [
-  { label: "the assistant's bubble clears the header on /", path: "/" },
-  { label: "the assistant's bubble clears the header on /ar", path: "/ar" },
-  { label: "the assistant's bubble clears the header on /projects", path: "/projects" },
-  { label: "the assistant's bubble clears the header on /ar/projects", path: "/ar/projects" },
+  { label: "the assistant's bubble keeps clear of the bar and the first block on /", path: "/" },
+  { label: "the assistant's bubble keeps clear of the bar and the first block on /ar", path: "/ar" },
+  { label: "the assistant's bubble keeps clear of the bar and the first block on /projects", path: "/projects" },
+  { label: "the assistant's bubble keeps clear of the bar and the first block on /ar/projects", path: "/ar/projects" },
 ];
 const WIDTHS = [320, 390, 1280];
 
@@ -168,22 +168,40 @@ try {
             if (b.width < 2 || b.height < 2) return null;
             return { top: Math.round(b.top), bottom: Math.round(b.bottom), left: Math.round(b.left), right: Math.round(b.right) };
           }).filter(Boolean);
-          return { header, bubbles: boxes };
+          // The page's first content block, by the same definition the widget uses to avoid it.
+          let first = null;
+          {
+            const main = document.querySelector("main") || document.body;
+            const el = [...main.querySelectorAll("li, article, section, figure, h1, h2, p")].find((n) => {
+              const r = n.getBoundingClientRect();
+              if (r.width < 60 || r.height < 20) return false;
+              if (r.bottom <= 0 || r.top >= innerHeight) return false;
+              const st = getComputedStyle(n);
+              return st.visibility !== "hidden" && st.display !== "none";
+            });
+            if (el) {
+              const box = el.closest("li, article, section, figure") || el;
+              const r = box.getBoundingClientRect();
+              first = { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), tag: box.tagName.toLowerCase() };
+            }
+          }
+          return { header, bubbles: boxes, first };
         })()`);
       } catch (e) {
         m = { error: String(e.message || e) };
       }
       const failures = [];
       if (m?.error) failures.push(m.error);
+      const hits = (box, r) => box.top < r.bottom && box.bottom > r.top && box.left < r.right && box.right > r.left;
       for (const bubble of m?.bubbles ?? []) {
-        const overlaps = bubble.top < m.header.bottom && bubble.bottom > m.header.top && bubble.left < m.header.right && bubble.right > m.header.left;
-        if (overlaps) failures.push(`a bubble (${bubble.top}-${bubble.bottom}px, ${bubble.left}-${bubble.right}px) overlaps the header (${m.header.top}-${m.header.bottom}px)`);
+        if (hits(bubble, m.header)) failures.push(`a bubble (${bubble.top}-${bubble.bottom}px, ${bubble.left}-${bubble.right}px) overlaps the header bar (${m.header.top}-${m.header.bottom}px)`);
+        if (m.first && hits(bubble, m.first)) failures.push(`a bubble (${bubble.top}-${bubble.bottom}px, ${bubble.left}-${bubble.right}px) overlaps the first content block ${m.first.tag} (${m.first.top}-${m.first.bottom}px, ${m.first.left}-${m.first.right}px)`);
       }
       results.push({
         label: `${layoutCase.label} @${width}`,
         q: `${layoutCase.path} at ${width}px`,
         reply: (m?.bubbles ?? []).length
-          ? `bar ${m.header.top}-${m.header.bottom}px, bubble ${m.bubbles.map((b) => `${b.top}-${b.bottom}`).join(", ")}`
+          ? `bar ${m.header.top}-${m.header.bottom}px, first ${m.first ? `${m.first.tag} ${m.first.top}-${m.first.bottom}px x ${m.first.left}-${m.first.right}px` : "none"}, bubble ${m.bubbles.map((b) => `${b.top}-${b.bottom}px x ${b.left}-${b.right}px`).join(", ")}`
           : "no bubble rendered (nothing can overlap)",
         failures,
       });

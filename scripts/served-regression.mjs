@@ -48,8 +48,10 @@ const CASES = [
 // Layout cases: the welcome card must not sit over the site header, at any width, on either listing
 // page. This is measured from the served page's boxes, not read off the CSS.
 const LAYOUT = [
-  { label: "welcome card clears the header on /projects", path: "/projects" },
-  { label: "welcome card clears the header on /ar/projects", path: "/ar/projects" },
+  { label: "the assistant's bubble clears the header on /", path: "/" },
+  { label: "the assistant's bubble clears the header on /ar", path: "/ar" },
+  { label: "the assistant's bubble clears the header on /projects", path: "/projects" },
+  { label: "the assistant's bubble clears the header on /ar/projects", path: "/ar/projects" },
 ];
 const WIDTHS = [320, 390, 1280];
 
@@ -153,27 +155,32 @@ try {
       try {
         m = await evaluate(c, `(() => {
           const hdr = document.querySelector("header");
-          const bub = document.querySelector(".buddy-bubble");
           if (!hdr) return { error: "no header on the page" };
           const h = hdr.getBoundingClientRect();
           const header = { top: Math.round(h.top), bottom: Math.round(h.bottom), left: Math.round(h.left), right: Math.round(h.right) };
-          if (!bub) return { header, bubble: null };
-          const b = bub.getBoundingClientRect();
-          return { header, bubble: { top: Math.round(b.top), bottom: Math.round(b.bottom), left: Math.round(b.left), right: Math.round(b.right) } };
+          // Every bubble the assistant can show, not just the first one in the DOM.
+          const boxes = [...document.querySelectorAll(".buddy-bubble")].map((el) => {
+            const b = el.getBoundingClientRect();
+            if (b.width < 2 || b.height < 2) return null;
+            return { top: Math.round(b.top), bottom: Math.round(b.bottom), left: Math.round(b.left), right: Math.round(b.right) };
+          }).filter(Boolean);
+          return { header, bubbles: boxes };
         })()`);
       } catch (e) {
         m = { error: String(e.message || e) };
       }
       const failures = [];
       if (m?.error) failures.push(m.error);
-      if (m?.bubble) {
-        const overlaps = m.bubble.top < m.header.bottom && m.bubble.bottom > m.header.top && m.bubble.left < m.header.right && m.bubble.right > m.header.left;
-        if (overlaps) failures.push(`the welcome card (${m.bubble.top}-${m.bubble.bottom}px) overlaps the header (${m.header.top}-${m.header.bottom}px)`);
+      for (const bubble of m?.bubbles ?? []) {
+        const overlaps = bubble.top < m.header.bottom && bubble.bottom > m.header.top && bubble.left < m.header.right && bubble.right > m.header.left;
+        if (overlaps) failures.push(`a bubble (${bubble.top}-${bubble.bottom}px, ${bubble.left}-${bubble.right}px) overlaps the header (${m.header.top}-${m.header.bottom}px)`);
       }
       results.push({
         label: `${layoutCase.label} @${width}`,
         q: `${layoutCase.path} at ${width}px`,
-        reply: m?.bubble ? `header ${m.header.top}-${m.header.bottom}px, card ${m.bubble.top}-${m.bubble.bottom}px` : "no welcome card rendered (nothing can overlap)",
+        reply: (m?.bubbles ?? []).length
+          ? `header ${m.header.top}-${m.header.bottom}px, bubble ${m.bubbles.map((b) => `${b.top}-${b.bottom}`).join(", ")}`
+          : "no bubble rendered (nothing can overlap)",
         failures,
       });
       if (failures.length) code = 1;

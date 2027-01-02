@@ -1783,7 +1783,7 @@ export default function Portfolio() {
                   initial={{ opacity: 0, x: -20, y: -10 }}
                   animate={{ opacity: 1, x: 0, y: 0 }}
                   transition={{ delay: 0.8, duration: 0.5 }}
-                  className="absolute -top-12 -left-3 z-20 flex items-center gap-2 whitespace-nowrap rounded-2xl border border-slate-100 bg-white/90 px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xl backdrop-blur-sm"
+                  className="absolute -top-12 -left-3 z-20 hidden items-center sm:flex gap-2 whitespace-nowrap rounded-2xl border border-slate-100 bg-white/90 px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xl backdrop-blur-sm"
                 >
                   <Award className="h-4 w-4 text-amber-500" />
                   Data → Models → Software
@@ -1792,7 +1792,7 @@ export default function Portfolio() {
                   initial={{ opacity: 0, x: 20, y: 10 }}
                   animate={{ opacity: 1, x: 0, y: 0 }}
                   transition={{ delay: 0.7, duration: 0.5 }}
-                  className="absolute -bottom-12 -right-3 z-20 flex items-center gap-2 whitespace-nowrap rounded-2xl border border-slate-100 bg-white/90 px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xl backdrop-blur-sm"
+                  className="absolute -bottom-12 -right-3 z-20 hidden items-center sm:flex gap-2 whitespace-nowrap rounded-2xl border border-slate-100 bg-white/90 px-3 py-1.5 text-xs font-medium text-slate-700 shadow-xl backdrop-blur-sm"
                 >
                   <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
                   AI · ML · GenAI

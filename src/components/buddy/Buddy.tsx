@@ -1728,7 +1728,9 @@ export function Buddy({ answer, context }: Props) {
     const content: Rect[] = [];
     {
       const main = document.querySelector("main") || document.body;
-      const first = Array.from(main.querySelectorAll<HTMLElement>("li, article, figure, h1, h2, p")).find((el) => {
+      // The first thing a reader reads on the page: the first card or row when there is one, and
+      // otherwise the first heading or paragraph.
+      const pick = (nodes: NodeListOf<HTMLElement>) => Array.from(nodes).find((el) => {
         if (root?.contains(el)) return false;
         const r = el.getBoundingClientRect();
         if (r.width < 60 || r.height < 20) return false;
@@ -1738,6 +1740,8 @@ export function Buddy({ answer, context }: Props) {
         const st = window.getComputedStyle(el);
         return st.visibility !== "hidden" && st.display !== "none";
       });
+      // A row of cards first; if every one of them is below the fold, the first heading or paragraph.
+      const first = pick(main.querySelectorAll<HTMLElement>("li, article, figure")) || pick(main.querySelectorAll<HTMLElement>("h1, h2, p"));
       if (first) {
         const box = first.closest<HTMLElement>("li, article, figure") ?? first;
         const r = box.getBoundingClientRect();

@@ -774,6 +774,7 @@ export function Buddy({ answer, context }: Props) {
   const listen = () => { if (spokenKey) playKey(spokenKey); else if (spokenText) speakText(spokenText); };
 
   // First-visit welcome card: asks before playing anything.
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const [welcome, setWelcome] = useState(false);
   const [introPlaying, setIntroPlaying] = useState(false);
   // The intro card never opens on its own: it used to sit over whatever media was on screen. It opens
@@ -1313,6 +1314,12 @@ export function Buddy({ answer, context }: Props) {
           setVoiceNote(ar ? "المتصفح مش سامح بالميكروفون. اسمح له من إعدادات الموقع." : "The browser blocked the microphone. Allow it in the site settings.");
         } else if (code === "no-mic") {
           setVoiceNote(ar ? "مفيش ميكروفون على الجهاز ده." : "There is no microphone on this device.");
+        } else if (code === "quota-out") {
+          setVoiceNote(ar ? "المايك خلص حصته النهاردة. اكتب سؤالك وأنا أجاوبك." : "The mic has used today's allowance. Type your question and I will answer it.");
+          inputRef.current?.focus();
+        } else if (code === "session-cap") {
+          setVoiceNote(ar ? "المايك وصل حده في الزيارة دي. اكتب سؤالك وأنا أجاوبك." : "That is the mic's limit for this visit. Type your question and I will answer it.");
+          inputRef.current?.focus();
         } else if (code === "busy") {
           setVoiceNote(ar ? "السيرفر مشغول دلوقتي، بجرّب أسمعك تاني…" : "The transcriber is busy just now, trying again…");
         } else if (code === "no-speech") {
@@ -1387,6 +1394,10 @@ export function Buddy({ answer, context }: Props) {
                 ? ar ? "مفيش ميكروفون على الجهاز ده. اكتب سؤالك عادي." : "There is no microphone on this device. Type your question instead."
                 : code === "no-speech" || code === "empty-clip" || code === "empty-text"
                   ? ar ? "مسمعتش حاجة. دوس على الميك واتكلم تاني." : "I did not hear anything. Press the mic and say it again."
+                  : code === "quota-out"
+                    ? ar ? "المايك خلص حصته النهاردة. اكتب سؤالك وأنا أجاوبك." : "The mic has used today's allowance. Type your question and I will answer it."
+                    : code === "session-cap"
+                      ? ar ? "المايك وصل حده في الزيارة دي. اكتب سؤالك وأنا أجاوبك." : "That is the mic's limit for this visit. Type your question and I will answer it."
                   : code === "busy"
                     ? ar ? "مش قادر أسمعك من السيرفر دلوقتي. اكتب سؤالك، أو جرّب تاني بعد شوية." : "I could not hear you through the server just now. Type your question, or try again in a moment."
                     // This browser has no speech recognition at all (Firefox). Saying the recording failed
@@ -1396,6 +1407,7 @@ export function Buddy({ answer, context }: Props) {
                       ? ar ? "المتصفح ده مش بيسجل كلام. اكتب سؤالك وأنا أجاوبك." : "This browser cannot record speech. Type your question and I will answer it."
                       : ar ? "مش قادر أسجل صوتك دلوقتي. اكتب سؤالك عادي." : "I could not record that. Type your question instead.";
           setVoiceNote(note);
+          if (code === "quota-out" || code === "session-cap") inputRef.current?.focus();
         });
       return;
     }
@@ -2348,7 +2360,7 @@ export function Buddy({ answer, context }: Props) {
                   ))}
                 </div>
                 <form onSubmit={submit} className="mt-3 flex gap-2">
-                  <input
+                  <input ref={inputRef}
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     placeholder={onAr ? "اتكلم أو اكتب" : "Talk or type"}

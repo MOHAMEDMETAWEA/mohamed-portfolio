@@ -55,6 +55,14 @@ const LAYOUT = [
 ];
 const SIZES = [[320, 640], [390, 844], [1280, 720]];
 
+// Element-on-element overlap: on a phone the chips and text blocks must not share a box. This is the
+// check that would have caught the floating labels landing on the header and on the availability badge.
+const OVERLAP_PAGES = [
+  { label: "no two blocks share a box on /", path: "/" },
+  { label: "no two blocks share a box on /ar", path: "/ar" },
+];
+const OVERLAP_SIZE = [320, 640];
+
 function chrome() {
   const p = spawn("google-chrome", [
     "--headless=new", "--no-sandbox", "--disable-gpu", `--remote-debugging-port=${PORT}`,
@@ -232,6 +240,55 @@ try {
       });
       if (failures.length) code = 1;
     }
+  }
+  for (const page of OVERLAP_PAGES) {
+    if (ONLY && !page.label.includes(ONLY)) continue;
+    const [width, height] = OVERLAP_SIZE;
+    await c.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: true });
+    await c.send("Page.navigate", { url: `${BASE}${page.path}?cb=${Date.now()}` });
+    await sleep(2600);
+    let m;
+    try {
+      m = await evaluate(c, `(() => {
+        const sel = 'main h1, main h2, main p, main a, main [class*="rounded-full"], main [class*="rounded-2xl"], nav a, nav span, nav [class*="rounded-full"]';
+        const els = [...document.querySelectorAll(sel)].filter((n) => {
+          if (n.closest(".buddy-root")) return false;
+          const r = n.getBoundingClientRect();
+          if (r.width < 20 || r.height < 12) return false;
+          if (r.bottom <= 0 || r.top >= innerHeight) return false;
+          const st = getComputedStyle(n);
+          if (st.visibility === "hidden" || st.display === "none" || st.opacity === "0") return false;
+          return (n.textContent || "").trim().length > 0;
+        });
+        const boxes = els.map((n) => {
+          const r = n.getBoundingClientRect();
+          return { tag: n.tagName.toLowerCase(), txt: (n.textContent || "").trim().replace(/\s+/g, " ").slice(0, 34), top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), el: n };
+        });
+        const bad = [];
+        for (let i = 0; i < boxes.length; i++) {
+          for (let j = i + 1; j < boxes.length; j++) {
+            const a = boxes[i], b = boxes[j];
+            if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+            const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+            const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+            if (ox > 4 && oy > 4) bad.push(a.tag + ' "' + a.txt + '" (' + a.top + '-' + a.bottom + ' x ' + a.left + '-' + a.right + ') overlaps ' + b.tag + ' "' + b.txt + '" (' + b.top + '-' + b.bottom + ' x ' + b.left + '-' + b.right + ')');
+          }
+        }
+        return { count: boxes.length, bad: bad.slice(0, 6) };
+      })()`);
+    } catch (e) {
+      m = { error: String(e.message || e) };
+    }
+    const failures = [];
+    if (m?.error) failures.push(m.error);
+    for (const line of m?.bad ?? []) failures.push(line);
+    results.push({
+      label: `${page.label} @${width}x${height}`,
+      q: `${page.path} at ${width}x${height}`,
+      reply: m?.error ? "measure failed" : `${m.count} blocks measured, ${(m.bad ?? []).length} overlaps`,
+      failures,
+    });
+    if (failures.length) code = 1;
   }
   await c.send("Emulation.clearDeviceMetricsOverride");
 

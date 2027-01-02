@@ -274,7 +274,18 @@ try {
             if (ox > 4 && oy > 4) bad.push(a.tag + ' "' + a.txt + '" (' + a.top + '-' + a.bottom + ' x ' + a.left + '-' + a.right + ') overlaps ' + b.tag + ' "' + b.txt + '" (' + b.top + '-' + b.bottom + ' x ' + b.left + '-' + b.right + ')');
           }
         }
-        return { count: boxes.length, bad: bad.slice(0, 6) };
+        // The launcher is not a text block, but it must not sit on one either.
+        const orbEl = document.querySelector(".buddy-root .buddy-chrome") || document.querySelector(".buddy-root");
+        if (orbEl) {
+          const o = orbEl.getBoundingClientRect();
+          const orb = { top: Math.round(o.top), bottom: Math.round(o.bottom), left: Math.round(o.left), right: Math.round(o.right) };
+          for (const b of boxes) {
+            const ox = Math.min(orb.right, b.right) - Math.max(orb.left, b.left);
+            const oy = Math.min(orb.bottom, b.bottom) - Math.max(orb.top, b.top);
+            if (ox > 4 && oy > 4) bad.push('the launcher (' + orb.top + '-' + orb.bottom + ' x ' + orb.left + '-' + orb.right + ') sits on ' + b.tag + ' "' + b.txt + '" (' + b.top + '-' + b.bottom + ' x ' + b.left + '-' + b.right + ')');
+          }
+        }
+        return { count: boxes.length, bad: bad.slice(0, 8) };
       })()`);
     } catch (e) {
       m = { error: String(e.message || e) };

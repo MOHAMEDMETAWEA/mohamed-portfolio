@@ -10,7 +10,7 @@ import { SKILL_PLAYBOOKS, DEMO_LENGTH, DEMO_MODE, CERT_COUNT, CERT_TOTAL, GPA, U
 import { PROJECTS } from "./projects"
 import { PHONE, NOTICE_PERIOD, NOTICE_PERIOD_AR, BIRTH_YEAR } from "./portfolio-data"
 import { AR } from "./ar"
-import { matchProjectSlug } from "./hamo-aliases"
+import { matchProjectSlug, matchAllProjectSlugs } from "./hamo-aliases"
 import { CERT_LINES } from "./hamo-facts.generated"
 
 type Rule = { re: RegExp; en: string; ar: string };
@@ -600,6 +600,17 @@ export function buddyLocalAnswer(q: string, pageSlug?: string | null): string | 
   // A question that names a project and asks about its state, its authorship or trying it is about the
   // project. The general rules below read the same words differently - "متاح" is availability for work,
   // "شغال" is where he works - so the project's own answer is taken first when there is one.
+  // Two projects in one question: answer about both. "MedAgent و TryOn مين بناهم؟" used to answer
+  // MedAgent only, which is half an answer to a question that was asked in full.
+  const allNamed = matchAllProjectSlugs(q);
+  if (allNamed.length > 1 && /(مين بناه|مين بناهم|who built|who made|who wrote)/i.test(q)) {
+    const parts = allNamed.slice(0, 3)
+      .map((slug) => projectAnswer(q, slug))
+      .filter((x): x is { en: string; ar: string } => Boolean(x));
+    if (parts.length > 1) {
+      return ar ? parts.map((x) => x.ar || x.en).join(" ") : parts.map((x) => x.en || x.ar).join(" ");
+    }
+  }
   const slugForState = matchProjectSlug(q) ?? pageSlug ?? null;
   const projectForState = slugForState ? PROJECTS.find((x) => x.slug === slugForState) : null;
   // Numbers, hardware and production questions first: "أسرع جهاز شغال عليه" contains "شغال" and was

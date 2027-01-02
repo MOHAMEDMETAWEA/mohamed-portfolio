@@ -138,6 +138,22 @@ export const withProjectNames = (q: string) => {
 
 // Which project a question is about: an exact name in either language, or the closest one a letter or
 // two off. Null when nothing is close, so a question about something else still reaches the worker.
+// Every project the sentence names, not just the best match: a question can ask about two at once
+// ("MedAgent و TryOn مين بناهم؟") and answering one of them is answering half a question.
+export function matchAllProjectSlugs(q: string): string[] {
+  const nq = norm(q);
+  if (!nq) return [];
+  const hits: string[] = [];
+  for (const { canonical, slug, aliases } of PROJECT_NAMES) {
+    const found = [canonical, ...aliases].some((alias) => {
+      const na = norm(alias);
+      return na.length >= 4 && nq.includes(na);
+    });
+    if (found) hits.push(slug);
+  }
+  return hits;
+}
+
 export function matchProjectSlug(q: string): string | null {
   const nq = norm(q);
   if (!nq) return null;

@@ -804,7 +804,7 @@ function ProjectCard({ project, isFeatured = false, ar = false }: { project: typ
                   {T(project.category)}
                 </Badge>
                 {hasVideo && (
-                  <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border-0 text-[11px] py-0">
+                  <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border-0 text-[12px] py-0">
                     {T("Video Demo")}
                   </Badge>
                 )}
@@ -1973,7 +1973,7 @@ export default function Portfolio() {
                       <div className="p-3 bg-white/10 rounded-xl">
                         <PillarIcon className="h-6 w-6 text-emerald-400" />
                       </div>
-                      <Badge variant="outline" className="text-[11px] text-emerald-300 border-emerald-500/30">
+                      <Badge variant="outline" className="text-[12px] text-emerald-300 border-emerald-500/30">
                         <bdi dir="ltr">{pillar.badge}</bdi>
                       </Badge>
                     </div>

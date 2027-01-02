@@ -288,7 +288,7 @@ function factsAnswer(t: string, ar: boolean): string | null {
     return ar ? "محمد في ٦ أكتوبر، الجيزة، مصر." : "Mohamed is in 6 October City, Giza, Egypt.";
   if (/(strongest project|best project|most impressive|أقوى مشروع|احسن مشروع|أفضل مشروع)/.test(t))
     return ar
-      ? "أقوى مشروع عنده AI Office: نظام وكلاء متعدد فيه ٤٣ مهارة و١٩٥ اختبار آلي، وبعض مهاراته معروضة للبيع على Agensi. بعده netauto-lab على راوترات FRR محاكاة (namespaces على جهاز واحد)."
+      ? "أقوى مشروع عنده AI Office: نظام وكلاء متعدد فيه ٤٣ مهارة ومجموعة اختبارات آلية، وبعض مهاراته معروضة للبيع على Agensi. بعده netauto-lab على راوترات FRR محاكاة (namespaces على جهاز واحد)."
       : "His strongest project is AI Office: a multi-agent office with 43 skills and 195 automated tests, with some skill playbooks listed for sale on Agensi. After that, netauto-lab on emulated FRR routers (namespaces on one machine).";
   if (/(who is mohamed|who's mohamed|about mohamed|about him|مين محمد|من هو محمد|محمد مين|عرفني بيه)/.test(t))
     return ar
@@ -537,7 +537,7 @@ export function Buddy({ answer, context }: Props) {
             "MedAgent: ReAct agent واحد بـ١٤ أداة إكلينيكية، فرز عربي وإنجليزي، ومبني على قاعدة معرفة مع فحص red flags.",
             "عنده نظام حضور بالتعرف على الوجه من مشروع التخرج بتقدير A، مع فحص liveness.",
             "وفي الداتا: classifier لسمية التعليقات بـmacro AUC ٠.٩٨٥، وبروتوتايب لخطر الشريان التاجي بدقة حوالي ٦٣%.",
-            "AI Office v2.0: ٤٣ مهارة و١٩٥ اختبار آلي، بروتوتايب شغال فعلاً.",
+            "AI Office v2.0: ٤٣ مهارة ومجموعة اختبارات آلية، بروتوتايب شغال فعلاً.",
           ]
         : [
             "Then there is netauto-lab: network automation on 3 emulated FRR routers (namespaces on one machine), templates and diff first, then OSPF and BGP checks.",

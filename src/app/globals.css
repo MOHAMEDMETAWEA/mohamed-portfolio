@@ -1181,3 +1181,10 @@ section[id] {
   #hero .hero-photo-wrap img { width: 7rem !important; height: 7rem !important; }
   #hero .grid { row-gap: 1rem !important; }
 }
+
+/* The launcher rests against the left edge of the first screen. On a phone the text runs the full
+   width, so it is the text that moves: the page keeps a gutter down the left that the launcher sits
+   in, and no line ever passes under it, at any scroll position. Static, no measurement. */
+@media (max-width: 479px) {
+  main { padding-left: 92px !important; }
+}

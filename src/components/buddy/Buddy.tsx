@@ -10,6 +10,7 @@ import { NOTICE_PERIOD, NOTICE_PERIOD_AR } from "@/lib/portfolio-data";
 import { AR } from "@/lib/ar";
 import { EDUCATION_RE, EDUCATION_ASK_RE } from "@/lib/buddy-education";
 import { buddyLocalAnswer } from "@/lib/buddy-local";
+import { matchProjectSlug } from "@/lib/hamo-aliases";
 import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/contact";
 import { withProjectNames } from "@/lib/hamo-aliases";
 import { hamoPrompt } from "@/lib/hamo-prompt";
@@ -1048,6 +1049,9 @@ export function Buddy({ answer, context }: Props) {
   // The last few turns, sent with each message so a follow-up ("and what about netauto-lab?") reaches
   // the worker with the conversation it belongs to.
   const turnsRef = useRef<{ role: "user" | "assistant"; content: string }[]>([]);
+  // The project this conversation is about. A follow-up ("كام صورة في الدقيقة؟") has no project
+  // name in it, so without this the assistant asks which project it already answered about.
+  const lastProjectRef = useRef<string | null>(null);
 
   const ask = (label: string, q: string, aq?: string) => {
     stopAudio();
@@ -1176,7 +1180,9 @@ export function Buddy({ answer, context }: Props) {
     setTyped("…");
     // Before any model call: the safety guard and small talk. Everything else, including what counts
     // as on-topic, belongs to the worker; the keyword router is only the offline fallback.
-    const guarded = guard(q) ?? buddyLocalAnswer(q, pageProjectSlug);
+    const namedNow = matchProjectSlug(q);
+    if (namedNow) lastProjectRef.current = namedNow;
+    const guarded = guard(q) ?? buddyLocalAnswer(q, pageProjectSlug ?? lastProjectRef.current);
     const st = guarded ? null : smallTalk(q);
     // "Where did he study?" in Arabic ("فين درس؟") is answered here, from the audited education fact, so the
     // worker never gets the chance to read "درس" as "lesson".

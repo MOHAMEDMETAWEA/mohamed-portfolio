@@ -181,7 +181,7 @@ const RULES: Rule[] = [
   },
   // Pay is a conversation for Mohamed, not for the page.
   {
-    re: /(salary|pay expectation|expect(ed)? to be paid|how much (does|would|will) he (earn|charge|cost|expect|want)|his (rate|price)|hourly rate|مرتب|راتب|مرتبه|بياخد كام|بكام|سعره|سعر الساعة|اجره|أجره|يتوقع مرتب)/,
+    re: /(salary|pay expectation|expect(ed)? to be paid|how much (does|would|will) (he|you) (earn|charge|cost|expect|want)|what do you charge|how much do you charge|(his|your) (rate|rates|price|pricing|fee|fees)|hourly rate|what('s| is) your rate|مرتب|راتب|مرتبه|بياخد كام|بكام|سعره|سعر الساعة|اجره|أجره|يتوقع مرتب|بتاخد كام)/,
     en: `Pay is something he discusses directly, so I don't quote a number. Email him at ${EMAIL} or use the ${CALL_MINUTES}-minute call button on the page.`,
     ar: `الأجر بيتكلم فيه معاه هو مباشرة، فمش هقول رقم. ابعتله على ${EMAIL} أو استخدم زرار مكالمة ${CALL_MINUTES} دقيقة في الصفحة.`,
   },

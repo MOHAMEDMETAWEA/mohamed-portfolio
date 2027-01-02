@@ -1575,6 +1575,27 @@ export function Buddy({ answer, context }: Props) {
     Reflect.set(window, "__hamoDbg", { texts: textRef.current.length, controls: avoidRef.current.length, textsInView: textRef.current.filter((r) => r.b < window.innerHeight && r.t > 0).length });
     solvedRef.current.stale = true;
   };
+  // Text only: a launcher over a decorative image is fine, over a sentence it is not.
+  const isTextFree = (x: number, y: number) => {
+    const r = x + DROP;
+    const b = y + DROP;
+    for (const o of textRef.current) if (r > o.l && x < o.r && b > o.t && y < o.b) return false;
+    return true;
+  };
+  const nearestTextFree = (x: number, y: number) => {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    let best: { x: number; y: number } | null = null;
+    let bestD = Infinity;
+    for (let ty = 8; ty <= vh - DROP - 8; ty += 16) {
+      for (let tx = 8; tx <= vw - DROP - 8; tx += 16) {
+        if (!isTextFree(tx, ty)) continue;
+        const dd = Math.abs(tx - x) + Math.abs(ty - y);
+        if (dd < bestD) { bestD = dd; best = { x: tx, y: ty }; }
+      }
+    }
+    return best;
+  };
   const isFree = (x: number, y: number) => {
     const l = x;
     const t = y;
@@ -2099,7 +2120,7 @@ export function Buddy({ answer, context }: Props) {
       refreshAvoid();
       const p = posRef.current;
       if (isFree(p.x, p.y)) return;
-      const alt = nearestFree(p.x, p.y);
+      const alt = nearestFree(p.x, p.y) ?? (isTextFree(p.x, p.y) ? null : nearestTextFree(p.x, p.y));
       if (alt) { posRef.current = { ...alt }; placeFast(alt.x, alt.y); }
     };
     const s1 = window.setTimeout(settle, 600);

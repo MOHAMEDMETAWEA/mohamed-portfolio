@@ -1172,3 +1172,14 @@ section[id] {
   .buddy-root:not(.buddy-open) .buddy-bubble { display: none !important; }
   body { padding-bottom: 84px; }
 }
+
+/* Hamo's welcome card is pinned under the site header instead of floating above the orb. Anchored to
+   the orb it could land across the header (the orb sits high on the listing pages), and a visitor's
+   first read on those pages is the header. 5rem clears the 4rem header at every width. */
+.buddy-bubble[aria-label="Meet Hamo"] {
+  position: fixed !important;
+  top: 5rem !important;
+  left: 1rem !important;
+  right: auto !important;
+  transform: none !important;
+}

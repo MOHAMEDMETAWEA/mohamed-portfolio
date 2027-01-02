@@ -172,15 +172,16 @@ try {
           let first = null;
           {
             const main = document.querySelector("main") || document.body;
-            const el = [...main.querySelectorAll("li, article, section, figure, h1, h2, p")].find((n) => {
+            const el = [...main.querySelectorAll("li, article, figure, h1, h2, p")].find((n) => {
               const r = n.getBoundingClientRect();
               if (r.width < 60 || r.height < 20) return false;
               if (r.bottom <= 0 || r.top >= innerHeight) return false;
+              if (r.width * r.height > innerWidth * innerHeight * 0.4) return false;
               const st = getComputedStyle(n);
               return st.visibility !== "hidden" && st.display !== "none";
             });
             if (el) {
-              const box = el.closest("li, article, section, figure") || el;
+              const box = el.closest("li, article, figure") || el;
               const r = box.getBoundingClientRect();
               first = { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), tag: box.tagName.toLowerCase() };
             }
